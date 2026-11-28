@@ -2678,11 +2678,20 @@ button svg.ic:only-child,.btn svg.ic:only-child{margin-right:0}
 .uibox .btn.gfdanger{color:var(--dv-bad);border-color:var(--dv-bad)}
 .gfnb{margin:6px 0 0}
 .gfnbar{gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
-.gfnl{display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:var(--r,6px);max-height:min(46vh,420px);overflow:auto}
-.gfnr{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;min-height:44px;border-bottom:1px solid var(--rule);cursor:pointer}.gfnr:last-child{border:0}
-.gfnr input{flex:none;margin-top:3px;width:20px;height:20px}
-.gfnt{display:flex;flex-direction:column;gap:2px;min-width:0}.gfnn{overflow-wrap:anywhere}.gfnt small{color:var(--mut);font-size:14px}
+.gfnl{display:block;border:1px solid var(--rule);border-radius:var(--r,6px);max-height:min(52vh,460px);overflow:auto;-webkit-overflow-scrolling:touch}
+.gfnr{display:flex;gap:14px;align-items:flex-start;flex:none;padding:14px 12px;min-height:48px;border-bottom:1px solid var(--rule);cursor:pointer;box-sizing:border-box}.gfnr:last-child{border:0}
+.gfnr input{flex:none;margin-top:2px;width:22px;height:22px}
+.gfnt{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.gfnb2{display:flex;flex-direction:column;gap:1px;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.gfnlbl{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.gfnneu{font-weight:700;color:var(--ink)}
+.gfnt small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
 .gfnalt{text-decoration:line-through;color:var(--mut)}
+.gfnrl{cursor:default;padding:12px 0}.gflist{list-style:none;padding:0;margin:4px 0 8px}.gflist li{margin:0}
+.gfnlead{margin:0 0 8px;font-size:15px}
+.gfnlog{margin-left:auto;min-height:36px;font-size:14px;text-decoration:underline;background:none;border:0}
+html.mob .gfnl{max-height:none;overflow:visible}
+html.mob .gfnr{min-height:56px}
 .gfnk{margin-top:12px}
 .gfkonf{margin:4px 0 8px;padding-left:20px}.gfkonf li{margin:3px 0;overflow-wrap:anywhere}
 .gflb{margin:0 0 16px}.gflh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}

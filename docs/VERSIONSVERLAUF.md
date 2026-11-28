@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.74.1 – Wanderführer: „Tournamen angleichen“ am Handy lesbar
+
+- **Dialog „Tournamen angleichen“ und Protokoll:** je Zeile Schalter links, rechts zwei Blöcke „Alt“ (gedämpft, durchgestrichen) und „Neu“ (fett), beide umbrechend; Zeilenhöhe automatisch, mindestens 48 px (Handy 56 px), ganze Zeile tippbar; kürzerer Kopftext, „Protokoll …“ als kleiner Zweitlink neben dem Zähler; am Handy scrollt der Dialog bei klebender Fußzeile
+- Behebt die überlappenden Zeilen bei langen Namen (Zeilen schrumpften in der Liste)
+- Details: [3.74.1](versionen/3.74.1.md)
+
 ## Version 3.74.0 – Wanderführer: Ordner, Umbenennen, Austausch, Tournamen angleichen
 
 - **Ordner und Umbenennen:** Ordner für Bücher; Bücher und Buchtouren umbenennen, verschieben, löschen; Doppel-Prüfung beim Hinzufügen

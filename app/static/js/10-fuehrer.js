@@ -394,8 +394,8 @@ async function gfNamesOpen() {
     return;
   }
   const sel = new Set();
-  body.innerHTML = `<p class="mut">Der Name einer gewanderten Tour wird zum Titel der Buchtour. Nichts geschieht, bevor du „Umbenennen“ wählst; die alten Namen stehen danach im Protokoll.</p>
-    <div class="row gfnbar"><button type="button" class="btn sm ghost" data-all>Alle</button><button type="button" class="btn sm ghost" data-none>Keine</button><span class="mut" id="gfncnt" role="status"></span></div>
+  body.innerHTML = `<p class="mut gfnlead">Gewanderte Touren bekommen den Titel ihrer Buchtour. Nichts geschieht vor „Umbenennen“.</p>
+    <div class="row gfnbar"><button type="button" class="btn sm ghost" data-all>Alle</button><button type="button" class="btn sm ghost" data-none>Keine</button><span class="mut" id="gfncnt" role="status"></span><button type="button" class="btn sm link gfnlog" data-log>Protokoll …</button></div>
     <div class="gfnl" id="gfnl"></div>
     <label class="chk gfnk"><input type="checkbox" id="gfnkom"${d.komoot_moeglich ? "" : " disabled"}> Auch bei Komoot umbenennen</label>
     <p class="mut fs14" id="gfnkh"></p>`;
@@ -403,7 +403,7 @@ async function gfNamesOpen() {
   d.items.forEach((x, i) => {
     const row = document.createElement("label");
     row.className = "gfnr";
-    row.innerHTML = `<input type="checkbox" data-i="${i}"><span class="gfnt"><span class="gfnn" translate="no"><s class="gfnalt"></s> <span aria-hidden="true">→</span> <b></b></span><small translate="no"></small></span>`;
+    row.innerHTML = `<input type="checkbox" data-i="${i}"><span class="gfnt"><span class="gfnb2" translate="no"><span class="gfnlbl">Alt</span><s class="gfnalt"></s></span><span class="gfnb2" translate="no"><span class="gfnlbl">Neu</span><b class="gfnneu"></b></span><small translate="no"></small></span>`;
     row.querySelector("s").textContent = x.name;
     row.querySelector("b").textContent = x.title;
     row.querySelector("small").textContent = [x.book || "(ohne Buch)", gfDatum(x.ts), x.mehrere ? "passt auch zu weiteren Buchtouren" : ""].filter(Boolean).join(" · ");
@@ -419,10 +419,10 @@ async function gfNamesOpen() {
   go.className = "btn";
   go.id = "gfngo";
   go.textContent = "Umbenennen";
-  foot.innerHTML = `<button type="button" class="btn ghost" data-log>Protokoll …</button><button type="button" class="btn ghost" data-x>Abbrechen</button>`;
+  foot.innerHTML = `<button type="button" class="btn ghost" data-x>Abbrechen</button>`;
   foot.append(go);
   foot.querySelector("[data-x]").onclick = close;
-  foot.querySelector("[data-log]").onclick = () => gfLogOpen(m);
+  body.querySelector("[data-log]").onclick = () => gfLogOpen(m);
   const kom = () => body.querySelector("#gfnkom").checked && d.komoot_moeglich,
     nK = () => [...sel].filter(i => d.items[i].komoot).length;
   function upd() {
@@ -536,7 +536,7 @@ async function gfLogOpen(parent) {
       nK = open.filter(x => x.komoot).length;
     sec.className = "gflb";
     sec.dataset.batch = batch;
-    sec.innerHTML = `<div class="gflh"><b></b><button type="button" class="btn sm ghost" data-undo></button></div><ul class="gfkonf"></ul>`;
+    sec.innerHTML = `<div class="gflh"><b></b><button type="button" class="btn sm ghost" data-undo></button></div><ul class="gfkonf gflist"></ul>`;
     sec.querySelector("b").textContent = `${gfDatum(es[0].ts)} · ${es.length === 1 ? "1 Tour" : es.length + " Touren"}`;
     const ub = sec.querySelector("[data-undo]");
     ub.textContent = "Rückgängig machen";
@@ -546,8 +546,13 @@ async function gfLogOpen(parent) {
     };
     es.forEach(x => {
       const li = document.createElement("li");
+      li.className = "gfnr gfnrl";
       li.setAttribute("translate", "no");
-      li.textContent = `${x.old} → ${x.new}${x.komoot ? " · bei Komoot" : ""}${x.undone ? " · zurückgesetzt" : ""}`;
+      li.innerHTML = `<span class="gfnt"><span class="gfnb2"><span class="gfnlbl">Alt</span><s class="gfnalt"></s></span><span class="gfnb2"><span class="gfnlbl">Neu</span><b class="gfnneu"></b></span><small></small></span>`;
+      li.querySelector("s").textContent = x.old;
+      li.querySelector("b").textContent = x.new;
+      li.querySelector("small").textContent = [x.komoot ? "bei Komoot" : "", x.undone ? "zurückgesetzt" : ""].filter(Boolean).join(" · ");
+      li.querySelector("small").hidden = !li.querySelector("small").textContent;
       sec.querySelector("ul").append(li);
     });
     body.append(sec);

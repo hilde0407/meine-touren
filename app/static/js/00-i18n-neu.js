@@ -4100,7 +4100,7 @@ Tournamen angleichen || Match tour names || Aligner les noms des parcours || Igu
 Alle Touren, die zu einer Buchtour passen, heißen schon wie die Buchtour. || All tours that match a guide tour already have the name of the guide tour. || Tous les parcours qui correspondent à un parcours du livre portent déjà son nom. || Todas las rutas que coinciden con una ruta del libro ya se llaman igual.
 Hier erscheinen deine gewanderten Touren, deren Name vom Titel der Buchtour abweicht. || Your hiked tours whose name differs from the title of the guide tour appear here. || Vos parcours randonnés dont le nom diffère du titre du parcours du livre apparaissent ici. || Aquí aparecen tus rutas hechas cuyo nombre difiere del título de la ruta del libro.
 Protokoll … || Log … || Journal … || Registro …
-Der Name einer gewanderten Tour wird zum Titel der Buchtour. Nichts geschieht, bevor du „Umbenennen“ wählst; die alten Namen stehen danach im Protokoll. || The name of a hiked tour becomes the title of the guide tour. Nothing happens until you choose “Rename”; the old names are then kept in the log. || Le nom d’un parcours randonné devient le titre du parcours du livre. Rien ne se passe avant que vous choisissiez « Renommer » ; les anciens noms sont ensuite conservés dans le journal. || El nombre de una ruta hecha pasa a ser el título de la ruta del libro. No ocurre nada hasta que elijas «Renombrar»; los nombres antiguos quedan después en el registro.
+Gewanderte Touren bekommen den Titel ihrer Buchtour. Nichts geschieht vor „Umbenennen“. || Walked tours get the title of their guide tour. Nothing happens before “Rename”. || Les parcours effectués prennent le titre de leur parcours du livre. Rien ne se passe avant « Renommer ». || Las rutas realizadas reciben el título de su ruta del libro. No ocurre nada antes de «Cambiar nombre».
 Auch bei Komoot umbenennen || Also rename on Komoot || Renommer aussi sur Komoot || Renombrar también en Komoot
 {} von {} gewählt || {} of {} selected || {} sur {} sélectionnés || {} de {} seleccionadas
 Komoot ist nicht verbunden: Verwaltung → Touren holen → Komoot. || Komoot is not connected: Admin → Fetch tours → Komoot. || Komoot n’est pas connecté : Administration → Récupérer les parcours → Komoot. || Komoot no está conectado: Administración → Obtener rutas → Komoot.
@@ -4155,4 +4155,6 @@ Komoot hat die Umbenennung nicht angenommen || Komoot did not accept the renamin
 Lese {} … || Reading {} … || Lecture de {} … || Leyendo {} …
 Titelbild übernommen || Cover image applied || Couverture appliquée || Portada aplicada
 Titelbild nicht lesbar || Cover image not readable || Couverture illisible || Portada no legible
+Alt || Old || Ancien || Anterior
+Neu || New || Nouveau || Nuevo
 `;

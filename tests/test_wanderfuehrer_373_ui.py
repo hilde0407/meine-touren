@@ -350,7 +350,7 @@ def test_tournamen_angleichen_vorschau_komoot_bestaetigung_fehler_und_rueckgaeng
     expect(_dlg(pg).locator("h2")).to_have_text("Tournamen angleichen")
     rows = _dlg(pg).locator(".gfnr")
     expect(rows).to_have_count(2, timeout=T)
-    assert rows.nth(0).inner_text().replace("\n", " ").startswith("Seeumrundung → 2 Allgäu Tour 2")      # neueste Tour zuerst, Alt → Neu
+    assert rows.nth(0).locator("s").inner_text() == "Seeumrundung" and rows.nth(0).locator("b").inner_text() == "2 Allgäu Tour 2"      # neueste Tour zuerst, Alt und Neu
     assert pg.locator(".gfnr input:checked").count() == 0                                    # nichts vorgewählt
     expect(_btn(pg, "Umbenennen")).to_be_disabled()
     expect(_dlg(pg).locator("#gfncnt")).to_have_text("0 von 2 gewählt")
@@ -396,7 +396,8 @@ def test_tournamen_angleichen_vorschau_komoot_bestaetigung_fehler_und_rueckgaeng
     expect(_dlg(pg).locator("#gfnone")).to_be_visible(timeout=T)                             # nichts mehr anzugleichen
     _dlg(pg).locator("[data-log]").click()
     expect(pg.locator("#gflb .gflb")).to_have_count(1, timeout=T)
-    assert "Seeumrundung → 2 Allgäu Tour 2" in pg.locator("#gflb").inner_text() and "Mittwochsrunde → 1 Allgäu Tour 1" in pg.locator("#gflb").inner_text()
+    alt, neu = pg.locator("#gflb s").all_inner_texts(), pg.locator("#gflb b.gfnneu").all_inner_texts()
+    assert ("Seeumrundung", "2 Allgäu Tour 2") in list(zip(alt, neu)) and ("Mittwochsrunde", "1 Allgäu Tour 1") in list(zip(alt, neu))
     pg.locator("#gflb [data-undo]").click()
     expect(pg.locator(".uibox").last.locator("h2")).to_have_text("Umbenennung rückgängig machen?")
     expect(pg.locator(".uibox").last).not_to_contain_text("Komoot")                         # lokal umbenannt: keine Frage nach Komoot
@@ -449,4 +450,56 @@ def test_englisch_und_dunkel_ohne_emoji(pw, app):
     txt = pg.locator("#gfx").inner_text()
     assert not any(ord(ch) >= 0x1F000 or ch in "✓✗✕⚠ℹ⋯" for ch in txt), txt
     assert not pg.errors, pg.errors
+    pg.b_.close()
+
+
+LANG_ALT = "Vom Aserrador zum Cruz de la Huesita und weiter über die Barranco-de-Azuaje-Schlucht nach Santa Lucía de Tirajana"
+LANG_NEU = "33_El Aserrador mit einem sehr langen Buchtitel, der garantiert umbrechen muss (1)"
+
+
+def _lange_liste(pg, n=14):
+    items = [{"tour": f"t{i}", "name": f"{LANG_ALT} {i}", "title": f"{LANG_NEU} {i}", "book": "Rother Gran Canaria", "ts": 1700000000 + i * 86400, "komoot": i % 2 == 0, "mehrere": i == 3} for i in range(n)]
+    pg.route("**/api/guides/rename-suggestions", lambda r: r.fulfill(json={"items": items, "komoot_moeglich": True, "komoot_grund": ""}))
+    return items
+
+
+def _pruefe_zeilen(pg, sel):
+    res = pg.evaluate("""sel => [...document.querySelectorAll(sel)].map(r => { const z = r.getBoundingClientRect();
+        const teil = ['s', 'b'].map(q => { const e = r.querySelector(q), a = e.getBoundingClientRect(); return [a.left >= z.left - 1, a.right <= z.right + 1, a.top >= z.top - 1, a.bottom <= z.bottom + 1, e.scrollWidth <= e.clientWidth + 1]; });
+        return {top: z.top, bottom: z.bottom, h: z.height, teil}; })""", sel)
+    assert len(res) >= 5
+    for i, r in enumerate(res):
+        assert r["h"] >= 48, (i, r)
+        assert all(all(x) for x in r["teil"]), (i, r)             # Text liegt in der Zeile, nichts abgeschnitten
+    for a, b in zip(res, res[1:]):
+        assert a["bottom"] <= b["top"] + 1, (a, b)                # Zeilen überschneiden sich nicht
+    assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+@pytest.mark.parametrize("lang,scheme", [("de", "light"), ("en", "dark")])
+def test_tournamen_handy_lange_namen_keine_ueberlappung(pw, app, lang, scheme):
+    pg = _page(pw, app, width=390, lang=lang, scheme=scheme)
+    items = _lange_liste(pg)
+    pg.click("#gfnames")
+    expect(_dlg(pg).locator(".gfnr")).to_have_count(len(items), timeout=T)
+    _pruefe_zeilen(pg, ".gfnr")
+    # Tippfläche ist die ganze Zeile: Tipp auf den Namen wählt die Zeile
+    _dlg(pg).locator(".gfnr").nth(1).locator("b").click()
+    assert pg.locator(".gfnr input:checked").count() == 1
+    expect(_dlg(pg).locator("#gfncnt")).to_have_text("1 von %d gewählt" % len(items) if lang == "de" else "1 of %d selected" % len(items))
+    # klebende Fußzeile: der Knopf bleibt im Bild, auch wenn die Liste lang ist
+    fb = _dlg(pg).locator(".uifoot").bounding_box()
+    assert fb["y"] + fb["height"] <= 844 + 1
+    pg.b_.close()
+
+
+def test_protokoll_handy_lange_namen_keine_ueberlappung(pw, app):
+    pg = _page(pw, app, width=390)
+    log = [{"batch": "b1", "ts": 1700000000, "tour_id": f"t{i}", "old": f"{LANG_ALT} {i}", "new": f"{LANG_NEU} {i}", "komoot": i % 2, "undone": 0} for i in range(8)]
+    pg.route("**/api/guides/rename-log", lambda r: r.fulfill(json={"items": log}))
+    pg.click("#gfnames")
+    expect(_dlg(pg).locator("[data-log]")).to_be_visible(timeout=T)
+    _dlg(pg).locator("[data-log]").click()
+    expect(pg.locator("#gflb .gfnr")).to_have_count(8, timeout=T)
+    _pruefe_zeilen(pg, "#gflb .gfnr")
     pg.b_.close()
