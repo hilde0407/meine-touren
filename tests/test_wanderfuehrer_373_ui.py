@@ -79,7 +79,7 @@ def _page(pw, app, width=1280, lang="de", scheme="light"):
     pg.errors = []
     pg.on("pageerror", lambda e: pg.errors.append(str(e)))
     pg.b_ = b
-    pg.goto(app["url"] + "/#/places")
+    pg.goto(app["url"] + "/#/wanderfuehrer")
     pg.wait_for_selector("#gfl details.gfb, #gfempty", timeout=T)
     quiet(pg, 3000)
     return pg
@@ -140,7 +140,8 @@ def test_ordner_anlegen_umbenennen_verschieben_loeschen(pw, app):
     expect(_dlg(pg).locator("#gfsel")).to_have_value("Süddeutschland")
     _btn(pg, "Verschieben").click()
     _msg(pg, "„Rother Harz“ in „Süddeutschland“ verschoben")
-    assert pg.locator('.gfsec[data-fi="0"] details.gfb').count() == 1 and pg.locator('.gfsec[data-fi="-1"] details.gfb').count() == 2
+    expect(pg.locator('.gfsec[data-fi="0"] details.gfb')).to_have_count(1, timeout=T)
+    expect(pg.locator('.gfsec[data-fi="-1"] details.gfb')).to_have_count(2, timeout=T)
     # neuer Ordner beim Verschieben
     c = _open_card(pg, "Rother Eifel")
     c.locator(".gfact").click()
@@ -210,7 +211,7 @@ def test_buch_und_buchtour_umbenennen_verschieben_loeschen(pw, app):
     _btn(pg, "Speichern").click()
     _msg(pg, "Name gespeichert")
     c = _open_card(pg, "Rother Eifel Nord")
-    assert "1 Eifel Maarrunde" in c.locator(".gfrows .r").all_inner_texts()[0]
+    expect(c.locator(".gfrows .r").first).to_contain_text("1 Eifel Maarrunde", timeout=T)
     # Buchtour in ein anderes Buch verschieben (Zielbuch aus der Liste), dann ins neue Buch
     c.locator(".gfrm").first.click()
     _dlg(pg).locator("[data-m=mv]").click()
@@ -293,7 +294,7 @@ def test_buch_anlegen_mit_zip_titelbild_und_doppel_pruefung(pw, app):
     _dlg(pg).locator("#gfbf").set_input_files([{"name": "Zipbuch.zip", "mimeType": "application/zip", "buffer": zdata}])
     _btn(pg, "Anlegen").click()
     _msg(pg, "0 Buchtouren angelegt · 1 schon vorhanden")
-    assert pg.locator("details.gfb", has=pg.locator(".gfname", has_text="Zip Buch")).count() == 1
+    expect(pg.locator("details.gfb", has=pg.locator(".gfname", has_text="Zip Buch"))).to_have_count(1, timeout=T)
     pg.b_.close()
 
 
@@ -503,3 +504,40 @@ def test_protokoll_handy_lange_namen_keine_ueberlappung(pw, app):
     expect(pg.locator("#gflb .gfnr")).to_have_count(8, timeout=T)
     _pruefe_zeilen(pg, "#gflb .gfnr")
     pg.b_.close()
+
+
+STAT_API = ("/api/places", "/api/newground", "/api/weather", "/api/records", "/api/recap", "/api/equipment")      # (/api/stats/gruppen laden alle Seiten für die Namen)
+
+
+def test_seite_wanderfuehrer_laedt_keine_statistik_und_aktionen_laden_nur_buecher(pw, app):
+    """3.75.0: eigene Seite; kein Statistik-Endpunkt; Aktionen (Ordner, Umbenennen) fragen nur /api/guides/* ab und bauen die Seite nicht neu auf."""
+    b = pw.chromium.launch()
+    ctx = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block", reduced_motion="reduce")
+    ctx.add_init_script("try { localStorage.setItem('lang', 'de'); } catch (e) {}")
+    pg = ctx.new_page()
+    reqs = []
+    pg.on("request", lambda r: reqs.append(r.url.replace(app["url"], "").split("?")[0]) if "/api/" in r.url else None)
+    pg.goto(app["url"] + "/#/wanderfuehrer")
+    pg.wait_for_selector("#gfl details.gfb", timeout=T)
+    quiet(pg, 3000)
+    assert not [r for r in reqs if r.startswith(STAT_API) or r == "/api/stats"], reqs
+    assert "/api/guides/progress" in reqs and "/api/guides/folders" in reqs
+    expect(pg.locator("#main > .sec h2").first).to_have_text("Wanderführer")
+    expect(pg.locator(".segtabs a.on")).to_have_text("Wanderführer")                          # Statistik-Reiter, aber ohne Statistik zu laden
+    # Aktion: neuer Ordner -> nur Bücher und Ordner neu lesen, Seite bleibt stehen (kein Neuaufbau, keine Statistik)
+    mark = pg.evaluate("() => { const m = document.querySelector('#main > .sec'); m.dataset.stay = '1'; return 1; }")
+    reqs.clear()
+    pg.click("#gffold")
+    _dlg(pg).locator(".uipin").fill("Messordner")
+    _btn(pg, "Anlegen").click()
+    _msg(pg, "Ordner „Messordner“ gespeichert")
+    assert pg.evaluate("() => document.querySelector('#main > .sec').dataset.stay") == "1"
+    assert reqs and all(r.startswith("/api/guides") or r.startswith("/api/wishlist") for r in reqs), reqs
+    # alte Adresse (Lesezeichen) leitet um und behält den Zustand; Orte & Ausrüstung zeigt nur einen Verweis
+    pg.goto(app["url"] + "/#/places?wf=offen&wo=laenge")
+    pg.wait_for_function("() => location.hash === '#/wanderfuehrer?wf=offen&wo=laenge'", timeout=T)
+    pg.wait_for_selector("#gfl details.gfb", timeout=T)
+    pg.goto(app["url"] + "/#/places")
+    expect(pg.locator("#gfgo")).to_have_attribute("href", "#/wanderfuehrer", timeout=T)
+    assert pg.locator("#gfl").count() == 0
+    b.close()

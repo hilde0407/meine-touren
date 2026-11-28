@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.75.0 – Wanderführer als eigene, schnelle Seite
+
+- **Eigene Seite** `#/wanderfuehrer` (Statistik-Reiter „Wanderführer“, am Handy unter „Mehr“); alte Adressen `#/places?wf=…` leiten um; „Orte & Ausrüstung“ und Verwaltung verweisen darauf
+- **Schneller:** die Seite lädt nur Bücher, Ordner und Wunschliste, nicht die Statistik; Aktionen zeichnen nur den Wanderführer-Teil neu
+- **Abgleich „gewandert“** wird nur bei geänderten Buchtouren oder Strecken neu berechnet, nicht mehr bei Ordner, Umbenennen, Verschieben und Titelbild (Messung: 400 Buchtouren, 150 Touren: vorher je Aktion rund 600 ms Rechnung, jetzt rund 10 ms)
+- Details: [3.75.0](versionen/3.75.0.md)
+
 ## Version 3.74.1 – Wanderführer: „Tournamen angleichen“ am Handy lesbar
 
 - **Dialog „Tournamen angleichen“ und Protokoll:** je Zeile Schalter links, rechts zwei Blöcke „Alt“ (gedämpft, durchgestrichen) und „Neu“ (fett), beide umbrechend; Zeilenhöhe automatisch, mindestens 48 px (Handy 56 px), ganze Zeile tippbar; kürzerer Kopftext, „Protokoll …“ als kleiner Zweitlink neben dem Zähler; am Handy scrollt der Dialog bei klebender Fußzeile

@@ -875,8 +875,8 @@ VIEWS.tours = async (...a) => {
   const h = document.querySelector("#main .sec");
   if (h && !$("#plink") && (await planOn())) h.insertAdjacentHTML("beforeend", `<span class="sp"></span><a class="btn alt sm" id="plink" href="#/plan">🗺 Tour planen</a>`);
 };
-const _places27 = VIEWS.places;
-VIEWS.places = async (...a) => {
+const _places27 = VIEWS.wanderfuehrer;
+VIEWS.wanderfuehrer = async (...a) => {
   await _places27(...a);
   const w = $("#wlist");
   if (!w || w.dataset.plan || !(await planOn())) return;

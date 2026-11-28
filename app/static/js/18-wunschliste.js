@@ -1,16 +1,30 @@
-/* =====================  Wunschliste (Wanderführer-Touren, die ich noch gehen möchte)  ===================== */
-const _placesW = VIEWS.places;
-VIEWS.places = async (...a) => {
+/* 3.75.0: die Wunschliste gehört zur eigenen Seite „Wanderführer“ (#/wanderfuehrer) und wird nach einer Änderung an den Büchern dort in place aktualisiert (Ereignis „gf:changed“). */
+const _placesW = VIEWS.wanderfuehrer;
+VIEWS.wanderfuehrer = async (...a) => {
   await _placesW(...a);
-  const sec = [...document.querySelectorAll("#plb .sec")].find(x => /Wanderführer/.test(x.textContent));
-  if (!sec || $("#wlist")) return;
+  await wlMount();
+};
+addEventListener("gf:changed", () => {
+  if ($("#gfx")) wlMount(true).catch(() => {});
+});
+async function wlMount(again) {
+  const sec = $("#gfx");
+  if (!sec) return;
   let all = [];
   try {
     all = await api("/api/wishlist");
   } catch (e) {
     return;
   }
-  if (!all.length) return;
+  if (again && all.length && !$("#wlist")) return route();         // erste Wunschliste entsteht erst jetzt: Seite einmal neu aufbauen (damit alle Erweiterungen greifen)
+  if (!$("#wlist")) {
+    if (!all.length) return;
+    sec.insertAdjacentHTML("beforebegin", '<div id="wlist"></div>');
+  }
+  if (!all.length) {
+    $("#wlist").innerHTML = "";
+    return;
+  }
   const draw = () => {
     const w = all.filter(x => x.wish),
       open = w.filter(x => !x.tour),
@@ -35,6 +49,5 @@ VIEWS.places = async (...a) => {
       draw();
     };
   };
-  sec.insertAdjacentHTML("beforebegin", '<div id="wlist"></div>');
   draw();
-};
+}

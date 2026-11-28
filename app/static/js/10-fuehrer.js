@@ -11,9 +11,18 @@ const gfFail = (vorgang, e) => uiAlert({text: `${vorgang} nicht möglich: ${(e &
 async function gfReload(msg) {
   GF.msg = msg || "";
   GF.msgT = Date.now();
+  const host = $("#gfx");
+  if (!host) return route();
+  const old = $("#gfmsg");
+  if (old) old.textContent = "";                  // die Meldung der vorigen Aktion verschwindet, sobald die nächste fertig ist
   const y = window.scrollY;
-  await route();
+  const [gp, gfo] = await gfLoad();               // nur Bücher und Ordner neu lesen und nur diesen Teil zeichnen (kein Neuaufbau der Seite)
+  if (!$("#gfx")) return;
+  const sub = $("#gfsub");
+  if (sub) sub.innerHTML = gp.length ? gfSum(gp) : "";
+  gfMount($("#gfx"), gp, new URLSearchParams((location.hash.split("?")[1] || "")), gfo.folders || []);
   window.scrollTo(0, y);
+  dispatchEvent(new Event("gf:changed"));         // Wunschliste nachziehen
 }
 const gfBuch = b => (b && b.book) || "(ohne Buch)";
 const gfBTitel = n => fmtAnzahl(n, "Buchtour", "Buchtouren");

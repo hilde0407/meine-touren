@@ -462,7 +462,7 @@ def test_gear_row_and_season_filter(page):
 
 def test_wishlist_season_select(page):
     base = page.url.split("#")[0]
-    page.goto(base + "#/places"); quiet(page, 2500)
+    page.goto(base + "#/wanderfuehrer"); quiet(page, 2500)
     sel = page.locator("#wlist .wseason")
     assert sel.count() == 1
     now = page.evaluate("seasonOfMonth(new Date().getMonth() + 1)")

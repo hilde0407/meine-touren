@@ -170,8 +170,8 @@ function steepButton(t) {
 }
 
 /* ---------- Wunschliste: Jahreszeit ---------- */
-const _places24 = VIEWS.places;
-VIEWS.places = async (...a) => {
+const _places24 = VIEWS.wanderfuehrer;
+VIEWS.wanderfuehrer = async (...a) => {
   await _places24(...a);
   const root = $("#wlist");
   if (!root || root.dataset.season) return;

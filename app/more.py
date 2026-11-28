@@ -237,17 +237,31 @@ def api_guides_progress_get():
     return [{**b, "cover": cv.get(b["key"]), "folder": fo.get(b["key"])} for b in api_guides_progress()]
 
 
-@memo.cached
-def api_guides_progress():
-    gs = db.query("SELECT id,book,title,pts,km,up FROM guide_tours ORDER BY book,id")
+def _match_sig():
+    """3.75.0: Signatur nur für das, was den Gewandert-Abgleich ändert (Buchtouren und eigene Touren samt Strecken), nicht „irgendeine Änderung an der Datenbank“:
+    Ordner, Umbenennen, Titelbilder, Protokoll, Wunschliste und Namen von Touren berechnen den teuren Abgleich nicht neu."""
+    g = db.one("SELECT COUNT(*) n, COALESCE(MAX(id),0) m, TOTAL(id) s FROM guide_tours")
+    t = db.one("SELECT COUNT(*) n, TOTAL(start_ts) s, TOTAL(dist_m) d, TOTAL(end_ts) e FROM tours")
+    f = db.one("SELECT COUNT(*) n, TOTAL(ts) s FROM track_fix")
+    try:
+        c = (config.CACHE_DIR / "coords").stat().st_mtime_ns
+    except OSError:
+        c = None
+    return (tuple(g.values()), tuple(t.values()), tuple(f.values()), c)
+
+
+@memo.cached(sig=_match_sig)
+def _guide_match():
+    """{Buchtour-ID: (eigene Tour-ID, Zeitstempel) oder None, Startpunkt}: der teure Teil (alle Strecken laden und vergleichen), nur bei geänderten Strecken neu."""
+    gs = db.query("SELECT id,pts FROM guide_tours ORDER BY book,id")
+    out = {}
     if not gs:
-        return []
+        return out
     mine = []
     for t in db.query("SELECT id,start_ts FROM tours ORDER BY start_ts DESC"):
         p = routes.load(t["id"])
         if p and len(p) > 5:
             mine.append((t["id"], t["start_ts"], p))
-    books = {}
     for g in gs:
         line = json.loads(g["pts"]); step = max(1, len(line) // 40)
         la, lo = [p[0] for p in line], [p[1] for p in line]
@@ -258,9 +272,23 @@ def api_guides_progress():
             n = min(40, len(p)); samp = [(p[int(i * (len(p) - 1) / max(1, n - 1))][0], p[int(i * (len(p) - 1) / max(1, n - 1))][1]) for i in range(n)]
             if extras._covered(line[::step], [(x[0], x[1]) for x in p], 120) >= 0.7 and extras._covered(samp, line, 80) >= 0.4:
                 done = (tid, ts); break
+        out[g["id"]] = (done, line[0] if line else None)
+    return out
+
+
+def api_guides_progress():
+    """Fortschritt je Buch. Der Abgleich kommt aus _guide_match() (zwischengespeichert, nur bei geänderten Buchtouren/Strecken neu); Titel, Buchnamen, Längen
+    werden jedes Mal frisch gelesen (billig), damit Umbenennen und Verschieben sofort stimmen."""
+    gs = db.query("SELECT id,book,title,km,up FROM guide_tours ORDER BY book,id")
+    if not gs:
+        return []
+    m = _guide_match()
+    books = {}
+    for g in gs:
+        done, s = m.get(g["id"], (None, None))
         books.setdefault(g["book"] or "", []).append({"id": g["id"], "title": g["title"], "tour": done[0] if done else None, "ts": done[1] if done else None,
                                                      "km": round(g["km"], 1) if g["km"] is not None else None, "up": round(g["up"]) if g["up"] is not None else None,
-                                                     "s": line[0] if line else None})
+                                                     "s": s})
     return [{"book": b or "(ohne Buch)", "key": b, "total": len(v), "done": sum(1 for x in v if x["tour"]), "tours": v} for b, v in books.items()]
 
 

@@ -730,6 +730,7 @@ async function route() {
   {
     const m = /^#\/?([^/?]+)(.*)$/.exec(location.hash || "");
     if (m && ROUTE_ALIAS[m[1]]) history.replaceState(null, "", "#/" + ROUTE_ALIAS[m[1]] + m[2]);
+    if (m && m[1] === "places" && /[?&]w[foq]=/.test(m[2])) history.replaceState(null, "", "#/wanderfuehrer" + m[2]);       // 3.75.0: alte Adressen der Wanderführer (Lesezeichen, geteilte Links) bleiben gültig
   }
   const [path, qs] = (location.hash || "#/dash").replace(/^#\/?/, "").split("?");
   const [k0 = "dash", name, sub] = path.split("/");

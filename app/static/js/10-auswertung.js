@@ -2,7 +2,7 @@
 VIEWS.places = async (...a) => {
   $("#main").innerHTML =
     `<div class="sec mt0"><h2>Orte & Ausrüstung</h2><span class="sub">Orte, Gipfel, Leistung, Wetter, Neuland</span></div><div id="plb" class="mut">Wird geladen …</div>`;
-  const [p, gp, gfo] = await Promise.all([api("/api/places"), api("/api/guides/progress").catch(() => []), api("/api/guides/folders").catch(() => ({folders: []}))]),
+  const p = await api("/api/places"),
     box = $("#plb");
   box.className = "";
   const mx = Math.max(1, ...p.starts.map(s => s.n));
@@ -22,9 +22,8 @@ VIEWS.places = async (...a) => {
        : '<p class="mut">Noch keine Gipfel bestimmt.</p>'
    }
     <div class="row mt12"><button class="btn alt" id="pkb">Gipfel bestimmen${p.pending_peaks ? ` (${fmtAnzahl(p.pending_peaks, "Tour", "Touren")} offen)` : ""}</button><span id="pkm" class="mut"></span></div></div></div>
-   <div class="sec"><h2>Wanderführer</h2>${gp.length ? `<span class="sub">${gfSum(gp)}</span>` : ""}</div>
-   <div id="gfx"></div>`;
-  gfMount($("#gfx"), gp, a[1], gfo.folders || []);                 // 3.74.0: immer eingehängt (Knöpfe „Buch anlegen …“, Ordner, Übertragen); ohne Bücher zeigt es den Leerzustand
+   <div class="sec"><h2>Wanderführer</h2></div>
+   <div class="panel"><p class="mut">Bücher, Buchtouren, Ordner, Wunschliste und „Gewandert“-Abgleich haben eine eigene Seite.</p><div class="row"><a class="btn alt" href="#/wanderfuehrer" id="gfgo">Zu den Wanderführern</a></div></div>`;
   $("#pkb").onclick = async e => {
     e.target.disabled = true;
     try {
@@ -51,7 +50,7 @@ VIEWS.places = async (...a) => {
         "Fertig";
       e.target.disabled = false;
       setTimeout(() => {
-        if (location.hash.startsWith("#/places")) route();
+        if (location.hash.startsWith("#/places")) route();   // (Gipfel bestimmen)
       }, 2500);
     };
     setTimeout(tick, 1500);
@@ -566,7 +565,7 @@ VIEWS.admin = async (...a) => {
 
 /* =====================  3.53.0 Wanderführer übersichtlich  =====================
    Je Buch eine eingeklappte Karte (Titelbild, Name, „x von y gewandert“, Ring); die Tourenliste entsteht erst beim Aufklappen und in Blöcken zu 60.
-   Filter Alle/Offen/Gewandert, Suche über Bücher und Touren, Reihenfolge der Touren; Zustand in der Adresse (#/places?wf=…&wo=…&wq=…),
+   Filter Alle/Offen/Gewandert, Suche über Bücher und Touren, Reihenfolge der Touren; Zustand in der Adresse (#/wanderfuehrer?wf=…&wo=…&wq=…),
    aufgeklappte Bücher je Gerät (localStorage). Titelbild wählt der Benutzer selbst (nie aus dem Netz), es wird im Browser verkleinert. */
 const GF_BLOCK = 60;
 const GF = {f: "", o: "", q: "", lim: {}, books: [], covers: {}};
@@ -621,9 +620,21 @@ function gfHash() {
   if (GF.f) u.set("wf", GF.f);
   if (GF.o) u.set("wo", GF.o);
   if (GF.q) u.set("wq", GF.q);
-  const h = "#/places" + (u.toString() ? "?" + u : "");
+  const h = "#/wanderfuehrer" + (u.toString() ? "?" + u : "");
   if (location.hash !== h) history.replaceState(null, "", h);                 // teilbar, ohne die Seite neu aufzubauen
 }
+/* 3.75.0: eigene Seite. Sie lädt nur Bücher und Ordner (kein /api/places, keine Statistik); Änderungen laden dieselben zwei kleinen Abfragen und
+   zeichnen nur den Wanderführer-Teil neu (gfReload in 10-fuehrer.js). */
+VIEWS.wanderfuehrer = async (...a) => {
+  $("#main").innerHTML = `<div class="sec mt0"><h2>Wanderführer</h2><span class="sub" id="gfsub"></span></div><div id="plb" class="mut">Wird geladen …</div>`;
+  const [gp, gfo] = await gfLoad();
+  const box = $("#plb");
+  box.className = "";
+  box.innerHTML = '<div id="gfx"></div>';
+  $("#gfsub").innerHTML = gp.length ? gfSum(gp) : "";
+  gfMount($("#gfx"), gp, a[1], gfo.folders || []);
+};
+const gfLoad = () => Promise.all([api("/api/guides/progress").catch(() => []), api("/api/guides/folders").catch(() => ({folders: []}))]);
 function gfMount(host, gp, q, folders) {
   q = q || new URLSearchParams();
   GF.books = gp;
