@@ -1717,8 +1717,8 @@ html.mob,html.mob body{overflow-x:clip;max-width:100%}
 html.mob #main{overflow-x:clip}
 /* Tab-Leiste (Übersicht/Auswertung/Rekorde/Puls) darf auf dem Handy nie breiter als der Bildschirm werden */
 .segtabs{max-width:100%;box-sizing:border-box}
-html.mob .segtabs{display:flex;overflow-x:auto;scrollbar-width:none}
-html.mob .segtabs a{flex:1 1 auto;text-align:center;padding:6px 10px;font-size:15px;white-space:nowrap}
+html.mob .segtabs{display:flex;flex-wrap:wrap;overflow-x:visible}   /* 3.75.1: vier und mehr Reiter (mit „Wanderführer“) umbrechen statt über den Rand zu ragen */
+html.mob .segtabs a{flex:1 1 auto;text-align:center;padding:6px 10px;font-size:15px;white-space:nowrap;min-width:0}
 
 /* =====================  3.34.0: Fotos-Seite und Karte als anpassbare Seiten (63-fotoseiten.js, 64-kartenseite.js)  =====================
    #fox = Raster der Fotos-Seite: ohne Anpassung ein einfacher Block (genau wie vorher, Außenabstände fließen zusammen), erst mit Baustein, anderer Breite oder im Bearbeitungsmodus ein Raster.

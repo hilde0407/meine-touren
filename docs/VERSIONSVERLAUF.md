@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.75.1 – Statistik-Reiter am Handy ohne Überlauf
+
+- **Reiterleiste der Statistik** (Übersicht, Orte & Ausrüstung, Wanderführer, Bestwerte, Puls) umbricht am Handy in eine zweite Zeile, statt über den Rand zu ragen (mit dem neuen Reiter „Wanderführer“ war sie bei 390 px zu breit)
+- Details: [3.75.1](versionen/3.75.1.md)
+
 ## Version 3.75.0 – Wanderführer als eigene, schnelle Seite
 
 - **Eigene Seite** `#/wanderfuehrer` (Statistik-Reiter „Wanderführer“, am Handy unter „Mehr“); alte Adressen `#/places?wf=…` leiten um; „Orte & Ausrüstung“ und Verwaltung verweisen darauf

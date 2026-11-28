@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.75.1](3.75.1.md) – Statistik-Reiterleiste am Handy umbricht statt zu überlaufen
 - [3.75.0](3.75.0.md) – Wanderführer als eigene, schnelle Seite: lädt keine Statistik, Abgleich nur bei geänderten Buchtouren neu
 - [3.74.1](3.74.1.md) – „Tournamen angleichen“ am Handy: Alt- und Neu-Block je Zeile, keine Überlappung mehr
 - [3.74.0](3.74.0.md) – Wanderführer: Ordner, Umbenennen, Import/Export im Tagebuch-Format, Tournamen angleichen (optional auch bei Komoot)
