@@ -2704,3 +2704,11 @@ html.mob .gfoc{padding-left:6px}
 .gfundo{margin-left:6px;vertical-align:middle}
 html.mob .gfpl,html.mob .gfplc,html.mob .gfundo{min-height:44px}
 html.mob .gfmlnk{display:inline-block;min-height:44px;line-height:44px}
+/* 3.76.1 Auswahlblatt (selSheetOpen, 01-grundlagen.js): Zeilen wie im Gebiet-Blatt, normale Listenschrift, mindestens 48 px */
+.selsheet .gbi{min-height:48px;padding:8px 10px;align-items:center}
+.selsheet .gbi .selfull{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
+.selsheet .gbi.on .selfull{color:inherit}
+.selsheet .gbi .selx{max-width:45%;text-align:right;overflow-wrap:anywhere}
+.selsheet .gbg .spkat{margin:14px 10px 4px;overflow-wrap:anywhere}
+html.mob .selsheet .gbl{max-height:min(64vh,540px)}
+.selsheet .gbi:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}

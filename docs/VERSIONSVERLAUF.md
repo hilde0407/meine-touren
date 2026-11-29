@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.76.1 – Auswahlblatt für lange Listen am Handy
+
+- Lange Auswahllisten (Tour planen, Wunschliste u. a.) öffnen am Handy ein **Auswahlblatt** mit Suche, Gruppen nach Buch, kurzen Zeilen und markierter Auswahl statt des Systemdialogs
+- Details: [3.76.1](versionen/3.76.1.md)
+
 ## Version 3.76.0 – Buchtour als geplante Tour übernehmen
 
 - **Planen** an jeder offenen Buchtour (und „Als Planung übernehmen“ im Menü, „Mehrere planen …“ im Buch): legt in der vorhandenen Tourplanung eine geplante Tour an (Strecke, Titel, Länge, Aufstieg, Herkunft Buch und Nummer)

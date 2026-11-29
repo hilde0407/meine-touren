@@ -663,6 +663,135 @@ document.addEventListener("keydown", e => {
     gebietSheetOpen(s);
   }
 }, true);
+/* 3.76.1 Auswahlblatt für lange Auswahllisten am Handy (verallgemeinert aus dem Gebiet-Blatt, gleiche Optik .gbi/.gbl/.gbg):
+   Der native Android-Dialog zeigt jeden Eintrag in Riesenschrift über mehrere Zeilen. Am Handy (html.mob oder Breite ≤ 600 px) öffnet jedes <select> mit mehr als 8 Optionen
+   oder mit langen Texten (> 34 Zeichen) statt dessen ein Blatt mit Suchfeld, Gruppen und markierter Auswahl; das <select> bleibt Datenquelle (Wert, „input“ und „change“ wie gewohnt).
+   Gruppen: <optgroup>, sonst gleiche Kopfteile vor „ – “ (z. B. Buchname); führende Teile, die alle Einträge einer Gruppe teilen, wandern in die Gruppenüberschrift;
+   ein Zusatz in Klammern am Ende („(12,2 km, ↑ 292 m)“) steht gedämpft rechts. Mit data-native am <select> bleibt der native Dialog. */
+const selMob = () => document.documentElement.classList.contains("mob") || window.innerWidth <= 600;
+const selFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function selNeedsSheet(s) {
+  if (!s || s.tagName !== "SELECT" || s.multiple || s.size > 1 || s.disabled || s.hasAttribute("data-gsheet") || s.hasAttribute("data-native") || s.closest(".selsheet") || !selMob()) return false;
+  const o = [...s.options];
+  return o.length > 8 || o.some(x => x.text.length > 34);
+}
+/* <option>s nach Buch gruppiert: list = Einträge, buch(x), wert(x), text(x) */
+function optGrouped(list, buch, wert, text) {
+  const g = new Map();
+  list.forEach(x => {
+    const k = buch(x) || "";
+    (g.get(k) || g.set(k, []).get(k)).push(`<option value="${esc(wert(x))}">${esc(text(x))}</option>`);
+  });
+  return [...g.entries()].map(([k, o]) => (k ? `<optgroup label="${esc(k)}">${o.join("")}</optgroup>` : o.join(""))).join("");
+}
+function selModel(s) {
+  const items = [];
+  [...s.children].forEach(c => {
+    if (c.tagName === "OPTGROUP") [...c.children].forEach(o => items.push({o, g: c.label, t: o.text}));
+    else if (c.tagName === "OPTION") items.push({o: c, g: "", t: c.text});
+  });
+  const free = items.filter(x => !x.g && x.o.value !== "" && x.o.text.indexOf(" – ") > 2),
+    heads = {};
+  free.forEach(x => (heads[x.o.text.slice(0, x.o.text.indexOf(" – "))] = (heads[x.o.text.slice(0, x.o.text.indexOf(" – "))] || 0) + 1));
+  const shared = Object.values(heads).some(n => n >= 2);                                   // erst gruppieren, wenn sich mindestens ein Kopfteil wiederholt
+  free.forEach(x => {
+    const h = x.o.text.slice(0, x.o.text.indexOf(" – "));
+    if (shared) {
+      x.g = h;
+      x.t = x.o.text.slice(h.length + 3);
+    }
+  });
+  const gr = new Map();
+  items.forEach(x => x.g && (gr.get(x.g) || gr.set(x.g, []).get(x.g)).push(x));
+  const gl = new Map();
+  gr.forEach((l, g) => {
+    let lab = g;
+    while (l.length >= 3 && l.every(x => x.t.includes(" – ")) && new Set(l.map(x => x.t.split(" – ")[0])).size === 1) {
+      const c = l[0].t.split(" – ")[0];
+      lab += " – " + c;
+      l.forEach(x => (x.t = x.t.slice(c.length + 3)));
+    }
+    gl.set(g, lab);
+  });
+  items.forEach(x => {
+    const m = /^(.*\S)\s*\(([^()]*)\)\s*$/.exec(x.t);
+    x.x = m ? m[2] : "";
+    x.m = m ? m[1] : x.t;
+    x.gl = x.g ? gl.get(x.g) : "";
+  });
+  const cnt = {};
+  items.forEach(x => (cnt[x.gl + "|" + x.m] = (cnt[x.gl + "|" + x.m] || 0) + 1));
+  items.forEach(x => (x.full = cnt[x.gl + "|" + x.m] > 1 ? x.o.text : ""));      // doppelte Kurzform: vollständiger Name als zweite, gedämpfte Zeile
+  return items;
+}
+function selSheetOpen(sel) {
+  if (document.querySelector(".selsheet")) return;
+  const items = selModel(sel),
+    lab = sel.getAttribute("aria-label") || sel.title || (sel.id && (document.querySelector(`label[for="${sel.id}"]`) || {}).textContent) || "Auswahl",
+    row = x => `<button type="button" class="gbi${x.o.value === sel.value ? " on" : ""}" role="option" aria-selected="${x.o.value === sel.value}" data-v="${esc(x.o.value)}" data-s="${esc(selFold(x.o.text))}"${x.o.disabled ? " disabled" : ""}><span class="gbn" translate="no">${esc(x.m)}${x.full ? `<small class="selfull">${esc(x.full)}</small>` : ""}</span>${x.x ? `<small class="mut selx" translate="no">${esc(x.x)}</small>` : ""}</button>`;
+  let body = "",
+    cur = null;
+  items.forEach(x => {
+    if (x.gl !== (cur && cur.gl) || (!x.gl && cur)) {
+      if (cur) body += cur.gl ? "</div>" : "";
+      cur = null;
+    }
+    if (x.gl && !cur) body += `<div class="gbg" role="group" aria-label="${esc(x.gl)}"><span class="spkat" translate="no">${esc(x.gl)}</span>`;
+    cur = x;
+    body += row(x);
+  });
+  if (cur && cur.gl) body += "</div>";
+  const m = uiModal(`<h3>${esc(lab)}</h3><input type="search" class="gbq" placeholder="Suchen" aria-label="Suchen" autocomplete="off"><div class="gbl" role="listbox" aria-label="${esc(lab)}">${body}<p class="mut gbnone" role="status" hidden>Nichts gefunden.</p></div><div class="uifoot"><button type="button" class="btn ghost" data-x>Abbrechen</button></div>`);
+  m.classList.add("selsheet");
+  const q = m.querySelector(".gbq"),
+    none = m.querySelector(".gbnone"),
+    vis = () => [...m.querySelectorAll(".gbi:not([hidden]):not([disabled])")];
+  q.addEventListener("input", () => {
+    const f = selFold(q.value);
+    m.querySelectorAll(".gbi").forEach(b => (b.hidden = !!f && b.dataset.v !== "" && !b.dataset.s.includes(f) && !(b.closest(".gbg") && selFold(b.closest(".gbg").getAttribute("aria-label")).includes(f))));
+    m.querySelectorAll(".gbg").forEach(g => (g.hidden = !g.querySelector(".gbi:not([hidden])")));
+    none.hidden = !f || vis().some(b => b.dataset.v !== "");
+  });
+  m.addEventListener("keydown", e => {                                                      // Pfeiltasten und Enter in der Liste
+    const l = vis(),
+      i = l.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const n = e.key === "ArrowDown" ? i + 1 : i - 1;
+      if (n < 0) q.focus();
+      else if (l[Math.min(n, l.length - 1)]) l[Math.min(n, l.length - 1)].focus();
+    } else if (e.key === "Enter" && document.activeElement === q) {
+      const b = l.find(x => x.dataset.v !== "") || l[0];
+      if (b) (e.preventDefault(), b.click());
+    }
+  });
+  m.addEventListener("click", e => {
+    const b = e.target.closest(".gbi");
+    if (b) {
+      sel.value = b.dataset.v;
+      m.remove();
+      ["input", "change"].forEach(n => sel.dispatchEvent(new Event(n, {bubbles: true})));
+    } else if (e.target.closest("[data-x]")) m.remove();
+  });
+  const on = m.querySelector(".gbi.on");
+  if (on) on.scrollIntoView({block: "center"});
+}
+["mousedown", "click"].forEach(ev =>
+  document.addEventListener(ev, e => {
+    const s = e.target.closest && e.target.closest("select");
+    if (s && e.button === 0 && selNeedsSheet(s)) {
+      e.preventDefault();
+      if (ev === "mousedown") selSheetOpen(s);
+    }
+  }, true)
+);
+document.addEventListener("keydown", e => {
+  const s = e.target.closest && e.target.closest("select");
+  if (s && (e.key === "Enter" || e.key === " " || e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "F4") && selNeedsSheet(s)) {
+    e.preventDefault();
+    selSheetOpen(s);
+  }
+}, true);
 let TOURS = [],
   BY = {},
   ROUTES = null,

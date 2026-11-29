@@ -4198,4 +4198,5 @@ Planung entfernen? || Remove plan? || Retirer la planification ? || ¿Quitar la 
 Die Planung von „{}“ wird auf „verworfen“ gesetzt. Notizen und Links bleiben in der Planung erhalten; die Buchtour bleibt im Buch. || The plan for “{}” is set to “discarded”. Notes and links stay in the plan; the guide tour stays in the book. || La planification de « {} » passe à « abandonnée ». Les notes et liens restent dans la planification ; le parcours reste dans le livre. || La planificación de «{}» pasa a «descartada». Las notas y enlaces se conservan; la ruta sigue en el libro.
 Alle offenen Buchtouren dieses Buchs sind schon geplant. || All open guide tours of this book are already planned. || Tous les parcours ouverts de ce livre sont déjà planifiés. || Todas las rutas abiertas de este libro ya están planificadas.
 Aus diesem Buch ist noch keine Buchtour geplant. || No guide tour from this book is planned yet. || Aucun parcours de ce livre n’est encore planifié. || Aún no hay ninguna ruta de este libro planificada.
+Auswahl || Selection || Sélection || Selección
 `;
