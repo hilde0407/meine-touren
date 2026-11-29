@@ -266,15 +266,18 @@ def _guide_match():
     for t in db.query("SELECT id,start_ts FROM tours ORDER BY start_ts DESC"):
         p = routes.load(t["id"])
         if p and len(p) > 5:
-            mine.append((t["id"], t["start_ts"], p))
+            q = p[::10]                                      # 3.76.3: Umriss und Stichprobe je eigener Tour nur einmal berechnen (nicht je Buchtour neu)
+            n = min(40, len(p))
+            samp = [(p[int(i * (len(p) - 1) / max(1, n - 1))][0], p[int(i * (len(p) - 1) / max(1, n - 1))][1]) for i in range(n)]
+            mine.append((t["id"], t["start_ts"], p, (min(x[0] for x in q), max(x[0] for x in q), min(x[1] for x in q), max(x[1] for x in q)), samp))
     for g in gs:
         line = json.loads(g["pts"]); step = max(1, len(line) // 40)
         la, lo = [p[0] for p in line], [p[1] for p in line]
+        a0, a1, o0, o1 = min(la) - 0.02, max(la) + 0.02, min(lo) - 0.03, max(lo) + 0.03
         done = None
-        for tid, ts, p in mine:
-            if min(la) - 0.02 > max(x[0] for x in p[::10]) or max(la) + 0.02 < min(x[0] for x in p[::10]) or min(lo) - 0.03 > max(x[1] for x in p[::10]) or max(lo) + 0.03 < min(x[1] for x in p[::10]):
+        for tid, ts, p, bb, samp in mine:
+            if a0 > bb[1] or a1 < bb[0] or o0 > bb[3] or o1 < bb[2]:
                 continue
-            n = min(40, len(p)); samp = [(p[int(i * (len(p) - 1) / max(1, n - 1))][0], p[int(i * (len(p) - 1) / max(1, n - 1))][1]) for i in range(n)]
             if extras._covered(line[::step], [(x[0], x[1]) for x in p], 120) >= 0.7 and extras._covered(samp, line, 80) >= 0.4:
                 done = (tid, ts); break
         out[g["id"]] = (done, line[0] if line else None)
