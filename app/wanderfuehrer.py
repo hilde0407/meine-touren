@@ -493,7 +493,8 @@ def _tidy():
 
 @router.get("/api/guides/folders")
 def api_guide_folders():
-    return {"folders": folder_list()}
+    from . import plan
+    return {"folders": folder_list(), "plan": plan.enabled()}          # 3.76.0: „plan“ = Tourplanung eingeschaltet (sonst keine Planen-Knöpfe)
 
 
 @router.post("/api/guides/folders")
@@ -925,3 +926,95 @@ def api_guides_del(gid: str):
         db.execute("DELETE FROM guide_tours WHERE id=?", (int(gid),))
     _tidy()                    # 3.53.0: Titelbild verschwindet mit dem Buch; 3.74.0: ebenso die Ordnerzuordnung und die Wunschlisten-Einträge gelöschter Buchtouren
     return {"ok": True}
+
+
+# ---------- 3.76.0: Buchtour als geplante Tour übernehmen ----------
+# MT kennt „geplante Touren“ schon (Tabelle plans, Seite #/plan, Status geplant | gegangen | verworfen, Herkunft „Wanderführer“). Eine Buchtour wird dort als Plan
+# angelegt (Strecke, Titel, Länge, Aufstieg, Herkunft = Buch und Nummer); plans.guide_id merkt sich die Buchtour, damit nichts doppelt geplant wird und die Buchtour
+# „geplant“ zeigt. Der Status ist nur lokal (die Export-Datei für das Tagebuch bleibt unverändert). Entfernen setzt den Plan auf „verworfen“ (nichts geht verloren).
+def geplant_je_buchtour():
+    """{Buchtour-ID: Plan-ID} aller Buchtouren mit einem Plan im Status „geplant“ (billige Abfrage, außerhalb des Zwischenspeichers)."""
+    out = {}
+    for r in db.query("SELECT id,guide_id FROM plans WHERE guide_id IS NOT NULL AND status='geplant' ORDER BY id"):
+        out[r["guide_id"]] = r["id"]
+    return out
+
+
+def _nummer(title):
+    m = re.match(r"\s*(\d+[a-zA-Z]?)\b", title or "")
+    return m.group(1) if m else ""
+
+
+def _plan_gate():
+    from . import plan
+    if not plan.enabled():
+        _fehler(403, "Die Tourplanung ist in den Einstellungen ausgeschaltet")
+
+
+def _ids(body):
+    ids = body.get("ids")
+    if not isinstance(ids, list) or not ids:
+        _fehler(400, "Keine Buchtour gewählt")
+    out = []
+    for i in ids[:200]:
+        if isinstance(i, bool) or not isinstance(i, (int, str)) or not str(i).isdigit():
+            _fehler(400, "Ungültige Buchtour")
+        out.append(int(i))
+    return list(dict.fromkeys(out))
+
+
+@router.post("/api/guides/plan")
+def api_guides_plan(body: dict):
+    """Buchtouren als geplante Touren übernehmen. Antwort: angelegt [{id, plan}], schon [{id, plan, status}], gewandert [id] (nur ohne `trotzdem`), fehlt [id]."""
+    from . import more, plan
+    _plan_gate()
+    ids = _ids(body)
+    trotzdem = bool(body.get("trotzdem"))
+    done = {x["id"] for b in more.api_guides_progress() for x in b["tours"] if x.get("tour")}
+    out = {"angelegt": [], "schon": [], "gewandert": [], "fehlt": []}
+    now = int(time.time())
+    for gid in ids:
+        g = db.one("SELECT id,book,title,pts,km,up FROM guide_tours WHERE id=?", (gid,))
+        if not g:
+            out["fehlt"].append(gid)
+            continue
+        ex = db.one("SELECT id,status FROM plans WHERE guide_id=? ORDER BY (status='geplant') DESC, id DESC", (gid,))
+        if ex and ex["status"] in ("geplant", "gegangen"):
+            out["schon"].append({"id": gid, "plan": ex["id"], "status": ex["status"]})
+            continue
+        if gid in done and not trotzdem:
+            out["gewandert"].append(gid)
+            continue
+        if ex:                                                    # verworfen: wieder aufnehmen (Notizen und Links bleiben erhalten)
+            db.execute("UPDATE plans SET status='geplant', tour_id=NULL, ts=? WHERE id=?", (now, ex["id"]))
+            out["angelegt"].append({"id": gid, "plan": ex["id"]})
+            continue
+        pts = plan._pts(json.loads(g["pts"] or "[]"))
+        if len(pts) < 2:
+            out["fehlt"].append(gid)
+            continue
+        if len(pts) > plan.MAXPTS:
+            step = len(pts) / plan.MAXPTS
+            pts = [pts[int(i * step)] for i in range(plan.MAXPTS)] + [pts[-1]]
+        buch = g["book"] or ""
+        nr = _nummer(g["title"])
+        qt = _clean(f"{buch} Nr. {nr}" if buch and nr else buch or (f"Nr. {nr}" if nr else ""))[:120] or None
+        note = f"Aus dem Wanderführer „{buch}“" + (f", Nr. {nr}" if nr else "") if buch else "Aus einem Wanderführer"
+        pid = db.execute("INSERT INTO plans(name,sport,pts,km,up,note,ts,quelle,quelle_text,guide_id) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                         ((g["title"] or "Tour")[:120], "hike", json.dumps(pts), g["km"], g["up"], note, now, "fuehrer", qt, gid))
+        out["angelegt"].append({"id": gid, "plan": pid})
+    return out
+
+
+@router.post("/api/guides/plan/remove")
+def api_guides_plan_remove(body: dict):
+    """Planung entfernen: der Plan wird „verworfen“ (bleibt in der Planungsliste unter „verworfen“, Notizen gehen nicht verloren). Nur Pläne im Status „geplant“."""
+    _plan_gate()
+    ids = _ids(body)
+    n = 0
+    for gid in ids:
+        r = db.query("SELECT id FROM plans WHERE guide_id=? AND status='geplant'", (gid,))
+        for x in r:
+            db.execute("UPDATE plans SET status='verworfen', tour_id=NULL WHERE id=?", (x["id"],))
+            n += 1
+    return {"entfernt": n}

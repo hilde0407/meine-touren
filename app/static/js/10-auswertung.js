@@ -569,7 +569,7 @@ VIEWS.admin = async (...a) => {
    aufgeklappte Bücher je Gerät (localStorage). Titelbild wählt der Benutzer selbst (nie aus dem Netz), es wird im Browser verkleinert. */
 const GF_BLOCK = 60;
 const GF = {f: "", o: "", q: "", lim: {}, books: [], covers: {}};
-const GF_FILTER = [["", "Alle"], ["offen", "Offen"], ["gewandert", "Gewandert"]];
+const GF_FILTER = [["", "Alle"], ["offen", "Offen"], ["gewandert", "Gewandert"], ["geplant", "Geplant"]];
 const GF_ORDER = [["", "Buchreihenfolge"], ["laenge", "Nach Strecke"], ["zuletzt", "Zuletzt gewandert"]];
 const GF_BOOK_ICON = `<svg viewBox="0 0 24 24" class="gfico" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7h6M9 10h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const gfSum = gp => {
@@ -609,11 +609,11 @@ function gfMatch(b) {
   const ids = new Set(b.tours.filter(x => gfNorm(x.title).includes(q) || (x.tour && BY[x.tour] && gfNorm(BY[x.tour].name).includes(q))).map(x => x.id));
   return ids.size ? {ids} : null;
 }
-const gfVisible = (b, m) => b.tours.filter(x => (!GF.f || (GF.f === "offen" ? !x.tour : !!x.tour)) && (!m || m.all || m.ids.has(x.id)));
+const gfVisible = (b, m) => b.tours.filter(x => (!GF.f || (GF.f === "offen" ? !x.tour : GF.f === "geplant" ? !!x.plan && !x.tour : !!x.tour)) && (!m || m.all || m.ids.has(x.id)));
 function gfCount(b, m) {
   const n = gfVisible(b, m).length;
   if (GF.q && m && !m.all) return n === 1 ? "1 Treffer" : `${n} Treffer`;
-  return GF.f === "gewandert" ? `gewandert: ${n}` : `offen: ${GF.f ? n : b.total - b.done}`;
+  return GF.f === "gewandert" ? `gewandert: ${n}` : GF.f === "geplant" ? `geplant: ${n}` : `offen: ${GF.f ? n : b.total - b.done}`;
 }
 function gfHash() {
   const u = new URLSearchParams();
@@ -628,6 +628,7 @@ function gfHash() {
 VIEWS.wanderfuehrer = async (...a) => {
   $("#main").innerHTML = `<div class="sec mt0"><h2>Wanderführer</h2><span class="sub" id="gfsub"></span></div><div id="plb" class="mut">Wird geladen …</div>`;
   const [gp, gfo] = await gfLoad();
+  GF.plan = gfo.plan !== false;
   const box = $("#plb");
   box.className = "";
   box.innerHTML = '<div id="gfx"></div>';
@@ -695,7 +696,18 @@ function gfMount(host, gp, q, folders) {
   };
   $("#gffile").onchange = gfCoverPick;
   gfDraw();
-  if (msg) gfMsg(msg);
+  if (msg) {
+    gfMsg(msg);
+    const mm = $("#gfmsg");
+    (GF.extra || []).forEach(e => {                                         // 3.76.0: Links/Knöpfe an der Meldung (Planung öffnen, Rückgängig machen)
+      const el = document.createElement(e.href ? "a" : "button");
+      el.className = e.href ? "gfmlnk" : "btn sm ghost gfundo";
+      el.textContent = e.t;
+      if (e.href) el.href = e.href;
+      else (el.type = "button"), (el.onclick = () => ((el.disabled = true), e.fn()));
+      mm.append(" ", el);
+    });
+  }
 }
 /* Meldung an der Stelle der Aktion (Leitfaden 2.5): „<Sache> gespeichert“, Fehler „<Vorgang> nicht möglich: <Grund>“ */
 function gfMsg(t, bad) {
@@ -769,7 +781,13 @@ function gfRow(x, b) {
   const t = x.tour && BY[x.tour],
     meta = [x.km != null ? fmtKm(x.km) : "", x.up != null ? fmtAuf(x.up) : ""].filter(Boolean).join(" · ");
   return `<div class="r gfr${x.tour ? " done" : ""}" data-t="${x.id}"><span><span class="gfst" aria-hidden="true">${x.tour ? "✓" : "○"}</span><span translate="no">${esc(x.title)}</span>${meta ? `<small>${meta}</small>` : ""}</span><span class="gfend">${
-    x.tour ? `<a href="#/tour/${x.tour}" aria-label="Gewandert am ${t ? fmtDatumKurz(t.date) : ""}">${t ? fmtDatumKurz(t.date) : "Tour"}</a>` : '<span class="mut">offen</span>'
+    x.tour
+      ? `<a href="#/tour/${x.tour}" aria-label="Gewandert am ${t ? fmtDatumKurz(t.date) : ""}">${t ? fmtDatumKurz(t.date) : "Tour"}</a>`
+      : x.plan
+        ? `<a class="chip gfplc" href="#/plan/${x.plan}" aria-label="Geplant, Planung öffnen">geplant</a>`
+        : !GF.ro && GF.plan
+          ? `<button type="button" class="btn sm ghost gfpl" data-t="${x.id}" aria-label="„${esc(x.title)}“ als Planung übernehmen">Planen</button>`
+          : '<span class="mut">offen</span>'
   }${GF.ro ? "" : `<button type="button" class="ico gfrm" data-t="${x.id}" aria-haspopup="dialog" aria-label="Weitere Aktionen für „${esc(x.title)}“" title="Weitere Aktionen">${symHtml("⋯", 18)}</button>`}</span></div>`;
 }
 function gfBody(d) {
@@ -781,14 +799,17 @@ function gfBody(d) {
     ro = typeof isViewer === "function" && isViewer(),
     nOpen = b.tours.filter(x => !x.tour && x.s).length;
   d.dataset.r = "1";
-  const empty = GF.f === "offen" ? "Alle Buchtouren dieses Buchs sind gewandert." : GF.f === "gewandert" ? "Aus diesem Buch ist noch keine Buchtour gewandert." : "Keine Buchtouren.";
+  const empty = GF.f === "offen" ? "Alle Buchtouren dieses Buchs sind gewandert." : GF.f === "geplant" ? "Aus diesem Buch ist noch keine Buchtour geplant." : GF.f === "gewandert" ? "Aus diesem Buch ist noch keine Buchtour gewandert." : "Keine Buchtouren.";
   body.innerHTML = `<div class="row gfacts">${nOpen ? `<button type="button" class="btn alt sm gfmapb" aria-expanded="false">Offene Touren auf der Karte</button>` : ""}${
-    ro ? "" : `<button type="button" class="btn ghost sm gfcov">Titelbild wählen</button>${b.cover ? '<button type="button" class="btn ghost sm gfcovx">Titelbild entfernen</button>' : ""}<button type="button" class="btn ghost sm gfact" aria-haspopup="dialog">Aktionen …</button>`
+    ro ? "" : `${GF.plan && b.tours.some(x => !x.tour && !x.plan) ? '<button type="button" class="btn alt sm gfplm">Mehrere planen …</button>' : ""}<button type="button" class="btn ghost sm gfcov">Titelbild wählen</button>${b.cover ? '<button type="button" class="btn ghost sm gfcovx">Titelbild entfernen</button>' : ""}<button type="button" class="btn ghost sm gfact" aria-haspopup="dialog">Aktionen …</button>`
   }</div><div class="gfmap" hidden></div>
    ${ls.length ? `<div class="rows gfrows">${ls.slice(0, lim).map(x => gfRow(x, b)).join("")}</div>` : `<p class="mut">${empty}</p>`}
    ${ls.length > lim ? `<div class="row jcc gfmore"><button type="button" class="btn ghost sm gfmoreb">Mehr anzeigen</button><span class="mut fs13">${lim} von ${ls.length}</span></div>` : ""}`;
   const ab = body.querySelector(".gfact");
   if (ab) ab.onclick = () => gfBookMenu(b);
+  body.querySelectorAll(".gfpl").forEach(bt => (bt.onclick = () => gfPlanTours([b.tours.find(x => String(x.id) === bt.dataset.t)])));
+  const mpl = body.querySelector(".gfplm");
+  if (mpl) mpl.onclick = () => gfPlanOpen(b);
   body.querySelectorAll(".gfrm").forEach(bt => (bt.onclick = () => gfTourMenu(b, b.tours.find(x => String(x.id) === bt.dataset.t))));
   const mb = body.querySelector(".gfmoreb");
   if (mb)

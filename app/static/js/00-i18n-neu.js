@@ -4165,4 +4165,37 @@ Ordner „Downloads“ || Folder “Downloads” || Dossier « Téléchargements
 Ansicht exportieren nicht möglich: {} || Cannot export the view: {} || Impossible d’exporter la vue : {} || No se puede exportar la vista: {}
 GPX speichern nicht möglich: {} || Cannot save the GPX: {} || Impossible d’enregistrer le GPX : {} || No se puede guardar el GPX: {}
 Video speichern nicht möglich: {} || Cannot save the video: {} || Impossible d’enregistrer la vidéo : {} || No se puede guardar el vídeo: {}
+Geplant || Planned || Planifiées || Planificadas
+geplant || planned || planifié || planificado
+Planen || Plan || Planifier || Planificar
+Als Planung übernehmen || Add to plans || Reprendre comme planification || Pasar a planificación
+Planung öffnen || Open plan || Ouvrir la planification || Abrir la planificación
+Planung entfernen … || Remove plan … || Retirer la planification … || Quitar la planificación …
+Trotzdem planen … || Plan anyway … || Planifier quand même … || Planificar de todos modos …
+Trotzdem planen? || Plan anyway? || Planifier quand même ? || ¿Planificar de todos modos?
+Trotzdem planen || Plan anyway || Planifier quand même || Planificar de todos modos
+„{}“ ist schon gewandert. Trotzdem als geplante Tour übernehmen? || “{}” has already been walked. Add it as a planned tour anyway? || « {} » a déjà été parcouru. La reprendre quand même comme parcours planifié ? || «{}» ya se ha realizado. ¿Pasarla igualmente como ruta planificada?
+Mehrere planen … || Plan several … || En planifier plusieurs … || Planificar varias …
+Buchtouren planen || Plan guide tours || Planifier des parcours || Planificar rutas del libro
+Offene Buchtouren werden als geplante Touren übernommen (Strecke, Titel, Länge, Aufstieg). || Open guide tours are added as planned tours (track, title, length, ascent). || Les parcours ouverts sont repris comme parcours planifiés (tracé, titre, longueur, dénivelé). || Las rutas abiertas se pasan como rutas planificadas (trazado, título, longitud, desnivel).
+{} von {} gewählt || {} of {} selected || {} sur {} sélectionnés || {} de {} seleccionados
+1 Buchtour planen || Plan 1 guide tour || Planifier 1 parcours || Planificar 1 ruta
+{} Buchtouren planen || Plan {} guide tours || Planifier {} parcours || Planificar {} rutas
+1 Buchtour planen? || Plan 1 guide tour? || Planifier 1 parcours ? || ¿Planificar 1 ruta?
+{} Buchtouren planen? || Plan {} guide tours? || Planifier {} parcours ? || ¿Planificar {} rutas?
+Die Buchtouren werden als geplante Touren angelegt. Du kannst das danach rückgängig machen. || The guide tours are created as planned tours. You can undo this afterwards. || Les parcours sont créés comme parcours planifiés. Vous pourrez annuler ensuite. || Las rutas se crean como rutas planificadas. Después puedes deshacerlo.
+„{}“ als Planung übernommen || “{}” added to plans || « {} » reprise comme planification || «{}» pasada a planificación
+{} geplant || {} planned || {} planifiés || {} planificadas
+„{}“ ist schon geplant || “{}” is already planned || « {} » est déjà planifié || «{}» ya está planificada
+{} schon geplant || {} already planned || {} déjà planifiés || {} ya planificadas
+1 Buchtour ist schon gewandert und wurde nicht geplant || 1 guide tour has already been walked and was not planned || 1 parcours déjà effectué n’a pas été planifié || 1 ruta ya realizada no se planificó
+{} Buchtouren sind schon gewandert und wurden nicht geplant || {} guide tours have already been walked and were not planned || {} parcours déjà effectués n’ont pas été planifiés || {} rutas ya realizadas no se planificaron
+1 Buchtour nicht gefunden || 1 guide tour not found || 1 parcours introuvable || 1 ruta no encontrada
+{} Buchtouren nicht gefunden || {} guide tours not found || {} parcours introuvables || {} rutas no encontradas
+Nichts geplant || Nothing planned || Rien de planifié || Nada planificado
+Planung entfernt || Plan removed || Planification retirée || Planificación quitada
+Planung entfernen? || Remove plan? || Retirer la planification ? || ¿Quitar la planificación?
+Die Planung von „{}“ wird auf „verworfen“ gesetzt. Notizen und Links bleiben in der Planung erhalten; die Buchtour bleibt im Buch. || The plan for “{}” is set to “discarded”. Notes and links stay in the plan; the guide tour stays in the book. || La planification de « {} » passe à « abandonnée ». Les notes et liens restent dans la planification ; le parcours reste dans le livre. || La planificación de «{}» pasa a «descartada». Las notas y enlaces se conservan; la ruta sigue en el libro.
+Alle offenen Buchtouren dieses Buchs sind schon geplant. || All open guide tours of this book are already planned. || Tous les parcours ouverts de ce livre sont déjà planifiés. || Todas las rutas abiertas de este libro ya están planificadas.
+Aus diesem Buch ist noch keine Buchtour geplant. || No guide tour from this book is planned yet. || Aucun parcours de ce livre n’est encore planifié. || Aún no hay ninguna ruta de este libro planificada.
 `;

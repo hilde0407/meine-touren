@@ -234,20 +234,25 @@ def api_guides_progress_get():
     from . import wanderfuehrer
     cv = wanderfuehrer.cover_versions()
     fo = wanderfuehrer.book_folders()               # 3.74.0: Ordner je Buch (außerhalb des Zwischenspeichers, billige Abfrage)
-    return [{**b, "cover": cv.get(b["key"]), "folder": fo.get(b["key"])} for b in api_guides_progress()]
+    gp = wanderfuehrer.geplant_je_buchtour()          # 3.76.0: je Buchtour der Plan (Status „geplant“), nur lokal in Meine Touren (nicht in der Export-Datei)
+    return [{**b, "cover": cv.get(b["key"]), "folder": fo.get(b["key"]), "tours": [{**x, "plan": gp.get(x["id"])} for x in b["tours"]]} for b in api_guides_progress()]
 
 
 def _match_sig():
     """3.75.0: Signatur nur für das, was den Gewandert-Abgleich ändert (Buchtouren und eigene Touren samt Strecken), nicht „irgendeine Änderung an der Datenbank“:
     Ordner, Umbenennen, Titelbilder, Protokoll, Wunschliste und Namen von Touren berechnen den teuren Abgleich nicht neu."""
-    g = db.one("SELECT COUNT(*) n, COALESCE(MAX(id),0) m, TOTAL(id) s FROM guide_tours")
+    g = db.one("SELECT COUNT(*) n, COALESCE(MAX(id),0) m, TOTAL(id) s, TOTAL(km) k, TOTAL(LENGTH(pts)) l FROM guide_tours")
     t = db.one("SELECT COUNT(*) n, TOTAL(start_ts) s, TOTAL(dist_m) d, TOTAL(end_ts) e FROM tours")
     f = db.one("SELECT COUNT(*) n, TOTAL(ts) s FROM track_fix")
     try:
         c = (config.CACHE_DIR / "coords").stat().st_mtime_ns
     except OSError:
         c = None
-    return (tuple(g.values()), tuple(t.values()), tuple(f.values()), c)
+    try:
+        i = config.DB_PATH.stat().st_ino                    # eine neu angelegte Datenbank (Wiederherstellung, Tests) teilt keinen alten Abgleich
+    except OSError:
+        i = None
+    return (tuple(g.values()), tuple(t.values()), tuple(f.values()), c, i)
 
 
 @memo.cached(sig=_match_sig)

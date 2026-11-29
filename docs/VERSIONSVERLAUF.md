@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.76.0 – Buchtour als geplante Tour übernehmen
+
+- **Planen** an jeder offenen Buchtour (und „Als Planung übernehmen“ im Menü, „Mehrere planen …“ im Buch): legt in der vorhandenen Tourplanung eine geplante Tour an (Strecke, Titel, Länge, Aufstieg, Herkunft Buch und Nummer)
+- Chip **geplant**, Filter **Geplant**, nie doppelt („schon geplant“ mit Link), gewanderte nur „Trotzdem planen“, Rückgängig machen, Planung entfernen (verworfen)
+- Der Status gilt nur lokal, die Export-Datei für das Tagebuch bleibt unverändert
+- Details: [3.76.0](versionen/3.76.0.md)
+
 ## Version 3.75.3 – Alle Downloads aus der Seite funktionieren in der Android-App
 
 - **Ansicht exportieren, Planung als GPX, 3D-Flug-Video** und alle weiteren von der Seite erzeugten Dateien laufen über eine gemeinsame Funktion `saveFile`: im Browser Blob-Download, in der App über eine echte Serveradresse (`/api/dl`) mit Dateinamen

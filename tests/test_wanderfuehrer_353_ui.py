@@ -394,9 +394,9 @@ def test_desktop(pw, app, scheme):
 
 
 @pytest.mark.parametrize("lang,done,chips,search,ring", [
-    ("en", "30 of 80 hiked", ["All", "Open", "Hiked"], "Search guide or guide tour", "37%"),
-    ("fr", "30 sur 80 randonnés", ["Tous", "À faire", "Randonnés"], "Rechercher un guide ou un parcours du guide", "37 %"),
-    ("es", "30 de 80 recorridas", ["Todas", "Pendientes", "Recorridas"], "Buscar guía o ruta de la guía", "37 %"),
+    ("en", "30 of 80 hiked", ["All", "Open", "Hiked", "Planned"], "Search guide or guide tour", "37%"),
+    ("fr", "30 sur 80 randonnés", ["Tous", "À faire", "Randonnés", "Planifiées"], "Rechercher un guide ou un parcours du guide", "37 %"),
+    ("es", "30 de 80 recorridas", ["Todas", "Pendientes", "Recorridas", "Planificadas"], "Buscar guía o ruta de la guía", "37 %"),
 ])
 def test_sprachen(pw, app, lang, done, chips, search, ring):
     ctx = _ctx(pw, 390, lang=lang)

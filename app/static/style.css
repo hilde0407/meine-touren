@@ -2697,3 +2697,10 @@ html.mob .gfnr{min-height:56px}
 .gflb{margin:0 0 16px}.gflh{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 html.mob .gfxfer .btn,html.mob .gftool .btn{min-height:44px}
 html.mob .gfoc{padding-left:6px}
+/* 3.76.0 Buchtour planen */
+.gfpl{min-height:36px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.gfplc{display:inline-flex;align-items:center;min-height:32px;padding:2px 12px;font-size:14px;text-decoration:none;border-radius:999px;background:var(--soft);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
+.gfmlnk{margin-left:6px;font-weight:600}
+.gfundo{margin-left:6px;vertical-align:middle}
+html.mob .gfpl,html.mob .gfplc,html.mob .gfundo{min-height:44px}
+html.mob .gfmlnk{display:inline-block;min-height:44px;line-height:44px}

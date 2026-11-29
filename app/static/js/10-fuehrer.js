@@ -8,9 +8,10 @@
 const gfJson = (u, body, method) => api(u, {method: method || "POST", headers: {"content-type": "application/json"}, body: body === undefined ? undefined : JSON.stringify(body)});
 const gfFail = (vorgang, e) => uiAlert({text: `${vorgang} nicht möglich: ${(e && e.message) || e}`});
 /* Seite neu aufbauen (Daten frisch, Scrollstand und Filter bleiben), Meldung steht danach an der Stelle der Aktion */
-async function gfReload(msg) {
+async function gfReload(msg, extra) {
   GF.msg = msg || "";
   GF.msgT = Date.now();
+  GF.extra = extra || [];                         // 3.76.0: Knöpfe/Links an der Meldung: [{t, href}] oder [{t, fn}] („Rückgängig machen“, „Planung öffnen“)
   const host = $("#gfx");
   if (!host) return route();
   const old = $("#gfmsg");
@@ -18,6 +19,7 @@ async function gfReload(msg) {
   const y = window.scrollY;
   const [gp, gfo] = await gfLoad();               // nur Bücher und Ordner neu lesen und nur diesen Teil zeichnen (kein Neuaufbau der Seite)
   if (!$("#gfx")) return;
+  GF.plan = gfo.plan !== false;
   const sub = $("#gfsub");
   if (sub) sub.innerHTML = gp.length ? gfSum(gp) : "";
   gfMount($("#gfx"), gp, new URLSearchParams((location.hash.split("?")[1] || "")), gfo.folders || []);
@@ -163,6 +165,91 @@ async function gfBookRename(b) {
     gfFail("Umbenennen", e);
   }
 }
+/* 3.76.0: Buchtouren als geplante Touren übernehmen (vorhandenes Planungssystem, #/plan); Entfernen setzt die Planung auf „verworfen“ */
+async function gfPlanTours(list, trotzdem) {
+  list = (list || []).filter(Boolean);
+  if (!list.length) return;
+  const nm = x => `„${x.title}“`;
+  let r;
+  try {
+    r = await gfJson("/api/guides/plan", {ids: list.map(x => x.id), trotzdem: !!trotzdem});
+  } catch (e) {
+    return gfFail("Planen", e);
+  }
+  const parts = [],
+    extra = [];
+  if (r.angelegt.length) {
+    parts.push(r.angelegt.length === 1 ? `${nm(list.find(x => x.id === r.angelegt[0].id) || list[0])} als Planung übernommen` : `${fmtAnzahl(r.angelegt.length, "Buchtour", "Buchtouren")} geplant`);
+    if (r.angelegt.length === 1) extra.push({t: "Planung öffnen", href: "#/plan/" + r.angelegt[0].plan});
+    const ids = r.angelegt.map(a => a.id);
+    extra.push({t: "Rückgängig machen", fn: async () => {
+      try {
+        await gfJson("/api/guides/plan/remove", {ids});
+        await gfReload("Planung entfernt");
+      } catch (e) {
+        gfFail("Rückgängig machen", e);
+      }
+    }});
+  }
+  if (r.schon.length) {
+    parts.push(r.schon.length === 1 ? `${nm(list.find(x => x.id === r.schon[0].id) || list[0])} ist schon geplant` : `${r.schon.length} schon geplant`);
+    if (r.schon.length === 1 && !r.angelegt.length) extra.push({t: "Planung öffnen", href: "#/plan/" + r.schon[0].plan});
+  }
+  if (r.gewandert.length) parts.push(r.gewandert.length === 1 ? "1 Buchtour ist schon gewandert und wurde nicht geplant" : `${r.gewandert.length} Buchtouren sind schon gewandert und wurden nicht geplant`);
+  if (r.fehlt.length) parts.push(r.fehlt.length === 1 ? "1 Buchtour nicht gefunden" : `${r.fehlt.length} Buchtouren nicht gefunden`);
+  await gfReload(parts.join(" · ") || "Nichts geplant", extra);
+}
+async function gfPlanRemove(list) {
+  list = (list || []).filter(Boolean);
+  const x = list[0];
+  if (!x || !(await uiConfirm({title: "Planung entfernen?", text: `Die Planung von „${x.title}“ wird auf „verworfen“ gesetzt. Notizen und Links bleiben in der Planung erhalten; die Buchtour bleibt im Buch.`, ok: "Entfernen", danger: true}))) return;
+  try {
+    await gfJson("/api/guides/plan/remove", {ids: list.map(y => y.id)});
+    await gfReload("Planung entfernt", [{t: "Rückgängig machen", fn: () => gfPlanTours(list.filter(Boolean))}]);
+  } catch (e) {
+    gfFail("Planung entfernen", e);
+  }
+}
+/* Mehrfachauswahl: offene, noch nicht geplante Buchtouren eines Buchs, nichts vorgewählt; „n Buchtouren planen“ nach Bestätigung */
+async function gfPlanOpen(b) {
+  const cand = b.tours.filter(x => !x.tour && !x.plan);
+  if (!cand.length) return gfMsg("Alle offenen Buchtouren dieses Buchs sind schon geplant.");
+  const m = uiModal(`<h3>Buchtouren planen</h3><p class="mut gfnlead" translate="no">${esc(gfBuch(b))}</p><p class="mut gfnlead">Offene Buchtouren werden als geplante Touren übernommen (Strecke, Titel, Länge, Aufstieg).</p>
+    <div class="row gfnbar"><button type="button" class="btn sm ghost" data-all>Alle</button><button type="button" class="btn sm ghost" data-none>Keine</button><span class="mut" id="gfpcnt" role="status"></span></div>
+    <div class="gfnl" id="gfpl"></div>
+    <div class="uifoot"><button type="button" class="btn ghost" data-x>Abbrechen</button><button type="button" class="btn" id="gfpgo" disabled>Planen</button></div>`);
+  const sel = new Set(),
+    list = m.querySelector("#gfpl"),
+    go = m.querySelector("#gfpgo"),
+    upd = () => {
+      go.disabled = !sel.size;
+      go.textContent = sel.size ? (sel.size === 1 ? "1 Buchtour planen" : `${sel.size} Buchtouren planen`) : "Planen";
+      m.querySelector("#gfpcnt").textContent = `${sel.size} von ${cand.length} gewählt`;
+      list.querySelectorAll("input").forEach(c => (c.checked = sel.has(+c.dataset.i)));
+    };
+  cand.forEach((x, i) => {
+    const row = document.createElement("label");
+    row.className = "gfnr";
+    row.innerHTML = `<input type="checkbox" data-i="${i}"><span class="gfnt"><span class="gfnb2" translate="no"><b class="gfnneu"></b></span><small></small></span>`;
+    row.querySelector("b").textContent = x.title;
+    row.querySelector("small").textContent = [x.km != null ? fmtKm(x.km) : "", x.up != null ? fmtAuf(x.up) : ""].filter(Boolean).join(" · ");
+    row.querySelector("small").hidden = !row.querySelector("small").textContent;
+    row.querySelector("input").setAttribute("aria-label", `„${x.title}“ planen`);
+    row.querySelector("input").onchange = e => (e.target.checked ? sel.add(i) : sel.delete(i), upd());
+    list.append(row);
+  });
+  m.querySelector("[data-all]").onclick = () => (cand.forEach((_, i) => sel.add(i)), upd());
+  m.querySelector("[data-none]").onclick = () => (sel.clear(), upd());
+  m.querySelector("[data-x]").onclick = () => m.remove();
+  go.onclick = async () => {
+    const chosen = [...sel].map(i => cand[i]);
+    const ok = await uiConfirm({title: chosen.length === 1 ? "1 Buchtour planen?" : `${chosen.length} Buchtouren planen?`, text: "Die Buchtouren werden als geplante Touren angelegt. Du kannst das danach rückgängig machen.", ok: "Planen"});
+    if (!ok) return;
+    m.remove();
+    await gfPlanTours(chosen);
+  };
+  upd();
+}
 async function gfBookDelete(b) {
   const text = `Das Buch mit ${gfBTitel(b.total)} wird gelöscht, samt Titelbild. Deine eigenen Touren bleiben. Zurückholen lässt es sich nur aus einer Sicherung oder mit den GPX-Dateien.`;
   if (!(await uiConfirm({title: `Buch „${gfBuch(b)}“ löschen?`, text, ok: "Löschen", danger: true}))) return;
@@ -239,7 +326,15 @@ async function gfBookAdd(b) {
 /* ---------- Buchtour ---------- */
 async function gfTourMenu(b, x) {
   if (!x) return;
-  const k = await gfMenu(x.title, [["ren", "✎", "Umbenennen …"], ["mv", "ic:folder", "In ein anderes Buch verschieben …"], ["del", "🗑", "Buchtour löschen …", true]]);
+  const plan = GF.plan ? (x.plan ? [["pop", "🗺", "Planung öffnen"], ["prm", "🗺", "Planung entfernen …"]] : x.tour ? [["ptz", "🗺", "Trotzdem planen …"]] : [["plan", "🗺", "Als Planung übernehmen"]]) : [];
+  const k = await gfMenu(x.title, [...plan, ["ren", "✎", "Umbenennen …"], ["mv", "ic:folder", "In ein anderes Buch verschieben …"], ["del", "🗑", "Buchtour löschen …", true]]);
+  if (k === "plan") return gfPlanTours([x]);
+  if (k === "pop") return void (location.hash = "#/plan/" + x.plan);
+  if (k === "prm") return gfPlanRemove([x]);
+  if (k === "ptz") {
+    if (!(await uiConfirm({title: "Trotzdem planen?", text: `„${x.title}“ ist schon gewandert. Trotzdem als geplante Tour übernehmen?`, ok: "Trotzdem planen"}))) return;
+    return gfPlanTours([x], true);
+  }
   if (k === "ren") {
     const n = await uiPrompt({title: "Buchtour umbenennen", label: "Name der Buchtour", value: x.title, ok: "Speichern", min: 1});
     if (n == null || n.trim() === x.title) return;

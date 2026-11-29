@@ -80,7 +80,7 @@ def _tours(book=None):
 def test_ordner_anlegen_namen_und_loeschen_behaelt_buecher():
     a, b = _book("Rother Allgäu"), _book("Rother Harz", lat=51.7)
     with _client() as c:
-        assert c.get("/api/guides/folders").json() == {"folders": []}
+        assert c.get("/api/guides/folders").json()["folders"] == []
         assert c.post("/api/guides/folders", json={"name": "  Süddeutschland   Wanderungen "}).json()["name"] == "Süddeutschland Wanderungen"
         assert c.post("/api/guides/folders", json={"name": "süddeutschland wanderungen"}).status_code == 409        # ohne Rücksicht auf Groß-/Kleinschreibung und Leerzeichen
         for bad in ("", "   ", "x" * 61, "ohne  ORDNER"):
@@ -144,7 +144,7 @@ def test_ordner_rechte_betrachter_liest_schreibt_nicht():
         e = _client()
         c.post("/api/users", json={"name": "Eva", "email": "eva@example.com", "password": "evas-pass123", "role": "user"})
         assert e.post("/api/login", json={"name": "eva", "password": "evas-pass123"}).status_code == 200
-        assert e.get("/api/guides/folders").json() == {"folders": []}                      # eigene Daten, nicht die fremden
+        assert e.get("/api/guides/folders").json()["folders"] == []                      # eigene Daten, nicht die fremden
 
 
 # ------------------------------------------------------------------ Buch und Buchtour
