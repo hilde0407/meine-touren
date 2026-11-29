@@ -348,7 +348,7 @@ VIEWS.plan = async (pid, q) => {
    <div class="row g8 fxw"><input id="pn" placeholder="Name der geplanten Tour" aria-label="Name der geplanten Tour" maxlength="120" class="mnw230">
     <label class="chip on cp" title="Verbindet die Punkte über Wege und Straßen aus OpenStreetMap (BRouter). Aus: gerade Linien."><input type="checkbox" id="prt" checked hidden>Wegen folgen</label>
     <label class="btn alt sm cp">GPX importieren …<input type="file" id="pg" accept=".gpx,application/gpx+xml,text/xml" hidden></label>
-    ${guides.length ? `<select id="pgd" class="mw260" aria-label="Aus Wanderführer wählen"><option value="">Aus Wanderführer wählen …</option>${optGrouped(guides, g => g.book, g => g.id, g => g.title)}</select>` : ""}
+    ${guides.length ? `<select id="pgd" class="mw260" aria-label="Aus Wanderführer wählen"><option value="">Aus Wanderführer wählen …</option>${optGrouped(guides, g => g.book, g => g.id, g => g.title, g => [g.km ? fmtKm(g.km) : "", g.up ? fmtHm(g.up) : ""].filter(Boolean).join(" · "))}</select>` : ""}
     <button class="btn ghost sm" id="pundo">↶ Letzten Punkt entfernen</button><button class="btn ghost sm" id="pclr">Leeren</button></div>
    <div class="tmap mt12" id="pm" role="region" aria-label="Karte zur Planung: Klick setzt einen Punkt" style="height:min(60vh,520px)"></div>
    <div id="pseg" class="wx m8-0-0" style="display:none"></div>

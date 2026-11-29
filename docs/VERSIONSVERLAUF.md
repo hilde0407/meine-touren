@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.76.4 – Wanderführer-Auswahl: Länge und Aufstieg rechts
+
+- „Aus Wanderführer wählen“ (Tour planen): Name komplett in einer Zeile (auch mit Klammer am Ende), rechts grau Länge und Aufstieg der Buchtour
+- Details: [3.76.4](versionen/3.76.4.md)
+
 ## Version 3.76.3 – Wanderführer-Seite lädt schneller
 
 - Der Abgleich „schon gewandert“ berechnet den Umriss jeder eigenen Tour nur noch einmal (bei ~1500 Touren × 300 Buchtouren von ca. 12 s auf unter 1 s im Vergleich)

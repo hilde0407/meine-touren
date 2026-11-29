@@ -675,12 +675,12 @@ function selNeedsSheet(s) {
   const o = [...s.options];
   return o.length > 8 || o.some(x => x.text.length > 34);
 }
-/* <option>s nach Buch gruppiert: list = Einträge, buch(x), wert(x), text(x) */
-function optGrouped(list, buch, wert, text) {
+/* <option>s nach Buch gruppiert: list = Einträge, buch(x), wert(x), text(x); optional zusatz(x) = gedämpfter Zusatz rechts im Auswahlblatt (3.76.4, data-x; ersetzt dort die Klammer-Abspaltung) */
+function optGrouped(list, buch, wert, text, zusatz) {
   const g = new Map();
   list.forEach(x => {
     const k = buch(x) || "";
-    (g.get(k) || g.set(k, []).get(k)).push(`<option value="${esc(wert(x))}">${esc(text(x))}</option>`);
+    (g.get(k) || g.set(k, []).get(k)).push(`<option value="${esc(wert(x))}"${zusatz ? ` data-x="${esc(zusatz(x) || "")}"` : ""}>${esc(text(x))}</option>`);
   });
   return [...g.entries()].map(([k, o]) => (k ? `<optgroup label="${esc(k)}">${o.join("")}</optgroup>` : o.join(""))).join("");
 }
@@ -714,8 +714,8 @@ function selModel(s) {
     gl.set(g, lab);
   });
   items.forEach(x => {
-    const m = /^(.*\S)\s*\(([^()]*)\)\s*$/.exec(x.t);
-    x.x = m ? m[2] : "";
+    const m = x.o.hasAttribute("data-x") ? null : /^(.*\S)\s*\(([^()]*)\)\s*$/.exec(x.t);      // 3.76.4: mit data-x bleibt die Klammer Teil des Namens, rechts steht data-x
+    x.x = m ? m[2] : x.o.getAttribute("data-x") || "";
     x.m = m ? m[1] : x.t;
     x.gl = x.g ? gl.get(x.g) : "";
   });

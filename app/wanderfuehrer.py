@@ -147,7 +147,7 @@ def _existing_book(name):
 
 @router.get("/api/guides")
 def api_guides():
-    return db.query("SELECT id,book,title FROM guide_tours ORDER BY book,title")
+    return db.query("SELECT id,book,title,km,up FROM guide_tours ORDER BY book,title")
 
 
 @router.post("/api/guides")

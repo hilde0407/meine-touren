@@ -141,3 +141,43 @@ def test_felder_mit_eigenem_blatt_oeffnen_kein_allgemeines_blatt(pw, app):
         assert pg.evaluate("a => selNeedsSheet(document.getElementById('x' + a))", a) is False
     assert pg.evaluate("selNeedsSheet(document.querySelector('#t1'))") is True
     pg.b_.close()
+
+
+def test_3764_klammer_bleibt_im_namen_laenge_aufstieg_rechts(pw, app):
+    """optGrouped mit Zusatz (data-x): Klammer am Namensende bleibt im Namen, rechts grau Länge · Aufstieg; ohne Zusatz bleibt die Klammer-Abspaltung."""
+    pg = _sel_page(pw, app)
+    pg.evaluate("""() => {
+      const s = document.createElement('select'); s.id = 'tg'; s.setAttribute('aria-label', 'Aus Wanderführer');
+      const L = [{b: 'Rother Test', i: 1, t: '01_La Goleta (1)', km: 12.3, up: 450}, {b: 'Rother Test', i: 2, t: '02_Nur Länge', km: 5, up: null}, {b: 'Rother Test', i: 3, t: '03_Ohne Werte', km: null, up: null}];
+      for (let k = 4; k < 12; k++) L.push({b: 'Rother Test', i: k, t: 'Tour ' + k, km: k, up: k * 10});
+      s.innerHTML = '<option value="">Wählen …</option>' + optGrouped(L, x => x.b, x => x.i, x => x.t, x => [x.km ? fmtKm(x.km) : '', x.up ? fmtHm(x.up) : ''].filter(Boolean).join(' · '));
+      document.querySelector('#tw').appendChild(s);
+    }""")
+    pg.locator("#tg").click()
+    b = _blatt(pg)
+    expect(b).to_be_visible(timeout=T)
+    r1 = b.locator(".gbi", has_text="La Goleta").first
+    assert r1.locator(".gbn").inner_text().strip() == "01_La Goleta (1)"
+    assert r1.locator(".selx").inner_text().replace(" ", " ") == "12,3 km · 450 m"
+    assert b.locator(".gbi", has_text="Nur Länge").first.locator(".selx").inner_text().replace(" ", " ") == "5,0 km"
+    assert b.locator(".gbi", has_text="Ohne Werte").first.locator(".selx").count() == 0
+    pg.keyboard.press("Escape")
+    # andere Selects: Klammer wird weiter abgespalten
+    pg.locator("#t2").click()
+    r = _blatt(pg).locator(".gbi", has_text="1 Harz Tour 1").first
+    assert r.locator(".gbn").inner_text().strip() == "1 Harz Tour 1" and "12,2 km" in r.locator(".selx").inner_text()
+    pg.b_.close()
+
+
+def test_3764_tour_planen_zeigt_laenge_und_aufstieg_rechts(pw, app):
+    pg = _page(pw, app, width=390)
+    pg.goto(app["url"] + "/#/plan")
+    pg.reload()
+    pg.wait_for_selector("#pgd", timeout=T)
+    quiet(pg, 2000)
+    pg.locator("#pgd").click()
+    b = _blatt(pg)
+    expect(b).to_be_visible(timeout=T)
+    x = b.locator(".gbi", has_text="1 Harz Tour 1").first.locator(".selx").inner_text().replace(" ", " ")
+    assert x == "3,0 km · 200 m", x
+    pg.b_.close()

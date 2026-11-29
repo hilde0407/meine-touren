@@ -1,4 +1,4 @@
-"""3.76.3 – Versionsstellen, Versionsnotizen und der Wanderführer-Abgleich (_guide_match)."""
+"""3.76.3 – Versionsnotizen (die aktuellen Versionsstellen prüft test_version_3764) und der Wanderführer-Abgleich (_guide_match)."""
 import json
 import time
 from pathlib import Path
@@ -10,13 +10,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_version_3763():
-    from app import config
-    assert config.VERSION.startswith("3.76.3 · Meine Touren")
-    assert 'SL_APPV = "3.76.3"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v175"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.76.3.md").read_text(encoding="utf-8").startswith("# 3.76.3")
     assert "3.76.3" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "Version 3.76.3" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
 
 
 def test_guide_match_zwei_buchtouren_zwei_touren():
