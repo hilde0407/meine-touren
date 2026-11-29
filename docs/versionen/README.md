@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.77.0](3.77.0.md) – Tourenliste: Wiederholungen gebündelt
 - [3.76.6](3.76.6.md) – Tournamen angleichen: alle passenden Touren
 - [3.76.5](3.76.5.md) – Wanderführer-Seite: Abgleich deutlich schneller, vorgewärmt
 - [3.76.4](3.76.4.md) – Wanderführer-Auswahl: Länge und Aufstieg rechts

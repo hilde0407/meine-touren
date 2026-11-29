@@ -45,7 +45,10 @@ class _Handle:
         self._real = real
 
     def new_context(self, **kw):
+        buendel = kw.pop("mt_buendel", False)                      # 3.77.0: „Wiederholungen bündeln“ ist in Tests aus (die Listen-Tests erwarten Einzelzeilen); tests/test_buendel_3770_ui.py schaltet es mit mt_buendel=True ein
         c = self._real.new_context(**kw)
+        if not buendel:
+            c.add_init_script("try { if (localStorage.getItem('mt_tlbuendel') === null) localStorage.setItem('mt_tlbuendel', '0'); } catch (e) {}")
         if not os.environ.get("MT_NO_QUIET_INIT"):
             c.add_init_script("(" + QUIET_INIT_JS + ")()")          # Zähler für helpers_ui.quiet()
         if _THROTTLE > 1:

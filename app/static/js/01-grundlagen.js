@@ -1098,8 +1098,8 @@ const loadRoutes = async () => {
 };
 /* Mini-Strecken in den Listen nachreichen, ohne die Seite darauf warten zu lassen */
 function patchMinis() {
-  document.querySelectorAll('a.tr[href^="#/tour/"]').forEach(a => {
-    const id = decodeURIComponent(a.getAttribute("href").slice(7)),
+  document.querySelectorAll('a.tr[href^="#/tour/"], button.trgb[data-tid]').forEach(a => {                          // 3.77.0: auch die gebündelte Zeile der Tourenliste (22-wiederholung.js)
+    const id = a.dataset.tid || decodeURIComponent(a.getAttribute("href").slice(7)),
       t = BY[id],
       s = a.querySelector("svg.mini");
     if (t && s) s.outerHTML = miniRoute(id, t.sport);

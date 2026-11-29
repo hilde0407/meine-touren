@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.77.0 – Tourenliste: Wiederholungen gebündelt
+
+- Mehrfach gelaufene Strecken erscheinen als eine aufklappbare Zeile („Name · 4× · zuletzt 04.08.2025“) mit den Werten der neuesten Tour; aufgeklappt stehen die einzelnen Touren wie gewohnt da
+- Es zählen nur Touren, die der aktuelle Filter zeigt (bei einem Treffer: normale Zeile); Sortierung, Suche und „Mehr anzeigen“ bleiben unverändert
+- Schalter „Wiederholungen bündeln“ über der Liste (Standard an, gilt je Gerät)
+- Details: [3.77.0](versionen/3.77.0.md)
+
 ## Version 3.76.6 – Tournamen angleichen: alle passenden Touren
 
 - Nicht mehr nur die zuletzt gelaufene Tour einer Buchtour, sondern alle passenden eigenen Touren stehen im Vorschlag (z. B. fünf Läufe derselben Buchtour)

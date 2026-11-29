@@ -479,7 +479,7 @@ VIEWS.tours = async (_name, qp) => {
    <select id="so"><option value="date">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="km">Längste Strecke</option><option value="up">Größter Aufstieg</option><option value="h">Längste Dauer</option></select>
    <button type="button" class="btn alt fmore" id="fmore" aria-expanded="false"><span>Filter</span><b class="fcnt" id="fcnt" hidden></b></button>
    <button type="button" class="btn ghost fclear" id="fclear" hidden>Filter zurücksetzen</button></div>
-   <div class="tl" id="tl"></div><div class="row jcc mt20"><button class="btn ghost" id="more">Mehr anzeigen</button></div>`;
+   <div class="tlbd" id="tlbd" hidden></div><div class="tl" id="tl"></div><div class="row jcc mt20"><button class="btn ghost" id="more">Mehr anzeigen</button></div>`;
   let lim = 80;
   const KEY = "tf",
     ld = () => {
@@ -594,8 +594,10 @@ VIEWS.tours = async (_name, qp) => {
     const ga = $("#gbsee");
     ga.hidden = !gb;                                                                           // 3.65.0: bei gewähltem Gebiet: zur Seite des Gebiets (Kennzahlen, Karte, Fotos, Reisen)
     if (gb) ga.href = "#/area/" + encodeURIComponent(gb);
-    $("#tl").innerHTML = a.slice(0, lim).map(tourRow).join("") || `<div class="empty">Keine Treffer</div>`;
-    $("#more").style.display = a.length > lim ? "" : "none";
+    const R = typeof tlRows === "function" ? tlRows(a, lim) : null;                           // 3.77.0: mehrfach gelaufene Strecken als eine aufklappbare Zeile (22-wiederholung.js); lim zählt dann Zeilen
+    $("#tl").innerHTML = (R ? R.html : a.slice(0, lim).map(tourRow).join("")) || `<div class="empty">Keine Treffer</div>`;
+    $("#more").style.display = (R ? R.more : a.length > lim) ? "" : "none";
+    if (typeof tlBundleBar === "function") tlBundleBar(R);
   };
   ["q", "fy", "fs", "fr", "fg", "fz", "fb", "ft", "so"].forEach(
     i =>

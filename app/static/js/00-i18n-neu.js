@@ -4114,6 +4114,12 @@ Alle gewanderten Touren einer Buchtour bekommen deren Titel. Nur teilweise gelau
 deckt {} % der Buchtour ab || covers {} % of the guide tour || couvre {} % du parcours du livre || cubre el {} % de la ruta del libro
 nur teilweise || only partly || partiellement seulement || solo en parte
 {} Touren zu „{}“ || {} tours for “{}” || {} parcours pour « {} » || {} rutas para «{}»
+Wiederholungen bündeln || Bundle repeats || Regrouper les répétitions || Agrupar repeticiones
+Mehrfach gelaufene Strecken als eine Zeile zeigen (gilt nur auf diesem Gerät) || Show routes walked several times as one row (applies to this device only) || Afficher les tracés parcourus plusieurs fois sur une seule ligne (uniquement sur cet appareil) || Mostrar los trazados recorridos varias veces en una sola fila (solo en este dispositivo)
+{} Touren dieser Strecke in der Liste || {} tours of this route in the list || {} parcours de ce tracé dans la liste || {} rutas de este trazado en la lista
+Einzelne Touren dieser Strecke ein-/ausklappen || Expand/collapse the individual tours of this route || Afficher/masquer les parcours individuels de ce tracé || Mostrar/ocultar las rutas individuales de este trazado
+Touren dieser Strecke || Tours of this route || Parcours de ce tracé || Rutas de este trazado
+zuletzt {} || latest {} || dernier {} || última {}
 Bei Komoot umbenennen? || Rename on Komoot? || Renommer sur Komoot ? || ¿Renombrar en Komoot?
 1 Tour wird auch bei Komoot umbenannt. Das ändert die Namen in deinem Komoot-Konto. Die alten Namen stehen vorher im Protokoll. || 1 tour will also be renamed on Komoot. This changes the names in your Komoot account. The old names are logged first. || 1 parcours sera aussi renommé sur Komoot. Cela modifie les noms dans votre compte Komoot. Les anciens noms sont d’abord consignés dans le journal. || 1 ruta se renombrará también en Komoot. Esto cambia los nombres en tu cuenta de Komoot. Los nombres antiguos se anotan antes en el registro.
 {} Touren werden auch bei Komoot umbenannt. Das ändert die Namen in deinem Komoot-Konto. Die alten Namen stehen vorher im Protokoll. || {} tours will also be renamed on Komoot. This changes the names in your Komoot account. The old names are logged first. || {} parcours seront aussi renommés sur Komoot. Cela modifie les noms dans votre compte Komoot. Les anciens noms sont d’abord consignés dans le journal. || {} rutas se renombrarán también en Komoot. Esto cambia los nombres en tu cuenta de Komoot. Los nombres antiguos se anotan antes en el registro.

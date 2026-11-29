@@ -2712,3 +2712,16 @@ html.mob .gfmlnk{display:inline-block;min-height:44px;line-height:44px}
 .selsheet .gbg .spkat{margin:14px 10px 4px;overflow-wrap:anywhere}
 html.mob .selsheet .gbl{max-height:min(64vh,540px)}
 .selsheet .gbi:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+/* 3.77.0 Tourenliste: gebündelte Wiederholungen (eine aufklappbare Zeile je Strecke) */
+.tlbd{margin:0 0 8px}.tlbd .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.trg{border-bottom:1px solid var(--rule)}.trg:last-child{border-bottom:0}
+button.trgb{width:100%;font:inherit;color:inherit;text-align:left;background:none;border:0;border-bottom:0;cursor:pointer;position:relative;padding-right:44px;margin:0;border-radius:0;box-sizing:border-box}
+button.trgb:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.trgc{position:absolute;right:16px;top:50%;width:10px;height:10px;margin-top:-8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.trg.open>.trgb>.trgc{transform:rotate(-135deg);margin-top:-2px}
+.trgz{font-weight:600;color:var(--ink)}
+.trgl{border-left:4px solid var(--yellow);margin-left:12px;background:color-mix(in srgb,var(--soft) 55%,transparent)}.trgl[hidden]{display:none}
+.trgl .tr:last-child{border-bottom:0}
+html.mob button.trgb{padding-right:40px}html.mob .trgc{right:14px}
+html.mob .trgl{margin-left:8px}
+@media (prefers-reduced-motion:reduce){.trgc{transition:none}}
