@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten
+from . import dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -117,7 +117,7 @@ def index_page(request: Request):
 
 VIEWER_GET = re.compile(
     r"^(/api/(me|version|tour-covers|routes|photos|photo-info|collection/coords|trips|gebiete/eigene|stats|workouts|places|repeats|tags|newground|goals|live|settings|layout/[a-z-]+|bausteine/[a-z]+|hr/stats|stats/belastung|stats/gruppen|aktivitaeten/favoriten|stats/tempo|stats/gehzeit|my-devices|my-devices/\d+/photo|devices/quality|devices/\d+/quality/tours|devices/\d+/uhr-felder(?:\.json)?"
-    r"|guides/progress|guides/cover|guides/export|guides/folders|tours|tours/[^/]+|tours/[^/]+/(coords|best-photos|weather|gpx|hr|metrics|uhr-felder|uhr-training|tempo|aehnliche|plan|rueckblick|komoot-paket|tagebuch|tagebuch/(?:photo|video)/\d+)|tagebuch/uebersicht|trips/[^/]+|records/altitude|weather/stats)"
+    r"|guides/progress|guides/cover|guides/export|guides/folders|dl/[^/]+|tours|tours/[^/]+|tours/[^/]+/(coords|best-photos|weather|gpx|hr|metrics|uhr-felder|uhr-training|tempo|aehnliche|plan|rueckblick|komoot-paket|tagebuch|tagebuch/(?:photo|video)/\d+)|tagebuch/uebersicht|trips/[^/]+|records/altitude|weather/stats)"
     r"|/photo/[^/]+|/pic/[^/]+|/tiles/.+)$")
 # Ohne Anmeldung nur diese Pfade – exakt verglichen (ein Präfix würde auch /api/me/2fa/… oder /api/zepp-token/test öffnen).
 # /api/reset/<Token> (Passwort-Link) ist der einzige offene Unterpfad.
@@ -156,7 +156,7 @@ async def auth_mw(request: Request, call_next):
             return JSONResponse({"detail": "Dieser Zugang ist keinem Benutzer zugeordnet"}, status_code=403)
         request.state.user = u
         if path.startswith(("/api/", "/photo/", "/pic/", "/tiles/")) and path != "/api/login":
-            ok = (request.method in ("GET", "HEAD") and bool(VIEWER_GET.match(path))) or path in ("/api/logout", "/api/me")
+            ok = (request.method in ("GET", "HEAD") and bool(VIEWER_GET.match(path))) or path in ("/api/logout", "/api/me", "/api/dl")
             if not ok:
                 return JSONResponse({"detail": "Dieser Zugang darf nur ansehen"}, status_code=403)
         ctx._uid.set(owner)
@@ -1000,6 +1000,7 @@ app.include_router(backup_check.router)
 app.include_router(wiederherstellung.router)
 app.include_router(gebiete.router)
 app.include_router(wanderfuehrer.router)
+app.include_router(dl.router)
 app.include_router(selbsttest.router)
 app.include_router(wiederholungen.router)
 app.include_router(gipfel.router)

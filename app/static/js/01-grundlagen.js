@@ -669,6 +669,43 @@ let TOURS = [],
   PHINFO = null,
   pollTimer = null,
   map = null;
+/* 3.75.3: Datei speichern, die die Seite selbst erzeugt (Text oder Blob). Im Browser ein Blob-Download; in der Android-App legt die Seite die Datei kurz beim Server ab
+   (POST /api/dl) und lädt sie über eine echte Adresse mit Dateinamen – der Android-DownloadManager kann blob:-Adressen nicht lesen („Download fehlgeschlagen“).
+   Gibt die Meldung „<Datei> gespeichert“ zurück; Fehler werfen „<Vorgang> nicht möglich: <Grund>“ (Fehlerregel). Echte Server-Adressen: saveUrl(). */
+const isApp = () => !!(window.MTApp && MTApp.version);
+const savedMsg = name => `${name} gespeichert${isApp() ? " · Ordner „Downloads“" : ""}`;
+function saveUrl(href, name) {
+  const a = document.createElement("a");
+  a.href = href;
+  a.download = name;
+  a.hidden = true;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => a.remove(), 1000);
+}
+async function saveFile(vorgang, name, data, mime) {
+  try {
+    const blob = data instanceof Blob ? data : new Blob([data], {type: mime});
+    if (isApp()) {
+      let r;
+      try {
+        r = await fetch(`/api/dl?name=${encodeURIComponent(name)}&mime=${encodeURIComponent(mime)}`, {method: "POST", headers: {"content-type": "application/octet-stream"}, body: blob});
+      } catch (x) {
+        throw new Error("Keine Verbindung zum Server. Bitte Verbindung prüfen und noch einmal versuchen.");
+      }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.detail || `Serverfehler ${r.status}`);
+      saveUrl(j.url, j.name || name);
+    } else {
+      const u = URL.createObjectURL(blob);
+      saveUrl(u, name);
+      setTimeout(() => URL.revokeObjectURL(u), 60000);
+    }
+    return savedMsg(name);
+  } catch (e) {
+    throw new Error(`${vorgang} nicht möglich: ${(e && e.message) || e}`);
+  }
+}
 const NAV = [
   ["dash", "Übersicht"],
   ["map", "Karte"],

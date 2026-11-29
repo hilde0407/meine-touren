@@ -492,12 +492,11 @@ VIEWS.flight = async id => {
       try {
         m.setPixelRatio(oldPR);
       } catch (e) {}
-      const a = document.createElement("a"),
-        ext = mime.includes("mp4") ? "mp4" : "webm";
-      a.href = URL.createObjectURL(new Blob(chunks, {type: mime.split(";")[0]}));
-      a.download = (t.name.replace(/[^\w\-äöüÄÖÜß ]+/g, "_").trim() || "flug") + "." + ext;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      const ext = mime.includes("mp4") ? "mp4" : "webm";      // 3.75.3: über saveFile (auch in der Android-App), Meldung „<Datei> gespeichert“ bzw. „Video speichern nicht möglich: <Grund>“
+      saveFile("Video speichern", (t.name.replace(/[^\w\-äöüÄÖÜß ]+/g, "_").trim() || "flug") + "." + ext, new Blob(chunks, {type: mime.split(";")[0]}), mime.split(";")[0]).then(
+        m => meldung(m),
+        e => uiAlert({text: e.message})
+      );
     };
     rec = {c: oc, x: oc.getContext("2d"), mr, ending: false, stall: 0};
     u = 0;

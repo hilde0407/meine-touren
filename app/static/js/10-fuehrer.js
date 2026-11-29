@@ -298,17 +298,10 @@ async function gfExport() {
     if (!d.buecher || !d.buecher.length) return gfMsg("Noch kein Buch angelegt.");
     const t = new Date(),
       p2 = n => String(n).padStart(2, "0"),
-      name = `Meine-Touren-Wanderfuehrer-${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}.json`,
-      a = document.createElement("a");
+      name = `Meine-Touren-Wanderfuehrer-${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}.json`;
     // 3.75.2: echte Adresse mit Dateinamen vom Server (Content-Disposition) statt blob:-Adresse – so lädt sie auch die Android-App (DownloadManager mit Sitzungs-Cookie)
-    a.href = "/api/guides/export?download=1" + (cover ? "&cover=1" : "");
-    a.download = name;
-    a.hidden = true;
-    document.body.append(a);
-    a.click();
-    setTimeout(() => a.remove(), 1000);
-    const app = !!(window.MTApp && MTApp.version);
-    gfMsg(`Wanderführer exportiert: ${name}${app ? " · Ordner „Downloads“" : ""}`);
+    saveUrl("/api/guides/export?download=1" + (cover ? "&cover=1" : ""), name);
+    gfMsg(`Wanderführer exportiert: ${name}${isApp() ? " · Ordner „Downloads“" : ""}`);
   } catch (e) {
     gfMsg(`Export nicht möglich: ${e.message}`, true);
   }

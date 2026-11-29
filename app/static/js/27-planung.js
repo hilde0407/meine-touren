@@ -722,13 +722,8 @@ VIEWS.plan = async (pid, q) => {
     };
   $("#pdl").onclick = () => {
     if (path().length < 2) return;
-    const dense = P.dense || path(),
-      blob = new Blob([planGpx($("#pn").value || "Planung", dense, P.ele)], {type: "application/gpx+xml"}),
-      a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = (($("#pn").value || "planung").replace(/[^\wäöüÄÖÜß\- ]+/g, "").trim() || "planung") + ".gpx";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    const dense = P.dense || path();      // 3.75.3: über saveFile (auch in der Android-App), Meldung „<Datei> gespeichert“ bzw. „GPX speichern nicht möglich: <Grund>“
+    saveFile("GPX speichern", (($("#pn").value || "planung").replace(/[^\wäöüÄÖÜß\- ]+/g, "").trim() || "planung") + ".gpx", planGpx($("#pn").value || "Planung", dense, P.ele), "application/gpx+xml").then(m => msg(m), e => msg(e.message, true));
   };
   $("#psave").onclick = async () => {
     const pth = path();

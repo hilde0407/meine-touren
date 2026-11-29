@@ -2,7 +2,7 @@
    Daten und Auswahl-Logik stehen in 49-seitenlayout.js (Behälter SL.store, slResolve, slPack); hier: Auswahl in der Kopfzeile, Verwaltung (Dialog), Vorlagen, Export und Import.
    Tourseite: Hauptseite und Auswertung sind zwei Schlüssel; jede Änderung an den Ansichten (anlegen, umbenennen, löschen, Standard, Regeln) wird in beiden geführt
    (slAlign), der Inhalt bleibt je Schlüssel eigen. Die Vorgabe der Anzeige: von Hand gewählt (diese Sitzung) vor Regel „Sportart → Ansicht“ (beim Öffnen einer Tour) vor Standardansicht. */
-const SL_APPV = "3.75.2";
+const SL_APPV = "3.75.3";
 const SL_EXPORT_FORMAT = "meine-touren-ansicht";
 const SL_MAXFILE = 200000;
 const slVm = fam => slMaster(fam).views;
@@ -342,8 +342,7 @@ function slViewsDialog() {
         draw();
         slVLine(`„${v.name}“ ist jetzt die Standardansicht`);
       } else if (a === "exp") {
-        slViewExport(fam, id);
-        slVLine(`Ansicht „${v.name}“ exportiert`);
+        slViewExport(fam, id).then(m => slVLine(m), e => slVLine(e.message));
       } else if (a === "share") {
         focus = `[data-id="${id}"][data-a="share"]`;
         slCodeDialog(fam, id);
@@ -500,18 +499,9 @@ function slExportDoc(fam, id) {
   const v = slVm(fam).find(x => x.id === id);
   return {format: SL_EXPORT_FORMAT, format_version: 1, app_version: SL_APPV, page: fam, name: v.name, exported: new Date().toISOString(), layouts: slLayoutsOf(fam, id)};
 }
-function slViewExport(fam, id) {
-  const doc = slExportDoc(fam, id), blob = new Blob([JSON.stringify(doc, null, 2)], {type: "application/json"}),
-    a = document.createElement("a"), slug = doc.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "ansicht";
-  a.href = URL.createObjectURL(blob);
-  a.download = `ansicht-${fam}-${slug}.json`;
-  a.hidden = true;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    a.remove();
-    URL.revokeObjectURL(a.href);
-  }, 1000);
+function slViewExport(fam, id) {          // 3.75.3: über saveFile (auch in der Android-App); gibt das Versprechen mit der Meldung zurück
+  const doc = slExportDoc(fam, id), slug = doc.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "ansicht";
+  return saveFile("Ansicht exportieren", `ansicht-${fam}-${slug}.json`, JSON.stringify(doc, null, 2), "application/json");
 }
 
 /* ---------- Import: Datei lesen, vom Server prüfen lassen (dieselben Regeln wie beim Speichern), Vorschau, dann übernehmen ---------- */

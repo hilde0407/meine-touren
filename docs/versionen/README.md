@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.75.3](3.75.3.md) – Alle Downloads der Seite (Ansicht, Planung als GPX, 3D-Video) in der Android-App über saveFile und /api/dl
 - [3.75.2](3.75.2.md) – Wanderführer-Export lädt in der Android-App (echte Adresse statt blob:)
 - [3.75.1](3.75.1.md) – Statistik-Reiterleiste am Handy umbricht statt zu überlaufen
 - [3.75.0](3.75.0.md) – Wanderführer als eigene, schnelle Seite: lädt keine Statistik, Abgleich nur bei geänderten Buchtouren neu

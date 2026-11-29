@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.75.3 – Alle Downloads aus der Seite funktionieren in der Android-App
+
+- **Ansicht exportieren, Planung als GPX, 3D-Flug-Video** und alle weiteren von der Seite erzeugten Dateien laufen über eine gemeinsame Funktion `saveFile`: im Browser Blob-Download, in der App über eine echte Serveradresse (`/api/dl`) mit Dateinamen
+- Einheitliche Meldung „<Datei> gespeichert“ bzw. „<Vorgang> nicht möglich: <Grund>“
+- Details: [3.75.3](versionen/3.75.3.md)
+
 ## Version 3.75.2 – Wanderführer-Export in der Android-App
 
 - **„Wanderführer exportieren“** lädt die Datei jetzt über eine echte Adresse mit Dateinamen vom Server (`/api/guides/export?download=1`) – in der App kein „Download fehlgeschlagen“ mehr; Meldung „Wanderführer exportiert: <Datei>“, bei Fehler „Export nicht möglich: <Grund>“ auf der Seite

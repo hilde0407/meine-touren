@@ -4161,4 +4161,8 @@ Die GPX-Dateien deiner Wanderführer legst du jetzt unter Statistik → Wanderf�
 Zu den Wanderführern || Go to hiking guides || Accéder aux guides de randonnée || Ir a las guías de senderismo
 Bücher, Buchtouren, Ordner, Wunschliste und „Gewandert“-Abgleich haben eine eigene Seite. || Books, guide tours, folders, wish list and the “walked” check have their own page. || Les livres, parcours, dossiers, la liste de souhaits et le suivi « effectué » ont leur propre page. || Los libros, rutas, carpetas, la lista de deseos y el cotejo de «realizadas» tienen su propia página.
 Ordner „Downloads“ || Folder “Downloads” || Dossier « Téléchargements » || Carpeta «Descargas»
+{} gespeichert || {} saved || {} enregistré || {} guardado
+Ansicht exportieren nicht möglich: {} || Cannot export the view: {} || Impossible d’exporter la vue : {} || No se puede exportar la vista: {}
+GPX speichern nicht möglich: {} || Cannot save the GPX: {} || Impossible d’enregistrer le GPX : {} || No se puede guardar el GPX: {}
+Video speichern nicht möglich: {} || Cannot save the video: {} || Impossible d’enregistrer la vidéo : {} || No se puede guardar el vídeo: {}
 `;
