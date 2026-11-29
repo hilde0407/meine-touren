@@ -215,6 +215,7 @@ def _warm_all():
             try:
                 with ctx.as_user(u):
                     more.api_repeats()
+                    more.api_guides_progress()          # 3.76.5: Wanderführer-Abgleich vorrechnen
                     photos.warm_thumbs()
             except Exception:  # noqa
                 pass
@@ -359,6 +360,7 @@ def api_tours(year: int = 0, q: str = "", limit: int = 20000):
         out.append(t)
     if out:
         more.warm_repeats()               # Wiederholungs-Auswertung schon vorrechnen, während die Seite lädt
+        more.warm_guides()                # 3.76.5: ebenso der Wanderführer-Abgleich (auch nach einer Synchronisation, die die Liste neu lädt)
     return out
 
 

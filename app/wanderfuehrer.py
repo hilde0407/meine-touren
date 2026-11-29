@@ -3,6 +3,7 @@
 Ein Buch liegt als ZIP mit GPX-Dateien vor. Daraus merkt sich die App Name, Strecke und
 Streckenverlauf jeder Buchtour und erkennt später, welche eigene Tour dazu passt.
 """
+import bisect
 import hashlib
 import io
 import re
@@ -83,14 +84,44 @@ def _seg_dist(p, a, b):
     return ((px - ax - u * dx) ** 2 + (py - ay - u * dy) ** 2) ** 0.5
 
 
-def _covered(samples, line, r):
+def _lat_index(line):
+    """3.76.5: Segmentanfänge nach Breitengrad sortiert (einmal je Linie), damit _covered nur die Segmente in Reichweite prüft statt der ganzen Linie."""
+    order = sorted(range(len(line) - 1), key=lambda i: line[i][0])
+    return [line[i][0] for i in order], order
+
+
+def _covered(samples, line, r, idx=None):
+    """Anteil der Stichproben, die höchstens r Meter von der Linie entfernt liegen. Ergebnis wie die einfache Doppelschleife (jedes Segment mit
+    |Δbreite| ≤ 0,01 und |Δlänge| ≤ 0,015 wird genau geprüft); `idx` (aus _lat_index) darf zwischen Aufrufen für dieselbe Linie wiederverwendet werden."""
+    if idx is None and len(line) > 64:
+        idx = _lat_index(line)
     hit = 0
+    if idx is None:
+        for p in samples:
+            for i in range(len(line) - 1):
+                a = line[i]
+                if abs(a[0] - p[0]) > 0.01 or abs(a[1] - p[1]) > 0.015:
+                    continue
+                if _seg_dist(p, a, line[i + 1]) <= r:
+                    hit += 1; break
+        return hit / max(1, len(samples))
+    lats, order = idx
     for p in samples:
-        for i in range(len(line) - 1):
-            a = line[i]
-            if abs(a[0] - p[0]) > 0.01 or abs(a[1] - p[1]) > 0.015:
-                continue
-            if _seg_dist(p, a, line[i + 1]) <= r:
+        lo = bisect.bisect_left(lats, p[0] - 0.0100001)
+        hi = bisect.bisect_right(lats, p[0] + 0.0100001)
+        mid = min(max(bisect.bisect_left(lats, p[0]), lo), hi)
+        for d in range(max(mid - lo, hi - mid)):                      # von der Mitte nach außen: Treffer liegen meist ganz in der Nähe
+            ok = False
+            for k in (mid - 1 - d, mid + d):
+                if k < lo or k >= hi:
+                    continue
+                i = order[k]
+                a = line[i]
+                if abs(a[0] - p[0]) > 0.01 or abs(a[1] - p[1]) > 0.015:
+                    continue
+                if _seg_dist(p, a, line[i + 1]) <= r:
+                    ok = True; break
+            if ok:
                 hit += 1; break
     return hit / max(1, len(samples))
 

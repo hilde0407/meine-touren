@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.76.5](3.76.5.md) – Wanderführer-Seite: Abgleich deutlich schneller, vorgewärmt
 - [3.76.4](3.76.4.md) – Wanderführer-Auswahl: Länge und Aufstieg rechts
 - [3.76.3](3.76.3.md) – Wanderführer-Seite lädt schneller
 - [3.76.2](3.76.2.md) – Sport-Auswahl am Handy wieder mit eigenem Blatt

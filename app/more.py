@@ -255,30 +255,84 @@ def _match_sig():
     return (tuple(g.values()), tuple(t.values()), tuple(f.values()), c, i)
 
 
+def _outline_of(p):
+    """Umriss (Rahmen jedes 10. Punkts), 40 gleichmäßige Stichproben und Rahmen aller Punkte einer Strecke – die Werte, die der Abgleich braucht."""
+    n = min(40, len(p))
+    samp = [(p[int(i * (len(p) - 1) / max(1, n - 1))][0], p[int(i * (len(p) - 1) / max(1, n - 1))][1]) for i in range(n)]
+    la, lo = [x[0] for x in p], [x[1] for x in p]
+    return [min(la[::10]), max(la[::10]), min(lo[::10]), max(lo[::10])], samp, [min(la), max(la), min(lo), max(lo)]
+
+
+def _outline_file():
+    return config.CACHE_DIR / "guide_outlines.json"
+
+
+def _outlines_read():
+    try:
+        d = json.loads(_outline_file().read_text())
+        return d["t"] if d.get("v") == 2 else {}
+    except Exception:  # noqa
+        return {}
+
+
+def _outlines_write(d):
+    try:
+        f = _outline_file()
+        tmp = f.with_name(f.name + ".tmp")
+        tmp.write_text(json.dumps({"v": 2, "t": d}))
+        tmp.replace(f)
+    except Exception:  # noqa
+        pass
+
+
 @memo.cached(sig=_match_sig)
 def _guide_match():
-    """{Buchtour-ID: (eigene Tour-ID, Zeitstempel) oder None, Startpunkt}: der teure Teil (alle Strecken laden und vergleichen), nur bei geänderten Strecken neu."""
+    """{Buchtour-ID: (eigene Tour-ID, Zeitstempel) oder None, Startpunkt}: der teure Teil, nur bei geänderten Strecken neu.
+    3.76.5: Umriss und Stichprobe je eigener Tour stehen dauerhaft im Zwischenspeicher (guide_outlines.json, gültig solange die Streckendatei unverändert ist),
+    die ganze Strecke wird nur für Touren geladen, deren Umriss zu einer Buchtour passt; _covered prüft nur Segmente in Reichweite. Ergebnis unverändert."""
+    from . import wanderfuehrer
     gs = db.query("SELECT id,pts FROM guide_tours ORDER BY book,id")
     out = {}
     if not gs:
         return out
-    mine = []
+    old = _outlines_read()
+    new, mine, changed = {}, [], False
     for t in db.query("SELECT id,start_ts FROM tours ORDER BY start_ts DESC"):
-        p = routes.load(t["id"])
-        if p and len(p) > 5:
-            q = p[::10]                                      # 3.76.3: Umriss und Stichprobe je eigener Tour nur einmal berechnen (nicht je Buchtour neu)
-            n = min(40, len(p))
-            samp = [(p[int(i * (len(p) - 1) / max(1, n - 1))][0], p[int(i * (len(p) - 1) / max(1, n - 1))][1]) for i in range(n)]
-            mine.append((t["id"], t["start_ts"], p, (min(x[0] for x in q), max(x[0] for x in q), min(x[1] for x in q), max(x[1] for x in q)), samp))
+        f = routes.path_full(t["id"])
+        try:
+            st = f.stat(); key = [st.st_mtime_ns, st.st_size]
+        except OSError:
+            continue
+        e = old.get(t["id"])
+        if not e or e[0] != key:
+            changed = True
+            p = routes.load(t["id"])
+            e = [key, *_outline_of(p)] if p and len(p) > 5 else [key, None, None, None]
+        new[t["id"]] = e
+        if e[1] is not None:
+            mine.append((t["id"], t["start_ts"], e[1], e[2], e[3]))
+    if changed or len(new) != len(old):
+        _outlines_write(new)
+    paths = {}                                           # nur bei Bedarf geladen: (Punktliste, Breitenindex)
+
+    def path(tid):
+        if tid not in paths:
+            pl = [(x[0], x[1]) for x in routes.load(tid)]
+            paths[tid] = (pl, wanderfuehrer._lat_index(pl) if len(pl) > 64 else None)
+        return paths[tid]
     for g in gs:
         line = json.loads(g["pts"]); step = max(1, len(line) // 40)
         la, lo = [p[0] for p in line], [p[1] for p in line]
         a0, a1, o0, o1 = min(la) - 0.02, max(la) + 0.02, min(lo) - 0.03, max(lo) + 0.03
         done = None
-        for tid, ts, p, bb, samp in mine:
+        ls = line[::step]
+        for tid, ts, bb, samp, fb in mine:
             if a0 > bb[1] or a1 < bb[0] or o0 > bb[3] or o1 < bb[2]:
                 continue
-            if extras._covered(line[::step], [(x[0], x[1]) for x in p], 120) >= 0.7 and extras._covered(samp, line, 80) >= 0.4:
+            if sum(1 for s_ in ls if fb[0] - 0.0100001 <= s_[0] <= fb[1] + 0.0100001 and fb[2] - 0.0150001 <= s_[1] <= fb[3] + 0.0150001) / max(1, len(ls)) < 0.7:
+                continue                                 # zu viele Stichproben liegen außerhalb des Rahmens der ganzen Strecke: _covered könnte nie 0,7 erreichen
+            pl, ix = path(tid)
+            if extras._covered(ls, pl, 120, ix) >= 0.7 and extras._covered(samp, line, 80) >= 0.4:
                 done = (tid, ts); break
         out[g["id"]] = (done, line[0] if line else None)
     return out
@@ -298,6 +352,28 @@ def api_guides_progress():
                                                      "km": round(g["km"], 1) if g["km"] is not None else None, "up": round(g["up"]) if g["up"] is not None else None,
                                                      "s": s})
     return [{"book": b or "(ohne Buch)", "key": b, "total": len(v), "done": sum(1 for x in v if x["tour"]), "tours": v} for b, v in books.items()]
+
+
+_GUIDE_WARM = {}
+
+
+def warm_guides():
+    """3.76.5: Wanderführer-Abgleich im Hintergrund vorberechnen (nach dem Start, beim Laden der Tourenliste), damit die Seite beim Öffnen fertig ist.
+    Höchstens ein Faden je Benutzer; Fehler werden verschluckt; ohne Buchtouren kostet es nur eine Abfrage."""
+    from . import ctx
+    uid = ctx.uid()
+
+    def run():
+        try:
+            with ctx.as_user(uid):
+                api_guides_progress()
+        except Exception:  # noqa
+            pass
+    old = _GUIDE_WARM.get(uid)
+    if old is not None and old.is_alive():
+        return
+    _GUIDE_WARM[uid] = th = threading.Thread(target=run, daemon=True)
+    th.start()
 
 
 # ---------- Unbenutzte Fotos (keiner Tour zugeordnet) aufräumen ----------

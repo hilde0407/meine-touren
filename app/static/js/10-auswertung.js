@@ -627,7 +627,11 @@ function gfHash() {
    zeichnen nur den Wanderführer-Teil neu (gfReload in 10-fuehrer.js). */
 VIEWS.wanderfuehrer = async (...a) => {
   $("#main").innerHTML = `<div class="sec mt0"><h2>Wanderführer</h2><span class="sub" id="gfsub"></span></div><div id="plb" class="mut">Wird geladen …</div>`;
-  const [gp, gfo] = await gfLoad();
+  const slow = setTimeout(() => {                                             // 3.76.5: dauert der Abgleich länger, kurz erklären
+    const b = $("#plb");
+    if (b && b.classList.contains("mut") && !$("#gfslow")) b.insertAdjacentHTML("beforeend", `<p id="gfslow" class="mut" role="status">Der Abgleich ‚schon gewandert‘ wird berechnet, das kann beim ersten Mal etwas dauern.</p>`);
+  }, 2000);
+  const [gp, gfo] = await gfLoad().finally(() => clearTimeout(slow));
   GF.plan = gfo.plan !== false;
   const box = $("#plb");
   box.className = "";

@@ -25,6 +25,9 @@ def fresh():
     from app import wiederholungen
     for th in list(wiederholungen._WARM.values()):      # Vorberechnung aus dem vorherigen Test darf die neue Datenbank nicht mehr anfassen
         th.join(timeout=10)
+    from app import more
+    for th in list(more._GUIDE_WARM.values()):          # 3.76.5: ebenso die Vorberechnung des Wanderführer-Abgleichs
+        th.join(timeout=10)
     db.close_all()
     from app import auth
     auth.reset()
