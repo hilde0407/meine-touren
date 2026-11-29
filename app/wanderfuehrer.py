@@ -821,12 +821,18 @@ def _sauber(msg):
 
 @router.get("/api/guides/rename-suggestions")
 def api_guides_rename_suggestions():
+    """3.76.6: je eigene Tour, die zu einer Buchtour passt, ein Vorschlag (nicht nur die zuletzt gelaufene); passt eine Tour zu mehreren Buchtouren, gilt die mit der
+    höchsten Abdeckung. „abdeckung“: Prozent der Buchtour, die die eigene Tour abdeckt; „anzahl“: wie viele eigene Touren zu dieser Buchtour passen."""
     from . import more
-    tours = {}
-    for b in more.api_guides_progress():
-        for x in b["tours"]:
-            if x.get("tour"):
-                tours.setdefault(x["tour"], []).append({"gid": x["id"], "title": x["title"], "book": b["key"], "book_name": b["book"]})
+    info = {g["id"]: g for g in db.query("SELECT id,book,title FROM guide_tours")}
+    tours, anzahl = {}, {}
+    for gid, (treffer, _s) in more._guide_match_alle().items():
+        g = info.get(gid)
+        if not g or not treffer:
+            continue
+        anzahl[gid] = len(treffer)
+        for tid, _ts, cov in treffer:
+            tours.setdefault(tid, []).append({"gid": gid, "title": g["title"], "book": g["book"] or "", "cov": cov})
     cur = {}
     ids = sorted(tours)
     for i in range(0, len(ids), 500):
@@ -838,11 +844,11 @@ def api_guides_rename_suggestions():
         t = cur.get(tid)
         if not t:
             continue
-        g = gs[0]
+        g = max(gs, key=lambda y: (y["cov"], -y["gid"]))
         if _key(t["name"]) == _key(g["title"]):
             continue                                       # schon gleich (ohne Rücksicht auf Groß-/Kleinschreibung)
-        out.append({"tour": tid, "name": t["name"] or "", "title": g["title"][:MAX_TITLE], "book": g["book_name"], "gid": g["gid"], "ts": t["start_ts"],
-                    "komoot": t["source"] != "local", "mehrere": len({y["title"] for y in gs}) > 1})
+        out.append({"tour": tid, "name": t["name"] or "", "title": g["title"][:MAX_TITLE], "book": g["book"] or "(ohne Buch)", "gid": g["gid"], "ts": t["start_ts"],
+                    "komoot": t["source"] != "local", "mehrere": len({y["title"] for y in gs}) > 1, "abdeckung": g["cov"], "anzahl": anzahl[g["gid"]]})
     out.sort(key=lambda x: (-(x["ts"] or 0), x["tour"]))
     ok, why = _komoot_moeglich()
     return {"items": out, "komoot_moeglich": ok, "komoot_grund": why}

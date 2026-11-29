@@ -1,4 +1,4 @@
-"""3.76.5 – Versionsstellen und der schnellere Wanderführer-Abgleich: Ergebnis wie der alte Abgleich (Vergleichstest), Umriss-Zwischenspeicher, _covered mit Index,
+"""3.76.5 – Versionsnotizen (die aktuellen Versionsstellen prüft test_version_3766) und der schnellere Wanderführer-Abgleich: Ergebnis wie der alte Abgleich (Vergleichstest), Umriss-Zwischenspeicher, _covered mit Index,
 Vorwärmen, Hinweis auf der Seite."""
 import json
 import math
@@ -13,12 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_version_3765():
-    assert config.VERSION.startswith("3.76.5 · Meine Touren")
-    assert 'SL_APPV = "3.76.5"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v177"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.76.5.md").read_text(encoding="utf-8").startswith("# 3.76.5")
     assert "3.76.5" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "Version 3.76.5" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
 
 
 def _alt():

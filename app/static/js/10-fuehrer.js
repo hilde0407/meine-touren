@@ -230,7 +230,7 @@ async function gfPlanOpen(b) {
   cand.forEach((x, i) => {
     const row = document.createElement("label");
     row.className = "gfnr";
-    row.innerHTML = `<input type="checkbox" data-i="${i}"><span class="gfnt"><span class="gfnb2" translate="no"><b class="gfnneu"></b></span><small></small></span>`;
+    row.innerHTML = `<input type="checkbox" data-i="${i}"${sel.has(i) ? " checked" : ""}><span class="gfnt"><span class="gfnb2" translate="no"><b class="gfnneu"></b></span><small></small></span>`;
     row.querySelector("b").textContent = x.title;
     row.querySelector("small").textContent = [x.km != null ? fmtKm(x.km) : "", x.up != null ? fmtAuf(x.up) : ""].filter(Boolean).join(" · ");
     row.querySelector("small").hidden = !row.querySelector("small").textContent;
@@ -492,8 +492,10 @@ async function gfNamesOpen() {
     foot.querySelector("[data-log]").onclick = () => gfLogOpen(m);
     return;
   }
-  const sel = new Set();
-  body.innerHTML = `<p class="mut gfnlead">Gewanderte Touren bekommen den Titel ihrer Buchtour. Nichts geschieht vor „Umbenennen“.</p>
+  const sel = new Set(),
+    teil = x => (x.abdeckung ?? 100) < 85;           // 3.76.6: unter 85 % der Buchtour abgedeckt = nur teilweise, nicht vorgewählt
+  d.items.forEach((x, i) => teil(x) || sel.add(i));
+  body.innerHTML = `<p class="mut gfnlead">Alle gewanderten Touren einer Buchtour bekommen deren Titel. Nur teilweise gelaufene Touren sind nicht vorgewählt. Nichts geschieht vor „Umbenennen“.</p>
     <div class="row gfnbar"><button type="button" class="btn sm ghost" data-all>Alle</button><button type="button" class="btn sm ghost" data-none>Keine</button><span class="mut" id="gfncnt" role="status"></span><button type="button" class="btn sm link gfnlog" data-log>Protokoll …</button></div>
     <div class="gfnl" id="gfnl"></div>
     <label class="chk gfnk"><input type="checkbox" id="gfnkom"${d.komoot_moeglich ? "" : " disabled"}> Auch bei Komoot umbenennen</label>
@@ -502,10 +504,20 @@ async function gfNamesOpen() {
   d.items.forEach((x, i) => {
     const row = document.createElement("label");
     row.className = "gfnr";
-    row.innerHTML = `<input type="checkbox" data-i="${i}"><span class="gfnt"><span class="gfnb2" translate="no"><span class="gfnlbl">Alt</span><s class="gfnalt"></s></span><span class="gfnb2" translate="no"><span class="gfnlbl">Neu</span><b class="gfnneu"></b></span><small translate="no"></small></span>`;
+    row.innerHTML = `<input type="checkbox" data-i="${i}"${sel.has(i) ? " checked" : ""}><span class="gfnt"><span class="gfnb2" translate="no"><span class="gfnlbl">Alt</span><s class="gfnalt"></s></span><span class="gfnb2" translate="no"><span class="gfnlbl">Neu</span><b class="gfnneu"></b></span><small translate="no"></small></span>`;
     row.querySelector("s").textContent = x.name;
     row.querySelector("b").textContent = x.title;
-    row.querySelector("small").textContent = [x.book || "(ohne Buch)", gfDatum(x.ts), x.mehrere ? "passt auch zu weiteren Buchtouren" : ""].filter(Boolean).join(" · ");
+    row.querySelector("small").textContent = [
+      x.book || "(ohne Buch)",
+      gfDatum(x.ts),
+      x.abdeckung != null ? `deckt ${x.abdeckung} % der Buchtour ab` : "",
+      teil(x) ? "nur teilweise" : "",
+      x.anzahl > 1 ? `${x.anzahl} Touren zu „${x.title}“` : "",
+      x.mehrere ? "passt auch zu weiteren Buchtouren" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    if (teil(x)) row.classList.add("gfnteil");
     row.querySelector("input").setAttribute("aria-label", `„${x.name}“ in „${x.title}“ umbenennen`);
     row.querySelector("input").onchange = e => {
       e.target.checked ? sel.add(i) : sel.delete(i);

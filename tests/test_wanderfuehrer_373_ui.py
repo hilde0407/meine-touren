@@ -353,11 +353,13 @@ def test_tournamen_angleichen_vorschau_komoot_bestaetigung_fehler_und_rueckgaeng
     rows = _dlg(pg).locator(".gfnr")
     expect(rows).to_have_count(2, timeout=T)
     assert rows.nth(0).locator("s").inner_text() == "Seeumrundung" and rows.nth(0).locator("b").inner_text() == "2 Allgäu Tour 2"      # neueste Tour zuerst, Alt und Neu
-    assert pg.locator(".gfnr input:checked").count() == 0                                    # nichts vorgewählt
-    expect(_btn(pg, "Umbenennen")).to_be_disabled()
-    expect(_dlg(pg).locator("#gfncnt")).to_have_text("0 von 2 gewählt")
+    assert pg.locator(".gfnr input:checked").count() == 2                                    # 3.76.6: voll abgedeckte Touren (>= 85 %) sind vorgewählt
+    expect(_dlg(pg).locator("#gfncnt")).to_have_text("2 von 2 gewählt")
     expect(_dlg(pg).locator("#gfnkom")).not_to_be_checked()                                  # Vorgabe: aus
     expect(_dlg(pg).locator("#gfnkh")).to_have_text("Ändert die Namen nur hier. Bei Komoot bleiben sie, wie sie sind.")
+    _dlg(pg).locator("[data-none]").click()
+    expect(_btn(pg, "Umbenennen")).to_be_disabled()
+    expect(_dlg(pg).locator("#gfncnt")).to_have_text("0 von 2 gewählt")
     _dlg(pg).locator("[data-all]").click()
     expect(_dlg(pg).locator("#gfncnt")).to_have_text("2 von 2 gewählt")
     # Komoot-Schalter an: Hinweis mit Anzahl; ohne Bestätigung ruft nichts den Server auf
@@ -485,7 +487,9 @@ def test_tournamen_handy_lange_namen_keine_ueberlappung(pw, app, lang, scheme):
     pg.click("#gfnames")
     expect(_dlg(pg).locator(".gfnr")).to_have_count(len(items), timeout=T)
     _pruefe_zeilen(pg, ".gfnr")
-    # Tippfläche ist die ganze Zeile: Tipp auf den Namen wählt die Zeile
+    # Tippfläche ist die ganze Zeile: Tipp auf den Namen wählt die Zeile (3.76.6: ohne Abdeckungsangabe sind alle vorgewählt, daher erst „Keine“)
+    assert pg.locator(".gfnr input:checked").count() == len(items)
+    _dlg(pg).locator("[data-none]").click()
     _dlg(pg).locator(".gfnr").nth(1).locator("b").click()
     assert pg.locator(".gfnr input:checked").count() == 1
     expect(_dlg(pg).locator("#gfncnt")).to_have_text("1 von %d gewählt" % len(items) if lang == "de" else "1 of %d selected" % len(items))

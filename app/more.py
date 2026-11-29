@@ -285,9 +285,9 @@ def _outlines_write(d):
         pass
 
 
-@memo.cached(sig=_match_sig)
-def _guide_match():
-    """{Buchtour-ID: (eigene Tour-ID, Zeitstempel) oder None, Startpunkt}: der teure Teil, nur bei geänderten Strecken neu.
+def _match_berechne(alle):
+    """alle=False: {Buchtour-ID: (eigene Tour-ID, Zeitstempel) oder None, Startpunkt}: der teure Teil, nur bei geänderten Strecken neu.
+    3.76.6 alle=True: {Buchtour-ID: [(eigene Tour-ID, Zeitstempel, Abdeckung der Buchtour in %), …] (neueste zuerst), Startpunkt}; gleiche Schwellen und Vorfilter.
     3.76.5: Umriss und Stichprobe je eigener Tour stehen dauerhaft im Zwischenspeicher (guide_outlines.json, gültig solange die Streckendatei unverändert ist),
     die ganze Strecke wird nur für Touren geladen, deren Umriss zu einer Buchtour passt; _covered prüft nur Segmente in Reichweite. Ergebnis unverändert."""
     from . import wanderfuehrer
@@ -324,7 +324,7 @@ def _guide_match():
         line = json.loads(g["pts"]); step = max(1, len(line) // 40)
         la, lo = [p[0] for p in line], [p[1] for p in line]
         a0, a1, o0, o1 = min(la) - 0.02, max(la) + 0.02, min(lo) - 0.03, max(lo) + 0.03
-        done = None
+        done = [] if alle else None
         ls = line[::step]
         for tid, ts, bb, samp, fb in mine:
             if a0 > bb[1] or a1 < bb[0] or o0 > bb[3] or o1 < bb[2]:
@@ -332,10 +332,25 @@ def _guide_match():
             if sum(1 for s_ in ls if fb[0] - 0.0100001 <= s_[0] <= fb[1] + 0.0100001 and fb[2] - 0.0150001 <= s_[1] <= fb[3] + 0.0150001) / max(1, len(ls)) < 0.7:
                 continue                                 # zu viele Stichproben liegen außerhalb des Rahmens der ganzen Strecke: _covered könnte nie 0,7 erreichen
             pl, ix = path(tid)
-            if extras._covered(ls, pl, 120, ix) >= 0.7 and extras._covered(samp, line, 80) >= 0.4:
-                done = (tid, ts); break
+            cv = extras._covered(ls, pl, 120, ix)
+            if cv >= 0.7 and extras._covered(samp, line, 80) >= 0.4:
+                if not alle:
+                    done = (tid, ts); break
+                done.append((tid, ts, round(cv * 100)))
         out[g["id"]] = (done, line[0] if line else None)
     return out
+
+
+@memo.cached(sig=_match_sig)
+def _guide_match():
+    """Schnelle Variante (Seite, Fortschritt): je Buchtour nur der erste (neueste) Treffer."""
+    return _match_berechne(False)
+
+
+@memo.cached(sig=_match_sig)
+def _guide_match_alle():
+    """3.76.6: je Buchtour ALLE passenden eigenen Touren samt Abdeckung (nur für „Tournamen angleichen“, lazy)."""
+    return _match_berechne(True)
 
 
 def api_guides_progress():

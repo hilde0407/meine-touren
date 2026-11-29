@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.76.6 – Tournamen angleichen: alle passenden Touren
+
+- Nicht mehr nur die zuletzt gelaufene Tour einer Buchtour, sondern alle passenden eigenen Touren stehen im Vorschlag (z. B. fünf Läufe derselben Buchtour)
+- Je Zeile: „deckt 78 % der Buchtour ab“; Touren mit weniger als 85 % sind als „nur teilweise“ markiert und nicht vorgewählt; Hinweis „5 Touren zu …“
+- Die Wanderführer-Seite bleibt so schnell wie in 3.76.5 (sie nutzt weiter nur den schnellen Erst-Treffer-Abgleich)
+- Details: [3.76.6](versionen/3.76.6.md)
+
 ## Version 3.76.5 – Wanderführer-Seite: Abgleich deutlich schneller, vorgewärmt
 
 - „Schon gewandert“: Umriss und Stichproben jeder eigenen Tour werden dauerhaft gemerkt, die ganze Strecke wird nur noch für Touren geladen, die zu einer Buchtour passen; Ergebnis unverändert
