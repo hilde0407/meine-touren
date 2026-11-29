@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.77.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.77.1**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -354,6 +354,7 @@ In den Einstellungen eines Bausteins steht unter **Zeitraum der Seite verwenden*
    **Ab 3.52.0** steht vorn ein **Foto der Tour** (Touren ohne Fotos zeigen weiter die Streckenform in der Farbe der Sportart). Gewählt wird ein Foto mit deinen Sternen, sonst eines aus der Mitte der Tour, das nicht als unscharf oder abgelehnt bekannt ist; dieselbe Tour zeigt immer dasselbe Foto, bis sich ihre Fotos ändern. Die Bilder bleiben im Browser: beim nächsten Öffnen der Liste wird nichts nachgeladen. Abschalten lässt sich das je Gerät unter **Konto & Freigaben → Darstellung** oder am Handy unter **Mehr → Darstellung** („Fotos in der Tourenliste“).
    **Ab 3.72.0 steht dein Filter in der Adresse.** Name, Sortierung und die übrigen Filter erscheinen als Teil der Adresse, zum Beispiel `#/tours?q=Heim&so=km&g=alpen` (Kürzel: `q` Name, `so` Sortierung, `g` Gebiet, `y` Jahr, `s` Sportart, `r` Region, `z` Jahreszeit, `b` Bewertung, `t` Schlagwort; nur abweichende Werte stehen darin). So bleibt der Filter nach dem Neuladen erhalten, die **Zurück-Taste** des Browsers bringt dich nach dem Öffnen einer Tour zur gefilterten Liste, und du kannst die Adresse als Link weitergeben. Beim Tippen legt die App keine neuen Einträge im Verlauf an, ein Druck auf Zurück springt also nicht Buchstabe für Buchstabe zurück. Bisherige Adressen wie `?g=` bleiben gültig. Die Fotos-Seite behält ihre Adressen (`?y=`, `?g=`); Reisen und Gebiete haben kein Textfeld in der Liste.
    **Ab 3.77.0 bündelt die Liste Wiederholungen.** Eine Strecke, die du mehrfach gegangen bist (dieselbe Auswertung wie „🔁 4×“), erscheint als **eine Zeile**: Name, Titelbild und Werte der **neuesten** Tour, dazu „🔁 4×“ und „zuletzt 04.08.2025“. Ein Klick (oder Eingabe-/Leertaste) klappt die einzelnen Touren auf; ein Klick auf eine davon öffnet sie wie bisher. Es zählen nur Touren, die der aktuelle Filter zeigt: trifft er nur 2 von 4, steht „2×“ in der Zeile, bei nur einem Treffer bleibt es die normale Zeile. Der Schalter **Wiederholungen bündeln** über der Liste (Standard: an, gilt je Gerät) zeigt wieder jede Tour einzeln.
+   **Ab 3.77.1** steht beim Badge „🔁 2×“ der Zusatz „(1 weitere nicht in der Liste)“, wenn Filter, Suche oder Zeitraum Touren derselben Strecke ausblenden (am Handy „+1 ausgeblendet“); der Tooltip nennt deren Datum und Namen.
 3. Oben filterst du:
    * **Name suchen** – Textfeld,
    * **Gesamte Zeit** (oder ein Jahr), **Alle Sportarten** (dann die Statistik-Gruppen und die Sportarten nach Kategorien),

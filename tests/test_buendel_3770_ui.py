@@ -140,6 +140,7 @@ def test_filter_zaehlt_nur_sichtbare_touren(pw, url):
         pg.select_option("#fy", "2024")                                                      # w2 + w3
         expect(pg.locator("#tl .trg")).to_have_count(1)
         expect(pg.locator("#tl .trgb")).to_contain_text("2×")
+        expect(pg.locator("#tl .trgb .repl")).to_have_text("(2 weitere nicht in der Liste)")      # 3.77.1: w1 und w4 sind per Jahresfilter ausgeblendet
         expect(pg.locator("#tl .trgl a.tr")).to_have_count(2)
         expect(pg.locator("#cnt")).to_contain_text("2 Touren")                               # die Kopfzeile zählt Touren, nicht Zeilen
         pg.select_option("#fy", "0")
@@ -168,6 +169,51 @@ def test_handy_390_ohne_waagerechtes_scrollen(pw, url):
         box = pg.locator("#tl .trgb").bounding_box()
         assert box["height"] >= 44 and box["x"] >= 0 and box["x"] + box["width"] <= 390
         assert pg.locator("#tlbdc").is_visible()
+        assert not pg.errors, pg.errors
+    finally:
+        pg.browser_.close()
+
+
+def test_badge_nennt_ausgeblendete_touren_3771(pw, url):
+    pg = _page(pw, url)
+    try:
+        # ungefiltert: alle vier sichtbar -> kein Zusatz
+        expect(pg.locator("#tl .trgb .rep")).to_contain_text("4×")
+        expect(pg.locator("#tl .rep .repl")).to_have_count(0)
+        pg.locator("#tlbdc").uncheck()                                                       # auch ungebündelt: keiner fehlt, also kein Zusatz
+        expect(pg.locator("#tl > a.tr")).to_have_count(5)
+        expect(pg.locator("#tl .repl")).to_have_count(0)
+        pg.locator("#tlbdc").check()
+        # Filter trifft 1 von 4 -> normale Zeile mit „3 weitere“ und Tooltip mit Datum + Name
+        pg.fill("#q", "Herbstflug")
+        expect(pg.locator("#tl .trg")).to_have_count(0)
+        rep = pg.locator("#tl > a.tr .rep")
+        expect(rep).to_contain_text("4×")
+        expect(rep.locator(".repl")).to_have_text("(3 weitere nicht in der Liste)")
+        expect(rep.locator(".reps")).to_be_hidden()                                          # Kurzform nur am Handy
+        title = rep.get_attribute("title")
+        assert title.startswith("Weitere Touren dieser Strecke:") and "10.05.2023 (Wispertrail – Schwälbchen’s Flug)" in title and "04.08.2025" in title and "Herbstflug" not in title, title
+        # Filter trifft 3 von 4 -> Bündel „3×“ mit „1 weitere“
+        pg.fill("#q", "Schwälbchen")
+        expect(pg.locator("#tl .trgb .rep")).to_contain_text("3×")
+        expect(pg.locator("#tl .trgb .repl")).to_have_text("(1 weitere nicht in der Liste)")
+        assert "14.09.2024 (Wispertrail – Herbstflug)" in pg.locator("#tl .trgb .rep").get_attribute("title")
+        assert not pg.errors, pg.errors
+    finally:
+        pg.browser_.close()
+
+
+def test_badge_zusatz_handy_390_3771(pw, url):
+    pg = _page(pw, url, 390, 800)
+    try:
+        pg.fill("#q", "Herbstflug")
+        rep = pg.locator("#tl > a.tr .rep")
+        expect(rep.locator(".reps")).to_have_text("+3 ausgeblendet")
+        expect(rep.locator(".repl")).to_be_hidden()
+        sw = pg.evaluate("() => [document.documentElement.scrollWidth, innerWidth]")
+        assert sw[0] <= sw[1], sw
+        box = rep.bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 390, box
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()

@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.77.1](3.77.1.md) – Wiederholungs-Badge nennt ausgeblendete Touren
 - [3.77.0](3.77.0.md) – Tourenliste: Wiederholungen gebündelt
 - [3.76.6](3.76.6.md) – Tournamen angleichen: alle passenden Touren
 - [3.76.5](3.76.5.md) – Wanderführer-Seite: Abgleich deutlich schneller, vorgewärmt

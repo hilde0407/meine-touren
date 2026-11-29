@@ -12,10 +12,34 @@ loadTours = async (...a) => {
     .catch(() => (REP = {}));
 };
 const _tourRowR = tourRow;
+/* 3.77.1: Sind nicht alle Touren einer Strecke in der Liste (Filter, Suche, Zeitraum), sagt das Badge es: „🔁 2× (1 weitere nicht in der Liste)“; der Tooltip nennt Datum und Namen
+   der ausgeblendeten Touren (aus der vollständigen Liste BY, höchstens 5, dann „und n weitere“). TL_VIS = Ids der gerade gerenderten Liste (nur während tlRows gesetzt, sonst bleibt „🔁 n×“). */
+let TL_VIS = null;
+const repT = s => (typeof window.TL === "function" ? window.TL(s) : s);
+const repHidden = (ts, vis) => {
+  const h = new Set(),
+    own = new Set(ts.map(t => t.id));
+  for (const t of ts) for (const w of (REP[t.id] && REP[t.id].with) || []) if (!vis.has(w.id) && !own.has(w.id)) h.add(w.id);
+  return [...h];
+};
+function repBadge(n, hid, baseTitle) {
+  if (!hid.length) return `<span class="rep" data-sym title="${esc(baseTitle)}">🔁 ${n}×</span>`;
+  const k = hid.length,
+    known = hid.map(id => BY[id]).filter(Boolean).sort((a, b) => b.start_ts - a.start_ts).slice(0, 5);
+  let title;
+  if (!known.length) title = repT(k === 1 ? "1 weitere Tour dieser Strecke ist nicht in der Liste" : `${k} weitere Touren dieser Strecke sind nicht in der Liste`);
+  else {
+    const rest = k - known.length;
+    title = `${repT("Weitere Touren dieser Strecke:")} ${known.map(t => `${fmtDatumKurz(t.date)} (${t.name})`).join("; ")}${rest > 0 ? " " + repT(`und ${rest} weitere`) : ""}`;
+  }
+  return `<span class="rep repw" data-sym title="${esc(title)}">🔁 ${n}× <span class="repl">(${k} weitere nicht in der Liste)</span><span class="reps">+${k} ausgeblendet</span></span>`;
+}
 tourRow = t => {
   const h = _tourRowR(t),
     r = REP[t.id];
-  return r ? h.replace(/(<div class="nm">[\s\S]*?)(<\/div>)/, `$1 <span class="rep" data-sym title="Diese Strecke bist du ${r.n}-mal gegangen">🔁 ${r.n}×</span>$2`) : h;
+  if (!r) return h;
+  const hid = TL_VIS ? repHidden([t], TL_VIS) : [];
+  return h.replace(/(<div class="nm">[\s\S]*?)(<\/div>)/, `$1 ${repBadge(r.n, hid, `Diese Strecke bist du ${r.n}-mal gegangen`)}$2`);
 };
 /* 3.77.0: Tourenliste – mehrfach gelaufene Strecken als EINE Zeile („Name · 4× · zuletzt 04.08.2025“), aufklappbar zu den einzelnen Touren.
    Gruppe = Vereinigung aus Tour und ihrer „with“-Liste (/api/repeats); gezählt werden nur Touren, die in der aktuell gefilterten Liste stehen
@@ -72,13 +96,21 @@ function tlGroupRow(ts) {
     key = t.id,
     open = TLBX.has(key),
     inner = _tourRowR(t).replace(/^<a[^>]*>|<\/a>\s*$/g, "");
-  let h = inner.replace(/(<div class="nm">[\s\S]*?)(<\/div>)/, `$1 <span class="rep" data-sym title="${m.length} Touren dieser Strecke in der Liste">🔁 ${m.length}×</span>$2`);
+  let h = inner.replace(/(<div class="nm">[\s\S]*?)(<\/div>)/, `$1 ${repBadge(m.length, repHidden(m, TL_VIS || new Set(m.map(x => x.id))), `${m.length} Touren dieser Strecke in der Liste`)}$2`);
   h = h.replace(/(<div class="s">)<span>[^<]*<\/span>/, `$1<span class="trgz">zuletzt ${fmtDatumKurz(t.date)}</span>`);
   if (pic !== t) h = h.replace(trThumb(t), trThumb(pic));
   return `<div class="trg${open ? " open" : ""}" data-g="${esc(key)}"><button type="button" class="tr trgb${trfOn() ? " trf" : ""}" data-tid="${esc(pic.id)}" aria-expanded="${open}" aria-controls="trg-${esc(key)}" title="Einzelne Touren dieser Strecke ein-/ausklappen">${h}<span class="trgc" aria-hidden="true"></span></button>
     <div class="trgl" id="trg-${esc(key)}" role="group" aria-label="Touren dieser Strecke"${open ? "" : " hidden"}>${m.map(_tourRowR).join("")}</div></div>`;
 }
 function tlRows(a, lim) {
+  TL_VIS = new Set(a.map(t => t.id));
+  try {
+    return tlRows0(a, lim);
+  } finally {
+    TL_VIS = null;
+  }
+}
+function tlRows0(a, lim) {
   const on = tlBuendelOn() && Object.keys(REP).length > 0;
   if (!on) return {html: a.slice(0, lim).map(tourRow).join(""), more: a.length > lim, groups: 0};
   const g = tlGroups(a),

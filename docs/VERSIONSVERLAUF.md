@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.77.1 – Wiederholungs-Badge nennt ausgeblendete Touren
+
+- Sind weitere Touren einer Strecke durch Filter, Suche oder Zeitraum nicht in der Liste, steht im Badge „🔁 2× (1 weitere nicht in der Liste)“ (am Handy „+1 ausgeblendet“)
+- Der Tooltip nennt Datum und Namen der ausgeblendeten Touren (höchstens 5, dann „und n weitere“)
+- Details: [3.77.1](versionen/3.77.1.md)
+
 ## Version 3.77.0 – Tourenliste: Wiederholungen gebündelt
 
 - Mehrfach gelaufene Strecken erscheinen als eine aufklappbare Zeile („Name · 4× · zuletzt 04.08.2025“) mit den Werten der neuesten Tour; aufgeklappt stehen die einzelnen Touren wie gewohnt da

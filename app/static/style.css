@@ -2725,3 +2725,6 @@ button.trgb:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 html.mob button.trgb{padding-right:40px}html.mob .trgc{right:14px}
 html.mob .trgl{margin-left:8px}
 @media (prefers-reduced-motion:reduce){.trgc{transition:none}}
+/* 3.77.1 Badge „🔁 2× (1 weitere nicht in der Liste)“: am Handy die Kurzform „+1 ausgeblendet“ */
+.rep .reps{display:none}.rep.repw{max-width:100%;box-sizing:border-box}.rep .repl,.rep .reps{font-weight:500;color:var(--mut)}
+@media (max-width:600px){.rep .repl{display:none}.rep .reps{display:inline}}
