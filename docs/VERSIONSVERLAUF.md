@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.78.0 – Tournamen angleichen: „(gekürzt)“ für Teiltouren
+
+- Nur teilweise gelaufene Touren (unter 85 % der Buchtour) bekommen den Namen „Titel der Buchtour (gekürzt)“, weiterhin nicht vorgewählt
+- Kein Vorschlag, wenn die Tour schon so heißt; Protokoll, „Rückgängig machen“ und Komoot-Umbenennen wie bisher
+- Details: [3.78.0](versionen/3.78.0.md)
+
 ## Version 3.77.1 – Wiederholungs-Badge nennt ausgeblendete Touren
 
 - Sind weitere Touren einer Strecke durch Filter, Suche oder Zeitraum nicht in der Liste, steht im Badge „🔁 2× (1 weitere nicht in der Liste)“ (am Handy „+1 ausgeblendet“)

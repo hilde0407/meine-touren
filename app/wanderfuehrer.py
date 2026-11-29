@@ -819,6 +819,10 @@ def _sauber(msg):
     return t[:160]
 
 
+GEKUERZT = "(gekürzt)"        # 3.78.0: Zusatz für nur teilweise gelaufene Buchtouren (immer deutsch gespeichert, damit Tagebuch und Meine Touren gleich heißen)
+TEIL_SCHWELLE = 85            # Abdeckung in Prozent der Buchtour; darunter „nur teilweise“ (genau 85 % zählt als voll)
+
+
 @router.get("/api/guides/rename-suggestions")
 def api_guides_rename_suggestions():
     """3.76.6: je eigene Tour, die zu einer Buchtour passt, ein Vorschlag (nicht nur die zuletzt gelaufene); passt eine Tour zu mehreren Buchtouren, gilt die mit der
@@ -845,9 +849,11 @@ def api_guides_rename_suggestions():
         if not t:
             continue
         g = max(gs, key=lambda y: (y["cov"], -y["gid"]))
-        if _key(t["name"]) == _key(g["title"]):
-            continue                                       # schon gleich (ohne Rücksicht auf Groß-/Kleinschreibung)
-        out.append({"tour": tid, "name": t["name"] or "", "title": g["title"][:MAX_TITLE], "book": g["book"] or "(ohne Buch)", "gid": g["gid"], "ts": t["start_ts"],
+        teil = (g["cov"] if g["cov"] is not None else 100) < TEIL_SCHWELLE
+        neu = (g["title"][:MAX_TITLE - len(GEKUERZT) - 1].rstrip() + " " + GEKUERZT) if teil else g["title"][:MAX_TITLE]
+        if _key(t["name"]) == _key(neu):
+            continue                                       # schon gleich (ohne Rücksicht auf Groß-/Kleinschreibung), auch „… (gekürzt)“ bei Teiltouren
+        out.append({"tour": tid, "name": t["name"] or "", "title": g["title"][:MAX_TITLE], "neu": neu, "book": g["book"] or "(ohne Buch)", "gid": g["gid"], "ts": t["start_ts"],
                     "komoot": t["source"] != "local", "mehrere": len({y["title"] for y in gs}) > 1, "abdeckung": g["cov"], "anzahl": anzahl[g["gid"]]})
     out.sort(key=lambda x: (-(x["ts"] or 0), x["tour"]))
     ok, why = _komoot_moeglich()

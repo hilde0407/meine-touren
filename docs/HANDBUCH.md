@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.77.1**
+**Für Anwenderinnen und Anwender · Stand: Version 3.78.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -278,7 +278,7 @@ Unter **Wanderführer (z. B. Rother)** lädst du die GPX-Dateien deiner Wanderf�
 
 *Abbildung 7b: „Mehrere planen …“ im geöffneten Buch: der Dialog „Buchtouren planen“. Nichts ist vorgewählt, „Planen“ bleibt grau, bis du eine Buchtour ankreuzt.*
 
-**Tournamen angleichen (ab 3.74.0, alle passenden Touren ab 3.76.6):** Der Knopf schlägt für gewanderte Touren den **Tournamen** der Buchtour vor. Jede eigene Tour, die einer Buchtour folgt, bekommt eine Zeile **Alt → Neu**; wurde eine Buchtour fünfmal gegangen, sind es fünf Zeilen, und „5 Touren zu „Titel““ sagt es dazu. Jede Zeile nennt die **Abdeckung** in Prozent: „deckt 78 % der Buchtour ab“ heißt, die Tour folgt 78 % der Buchtour. Touren mit **weniger als 85 %** tragen den Zusatz „nur teilweise“ und sind **nicht vorgewählt** (zum Beispiel 9,3 km gegen 15,9 km Buchtourlänge); die übrigen sind vorgewählt. Du kannst jede Zeile ein- oder ausschalten, mit „Alle“ und „Keine“ alle auf einmal; der Zähler zeigt „n von m gewählt“. Passt eine Tour zu mehreren Buchtouren, zählt die mit der höchsten Abdeckung. **Vor „Umbenennen“ geschieht nichts**; danach stehen die alten Namen im **Protokoll** und lassen sich mit **Rückgängig machen** wiederherstellen. Am Handy stehen „Alt“ und „Neu“ übereinander, die ganze Zeile ist antippbar.
+**Tournamen angleichen (ab 3.74.0, alle passenden Touren ab 3.76.6):** Der Knopf schlägt für gewanderte Touren den **Tournamen** der Buchtour vor. Jede eigene Tour, die einer Buchtour folgt, bekommt eine Zeile **Alt → Neu**; wurde eine Buchtour fünfmal gegangen, sind es fünf Zeilen, und „5 Touren zu „Titel““ sagt es dazu. Jede Zeile nennt die **Abdeckung** in Prozent: „deckt 78 % der Buchtour ab“ heißt, die Tour folgt 78 % der Buchtour. Touren mit **weniger als 85 %** tragen den Zusatz „nur teilweise“ und sind **nicht vorgewählt** (zum Beispiel 9,3 km gegen 15,9 km Buchtourlänge). **Ab 3.78.0** bekommen diese Touren als neuen Namen „Titel der Buchtour (gekürzt)“ statt des reinen Titels, damit man gekürzte Läufe in der Liste erkennt; der Zusatz steht in allen Sprachen als „(gekürzt)“, damit Tagebuch und Meine Touren gleich heißen. Heißt eine Tour schon „Titel (gekürzt)“, erscheint sie nicht mehr in der Liste. Die übrigen sind vorgewählt. Du kannst jede Zeile ein- oder ausschalten, mit „Alle“ und „Keine“ alle auf einmal; der Zähler zeigt „n von m gewählt“. Passt eine Tour zu mehreren Buchtouren, zählt die mit der höchsten Abdeckung. **Vor „Umbenennen“ geschieht nichts**; danach stehen die alten Namen im **Protokoll** und lassen sich mit **Rückgängig machen** wiederherstellen. Am Handy stehen „Alt“ und „Neu“ übereinander, die ganze Zeile ist antippbar.
 
 <img src="handbuch/bilder/66-tournamen-angleichen.png" alt="Dialog Tournamen angleichen mit Abdeckung und nur teilweise">
 

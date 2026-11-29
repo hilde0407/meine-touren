@@ -7,7 +7,8 @@ SRC = Path(__file__).resolve().parent.parent / "app" / "static" / "js" / "00-i18
 
 # Wörter, die in mehreren Sprachen gleich geschrieben werden oder Eigennamen sind: dürfen auch in en/fr/es vorkommen
 WHITELIST = {"komoot", "strava", "zepp", "garmin", "amazfit", "gpx", "fit", "tour", "touren", "pdf", "hdr", "html", "json", "zip", "osm", "wlan", "wi", "fi", "online",
-             "offline", "start", "ziel", "meilen", "meine", "alpen", "gps", "api", "id", "km", "min", "app", "name", "status", "text", "mit", "kölsch"}
+             "offline", "start", "ziel", "meilen", "meine", "alpen", "gps", "api", "id", "km", "min", "app", "name", "status", "text", "mit", "kölsch",
+             "gekürzt"}      # 3.78.0: „(gekürzt)“ ist der gespeicherte deutsche Namenszusatz bei „Tournamen angleichen“ und steht bewusst auch in EN/FR/ES
 # unverwechselbar deutsche Wörter (Funktionswörter und häufige Begriffe der Oberfläche)
 DE = {"und", "nicht", "oder", "wird", "werden", "wurde", "wurden", "ist", "sind", "für", "über", "mehr", "keine", "kein", "dein", "deine", "deiner", "deinen", "deinem", "bitte",
       "seite", "ansicht", "ansichten", "baustein", "bausteine", "hinweis", "hinweise", "zeigt", "wenn", "dann", "auch", "noch", "nur", "diese", "dieser", "dieses", "diesen",

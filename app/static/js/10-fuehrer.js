@@ -231,7 +231,7 @@ async function gfPlanOpen(b) {
     const row = document.createElement("label");
     row.className = "gfnr";
     row.innerHTML = `<input type="checkbox" data-i="${i}"${sel.has(i) ? " checked" : ""}><span class="gfnt"><span class="gfnb2" translate="no"><b class="gfnneu"></b></span><small></small></span>`;
-    row.querySelector("b").textContent = x.title;
+    row.querySelector("b").textContent = x.neu || x.title;
     row.querySelector("small").textContent = [x.km != null ? fmtKm(x.km) : "", x.up != null ? fmtAuf(x.up) : ""].filter(Boolean).join(" · ");
     row.querySelector("small").hidden = !row.querySelector("small").textContent;
     row.querySelector("input").setAttribute("aria-label", `„${x.title}“ planen`);
@@ -495,7 +495,7 @@ async function gfNamesOpen() {
   const sel = new Set(),
     teil = x => (x.abdeckung ?? 100) < 85;           // 3.76.6: unter 85 % der Buchtour abgedeckt = nur teilweise, nicht vorgewählt
   d.items.forEach((x, i) => teil(x) || sel.add(i));
-  body.innerHTML = `<p class="mut gfnlead">Alle gewanderten Touren einer Buchtour bekommen deren Titel. Nur teilweise gelaufene Touren sind nicht vorgewählt. Nichts geschieht vor „Umbenennen“.</p>
+  body.innerHTML = `<p class="mut gfnlead">Alle gewanderten Touren einer Buchtour bekommen deren Titel. Nur teilweise gelaufene Touren bekommen den Titel mit „(gekürzt)“ und sind nicht vorgewählt. Nichts geschieht vor „Umbenennen“.</p>
     <div class="row gfnbar"><button type="button" class="btn sm ghost" data-all>Alle</button><button type="button" class="btn sm ghost" data-none>Keine</button><span class="mut" id="gfncnt" role="status"></span><button type="button" class="btn sm link gfnlog" data-log>Protokoll …</button></div>
     <div class="gfnl" id="gfnl"></div>
     <label class="chk gfnk"><input type="checkbox" id="gfnkom"${d.komoot_moeglich ? "" : " disabled"}> Auch bei Komoot umbenennen</label>
@@ -506,19 +506,19 @@ async function gfNamesOpen() {
     row.className = "gfnr";
     row.innerHTML = `<input type="checkbox" data-i="${i}"${sel.has(i) ? " checked" : ""}><span class="gfnt"><span class="gfnb2" translate="no"><span class="gfnlbl">Alt</span><s class="gfnalt"></s></span><span class="gfnb2" translate="no"><span class="gfnlbl">Neu</span><b class="gfnneu"></b></span><small translate="no"></small></span>`;
     row.querySelector("s").textContent = x.name;
-    row.querySelector("b").textContent = x.title;
+    row.querySelector("b").textContent = x.neu || x.title;
     row.querySelector("small").textContent = [
       x.book || "(ohne Buch)",
       gfDatum(x.ts),
       x.abdeckung != null ? `deckt ${x.abdeckung} % der Buchtour ab` : "",
-      teil(x) ? "nur teilweise" : "",
+      teil(x) ? "nur teilweise – Name mit „(gekürzt)“" : "",
       x.anzahl > 1 ? `${x.anzahl} Touren zu „${x.title}“` : "",
       x.mehrere ? "passt auch zu weiteren Buchtouren" : "",
     ]
       .filter(Boolean)
       .join(" · ");
     if (teil(x)) row.classList.add("gfnteil");
-    row.querySelector("input").setAttribute("aria-label", `„${x.name}“ in „${x.title}“ umbenennen`);
+    row.querySelector("input").setAttribute("aria-label", `„${x.name}“ in „${x.neu || x.title}“ umbenennen`);
     row.querySelector("input").onchange = e => {
       e.target.checked ? sel.add(i) : sel.delete(i);
       upd();
@@ -553,7 +553,7 @@ async function gfNamesOpen() {
   body.querySelector("#gfnkom").onchange = upd;
   upd();
   go.onclick = async () => {
-    const items = [...sel].map(i => ({tour: d.items[i].tour, name: d.items[i].title})),
+    const items = [...sel].map(i => ({tour: d.items[i].tour, name: d.items[i].neu || d.items[i].title})),
       k = kom(),
       n = nK();
     if (k && n) {
