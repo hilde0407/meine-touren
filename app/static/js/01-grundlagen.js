@@ -671,7 +671,7 @@ document.addEventListener("keydown", e => {
 const selMob = () => document.documentElement.classList.contains("mob") || window.innerWidth <= 600;
 const selFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 function selNeedsSheet(s) {
-  if (!s || s.tagName !== "SELECT" || s.multiple || s.size > 1 || s.disabled || s.hasAttribute("data-gsheet") || s.hasAttribute("data-native") || s.closest(".selsheet") || !selMob()) return false;
+  if (!s || s.tagName !== "SELECT" || s.multiple || s.size > 1 || s.disabled || s.hasAttribute("data-gsheet") || s.hasAttribute("data-spsheet") || s.hasAttribute("data-native") || s.closest(".selsheet") || !selMob()) return false;
   const o = [...s.options];
   return o.length > 8 || o.some(x => x.text.length > 34);
 }

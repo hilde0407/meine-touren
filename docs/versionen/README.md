@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.76.2](3.76.2.md) – Sport-Auswahl am Handy wieder mit eigenem Blatt
 - [3.76.1](3.76.1.md) – Auswahlblatt für lange Listen am Handy
 - [3.76.0](3.76.0.md) – Buchtour als geplante Tour übernehmen (Planen, Mehrfachauswahl, Filter Geplant, Rückgängig)
 - [3.75.3](3.75.3.md) – Alle Downloads der Seite (Ansicht, Planung als GPX, 3D-Video) in der Android-App über saveFile und /api/dl

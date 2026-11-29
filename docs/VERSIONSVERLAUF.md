@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.76.2 – Sport-Auswahl am Handy wieder mit eigenem Blatt
+
+- Das allgemeine Auswahlblatt (3.76.1) lässt Felder mit eigenem Blatt (Sportart, Gebiet) in Ruhe
+- Details: [3.76.2](versionen/3.76.2.md)
+
 ## Version 3.76.1 – Auswahlblatt für lange Listen am Handy
 
 - Lange Auswahllisten (Tour planen, Wunschliste u. a.) öffnen am Handy ein **Auswahlblatt** mit Suche, Gruppen nach Buch, kurzen Zeilen und markierter Auswahl statt des Systemdialogs

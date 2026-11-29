@@ -132,3 +132,12 @@ def test_echte_seite_tour_planen_hat_blatt_mit_buchgruppen(pw, app):
     assert not any(" – " in x.inner_text() and "Rother" in x.inner_text() for x in b.locator(".gbi").all())
     assert pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
     pg.b_.close()
+
+
+def test_felder_mit_eigenem_blatt_oeffnen_kein_allgemeines_blatt(pw, app):
+    pg = _sel_page(pw, app)
+    pg.evaluate("""() => { for (const a of ['data-spsheet', 'data-gsheet', 'data-native']) { const s = document.querySelector('#t1').cloneNode(true); s.id = 'x' + a; s.setAttribute(a, ''); document.querySelector('#tw').appendChild(s); } }""")
+    for a in ("data-spsheet", "data-gsheet", "data-native"):
+        assert pg.evaluate("a => selNeedsSheet(document.getElementById('x' + a))", a) is False
+    assert pg.evaluate("selNeedsSheet(document.querySelector('#t1'))") is True
+    pg.b_.close()
