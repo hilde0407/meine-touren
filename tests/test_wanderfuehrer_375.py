@@ -80,3 +80,18 @@ def test_neue_eigene_tour_berechnet_neu():
         assert after["Band 1"] >= before["Band 1"]
         t = [x for x in c.get("/api/guides/progress").json()[0]["tours"] if x["tour"] == "neu1" or x["tour"]]
         assert t
+
+
+def test_export_als_datei_mit_namen_fuer_die_app():
+    """3.75.2: ?download=1 liefert die Datei mit Content-Disposition (Dateiname), JSON im Tagebuch-Format; ohne den Parameter bleibt es die JSON-Antwort."""
+    _daten(buecher=2, je=3, eigene=0)
+    with _client() as c:
+        r = c.get("/api/guides/export", params={"download": 1})
+        assert r.status_code == 200 and r.headers["content-type"].startswith("application/json")
+        cd = r.headers["content-disposition"]
+        assert cd.startswith("attachment; filename=\"Meine-Touren-Wanderfuehrer-") and cd.endswith('.json"')
+        assert r.headers["cache-control"] == "no-store"
+        d = r.json()
+        assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and len(d["buecher"]) == 2
+        r2 = c.get("/api/guides/export")
+        assert "content-disposition" not in r2.headers and r2.json()["format"] == "tourentagebuch-wanderfuehrer"

@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.75.2 – Wanderführer-Export in der Android-App
+
+- **„Wanderführer exportieren“** lädt die Datei jetzt über eine echte Adresse mit Dateinamen vom Server (`/api/guides/export?download=1`) – in der App kein „Download fehlgeschlagen“ mehr; Meldung „Wanderführer exportiert: <Datei>“, bei Fehler „Export nicht möglich: <Grund>“ auf der Seite
+- Details: [3.75.2](versionen/3.75.2.md)
+
 ## Version 3.75.1 – Statistik-Reiter am Handy ohne Überlauf
 
 - **Reiterleiste der Statistik** (Übersicht, Orte & Ausrüstung, Wanderführer, Bestwerte, Puls) umbricht am Handy in eine zweite Zeile, statt über den Rand zu ragen (mit dem neuen Reiter „Wanderführer“ war sie bei 390 px zu breit)

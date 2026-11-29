@@ -307,7 +307,8 @@ def test_export_und_import_mit_vorschau(pw, app, tmp_path):
     d = json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
     assert dl.value.suggested_filename.startswith("Meine-Touren-Wanderfuehrer-") and dl.value.suggested_filename.endswith(".json")
     assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and "Rother Allgäu" in [b["name"] for b in d["buecher"]]
-    _msg(pg, "Wanderführer exportiert: %d %s" % (len(d["buecher"]), "Buch" if len(d["buecher"]) == 1 else "Bücher"))
+    _msg(pg, "Wanderführer exportiert: " + dl.value.suggested_filename)                   # 3.75.2: Dateiname statt Anzahl (Download über echte Adresse, nicht über blob:)
+    assert dl.value.url.startswith("http") and "/api/guides/export?download=1" in dl.value.url and not dl.value.url.startswith("blob:")
     # Import: erst Vorschau, dann Importieren; Unterschiede werden genannt, Vorhandenes bleibt
     def pk(lat):
         la = [round((lat + j * 0.0005) * 1e5) for j in range(60)]
@@ -541,3 +542,16 @@ def test_seite_wanderfuehrer_laedt_keine_statistik_und_aktionen_laden_nur_bueche
     expect(pg.locator("#gfgo")).to_have_attribute("href", "#/wanderfuehrer", timeout=T)
     assert pg.locator("#gfl").count() == 0
     b.close()
+
+
+def test_export_fehler_als_meldung_statt_systemtoast(pw, app):
+    """3.75.2: scheitert der Export, steht „Export nicht möglich: <Grund>“ auf der Seite (Fehlerregel); kein Download wird gestartet."""
+    pg = _page(pw, app)
+    pg.route("**/api/guides/export*", lambda r: r.fulfill(status=500, json={"detail": "Der Speicher ist voll"}))
+    started = []
+    pg.on("download", lambda d: started.append(d))
+    pg.click("#gfexp")
+    _btn(pg, "Exportieren").click()
+    _msg(pg, "Export nicht möglich: Der Speicher ist voll")
+    assert not started
+    pg.b_.close()

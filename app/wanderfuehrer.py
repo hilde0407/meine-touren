@@ -385,7 +385,7 @@ def _book_id(key):
 
 
 @router.get("/api/guides/export")
-def api_guides_export(cover: int = 0):
+def api_guides_export(cover: int = 0, download: int = 0):
     from datetime import datetime
     from . import config, more
     from .gpxtools import TZ
@@ -429,6 +429,12 @@ def api_guides_export(cover: int = 0):
             if c:
                 e["cover"] = c
         out["buecher"].append(e)
+    if download:
+        # 3.75.2: als Datei mit Namen ausliefern (Content-Disposition). Die Android-App lädt Dateien über den DownloadManager mit dem Sitzungs-Cookie von einer
+        # echten Adresse; eine blob:-Adresse aus der Seite kann er nicht lesen („Download fehlgeschlagen“).
+        name = "Meine-Touren-Wanderfuehrer-" + datetime.now(TZ).strftime("%Y-%m-%d") + ".json"
+        return Response(json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), media_type="application/json",
+                        headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
     return out
 
 
