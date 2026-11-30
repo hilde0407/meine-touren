@@ -281,7 +281,7 @@ def _sicherung(p, heute, _rows):
     if not db.one("SELECT 1 x FROM tours LIMIT 1"):
         return None                                              # nichts zu sichern
     nb = extras.newest_backup()
-    err = (db.get("backup_err") or "").strip()
+    err = extras.backup_fehler()
     if nb is None:
         return "warnung", {"alter_tage": None, "datum": None, "fehler": bool(err), "schwelle": p["sicherung_tage"]}
     mt = datetime.fromtimestamp(nb.stat().st_mtime, tz=TZ)
@@ -335,7 +335,7 @@ def _stand():
         dq = tuple((d.get("flagged", 0) or 0) for d in devquality.payload()["devices"])
     except Exception:
         dq = ()
-    return (tuple(t.values()), tuple(g.values()), tuple(q.values()), b, (db.get("backup_err") or ""), dq)
+    return (tuple(t.values()), tuple(g.values()), tuple(q.values()), b, extras.backup_fehler(), dq)
 
 
 @router.get("/api/bausteine/hinweise")

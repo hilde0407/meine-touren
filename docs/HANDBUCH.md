@@ -112,6 +112,9 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 * **4 GiB reichen** auch für rund 800 Touren mit GPX und 10 000 Fotos: gemessen belegt die App dabei nach dem Start 300 bis 400 MB. Die App läuft mit **einem** Prozess (ein uvicorn-Worker, kein `--workers`); mehrere Worker würden den Speicher vervielfachen und sind nicht nötig.
 * **Mehr Swap ist keine Lösung:** Läuft der Speicher voll, wird der Server durch das Auslagern praktisch unbenutzbar, ohne dass es etwas löst. Zeigt „Arbeitsspeicher der App“ (Verwaltung → Allgemein → Zustand) dauerhaft mehr als 1 GB oder ein Warnzeichen, liegt meist eine einzelne Tour mit fehlerhaften GPS-Punkten (Sprünge über Hunderte Kilometer) oder ein Fehler vor: Meldung an den Entwickler mit der Zahl und dem Protokoll. Als Notbremse `MT_NO_WARM=1` (und bei Bedarf `MT_NO_SCHEDULER=1`) in `/etc/meine-touren.env` setzen.
 
+* **Ordnerrechte und Sicherung (ab 3.82.3):** Meldet die App „Die Sicherung kann nicht geschrieben werden … Permission denied“, darf der Dienst nicht in den Sicherungsordner schreiben. Besitzer des Ordners muss der Benutzer sein, unter dem die App läuft, zum Beispiel `sudo chown -R meine-touren: /var/backups/meine-touren` (Benutzer- und Ordnername an die eigene Einrichtung anpassen; den Benutzer zeigt `systemctl show meine-touren -p User`). Danach in der Leiste oder unter Verwaltung → Sicherung & Zugang auf **Erneut sichern** klicken. Der Fehler verschwindet auch von selbst, sobald eine neuere Sicherung vorhanden ist.
+* **Dienst-Einstellungen per Drop-in:** Einstellungen des Dienstes (zum Beispiel der Zugriff im Heimnetz, `Environment=`-Zeilen, Adresse und Port) gehören nicht in die Hauptdatei `/etc/systemd/system/meine-touren.service`, denn ein Update überschreibt sie. Lege sie in einem Drop-in an, etwa `/etc/systemd/system/meine-touren.service.d/heimnetz.conf` (`sudo systemctl edit meine-touren`), und lade danach mit `sudo systemctl daemon-reload && sudo systemctl restart meine-touren` neu.
+
 ## 3. Erste Schritte: Konto, Rollen, Sprache, Hell und Dunkel
 
 ### 3.1 Benutzer einrichten
@@ -1432,6 +1435,7 @@ Läufe der Zepp-Uhr sind in beiden Apps „Laufen“ (seit 3.50.0). Seit 3.59.0 
 | **Eine Seite sieht nach dem Anpassen falsch aus.** | **Seite anpassen → Standard wiederherstellen**, oder eine andere Ansicht wählen. Alles auf einmal: **Ansichten → Alle Seiten auf Werkseinstellung zurücksetzen …** (13.7). |
 | **Ein Baustein fehlt auf der Seite.** | **Seite anpassen → Baustein hinzufügen**: Entfernte Bausteine stehen oben als **Wieder hinzufügen** (13.2). |
 | **Nach einem Update fehlt etwas.** | Browser-Seite neu laden (Strg+F5). Die App zwischenspeichert Seiten. |
+| **„Die Sicherung kann nicht geschrieben werden …“ oder „Letzte Sicherung fehlgeschlagen“.** | Grund steht in der Meldung. Bei „Permission denied“: Ordnerrechte setzen (Kapitel 2, Betrieb). Dann **Erneut sichern** klicken (Leiste oder Verwaltung → Sicherung & Zugang). |
 | **Server nicht erreichbar.** | Läuft der Dienst? Beim Proxmox- oder Debian-Setup: `journalctl -u meine-touren -f`. Bei Docker: `docker compose logs`. |
 
 ### 18.4 Häufige Fragen

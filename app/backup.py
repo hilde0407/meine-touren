@@ -19,5 +19,5 @@ if __name__ == "__main__":
             except Exception as e:  # noqa
                 failed += 1
                 print(f"Sicherung fehlgeschlagen ({u or 'Hauptbenutzer'}): {e}", file=sys.stderr)
-                db.put("backup_err", str(e)); db.put("backup_err_ts", str(int(time.time())))
+                db.put("backup_err", extras.backup_fehler_text(e)); db.put("backup_err_ts", str(int(time.time())))
     sys.exit(1 if failed else 0)

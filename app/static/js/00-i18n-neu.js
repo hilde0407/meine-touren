@@ -2719,6 +2719,7 @@ Geprüft wird nur die Sicherungsdatei in einem temporären Ordner – deine Date
 Prüfe … || Checking … || Vérification … || Comprobando …
 Letzte Sicherung: {} ({}) || Last backup: {} ({}) || Dernière sauvegarde : {} ({}) || Última copia de seguridad: {} ({})
 Es gibt noch keine Sicherung. || There is no backup yet. || Il n’y a pas encore de sauvegarde. || Todavía no hay ninguna copia de seguridad.
+Erneut sichern || Back up again || Sauvegarder à nouveau || Hacer copia de nuevo
 Letzte Sicherung fehlgeschlagen: {} || Last backup failed: {} || Échec de la dernière sauvegarde : {} || Falló la última copia de seguridad: {}
 Zuletzt geprüft: {}, in Ordnung || Last checked: {}, OK || Dernière vérification : {}, en ordre || Última comprobación: {}, correcta
 Zuletzt geprüft: {}, Fehler: {} || Last checked: {}, error: {} || Dernière vérification : {}, erreur : {} || Última comprobación: {}, error: {}

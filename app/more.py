@@ -492,9 +492,9 @@ def api_health():
     if st.get("ok") is False and st.get("finished") and time.time() - st["finished"] < 3 * 86400:
         w.append({"level": "warn", "text": f"Letzter Job „{st.get('running') or 'unbekannt'}“ ist fehlgeschlagen (Verwaltung → Allgemein → Protokoll)."})
     nb = extras.newest_backup()
-    err = db.get("backup_err")
+    err = extras.backup_fehler()
     if err:
-        w.append({"level": "warn", "text": f"Die Sicherung kann nicht geschrieben werden: {err}"})
+        w.append({"level": "warn", "text": f"Die Sicherung kann nicht geschrieben werden: {err}", "action": "backup", "retry": True})
     elif nb is None:
         w.append({"level": "warn", "text": "Es gibt noch keine Sicherung – das erste wird automatisch angelegt (nachts), oder jetzt sofort:", "action": "backup"})
     elif time.time() - nb.stat().st_mtime > config.BACKUP_WARN_S:

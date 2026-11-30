@@ -132,7 +132,7 @@ async function healthBanner() {
     if (!_hl.v.length && !u) return;
     m.insertAdjacentHTML(
       "afterbegin",
-      `<div class="warnbar">${_hl.v.map(w => `<div><span aria-hidden="true">⚠</span> <span>${esc(w.text)}</span>${w.action === "backup" ? ` <button class="btn sm" data-act="backup">Jetzt sichern</button>` : ""}</div>`).join("")}${
+      `<div class="warnbar">${_hl.v.map(w => `<div><span aria-hidden="true">⚠</span> <span>${esc(w.text)}</span>${w.action === "backup" ? ` <button class="btn sm" data-act="backup" data-lbl="${w.retry ? "Erneut sichern" : "Jetzt sichern"}">${w.retry ? "Erneut sichern" : "Jetzt sichern"}</button>` : ""}</div>`).join("")}${
         u
           ? `<div data-sym>⬆ Neue Version <b>${esc(u.latest)}</b> verfügbar (installiert: ${esc(u.current)}). <a href="#/admin">${u.can_install ? "Jetzt installieren" : "Details"}</a></div>`
           : ""
@@ -150,7 +150,8 @@ async function healthBanner() {
           healthBanner();
         } catch (e) {
           bb.disabled = false;
-          bb.textContent = "Jetzt sichern";
+          bb.textContent = bb.dataset.lbl || "Jetzt sichern";
+          _hl.t = 0;
           uiAlert(e.message || e);
         }
       };

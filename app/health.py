@@ -76,7 +76,7 @@ def health():
     r = db.one("SELECT COUNT(*) n, SUM(tour_id IS NULL) o FROM photos")
     o = r["o"] or 0
     add("Fotos ohne Tour", True, f"{o} von {r['n'] or 0}", "")
-    err = db.get("backup_err")
+    err = extras.backup_fehler()
     if err:
         add("Sicherungsfehler", False, err[:120], "Sicherungsordner prüfen")
     return {"checks": checks, "ok": all(c["ok"] for c in checks), "duplicates": [], "version": config.VERSION, "vorrechnen": db.get("vorrechnen") != "0"}

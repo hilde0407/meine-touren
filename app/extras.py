@@ -157,7 +157,7 @@ def api_backup_now():
     """Sofort eine Sicherung in den Sicherungsordner schreiben (für den Hinweis „noch keine Sicherung“)."""
     p = auto_backup(max_age_s=0)
     if not p:
-        raise HTTPException(500, "Die Sicherung konnte nicht geschrieben werden: " + (db.get("backup_err") or "unbekannter Fehler"))
+        raise HTTPException(500, "Die Sicherung konnte nicht geschrieben werden: " + (backup_fehler() or db.get("backup_err") or "unbekannter Fehler"))
     return {"ok": True, "name": Path(str(p)).name}
 
 
@@ -759,6 +759,31 @@ def geo_fill(dry=False, limit=None, fetch=None):
     return ok
 
 
+def backup_fehler_text(e, ort=""):
+    """Grund einer fehlgeschlagenen Sicherung (3.82.3). Bei „Permission denied“ kommt ein erklärender Satz dazu; der Originalgrund bleibt sichtbar."""
+    t = f"{ort}: {e}" if ort else str(e)
+    if "permission denied" in t.lower() or isinstance(e, PermissionError):
+        t += " – Der Dienst darf nicht in den Sicherungsordner schreiben. Besitzer des Ordners muss der Benutzer sein, unter dem die App läuft (Handbuch → Betrieb)."
+    return t
+
+
+def backup_fehler():
+    """Gemerkter Sicherungsfehler des Benutzers (3.82.3, Selbstheilung): Ist irgendeine Sicherung (in irgendeinem Zielordner) neuer als der Zeitpunkt des Fehlers,
+    gilt er als erledigt; er wird dann aufgeräumt und als leerer Text zurückgegeben."""
+    err = (db.get("backup_err") or "").strip()
+    if not err:
+        return ""
+    try:
+        ts = int(db.get("backup_err_ts") or 0)
+    except (TypeError, ValueError):
+        ts = 0
+    nb = newest_backup()
+    if ts and nb is not None and nb.stat().st_mtime > ts:
+        db.put("backup_err", ""); db.put("backup_err_ts", "")
+        return ""
+    return err
+
+
 def newest_backup():
     fs = [p for d in config.backup_dirs(ctx.uid()) if d.exists() for p in d.glob("*.zip")]
     return max(fs, key=lambda p: p.stat().st_mtime) if fs else None
@@ -791,7 +816,7 @@ def auto_backup(max_age_s=23 * 3600):
             db.put("backup_err_ts", "")
             return p
         except Exception as e:  # noqa
-            err = f"{d}: {e}"
+            err = backup_fehler_text(e, str(d))
     db.put("backup_err", err or "unbekannt")
     db.put("backup_err_ts", str(int(time.time())))
     log(f"Letzte Sicherung fehlgeschlagen: {err or 'unbekannt'}")

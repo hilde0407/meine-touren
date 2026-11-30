@@ -723,7 +723,7 @@ async function bkInit() {
     let h = "";
     if (s.neueste) h += `<p class="${s.ueberfaellig ? "bad" : "ok"}"><span aria-hidden="true">${s.ueberfaellig ? "⚠" : "✓"}</span> <span>Letzte Sicherung: ${dt(s.neueste.ts)} (${fmtGroesse(s.neueste.groesse)})</span></p>`;
     else h += `<p class="bad"><span aria-hidden="true">⚠</span> <span>Es gibt noch keine Sicherung.</span></p>`;
-    if (s.fehler) h += `<p class="bad" id="bkerr"><span aria-hidden="true">⚠</span> <span>Letzte Sicherung fehlgeschlagen: ${esc(s.fehler)}</span></p>`;
+    if (s.fehler) h += `<p class="bad" id="bkerr"><span aria-hidden="true">⚠</span> <span>Letzte Sicherung fehlgeschlagen: ${esc(s.fehler)}</span> <button class="btn sm" id="bkretry" data-act="backup-retry">Erneut sichern</button></p>`;
     const g = s.geprueft;
     if (g) {
       const von = g.name && g.alter_h != null ? `<span class="ml8">Geprüft: Sicherung vom ${dt(g.ts - g.alter_h * 3600)}.</span>` : "";
@@ -733,6 +733,18 @@ async function bkInit() {
       } else h += `<p class="bad" id="bkbad"><span aria-hidden="true">✗</span> <span>Zuletzt geprüft: ${dt(g.ts)}, Fehler: ${esc(g.fehler || "")}</span></p>`;
     } else h += `<p class="mut">Die letzte Sicherung wurde noch nicht geprüft.</p>`;
     box.innerHTML = h;
+    const rb = box.querySelector("#bkretry");
+    if (rb)
+      rb.onclick = async () => {
+        rb.disabled = true;
+        try {
+          await api("/api/backup/now", {method: "POST"});
+          if (typeof _hl !== "undefined") _hl.t = 0;
+        } catch (e) {
+          uiAlert(e.message || e);
+        }
+        load();
+      };
   };
   const load = () => api("/api/backup/status").then(render).catch(() => {});
   btn.onclick = async () => {

@@ -284,7 +284,7 @@ def test_verwaltung_heimnetz_adresse_pruefen(pw, app):
 
 
 def test_fehler_laden_mit_code_3822(pw, app):
-    """3.82.2: Meldet die App einen Code (detail), steht er in der Meldung (nur harmlose Zeichen); ohne detail bleibt der Text wie bisher; EN/FR/ES übersetzt."""
+    """3.82.3: Meldet die App einen Code (detail), steht er in der Meldung (nur harmlose Zeichen); ohne detail bleibt der Text wie bisher; EN/FR/ES übersetzt."""
     for lang, teil in (("de", "(Code: S2100/E905/LOAD_FAILED)"), ("en", "(code: S2100/E905/LOAD_FAILED)"), ("fr", "(code : S2100/E905/LOAD_FAILED)"), ("es", "(código: S2100/E905/LOAD_FAILED)")):
         pg = seite(pw, app, lang=lang)
         verbinden(pg)

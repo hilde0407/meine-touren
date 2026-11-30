@@ -69,7 +69,7 @@ def pruefe_zip(path, tief=True):
 def status():
     """Zustand der Sicherung für die Verwaltung: neueste Datei, Alter, letzter Fehler, letzte Prüfung."""
     nb = extras.newest_backup()
-    out = {"neueste": None, "fehler": (db.get("backup_err") or "").strip(), "fehler_ts": _int(db.get("backup_err_ts")), "geprueft": None, "ueberfaellig": False,
+    out = {"neueste": None, "fehler": extras.backup_fehler(), "fehler_ts": _int(db.get("backup_err_ts")), "geprueft": None, "ueberfaellig": False,
            "warn_h": WARN_S // 3600}
     if nb:
         st = nb.stat()

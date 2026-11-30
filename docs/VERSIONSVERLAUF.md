@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.82.3 – Sicherungsfehler: erneut sichern, Selbstheilung
+
+- Neu: Der Hinweis „Die Sicherung kann nicht geschrieben werden …“ in der Leiste und die rote Zeile unter Verwaltung → Sicherung & Zugang haben den Knopf **Erneut sichern**; nach Erfolg verschwindet der Fehler, sonst zeigt die Meldung den aktuellen Grund
+- Ein gemerkter Fehler gilt als erledigt, sobald irgendeine Sicherung des Benutzers neuer ist als der Fehler (bei mehreren Zielordnern nur Meldung, wenn kein Ziel geklappt hat)
+- Bei „Permission denied“ erklärt ein Satz, was zu tun ist; Handbuch: Ordnerrechte (`chown`) und Dienst-Einstellungen per systemd-Drop-in
+- Details: [3.82.3](versionen/3.82.3.md)
+
 ## Version 3.82.2 – Fernseher: Fehlerursache sichtbar
 
 - Neu (nicht auf dem Gerät geprüft): Scheitert das Laden eines Fotos auf dem Fernseher, nennt die Meldung der Diashow jetzt den **Code** der Ursache („… Heimnetz-Adresse. (Code: S2100/E905/…)“); die App schreibt Adresse (ohne Signatur), Status-Code und Fehlerdetail des Empfängers in die App-Diagnose

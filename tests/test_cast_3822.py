@@ -10,12 +10,12 @@ J = ROOT / "android/app/src/main/java/de/meinetouren/app"
 
 def test_version_3822():
     from app import config
-    assert config.VERSION.startswith("3.82.2 · Meine Touren")
-    assert 'SL_APPV = "3.82.2"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v193"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert (ROOT / "docs" / "versionen" / "3.82.2.md").read_text(encoding="utf-8").startswith("# 3.82.2")
-    assert "Version 3.82.2" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "3.82.2" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.82.3 · Meine Touren")
+    assert 'SL_APPV = "3.82.3"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v194"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert (ROOT / "docs" / "versionen" / "3.82.3.md").read_text(encoding="utf-8").startswith("# 3.82.3")
+    assert "Version 3.82.3" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
+    assert "3.82.3" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
 
 
 def test_foto_adresse_head_preflight_range():
