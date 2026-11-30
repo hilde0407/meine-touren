@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.82.0](3.82.0.md) – Aufräumen: Karte „Schneeschuh-Touren“ aus Prüfen & Aufräumen entfernt
 - [3.81.3](3.81.3.md) – Diashow auf den Fernseher: Geräteauswahl öffnet sich wieder
 - [3.81.2](3.81.2.md) – Arbeitsspeicher: GPS-Ausreißer ließen den Server volllaufen
 - [3.81.1](3.81.1.md) – Updates: Knopf „Neue Version prüfen“ immer erreichbar

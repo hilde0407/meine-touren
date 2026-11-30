@@ -1295,7 +1295,7 @@ Hier findest du auffällige Touren (zum Beispiel unplausible Tempi) und Aufräum
 
 **Läufe von der Uhr (ab 3.50.0):** Läufe der Zepp-Uhr sind „Laufen“, nicht mehr „Wandern“. Was sicher zugeordnet werden konnte, hat die App beim Update selbst umgestellt. Touren, die von Komoot stammen oder nur über Startzeit und Länge zu einem Lauf der Uhr passen, stehen hier: **Auf Laufen umstellen** (einzeln) oder **Alle … auf Laufen umstellen** (mit Rückfrage). Der Bereich erscheint nur, wenn es solche Touren gibt.
 
-**Schneeschuh (ab 3.59.0 wieder eigene Sportart):** 3.50.0 hatte Schneeschuhtouren zu Wanderungen mit dem Schlagwort **„Schneeschuh“** gemacht. Solche Touren bleiben, wie sie sind, bis du unter Prüfen → **Schneeschuh-Touren** auf **„Schneeschuh-Touren als Schneeschuh führen“** klickst; **„Zurücknehmen“** macht das rückgängig, das Schlagwort bleibt. Neue Schneeschuhtouren sind gleich Schneeschuh. Steilheit über 30° und die Sicherheitsnotiz gibt es bei Schneeschuh und bei Touren mit dem Schlagwort.
+**Schneeschuh:** Schneeschuh ist eine eigene Sportart. Touren, die 3.50.0 zu Wanderungen mit dem Schlagwort **„Schneeschuh“** gemacht hatte, und die bereits als Schneeschuh geführten Touren bleiben, wie sie sind (die frühere Karte „Schneeschuh-Touren“ gibt es seit 3.82.0 nicht mehr). Wer Schneeschuh und Wandern zusammen sehen will, legt in der Verwaltung eine **Statistik-Gruppe** an. Neue Schneeschuhtouren sind gleich Schneeschuh. Steilheit über 30° und die Sicherheitsnotiz gibt es bei Schneeschuh und bei Touren mit dem Schlagwort.
 
 [↑ Inhaltsverzeichnis](#inhalt)
 

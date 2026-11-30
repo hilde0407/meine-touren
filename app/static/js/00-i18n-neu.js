@@ -3455,18 +3455,6 @@ Vorgabe übernommen – zum Übernehmen „Favoriten speichern“. || Preset res
 Bitte mindestens eine Favoriten-Sportart wählen. || Please choose at least one favourite sport. || Veuillez choisir au moins un sport favori. || Elige al menos un deporte favorito.
 Bitte mindestens eine Favoriten-Sportart wählen || Please choose at least one favourite sport || Veuillez choisir au moins un sport favori || Elige al menos un deporte favorito
 Unbekannte Sportart || Unknown sport || Sport inconnu || Deporte desconocido
-Schneeschuh-Touren || Snowshoe tours || Sorties en raquettes || Rutas con raquetas
-Schneeschuh ist wieder eine eigene Sportart. || Snowshoeing is a sport of its own again. || La raquette est de nouveau un sport à part entière. || Las raquetas vuelven a ser un deporte propio.
-1 Tour heißt noch „Wandern“ und trägt das Schlagwort „Schneeschuh“. || 1 tour is still called “Hiking” and has the tag “Schneeschuh”. || 1 parcours s’appelle encore « Randonnée » et porte le tag « Schneeschuh ». || 1 ruta todavía se llama «Senderismo» y lleva la etiqueta «Schneeschuh».
-{} Touren heißen noch „Wandern“ und tragen das Schlagwort „Schneeschuh“. || {} tours are still called “Hiking” and have the tag “Schneeschuh”. || {} parcours s’appellent encore « Randonnée » et portent le tag « Schneeschuh ». || {} rutas todavía se llaman «Senderismo» y llevan la etiqueta «Schneeschuh».
-Als Schneeschuh geführt, zählen sie in der Statistik als Schneeschuh und nicht mehr als Wandern; wer beides zusammen sehen will, legt in der Verwaltung eine Statistik-Gruppe an. Das Schlagwort bleibt. || Listed as snowshoeing, they count as snowshoeing in the statistics and no longer as hiking; to see both together, create a statistics group in Admin. The tag stays. || Classés en raquettes, ils comptent comme raquettes dans les statistiques et non plus comme randonnée ; pour voir les deux ensemble, créez un groupe de statistiques dans l’administration. Le tag reste. || Como raquetas cuentan como raquetas en las estadísticas y ya no como senderismo; para ver ambos juntos, crea un grupo de estadísticas en Administración. La etiqueta se mantiene.
-Schneeschuh-Touren als Schneeschuh führen ({}) || List snowshoe tours as snowshoeing ({}) || Classer les sorties en raquettes comme raquettes ({}) || Registrar las rutas con raquetas como raquetas ({})
-Zurücknehmen ({}) || Undo ({}) || Annuler ({}) || Deshacer ({})
-{} Touren als „Schneeschuh“ führen? Das lässt sich hier wieder zurücknehmen. || List {} tours as “Snowshoe”? You can undo this here. || Classer {} parcours comme « Raquettes » ? Vous pourrez l’annuler ici. || ¿Registrar {} rutas como «Raquetas»? Se puede deshacer aquí.
-Als Schneeschuh führen || List as snowshoeing || Classer comme raquettes || Registrar como raquetas
-Die als Schneeschuh geführten Touren wieder als Wandern führen? Das Schlagwort „Schneeschuh“ bleibt. || List the tours marked as snowshoeing as hiking again? The tag “Schneeschuh” stays. || Classer de nouveau en randonnée les parcours classés en raquettes ? Le tag « Schneeschuh » reste. || ¿Volver a registrar como senderismo las rutas marcadas como raquetas? La etiqueta «Schneeschuh» se mantiene.
-1 Tour zurückgenommen. || 1 tour reverted. || 1 parcours rétabli. || 1 ruta revertida.
-{} Touren zurückgenommen. || {} tours reverted. || {} parcours rétablis. || {} rutas revertidas.
 Sportart der Tour ändern || Change the tour’s sport || Changer le sport du parcours || Cambiar el deporte de la ruta
 Favoriten-Sportarten zuerst, dann alle übrigen || All sports, favourite sports first || Tous les sports, sports favoris en premier || Todos los deportes, deportes favoritos primero
 auch bei Komoot ändern || change on Komoot too || modifier aussi sur Komoot || cambiar también en Komoot

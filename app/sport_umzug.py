@@ -2,8 +2,8 @@
 
 3.59.0: Schneeschuh ist wieder eine eigene Sportart. Das Zusammenlegen (Punkt 1 unten) läuft NICHT mehr – auch nicht für Datenbanken aus älteren Sicherungen
 (Merker FLAG_SNOW in den Einstellungen, gesetzt beim ersten Öffnen mit 3.59.0). Touren, die 3.50.0 zusammengelegt hat (Wandern + Schlagwort „Schneeschuh“),
-bleiben, wie sie sind, bis du sie unter Prüfen „als Schneeschuh führst“ (POST /api/schneeschuh/umstellen); das lässt sich zurücknehmen
-(POST /api/schneeschuh/zuruecknehmen, Tabelle snow_convert merkt sich die vorherige eigene Wahl). Das Schlagwort bleibt in beiden Fällen. Der Komoot-Abgleich
+bleiben, wie sie sind. 3.82.0: Die Karte „Schneeschuh-Touren“ (Prüfen & Aufräumen) und ihre Endpunkte (/api/schneeschuh…) sind entfernt; bereits umgestellte Touren
+bleiben Schneeschuh (eine ältere Tabelle snow_convert in vorhandenen Datenbanken bleibt unbenutzt liegen). Der Komoot-Abgleich
 stellt eine zusammengelegte Tour nicht still zurück auf Schneeschuh.
 
 1. Schneeschuh zählt als Wandern. Die Sportart „snowshoe“ gibt es nicht mehr; Touren, Pläne, Ziele, Ausrüstung, eigene Sportarten (tour_sport), ausgeblendete Touren
@@ -43,7 +43,6 @@ _ZT = ",".join(str(z) for z in gpxtools.ZEPP_LAUFEN)
 def tables(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS sport_merged (id TEXT PRIMARY KEY, orig TEXT, ts INTEGER)")   # Touren, deren Sportart zusammengelegt wurde (Schlagwort schon vergeben)
     conn.execute("CREATE TABLE IF NOT EXISTS sport_log (n INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, tab TEXT, id TEXT, alt TEXT, neu TEXT, grund TEXT)")   # Protokoll des Umzugs
-    conn.execute("CREATE TABLE IF NOT EXISTS snow_convert (id TEXT PRIMARY KEY, prev TEXT, ts INTEGER)")   # 3.59.0: „als Schneeschuh geführt“ (prev = vorherige eigene Sportart oder NULL)
 
 
 def _has(conn, tab, col="sport"):
@@ -273,59 +272,6 @@ def api_status():
     d = info()
     return {"umzug": {k: d.get(k) for k in ("ts", "laufen", "schneeschuh", "plaene", "ziele", "ausruestung")} if d else None,
             "kandidaten": kandidaten()}
-
-
-# ------------------------------------------------------------------------------------------------ 3.59.0 Schneeschuh-Touren als Schneeschuh führen
-def schnee_kandidaten():
-    """Touren „Wandern“ mit dem Schlagwort „Schneeschuh“ (meist von 3.50.0 zusammengelegt)."""
-    return db.query("SELECT t.id, t.name, t.start_ts, t.dist_m FROM tours t WHERE t.sport=? AND EXISTS (SELECT 1 FROM tour_tags x WHERE x.id=t.id AND x.tag=?) "
-                    "ORDER BY t.start_ts DESC", (NEU, TAG))
-
-
-@router.get("/api/schneeschuh")
-def api_schnee():
-    k = schnee_kandidaten()
-    return {"kandidaten": [{"id": r["id"], "name": r["name"] or "", "start_ts": r["start_ts"], "km": round((r["dist_m"] or 0) / 1000, 2)} for r in k],
-            "umgestellt": db.one("SELECT COUNT(*) n FROM snow_convert")["n"]}
-
-
-@router.post("/api/schneeschuh/umstellen")
-def api_schnee_umstellen(body: dict = None):
-    """Gewählte (oder alle) Kandidaten als Schneeschuh führen; gilt als eigene Wahl. Das Schlagwort bleibt."""
-    ids = (body or {}).get("ids") if isinstance(body, dict) else None
-    erlaubt = [r["id"] for r in schnee_kandidaten()]
-    if ids is not None:
-        if not isinstance(ids, list) or len(ids) > 5000:
-            raise HTTPException(400, "Ungültige Auswahl")
-        want = {str(x) for x in ids}
-        erlaubt = [i for i in erlaubt if i in want]
-    now, n = int(time.time()), 0
-    for tid in erlaubt:
-        prev = db.one("SELECT sport FROM tour_sport WHERE id=?", (tid,))
-        db.execute("INSERT OR REPLACE INTO snow_convert(id,prev,ts) VALUES(?,?,?)", (tid, prev["sport"] if prev else None, now))
-        set_sport(tid, ALT)
-        db.execute("INSERT INTO sport_log(ts,tab,id,alt,neu,grund) VALUES(?,?,?,?,?,?)", (now, "tours", tid, NEU, ALT, "Prüfen: als Schneeschuh führen"))
-        n += 1
-    return {"ok": True, "n": n}
-
-
-@router.post("/api/schneeschuh/zuruecknehmen")
-def api_schnee_zurueck():
-    """Alle mit „als Schneeschuh führen“ umgestellten Touren wieder wie vorher (Wandern bzw. die frühere eigene Wahl); Touren, deren Sportart seitdem von Hand
-    geändert wurde, bleiben."""
-    now, n = int(time.time()), 0
-    for r in db.query("SELECT id, prev FROM snow_convert"):
-        cur = db.one("SELECT sport FROM tour_sport WHERE id=?", (r["id"],))
-        if cur and cur["sport"] == ALT:
-            if r["prev"]:
-                db.execute("UPDATE tour_sport SET sport=? WHERE id=?", (r["prev"], r["id"]))
-            else:
-                db.execute("DELETE FROM tour_sport WHERE id=?", (r["id"],))
-            db.execute("UPDATE tours SET sport=? WHERE id=?", (r["prev"] or NEU, r["id"]))
-            db.execute("INSERT INTO sport_log(ts,tab,id,alt,neu,grund) VALUES(?,?,?,?,?,?)", (now, "tours", r["id"], ALT, r["prev"] or NEU, "Prüfen: Schneeschuh zurückgenommen"))
-            n += 1
-        db.execute("DELETE FROM snow_convert WHERE id=?", (r["id"],))
-    return {"ok": True, "n": n}
 
 
 @router.post("/api/sport-umzug/laufen")

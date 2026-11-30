@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.82.0 – Aufräumen: Karte „Schneeschuh-Touren“ aus Prüfen & Aufräumen entfernt
+
+- Entfernt: Die Karte „Schneeschuh-Touren“ (Knöpfe „Schneeschuh-Touren als Schneeschuh führen“ und „Zurücknehmen“) unter Verwaltung → Prüfen & Aufräumen, samt ihren Endpunkten (`/api/schneeschuh…`) und Texten
+- Unverändert: Schneeschuh ist eine eigene Sportart; bereits umgestellte Touren bleiben Schneeschuh, neue Touren (Import, Komoot, Zepp) werden wie bisher als Schneeschuh geführt; Statistik-Gruppen für „Schneeschuh + Wandern“ bei Bedarf
+- Details: [3.82.0](versionen/3.82.0.md)
+
 ## Version 3.81.3 – Diashow auf den Fernseher: Geräteauswahl öffnet sich wieder
 
 - Behoben (vermutet, nicht auf dem Gerät geprüft): Der Knopf „Auf Fernseher streamen“ meldete beim Antippen „nicht möglich“, weil der Auswahldialog (AppCompat) mit dem Material-Theme der Activity gebaut wurde; er bekommt jetzt ein eigenes AppCompat-Theme

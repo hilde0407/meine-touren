@@ -1,6 +1,6 @@
 """3.59.0 Aktivitäten (Oberfläche, Chromium; 3.60.0: Verwaltung → Aktivitäten): „Statistik-Gruppen“ (ohne Gruppen jede Aktivität einzeln, Kategorien, ausgegraute
 Aktivitäten, Tastatur, Vorschläge, Speichern mit Rückmeldung), „Favoriten-Aktivitäten“ (Stern, Reihenfolge, Speichern), Statistikfilter mit Eintrag „<Name> = A + B“ (3.60.1),
-Abschnitt „Sportarten“ als eine Zeile, Rekorde je Sportart, gelöschte Gruppe in der Adresse ohne Fehler, Prüfen „Schneeschuh-Touren“, Englisch, 390 px."""
+Abschnitt „Sportarten“ als eine Zeile, Rekorde je Sportart, gelöschte Gruppe in der Adresse ohne Fehler, Prüfen ohne Karte „Schneeschuh-Touren“, Englisch, 390 px."""
 import json
 import os
 import subprocess
@@ -185,28 +185,22 @@ def test_verwaltung_favoriten(pw, clean):
         b.close()
 
 
-def test_pruefen_schneeschuh_touren_umstellen_und_zuruecknehmen(pw, clean):
+def test_pruefen_hat_keine_schneeschuh_karte_mehr(pw, clean):
+    """3.82.0: Die Karte „Schneeschuh-Touren“ ist weg (auch bei einer Tour „Wandern“ mit Schlagwort „Schneeschuh“); die Seite lädt ohne Fehler; nichts wird umgestellt."""
     url = clean
-    b, pg, errs = _page(pw, url)
-    try:
-        pg.goto(url + "/#/check")
-        box = pg.locator("#schnee")
-        expect(box).to_be_visible(timeout=TL)
-        expect(box).to_contain_text("1 Tour heißt noch „Wandern“ und trägt das Schlagwort „Schneeschuh“.")
-        box.locator("#snall").click()
-        pg.wait_for_selector(".uidlg", timeout=TL)
-        pg.locator(".uidlg").get_by_role("button", name="Als Schneeschuh führen").click()
-        expect(pg.locator("#snback")).to_have_text("Zurücknehmen (1)", timeout=TL)
-        assert pg.locator("#snall").count() == 0
-        assert _sport(url, "n1") == "snowshoe"
-        pg.locator("#snback").click()
-        pg.wait_for_selector(".uidlg", timeout=TL)
-        pg.locator(".uidlg").get_by_role("button", name="Zurücknehmen").click()
-        expect(pg.locator("#snall")).to_be_visible(timeout=TL)
-        assert _sport(url, "n1") == "hike"
-        assert not errs, errs
-    finally:
-        b.close()
+    for w in (1280, 390):
+        b, pg, errs = _page(pw, url, w=w)
+        try:
+            pg.goto(url + "/#/check")
+            pg.wait_for_selector("#chb", timeout=TL)
+            quiet(pg, 3000)
+            assert pg.locator("#schnee, #snall, #snback").count() == 0
+            assert "Schneeschuh-Touren" not in pg.locator("#chb").inner_text()
+            assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+            assert _sport(url, "n1") == "hike"
+            assert not errs, errs
+        finally:
+            b.close()
 
 
 def test_statistik_filter_aufteilung_und_rekorde_mit_gruppe(pw, clean):

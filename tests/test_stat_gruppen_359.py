@@ -1,6 +1,6 @@
 """3.59.0 – Statistik-Gruppen (app/stat_gruppen.py): Prüfen und Bereinigen, Speichern, ohne Einstellung jede Aktivität einzeln, Vorschläge, Sicherung und
 Wiederherstellung, Auswertungen mit Gruppe gegenüber ohne (Bausteine, Hinweise, Ziele, Jahresrückblick, Eigene Kennzahl), Layout-Filter, Betrachter.
-Dazu der Aktivitäten-Katalog, die Favoriten-Aktivitäten und „Schneeschuh-Touren als Schneeschuh führen“ (rückgängig machbar).
+Dazu der Aktivitäten-Katalog, die Favoriten-Aktivitäten (die Karte „Schneeschuh-Touren“ ist seit 3.82.0 entfernt).
 Alle Zeitpunkte relativ zu „jetzt“ und mit zeitraum=all bzw. dem Jahr der Tour – unabhängig von der Zeitzone (die CI läuft in UTC)."""
 import json
 import sys
@@ -258,7 +258,7 @@ def test_version_texte_und_dateien():
     assert "Version 3.59.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "Sportarten zusammenfassen" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")       # 3.60.1: Begriff „Sportart“
     i18n = (ROOT / "app" / "static" / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
-    for k in ("Statistik: Sportarten zusammenfassen || ", "{} (zusammengefasst) || ", "Gruppen speichern || ", "Zu Fuß || ", "Favoriten-Sportarten || ", "Kajak/Kanu || ", "Schneeschuh-Touren || "):
+    for k in ("Statistik: Sportarten zusammenfassen || ", "{} (zusammengefasst) || ", "Gruppen speichern || ", "Zu Fuß || ", "Favoriten-Sportarten || ", "Kajak/Kanu || "):
         assert k in i18n
     js = (ROOT / "app" / "static" / "js" / "01-grundlagen.js").read_text(encoding="utf-8")
     assert "const sgKey" in js and "function sgExpand" in js and "const sgMatch" in js
@@ -311,32 +311,20 @@ def test_favoriten_in_der_sicherung(tmp_path):
 
 
 # ------------------------------------------------------------------------------------------------ Schneeschuh als eigene Sportart führen
-def test_schneeschuh_touren_umstellen_und_zuruecknehmen():
+def test_schneeschuh_endpunkte_sind_weg_und_neue_touren_bleiben_schneeschuh():
+    """3.82.0: Die Karte „Schneeschuh-Touren“ und ihre Endpunkte sind entfernt; Schutz-Merker und Sportart bleiben."""
     from app import sport_umzug
-    _tour("s1", "hike"); _tour("s2", "hike", tage=41); _tour("w1", "hike", tage=42); _tour("s3", "hike", tage=43)
-    for t in ("s1", "s2", "s3"):
-        db.execute("INSERT INTO tour_tags(id,tag) VALUES(?, 'Schneeschuh')", (t,))
-    db.execute("INSERT INTO tour_sport(id,sport) VALUES('s3','hike')")                  # früher von Hand gewählt
+    _tour("s1", "snowshoe"); _tour("w1", "hike", tage=42)
+    db.execute("INSERT INTO tour_tags(id,tag) VALUES('w1','Schneeschuh')")
     with _client() as c:
-        d = c.get("/api/schneeschuh").json()
-        assert sorted(k["id"] for k in d["kandidaten"]) == ["s1", "s2", "s3"] and d["umgestellt"] == 0
-        assert c.post("/api/schneeschuh/umstellen", json={"ids": ["s1", "w1"]}).json()["n"] == 1     # nur Kandidaten
-        assert c.post("/api/schneeschuh/umstellen", json={}).json()["n"] == 2
-        sp = {r["id"]: r["sport"] for r in db.query("SELECT id,sport FROM tours")}
-        assert sp == {"s1": "snowshoe", "s2": "snowshoe", "s3": "snowshoe", "w1": "hike"}
-        assert {r["id"] for r in db.query("SELECT id FROM tour_tags WHERE tag='Schneeschuh'")} == {"s1", "s2", "s3"}   # das Schlagwort bleibt
-        assert c.get("/api/schneeschuh").json() == {"kandidaten": [], "umgestellt": 3}
-        # der Neustart legt nichts wieder zusammen
-        db.close_all(); db.init()
-        assert db.one("SELECT sport FROM tours WHERE id='s1'")["sport"] == "snowshoe"
-        # eine Tour danach von Hand geändert: bleibt beim Zurücknehmen
-        c.post("/api/tours/s2/sport", json={"sport": "mountaineering"})
-        assert c.post("/api/schneeschuh/zuruecknehmen").json()["n"] == 2
-        sp = {r["id"]: r["sport"] for r in db.query("SELECT id,sport FROM tours")}
-        assert sp == {"s1": "hike", "s2": "mountaineering", "s3": "hike", "w1": "hike"}
-        assert db.one("SELECT sport FROM tour_sport WHERE id='s3'")["sport"] == "hike" and not db.one("SELECT 1 x FROM tour_sport WHERE id='s1'")
-        assert c.get("/api/schneeschuh").json()["umgestellt"] == 0
+        assert c.get("/api/schneeschuh").status_code in (404, 405)
+        assert c.post("/api/schneeschuh/umstellen", json={}).status_code in (404, 405)
+        assert c.post("/api/schneeschuh/zuruecknehmen").status_code in (404, 405)
+        assert c.get("/api/sport-umzug").status_code == 200                            # Läufe von der Uhr bleiben
+    db.close_all(); db.init()                                                          # ältere Datenbank mit Merkern öffnet weiter, nichts wird umgestellt
+    assert {r["id"]: r["sport"] for r in db.query("SELECT id,sport FROM tours")} == {"s1": "snowshoe", "w1": "hike"}
     assert sport_umzug.FLAG_SNOW and db.get(sport_umzug.FLAG_SNOW)
+    assert not hasattr(sport_umzug, "api_schnee")
 
 
 def test_komoot_abgleich_stellt_umgestellte_nicht_zurueck():
@@ -352,7 +340,7 @@ def test_komoot_abgleich_stellt_umgestellte_nicht_zurueck():
             return [dict(t)]
     sync.refresh_tours(K())
     assert db.one("SELECT sport FROM tours WHERE id='k9'")["sport"] == "hike"            # nicht still umgestellt
-    with _client() as c:
-        c.post("/api/schneeschuh/umstellen", json={})
+    from app import sport_umzug
+    sport_umzug.set_sport("k9", "snowshoe")                                           # von Hand als Schneeschuh geführt (wie die frühere Karte)
     sync.refresh_tours(K())
     assert db.one("SELECT sport FROM tours WHERE id='k9'")["sport"] == "snowshoe"
