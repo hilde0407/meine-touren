@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.79.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.79.1**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -772,7 +772,7 @@ Stimmt die Position eines Fotos nicht: Im Tourdetail auf **Fotos ausrichten** kl
 Die Diashow läuft im Vollbild: automatischer Wechsel (3, 5 oder 8 Sekunden), unten Tourname, Datum und Uhrzeit, Position („1/30“).
 
 * **Leertaste:** Pause · **← →:** blättern · **F:** Vollbild.
-* Auf Touchgeräten erscheinen oben rechts Knöpfe für Teilen, Pause, Vollbild und Schließen; sie blenden sich aus und kommen per Tippen zurück. Wischen blättert.
+* Oben rechts steht (ab 3.79.1 am Handy und am Computer gleich) eine ruhige Leiste runder Knöpfe: **Vorheriges Foto**, **Pause** (danach **Abspielen**), **Nächstes Foto**, **Tempo**, **Teilen**, **Vollbild**, **Schließen**. Sie blendet sich nach 3 Sekunden aus und kommt per Tippen oder Mausbewegung zurück. Wischen blättert. Dieselben Knöpfe gelten im Foto-Viewer, in der Einzelbild-Show eines Links und im Baustein „Erinnerungen“.
 
 ![Diashow](handbuch/bilder/22-diashow.png)
 

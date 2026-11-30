@@ -28,12 +28,16 @@ function restart() {
   requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = `width ${DELAY}ms linear`; p.style.width = "100%"; }));
   timer = setTimeout(() => show(i + 1), DELAY);
 }
-function toggle() { playing = !playing; $("pl").textContent = playing ? "❚❚" : "▶"; restart(); }
+function setPl() { const b = $("pl"), t = playing ? "Pause" : "Abspielen"; b.innerHTML = sbIcon(playing ? "pause" : "play"); b.title = t; b.setAttribute("aria-label", t); }
+function toggle() { playing = !playing; setPl(); restart(); }
 function bars() { document.body.classList.remove("hide"); clearTimeout(hideT); hideT = setTimeout(() => !$("map").classList.contains("on") && document.body.classList.add("hide"), 3500); }
 $("pv").onclick = e => { e.stopPropagation(); show(i - 1); bars(); };
 $("nx").onclick = e => { e.stopPropagation(); show(i + 1); bars(); };
 $("pl").onclick = e => { e.stopPropagation(); toggle(); bars(); };
 $("sp").onclick = e => { e.stopPropagation(); DELAY = SPEEDS[(SPEEDS.indexOf(DELAY) + 1) % SPEEDS.length]; $("sp").textContent = DELAY / 1000 + " s"; restart(); bars(); };
+$("sp").textContent = DELAY / 1000 + " s";
+const setFs = () => { const b = $("fs"), t = document.fullscreenElement ? "Vollbild beenden" : "Vollbild"; b.innerHTML = sbIcon(document.fullscreenElement ? "fsx" : "fs"); b.title = t; b.setAttribute("aria-label", t); };
+document.addEventListener("fullscreenchange", setFs);
 $("fs").onclick = e => { e.stopPropagation(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
 $("mp").onclick = e => {
   e.stopPropagation();
@@ -54,14 +58,14 @@ $("st").addEventListener("touchend", e => { if (x0 == null) return; const d = e.
 document.addEventListener("keydown", e => { if (e.key === "ArrowRight") show(i + 1); else if (e.key === "ArrowLeft") show(i - 1); else if (e.key === " ") { e.preventDefault(); toggle(); } });
 let CM = {}, CMON = false;
 function cmDraw() {
-  const id = ids[i], l = CM[id] || [], b = $("cb");
-  b.textContent = "💬 " + (l.length || "");
+  const id = ids[i], l = CM[id] || [], b = $("cb"), t = l.length ? `Kommentare (${l.length})` : "Kommentare";
+  b.querySelector(".sbn").textContent = l.length || ""; b.title = t; b.setAttribute("aria-label", t);
   const box = $("cm");
   if (!box.classList.contains("on")) return;
-  box.innerHTML = `<div class="r" style="justify-content:space-between"><b>💬 Kommentare</b><button id="cmx" style="height:36px;min-width:36px">✕</button></div>` +
+  box.innerHTML = `<div class="r" style="justify-content:space-between"><b>Kommentare</b><button class="sbtn" id="cmx" title="Schließen" aria-label="Schließen">${sbIcon("x")}</button></div>` +
     (l.length ? l.map(c => `<div class="c"><small>${esc(c.author)} · ${fmtDatumKurz(c.ts, {zeit: true})}</small>${esc(c.text)}</div>`).join("") : '<p style="color:#9db3ae">Noch keine Kommentare.</p>') +
-    `<input id="cma" maxlength="40" placeholder="Dein Name (optional)" value="${esc(localStorage.getItem("mt_cname") || "")}"><div class="r"><input id="cmt" maxlength="500" placeholder="Kommentar schreiben …"><button id="cms">Senden</button></div><p id="cme" style="color:#f88;font-size:13px"></p>`;
-  $("cmx").onclick = e => { e.stopPropagation(); box.classList.remove("on"); playing = was; restart(); };
+    `<input id="cma" maxlength="40" placeholder="Dein Name (optional)" value="${esc(localStorage.getItem("mt_cname") || "")}"><div class="r"><input id="cmt" maxlength="500" placeholder="Kommentar schreiben …"><button class="sbtn sb-pill" id="cms">Senden</button></div><p id="cme" style="color:#f88;font-size:13px"></p>`;
+  $("cmx").onclick = e => { e.stopPropagation(); box.classList.remove("on"); playing = was; setPl(); restart(); };
   const send = async () => {
     const t = $("cmt").value.trim(); if (!t) return;
     try { localStorage.setItem("mt_cname", $("cma").value); } catch (e) {}
@@ -74,7 +78,7 @@ function cmDraw() {
 }
 const esc = x => String(x).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
 let was = true;
-$("cb").onclick = e => { e.stopPropagation(); was = playing; playing = false; clearTimeout(timer); $("cm").classList.add("on"); cmDraw(); };
+$("cb").onclick = e => { e.stopPropagation(); was = playing; playing = false; setPl(); clearTimeout(timer); $("cm").classList.add("on"); cmDraw(); };
 fetch("/api/public/" + tok).then(r => { if (!r.ok) throw 0; return r.json(); }).then(t => {
   T = t; ids = t.photos || []; TS = t.photo_t || []; NM = t.photo_names || [];
   document.title = t.name; $("h").textContent = t.name;
@@ -83,5 +87,5 @@ fetch("/api/public/" + tok).then(r => { if (!r.ok) throw 0; return r.json(); }).
   if (!ids.length) { $("st").innerHTML = `<div class="err">${t.kind === "diashow" ? "Zu dieser Diashow gibt es keine Fotos." : "Zu dieser Tour gibt es keine Fotos."}</div>`; $("prog").style.display = "none"; return; }
   if (t.coords.length < 2) $("mp").style.display = "none";
   show(0); bars();
-  fetch("/api/public/" + tok + "/comments").then(r => r.json()).then(c => { CM = c.comments || {}; CMON = !!c.enabled; if (CMON) { $("cb").style.display = "inline-block"; cmDraw(); } }).catch(() => {});
+  fetch("/api/public/" + tok + "/comments").then(r => r.json()).then(c => { CM = c.comments || {}; CMON = !!c.enabled; if (CMON) { $("cb").style.display = ""; cmDraw(); } }).catch(() => {});
 }).catch(() => { $("st").innerHTML = '<div class="err">Dieser Link ist nicht (mehr) gültig oder abgelaufen.</div>'; $("prog").style.display = "none"; document.body.classList.remove("hide"); });

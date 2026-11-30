@@ -86,5 +86,6 @@ Interne Bezeichner (Dateinamen, Funktionen, Einstellungsschlüssel, API-Pfade, E
 - Neue Texte prüfen: steht die Sache in Tabelle 1, gilt das Wort dort.
 - Beide Apps bekommen für dieselbe Funktion denselben Namen und dasselbe Bedienmuster.
 - Je App prüft ein Test die verbotenen Wörter aus Tabelle 1 in sichtbaren Texten (mit einer kurzen Ausnahmeliste für Dienstnamen).
+- Bedienknöpfe von Foto-Viewer, Diashow, Einzelbild-Show und Baustein „Erinnerungen“ (ab 3.79.1): immer `.sbtn` (`sbtn.css`) mit Symbolen aus `sbIcon()` (`js/00-sbtn.js`), nie eigene Knopfstile; rund, mind. 44 px, Tooltip und `aria-label` aus: Vorheriges Foto, Nächstes Foto, Pause/Abspielen, Vollbild, Diashow teilen, Schließen.
 - Symbole in Schaltflächen sind mittig (ab 3.78.2): SVG (`currentColor`, feste `viewBox`, `display:block`) statt Text-Glyphe (×, ‹, ›), Schaltfläche mit `display:grid; place-items:center; padding:0`.
 - Eine Funktion, ein Knopf, ein Name (ab 3.79.0): „Zufalls-Diashow“ heißt überall so (Baustein „Erinnerungen“, Fotos-Seite: Knopf „Zufall“ führt zur selben Show) und startet in einem neuen Tab. „Diashow starten“ zeigt die Auswahl des Bausteins, „Zufalls-Diashow“ immer zufällige Fotos mit denselben Filtern (Sportart, Zeitraum), endlos und ohne Wiederholung.

@@ -142,7 +142,7 @@ Object.assign(window.SL_WT, {
       const G = reise && reise.gebiet;
       if (!G) return gbNoArea(b);
       const fix = {gebiet: G.id, noun: "Gebiet"}, k = erCfg(cfg), pv = /^pv\d+$/.test(c.dataset.wid || "");
-      b.innerHTML = (k.shuffle || k.link ? `<div class="rsdh">${k.shuffle ? '<button type="button" class="btn ghost sm ernew">Neu mischen</button>' : ""}${k.link ? `<a class="hmore erdia" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, fix))}">Diashow starten</a>` : ""}</div>` : "") + '<div class="erb"></div>';
+      b.innerHTML = (k.shuffle || k.link ? `<div class="rsdh">${k.shuffle ? '<button type="button" class="sbtn sb-pill sb-ui ernew">${sbIcon("reload")}Neu mischen</button>' : ""}${k.link ? `<a class="sbtn sb-pill sb-ui erdia" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, fix))}">${sbIcon("play")}Diashow starten</a>` : ""}</div>` : "") + '<div class="erb"></div>';
       const o = {keep: true, fix, cap: pv ? 12 : 0, none: "Zu diesem Gebiet gibt es keine Fotos."}, nb = b.querySelector(".ernew");
       if (nb) nb.onclick = () => erLoad(b, cfg, k.mode === "random" ? {...o, fresh: true} : {...o, mix: true});
       return erLoad(b, cfg, o).then(() => {

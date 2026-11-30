@@ -9,24 +9,22 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font:16px system-ui,-a
 #st img.on{opacity:1}
 .bar{position:fixed;left:0;right:0;padding:12px 16px;background:linear-gradient(#000a,#0000);transition:opacity .3s;z-index:3}
 #top{top:0;padding-top:max(12px,env(safe-area-inset-top))}
-#bot{bottom:0;background:linear-gradient(#0000,#000a);display:flex;gap:10px;align-items:center;justify-content:center;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+#bot{bottom:0;padding-left:8px;padding-right:8px;background:linear-gradient(#0000,#000a);justify-content:center;padding-bottom:max(14px,env(safe-area-inset-bottom))}
 body.hide .bar{opacity:0;pointer-events:none}
 h1{margin:0;font-size:18px;line-height:1.2}#sub{color:#c9d6d2;font-size:13px}
-button{background:#fff2;color:#fff;border:0;border-radius:24px;min-width:48px;height:48px;font-size:20px;padding:0 16px;cursor:pointer;display:inline-grid;place-items:center;line-height:1}
-button:active{background:#fff5}#cap{position:fixed;left:0;right:0;bottom:84px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none;transition:opacity .3s}body.hide #cap{opacity:0}#cap b{display:block;font-size:20px;font-weight:700}
-#cnt{min-width:64px;text-align:center;color:#c9d6d2;font-size:14px}
+#cap{position:fixed;left:0;right:0;bottom:84px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000;z-index:3;pointer-events:none;transition:opacity .3s}body.hide #cap{opacity:0}#cap b{display:block;font-size:20px;font-weight:700}
+#top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}#top>div{min-width:0}#cnt{flex:none;color:#c9d6d2;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:2px}
 #prog{position:fixed;left:0;top:0;height:3px;background:#f2c230;width:0;z-index:4}
 #map{position:fixed;inset:0;display:none;z-index:2;background:#0d1b1c}#map.on{display:block}
 .err{padding:40px 16px;text-align:center}
 #cm{position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow:auto;background:#101c1dee;z-index:6;padding:12px 16px max(14px,env(safe-area-inset-bottom));display:none;border-radius:16px 16px 0 0}
 #cm.on{display:block}#cm .c{margin:8px 0;padding:6px 10px;background:#fff1;border-radius:8px;font-size:14px}#cm .c small{display:block;color:#9db3ae}
-#cm input{background:#fff2;color:#fff;border:0;border-radius:8px;padding:10px;font:inherit;width:100%;margin-top:6px}#cm .r{display:flex;gap:8px}#cm .r button{height:42px;font-size:15px}
-#cb{display:none;font-size:15px}
-</style><script src="/js/00-i18n-data.js"></script><script src="/js/00-i18n-neu.js"></script><script src="/js/00-i18n.js"></script><script src="/js/01-format.js"></script>
+#cm .r input{flex:1;min-width:0}#cm input{background:#fff2;color:#fff;border:0;border-radius:8px;padding:10px;font:inherit;width:100%;margin-top:6px}#cm .r{display:flex;gap:8px}#cm .r .sbtn{flex:none}
+</style><script src="/js/00-i18n-data.js"></script><script src="/js/00-i18n-neu.js"></script><script src="/js/00-i18n.js"></script><link rel="stylesheet" href="/sbtn.css"><script src="/js/01-format.js"></script><script src="/js/00-sbtn.js"></script>
 </head><body>
 <div id="prog"></div><div id="st"></div><div id="map"></div>
-<div id="cap"></div><div class="bar" id="top"><h1 id="h"></h1><div id="sub"></div></div>
-<div class="bar" id="bot"><button id="pv" aria-label="Zurück"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M15.5 5l-7 7 7 7"/></svg></button><button id="pl" aria-label="Start/Pause">❚❚</button><button id="nx" aria-label="Weiter"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="M8.5 5l7 7-7 7"/></svg></button><span id="cnt"></span><button id="cb" aria-label="Kommentare">💬</button><button id="sp" aria-label="Tempo" style="font-size:15px">5 s</button><button id="mp" aria-label="Karte">🗺</button><button id="fs" aria-label="Vollbild">⛶</button></div>
+<div id="cap"></div><div class="bar" id="top"><div><h1 id="h"></h1><div id="sub"></div></div><span id="cnt"></span></div>
+<div class="bar sbar" id="bot"><button class="sbtn" id="pv" title="Vorheriges Foto" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button class="sbtn" id="pl" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8.5 6v12M15.5 6v12" stroke-width="2.6"/></svg></button><button class="sbtn" id="nx" title="Nächstes Foto" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button><button class="sbtn" id="cb" title="Kommentare" aria-label="Kommentare" style="display:none"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z"/></svg><i class="sbn"></i></button><button class="sbtn" id="sp" title="Tempo: Sekunden je Foto" aria-label="Tempo"></button><button class="sbtn" id="mp" title="Karte" aria-label="Karte"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button><!-- Platz für „Auf Fernseher streamen“ (Cast): ein weiterer .sbtn an dieser Stelle --><button class="sbtn" id="fs" title="Vollbild" aria-label="Vollbild"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div id="cm"></div>
 <script src="/vendor/leaflet.js"></script><link rel="stylesheet" href="/vendor/leaflet.css">
 <script src="/js/seite-show.js"></script></body></html>

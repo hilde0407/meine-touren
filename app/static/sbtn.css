@@ -1,0 +1,23 @@
+/* 3.79.1 Gemeinsame Bedienknöpfe für Foto-Viewer (#lb), Diashow (slideshow.html), Einzelbild-Show (show.html) und den Baustein „Erinnerungen“.
+   Eine Klasse für alle: .sbtn = rund, 48 × 48 px, schwarz 55 % (wie im Tagebuch 2.35.0), ohne Rahmen und Schatten, Symbol (SVG, Strich 1,9, runde Enden) mittig.
+   Varianten: .sb-pill (Symbol + Text, 48 px hoch), .sb-ui (auf hellem/dunklem Seitengrund der App statt auf Foto-Schwarz). Leiste: .sbar (bricht um statt zu überlaufen;
+   Platz für einen späteren Knopf „Auf Fernseher streamen“: einfach ein weiterer .sbtn in der Leiste). Symbole: js/00-sbtn.js (sbIcon). */
+.sbtn{--sb-bg:rgba(0,0,0,.55);--sb-bg-h:rgba(0,0,0,.68);--sb-bg-a:rgba(255,255,255,.28);--sb-fg:#fff;
+  box-sizing:border-box;position:relative;display:inline-grid;place-items:center;flex:none;width:48px;height:48px;min-width:48px;min-height:48px;margin:0;padding:0;border:0;border-radius:50%;
+  background:var(--sb-bg);color:var(--sb-fg);box-shadow:none;text-shadow:none;text-decoration:none;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.sbtn:hover{background:var(--sb-bg-h)}
+a.sbtn:hover,a.sbtn:visited{color:var(--sb-fg);text-decoration:none}
+.sbtn:active{background:var(--sb-bg-a)}
+.sbtn:focus-visible{outline:2px solid var(--sb-fg);outline-offset:2px}
+.sbtn:disabled,.sbtn[aria-disabled=true]{opacity:.4;cursor:default}
+.sbtn[hidden]{display:none}
+.sbtn svg{display:block;width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.sbtn .sbn{position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#fff;color:#000;font:700 11px/16px system-ui,sans-serif;text-align:center;pointer-events:none}
+.sbtn .sbn:empty{display:none}
+.sb-pill{width:auto;padding:0 18px;grid-auto-flow:column;gap:8px;border-radius:24px;font-size:15px;white-space:nowrap}
+.sb-ui{--sb-bg:color-mix(in srgb,var(--ink,#111) 9%,transparent);--sb-bg-h:color-mix(in srgb,var(--ink,#111) 16%,transparent);--sb-bg-a:color-mix(in srgb,var(--ink,#111) 24%,transparent);--sb-fg:var(--ink,#111)}
+.sb-pill svg{width:20px;height:20px}
+.sbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@media (max-width:430px){.sbar{gap:4px}}
+@media (prefers-reduced-motion:reduce){.sbtn{transition:none}}

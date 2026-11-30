@@ -93,7 +93,7 @@ def test_diashow_zufall_filter_und_handy(pw, app):
     assert pg.evaluate("() => document.querySelector('#bshr').style.display") == "none"            # Zufall: kein Teilen-Link
     assert pg.evaluate("() => ['bprv','bnxt','bpp','bfs','bx'].every(i => { const b = document.getElementById(i), s = b.querySelector('svg'); if (!s) return false; const r = b.getBoundingClientRect(), q = s.getBoundingClientRect(); return Math.abs(q.left + q.width / 2 - r.left - r.width / 2) <= 1 && Math.abs(q.top + q.height / 2 - r.top - r.height / 2) <= 1; })")   # Symbole SVG und mittig
     pg.keyboard.press("Space")
-    assert pg.evaluate("() => document.querySelector('#bpp path').getAttribute('d')").startswith("M8 5")                                  # Pause: Symbol wechselt auf „Weiter“
+    assert pg.evaluate("() => document.querySelector('#bpp path').getAttribute('d')").startswith("M7 5")                                  # Pause: Symbol wechselt auf „Weiter“
     pg.keyboard.press("Space")
     first = pg.evaluate(ON_ID)
     pg.touchscreen.tap(360, 400)                                                                    # rechtes Drittel: weiter

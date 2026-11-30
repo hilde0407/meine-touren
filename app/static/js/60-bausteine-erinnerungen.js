@@ -69,7 +69,7 @@ function erUrl(cfg, fix, cap) {
   }
   return "/api/photos?" + u;
 }
-const ER_ZUFALL_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';   // 3.79.0 Symbol „mischen“
+const ER_ZUFALL_SVG = sbIcon("shuffle");                                                          // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js)
 /* Link „Diashow starten“: nur Parameter, die slideshow.html versteht (js/seite-slideshow.js): random, best, recent, day, before, sport, from, to, year, sec */
 function erSlideUrl(cfg, fix, zufall) {                                                       // 3.79.0: zufall = true: immer die Zufalls-Diashow, Sportart und Zeitraum des Bausteins bleiben
   const c = erCfg(cfg), u = new URLSearchParams();
@@ -169,12 +169,6 @@ function erFit(g, n, size) {
   g.classList.add("erc");
 }
 const erKey = e => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), e.currentTarget.click());
-const erIcon = {
-  prev: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>',
-  next: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>',
-  pause: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14"/></svg>',
-  play: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="fill" d="M8 5l11 7-11 7z"/></svg>',
-};
 /* Raster und Streifen: die Fotos als anklickbare Bilder (Lightbox wie überall) */
 function erThumbs(box, list, c, o) {
   const px = c.view === "strip" ? 500 : ER_PX[c.size],
@@ -195,9 +189,9 @@ function erShow(box, list, c, o) {
   const n = list.length, reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   box.innerHTML = `<div class="erp er-h-${c.height} er-r-${c.ratio}">` +
     `<div class="erpv"${o.preview ? "" : ' tabindex="0"'} role="group" aria-label="" aria-live="off">${list.map((p, i) => `<img alt="${esc(p.tour_name || "Foto")}" data-i="${i}" aria-hidden="true">`).join("")}</div>` +
-    `<div class="erpbar"><button type="button" class="erbtn erprev" aria-label="Vorheriges Foto" title="Vorheriges Foto">${erIcon.prev}</button>` +
-    `<button type="button" class="erbtn erpp" aria-label="Anhalten" title="Anhalten" aria-pressed="false">${erIcon.pause}</button>` +
-    `<span class="erpc"></span><button type="button" class="erbtn ernext" aria-label="Nächstes Foto" title="Nächstes Foto">${erIcon.next}</button></div>` +
+    `<div class="erpbar"><button type="button" class="sbtn sb-ui erbtn erprev" aria-label="Vorheriges Foto" title="Vorheriges Foto">${sbIcon("prev")}</button>` +
+    `<button type="button" class="sbtn sb-ui erbtn erpp" aria-label="Pause" title="Pause" aria-pressed="false">${sbIcon("pause")}</button>` +
+    `<span class="erpc"></span><button type="button" class="sbtn sb-ui erbtn ernext" aria-label="Nächstes Foto" title="Nächstes Foto">${sbIcon("next")}</button></div>` +
     (c.caption ? `<div class="erpcap"></div>` : "") + `</div>`;
   const root = box.firstChild, st = root.querySelector(".erpv"), imgs = [...st.querySelectorAll("img")], cnt = root.querySelector(".erpc"), cap = root.querySelector(".erpcap"), pp = root.querySelector(".erpp");
   let i = 0, playing = !reduce && !o.preview, hold = 0, timer = 0, swiped = 0;
@@ -223,10 +217,10 @@ function erShow(box, list, c, o) {
     if (playing && n > 1) timer = setInterval(() => (!root.isConnected ? stop() : !hold && !document.hidden && go(i + 1)), c.tempo * 1000);
   };
   const paint = () => {
-    pp.innerHTML = playing ? erIcon.pause : erIcon.play;
+    pp.innerHTML = sbIcon(playing ? "pause" : "play");
     pp.setAttribute("aria-pressed", playing ? "false" : "true");
-    pp.setAttribute("aria-label", playing ? "Anhalten" : "Abspielen");
-    pp.title = playing ? "Anhalten" : "Abspielen";
+    pp.setAttribute("aria-label", playing ? "Pause" : "Abspielen");
+    pp.title = playing ? "Pause" : "Abspielen";
     st.setAttribute("aria-live", playing ? "off" : "polite");
     root.classList.toggle("erpaused", !playing);
   };
@@ -337,9 +331,9 @@ function erShell(it, o = {}) {
   }
   sec.hidden = !o.preview;
   sec.innerHTML = `<div class="hsh erh"><h2>${esc(title)}</h2>${fl.length ? `<span class="flk">${fl.map(p => `<span>${esc(p)}</span>`).join(", ")}</span>` : ""}<span class="sp"></span>` +
-    (c.shuffle ? `<button type="button" class="btn ghost sm ernew">Neu mischen</button>` : "") +
-    (c.link && c.mode !== "random" ? `<a class="hmore erdia" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, o.fix))}">Diashow starten</a>` : "") +
-    (c.link ? `<a class="btn alt sm erzufall${c.mode === "random" ? " erdia" : ""}" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, o.fix, true))}" title="Zufällige Fotos aus allen Touren, endlos und ohne Wiederholung (mit Sportart und Zeitraum dieses Bausteins)">${ER_ZUFALL_SVG}Zufalls-Diashow</a>` : "") + `</div><div class="erb"></div>`;
+    (c.shuffle ? `<button type="button" class="sbtn sb-pill sb-ui ernew">${sbIcon("reload")}Neu mischen</button>` : "") +
+    (c.link && c.mode !== "random" ? `<a class="sbtn sb-pill sb-ui erdia" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, o.fix))}">${sbIcon("play")}Diashow starten</a>` : "") +
+    (c.link ? `<a class="sbtn sb-pill sb-ui erzufall${c.mode === "random" ? " erdia" : ""}" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, o.fix, true))}" title="Zufällige Fotos aus allen Touren, endlos und ohne Wiederholung (mit Sportart und Zeitraum dieses Bausteins)">${ER_ZUFALL_SVG}Zufalls-Diashow</a>` : "") + `</div><div class="erb"></div>`;
   const nb = sec.querySelector(".ernew");
   if (nb) nb.onclick = () => erLoad(sec, cfg, c.mode === "random" ? {...o, fresh: true} : {...o, mix: true});
   erLoad(sec, cfg, o);
@@ -484,7 +478,7 @@ window.SL_WT.vorjahr = {
     let shown = all.slice(0, n);
     const paint = () => {
       const rows = shown.slice().sort((a, z) => z.y - a.y || a.start_ts - z.start_ts);
-      b.innerHTML = (all.length > n ? '<div class="rsdh vjbar"><button type="button" class="btn ghost sm ernew vjnew">Neu mischen</button></div>' : "") +
+      b.innerHTML = (all.length > n ? `<div class="rsdh vjbar"><button type="button" class="sbtn sb-pill sb-ui ernew vjnew">${sbIcon("reload")}Neu mischen</button></div>` : "") +
         `<p class="mut vjinfo">${g.hier ? "" : `<a class="gblink" href="#/tours?g=${encodeURIComponent(g.id)}" title="Alle Touren in diesem Gebiet">${esc(g.name)}</a>`}<span>Um diese Jahreszeit (± 1 Monat)</span></p>` +
         `<ul class="sllist">${rows.map(t => `<li><b>${cy - t.y === 1 ? "Vor 1 Jahr" : "Vor " + (cy - t.y) + " Jahren"}</b><a href="#/tour/${encodeURIComponent(t.id)}">${esc(t.name)}</a><span class="mut">${fmtDatumKurz(t.date)} · ${fmtKm(t.km)}</span></li>`).join("")}</ul>`;
       const nb = b.querySelector(".vjnew");

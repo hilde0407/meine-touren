@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.79.1 – Bedienknöpfe der Diashow einheitlich und schlicht
+
+- Geändert: Foto-Viewer, Diashow, Einzelbild-Show (Link) und Baustein „Erinnerungen“ haben dieselben runden, dezenten Knöpfe (48 px, schwarz 55 %, ein Symbol-Stil wie im Tagebuch, mittig, sichtbarer Tastaturfokus) und dieselben Namen: Vorheriges Foto, Nächstes Foto, Pause/Abspielen, Vollbild, Diashow teilen, Schließen
+- Details: [3.79.1](versionen/3.79.1.md)
+
 ## Version 3.79.0 – Zufalls-Diashow im Baustein Erinnerungen
 
 - Neu: Im Baustein **Erinnerungen** steht immer der Knopf **Zufalls-Diashow** (auch bei „Beste“, „An diesem Tag“, „Neueste“), er übernimmt Sportart und Zeitraum des Bausteins

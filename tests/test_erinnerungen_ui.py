@@ -210,7 +210,7 @@ def test_dialog_modes_save_and_take_effect(pw, app):
     best = [p["id"] for p in photos(app, best="true", limit=3)]
     assert sorted(ids) == sorted(best) and len(set(ids)) == 3
     assert json.loads(pg.evaluate(DOC)) == {"mode": "best", "n": 3}                                 # nur Abweichungen vom Standard
-    assert pg.locator("#hmemsec .flk").inner_text() == "Beste Fotos" and pg.locator("#hmemsec a.hmore").inner_text() == "Diashow starten"
+    assert pg.locator("#hmemsec .flk").inner_text() == "Beste Fotos" and pg.locator("#hmemsec a.erdia").inner_text() == "Diashow starten"
     assert any("best=true" in u and "limit=3" in u for u in pg.reqs)
     # An diesem Tag in früheren Jahren, nur Wandern: 3 Fotos der Tour „Heute vor einem Jahr“
     click_gear(pg, GEAR)
@@ -224,7 +224,7 @@ def test_dialog_modes_save_and_take_effect(pw, app):
     ready(pg, 3)
     assert pg.evaluate("() => [...new Set([...document.querySelectorAll('#hmemsec img')].map(i => i.alt))]") == ["Heute vor einem Jahr"]
     assert any("day=" in u and "before=" in u and "sport=hike" in u for u in pg.reqs)
-    assert pg.locator("#hmemsec a.hmore").get_attribute("href").startswith("slideshow.html?day=") and "sport=hike" in pg.locator("#hmemsec a.hmore").get_attribute("href")
+    assert pg.locator("#hmemsec a.erdia").get_attribute("href").startswith("slideshow.html?day=") and "sport=hike" in pg.locator("#hmemsec a.erdia").get_attribute("href")
     # Neueste: die jüngsten Fotos zuerst
     click_gear(pg, GEAR)
     pg.wait_for_selector('.sldlg form.erform', timeout=T)
@@ -250,7 +250,7 @@ def test_dialog_modes_save_and_take_effect(pw, app):
     assert cfg["sports"] == ["jogging"] and cfg["range"] == "90d" and cfg["mode"] == "recent"
     assert pg.evaluate("() => [...new Set([...document.querySelectorAll('#hmemsec img')].map(i => i.alt))]") == ["Morgenlauf"]
     assert any("date_from=" in u and "sport=jogging" in u for u in pg.reqs)
-    assert "range" in pg.locator("#hmemsec a.hmore").get_attribute("href") or "from=" in pg.locator("#hmemsec a.hmore").get_attribute("href")
+    assert "range" in pg.locator("#hmemsec a.erdia").get_attribute("href") or "from=" in pg.locator("#hmemsec a.erdia").get_attribute("href")
     close(pg)
 
 

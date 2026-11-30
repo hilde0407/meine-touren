@@ -99,7 +99,7 @@ input:focus,select:focus{border-color:var(--ink);outline:0}
 .mapui .cnt{font:600 16px var(--d)}
 /* Fotos */
 #lb{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;z-index:1000}#lb.on{display:flex}#lbi{max-width:96vw;max-height:92vh;object-fit:contain}
-#lb button{position:absolute;background:#ffffff26;color:#fff;border:0;font-size:34px;width:48px;height:48px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0;line-height:0}#lb button svg{width:28px;height:28px;display:block;pointer-events:none}#lb .x{top:14px;right:14px}#lb .l{left:14px}#lb .r{right:14px}#lbc{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fffd;text-shadow:0 1px 3px #000;font-size:16px}
+#lbbar{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));max-width:calc(100vw - 20px);justify-content:flex-end}#lbc{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fffd;text-shadow:0 1px 3px #000;font-size:16px;pointer-events:none}
 .pgroup{margin:0 0 38px}.pgroup .ph{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;flex-wrap:wrap}.pgroup h3{font-size:24px}.pgroup h3 a{text-decoration:none}.pgroup .ph span{color:var(--mut)}
 /* Verwaltung */
 .pre{background:#0a1514;color:#cfe3d6;padding:12px;border-radius:var(--r);max-height:380px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
@@ -1627,11 +1627,6 @@ body.sl-editing .tlw[data-hn=lade],body.sl-editing .tlw[data-hn=aus]{display:fle
    die Höhen der Show passen sich der Breite der Kachel an (Container .erb). Farben nur aus den Variablen (hell und dunkel). */
 .hmemsec{min-width:0}
 .erb{container:erc/inline-size;min-width:0}
-.erh .hmore,html .erh .btn.ernew{min-height:44px}
-.erh .hmore{display:inline-flex;align-items:center;box-sizing:border-box}
-.erh .ernew{margin:0}
-/* 3.79.0 Knopf „Zufalls-Diashow“ im Baustein Erinnerungen: Symbol und Text mittig, 44 px hoch */
-.erh .erzufall{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;box-sizing:border-box;margin:0;text-decoration:none}.erh .erzufall svg{flex:none;display:block}
 .er-s-s{--erw:90px;--erh:120px}.er-s-m{--erw:130px;--erh:170px}.er-s-l{--erw:170px;--erh:240px}
 .erf{margin:0;min-width:0}
 .erf img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--soft)}
@@ -1660,12 +1655,6 @@ body.sl-editing .tlw[data-hn=lade],body.sl-editing .tlw[data-hn=aus]{display:fle
 @container erc (max-width:420px){.er-h-k{--erph:150px}.er-h-n{--erph:220px}.er-h-h{--erph:320px}}
 .erpbar{display:flex;align-items:center;gap:8px}
 .erpc{flex:1;text-align:center;font:600 14px var(--b);font-variant-numeric:tabular-nums;color:var(--mut)}
-.erbtn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;border:1.5px solid var(--rule);border-radius:var(--r);background:var(--card);color:var(--ink);cursor:pointer}
-.erbtn:hover{border-color:var(--ink)}
-.erbtn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.erbtn[hidden]{display:none}
-.erbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.erbtn svg .fill{fill:currentColor;stroke:none}
 .erpcap figcaption{margin:0}
 .erpcap{font:500 13px/1.3 var(--b)}
 .erpcap figcaption b{display:inline;margin-right:8px;font-weight:600}
@@ -1707,8 +1696,8 @@ body.sl-editing .tlw[data-hn=lade],body.sl-editing .tlw[data-hn=aus]{display:fle
 .rnhint{margin:0 0 10px;font-size:15px}
 .rsb>.tmap{margin:0}
 .rsdh{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 12px;margin:0 0 10px}
-.rsdh .hmore{margin-left:auto}
-html .rsdh .btn,html .rsdh .btn.sm,html.mob .rsdh .btn.sm{min-height:44px;margin:0}
+.rsdh .erdia{margin-left:auto}
+.erh{align-items:center}
 .erdsn{font-size:14px;flex:1 1 100%;text-align:right;margin:0}
 .erdsn:empty{display:none}
 .slcol.slsm.rscol{height:120px}

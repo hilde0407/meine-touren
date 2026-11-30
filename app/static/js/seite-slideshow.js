@@ -1,7 +1,7 @@
 /* Skript der Seite slideshow.html (eigene Datei, damit die Content-Security-Policy Inline-Skripte verbieten kann) */
 const q = new URLSearchParams(location.search);
 const pic = p => `/pic/${p.id}?size=2000${p.v ? `&v=${p.v}` : ""}`;          // 3.54.0: mit Bildversion (der Browser behält das Bild); die Freigabe-Diashow (/spic) bleibt ohne
-const IC = {pause: "M9 5v14M15 5v14", play: "M8 5l11 7-11 7z", fs: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", fsx: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5", x: "M6 6l12 12M18 6L6 18", shr: "M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"}, ico = k => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;pointer-events:none"><path d="${IC[k]}"/></svg>`;   // 3.79.0: Symbole als SVG, mittig
+const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe .sbtn (sbtn.css)
 (async () => {
   const info = await (await fetch("/api/photo-info")).json();
   let sec = (+q.get("sec") || +(() => { try { return localStorage.getItem("showSec"); } catch (e) { return 0; } })() || info.slideshow_seconds || 6) * 1000;
@@ -25,15 +25,16 @@ const IC = {pause: "M9 5v14M15 5v14", play: "M8 5l11 7-11 7z", fs: "M4 9V4h5M20 
     img.src = pic(p);
     document.getElementById("cap").innerHTML = (p.tour_name ? `<b>${p.tour_id ? `<a href="/#/tour/${encodeURIComponent(p.tour_id)}" target="_blank" rel="noopener" title="Tour öffnen">` : ""}${p.tour_name.replace(/</g, "&lt;")}${p.tour_id ? "</a>" : ""}</b>` : "") + fmtDatum(p.taken_ts, {zeit: true}) + `  (${i + 1}/${list.length})`;
     const nx = new Image(); nx.src = pic(list[(i + 1) % list.length]); };
+  const setPP = () => { const b = document.getElementById("bpp"), t = paused ? "Abspielen" : "Pause"; b.innerHTML = ico(paused ? "play" : "pause"); b.title = t; b.setAttribute("aria-label", t); };
   const loop = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => { show(i + 1); loop(); }, sec); };
-  addEventListener("keydown", e => { if (e.key === " ") { paused = !paused; document.getElementById("bpp").innerHTML = ico(paused ? "play" : "pause"); loop(); } else if (e.key === "ArrowRight") { show(i + 1); loop(); } else if (e.key === "ArrowLeft") { show(i - 1); loop(); } else if (e.key.toLowerCase() === "f") toggleFs(); });
+  addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); paused = !paused; setPP(); loop(); } else if (e.key === "ArrowRight") { show(i + 1); loop(); } else if (e.key === "ArrowLeft") { show(i - 1); loop(); } else if (e.key.toLowerCase() === "f") toggleFs(); });
   // Bedienelemente (auch für Touchgeräte): Vollbild, Pause, Schließen; blenden sich nach 3 s aus
   const ctl = document.getElementById("ctl"), de = document.documentElement;
   let hideT, swiped = 0;
   const poke = () => { ctl.classList.remove("off"); clearTimeout(hideT); hideT = setTimeout(() => ctl.classList.add("off"), 3000); };
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const canFs = !!(de.requestFullscreen || de.webkitRequestFullscreen);
-  const setFs = () => { document.getElementById("bfs").innerHTML = ico(fsEl() ? "fsx" : "fs"); document.getElementById("bfs").title = fsEl() ? "Vollbild beenden" : "Vollbild"; };
+  const setFs = () => { const b = document.getElementById("bfs"), t = fsEl() ? "Vollbild beenden" : "Vollbild"; b.innerHTML = ico(fsEl() ? "fsx" : "fs"); b.title = t; b.setAttribute("aria-label", t); };
   const toggleFs = async () => {
     try {
       if (fsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -44,7 +45,7 @@ const IC = {pause: "M9 5v14M15 5v14", play: "M8 5l11 7-11 7z", fs: "M4 9V4h5M20 
   };
   document.addEventListener("fullscreenchange", setFs); document.addEventListener("webkitfullscreenchange", setFs);
   document.getElementById("bfs").onclick = e => { e.stopPropagation(); toggleFs(); poke(); };
-  document.getElementById("bpp").onclick = e => { e.stopPropagation(); paused = !paused; document.getElementById("bpp").innerHTML = ico(paused ? "play" : "pause"); loop(); poke(); };
+  document.getElementById("bpp").onclick = e => { e.stopPropagation(); paused = !paused; setPP(); loop(); poke(); };
   document.getElementById("bx").onclick = e => { e.stopPropagation(); if (fsEl()) toggleFs(); if (history.length > 1 && document.referrer) history.back(); else window.close(); };
   addEventListener("keydown", e => { if (e.key === "Escape") poke(); });
   addEventListener("mousemove", poke);
@@ -62,7 +63,7 @@ const IC = {pause: "M9 5v14M15 5v14", play: "M8 5l11 7-11 7z", fs: "M4 9V4h5M20 
   if (!gefiltert && (zeitraum || q.get("tour") || q.get("year") || !q.get("random"))) bshr.style.display = "";
   const note = txt => { fsh.textContent = txt; fsh.style.display = "block"; setTimeout(() => { fsh.style.display = "none"; }, 4000); };
   bshr.onclick = async e => {
-    e.stopPropagation(); paused = true; clearTimeout(timer); document.getElementById("bpp").innerHTML = ico("play"); poke(); bshr.disabled = true;
+    e.stopPropagation(); paused = true; clearTimeout(timer); setPP(); poke(); bshr.disabled = true;
     try {
       const best = q.get("best") ? +q.get("best") || 10 : 0;
       const r = q.get("tour") ? await fetch(`/api/tours/${encodeURIComponent(q.get("tour"))}/share`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({show: true, trim: true, days: 1, best, comments: false})})

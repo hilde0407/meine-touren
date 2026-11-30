@@ -1549,7 +1549,7 @@ Bewegung und Pause || Moving and resting || Déplacement et pause || Movimiento 
 Die ganze Tour als Zeitstreifen: wann du gelaufen bist und wann du Pause gemacht hast. || The whole tour as a time strip: when you were moving and when you took a break. || Tout le parcours en bande de temps : quand vous avez marché et quand vous avez fait une pause. || Toda la ruta como franja de tiempo: cuándo caminaste y cuándo hiciste una pausa.
 Zeitstreifen: {} % in Bewegung, {} % Pause || Time strip: {} % moving, {} % resting || Bande de temps : {} % en déplacement, {} % de pause || Franja de tiempo: {} % en movimiento, {} % de pausa
 In Bewegung || Moving || En déplacement || En movimiento
-Pause || Break || Pause || Pausa
+Pause || Pause || Pause || Pausa
 keine || none || aucune || ninguna
 Keine nennenswerten Pausen aufgezeichnet. || No significant breaks recorded. || Aucune pause notable enregistrée. || No se registraron pausas significativas.
 Pause: Tempo unter 0,3 km/h. || Break: pace below 0.3 km/h. || Pause : allure inférieure à 0,3 km/h. || Pausa: ritmo inferior a 0,3 km/h.
@@ -4217,4 +4217,7 @@ Alle offenen Buchtouren dieses Buchs sind schon geplant. || All open guide tours
 Aus diesem Buch ist noch keine Buchtour geplant. || No guide tour from this book is planned yet. || Aucun parcours de ce livre n’est encore planifié. || Aún no hay ninguna ruta de este libro planificada.
 Auswahl || Selection || Sélection || Selección
 Zufällige Fotos aus allen Touren, endlos und ohne Wiederholung (mit Sportart und Zeitraum dieses Bausteins) || Random photos from all tours, endless and without repeats (with the sport and period of this widget) || Photos aléatoires de tous les parcours, sans fin et sans répétition (avec le sport et la période de ce bloc) || Fotos aleatorias de todas las rutas, sin fin y sin repeticiones (con el deporte y el período de este bloque)
+Tempo: Sekunden je Foto || Speed: seconds per photo || Vitesse : secondes par photo || Velocidad: segundos por foto
+Teilen || Share || Partager || Compartir
+Kommentare || Comments || Commentaires || Comentarios
 `;
