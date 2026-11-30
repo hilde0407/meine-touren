@@ -63,4 +63,6 @@ dependencies {
     implementation 'com.google.android.gms:play-services-cast-framework:21.5.0'
     implementation 'androidx.mediarouter:mediarouter:1.7.0'
     implementation 'androidx.appcompat:appcompat:1.7.0'
+    // Doppelte Kotlin-Klassen (stdlib 1.8.x gegen jdk7/jdk8 1.6.x) vermeiden: eine einheitliche Version erzwingen
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
 }
