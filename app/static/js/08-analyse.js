@@ -334,7 +334,7 @@ VIEWS.dash = async (...a) => {
     auto = null;
   hero.insertAdjacentHTML(
     "beforeend",
-    `<button class="hnav" id="hprev" aria-label="Neuere Tour" title="Neuere Tour (←)">‹</button><button class="hnav r" id="hnext" aria-label="Ältere Tour" title="Ältere Tour (→)">›</button>
+    `<button class="hnav" id="hprev" aria-label="Neuere Tour" title="Neuere Tour (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 5l-7 7 7 7"/></svg></button><button class="hnav r" id="hnext" aria-label="Ältere Tour" title="Ältere Tour (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5l7 7-7 7"/></svg></button>
     <div class="hdots" id="hdots"><button class="hpl" id="hpl" title="Automatisch weiterschalten">▶</button><span id="hcnt"></span></div>`
   );
   const k = hero.querySelector(".k"),

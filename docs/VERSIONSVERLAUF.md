@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.78.2 – Symbole in Schaltflächen mittig
+
+- Behoben: „×“, „‹“, „›“ (Foto-Viewer, Start-Kopf, Tour-Pfeile, Ziel löschen, Sterne, Diashow) saßen wegen des Schrift-Versatzes nicht mittig; jetzt Linien-Symbole (SVG) in zentrierten Schaltflächen
+- Details: [3.78.2](versionen/3.78.2.md)
+
 ## Version 3.78.1 – Tests stabilisiert, Start-Navigation repariert
 
 - Behoben: Ein Wechsel der Adresse während die Tourenliste noch lädt („Tour nicht gefunden“ oder leere Seite) – das Laden der globalen Daten hing an der verlassenen Seite

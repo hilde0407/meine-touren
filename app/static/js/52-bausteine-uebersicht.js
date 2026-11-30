@@ -46,7 +46,7 @@ const zlName = g => `${GM[g.metric][1]}${zlWeek(g) ? " pro Woche" : ""}${g.sport
 const zlYear = cfg => (cfg._jahr >= 1970 ? cfg._jahr : new Date().getFullYear() - (cfg.year === "last" ? 1 : 0));          // Statistik: das gewählte Jahr der Seite (56-statistik.js, stApply)
 const zlCan = () => (typeof isViewer === "function" ? !isViewer() : true);
 function zlBar(g, yr, cy, now, ed) {
-  const del = ed ? ` <button type="button" class="gx" data-g="${g.id}" aria-label="${esc(`Ziel löschen: ${zlName(g)}`)}" title="Ziel löschen">×</button>` : "";
+  const del = ed ? ` <button type="button" class="gx" data-g="${g.id}" aria-label="${esc(`Ziel löschen: ${zlName(g)}`)}" title="Ziel löschen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : "";
   if (zlWeek(g)) {
     const v = zlWeekVal(g, now), p = Math.min(100, (v / g.target) * 100), u = GM[g.metric][0], rest = 6 - ((now.getDay() + 6) % 7);
     return `<div class="goal zlw"><div class="gh"><b>${zlName(g)}</b><span>${nf(v, g.metric === "count" ? 0 : g.metric === "hours" || g.target < 50 ? 1 : 0)} / ${nf(g.target, 0)} ${u}${del}</span></div>${slBr(p, v >= g.target ? "kzfull" : "")}` +

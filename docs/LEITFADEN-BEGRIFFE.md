@@ -86,3 +86,4 @@ Interne Bezeichner (Dateinamen, Funktionen, Einstellungsschlüssel, API-Pfade, E
 - Neue Texte prüfen: steht die Sache in Tabelle 1, gilt das Wort dort.
 - Beide Apps bekommen für dieselbe Funktion denselben Namen und dasselbe Bedienmuster.
 - Je App prüft ein Test die verbotenen Wörter aus Tabelle 1 in sichtbaren Texten (mit einer kurzen Ausnahmeliste für Dienstnamen).
+- Symbole in Schaltflächen sind mittig (ab 3.78.2): SVG (`currentColor`, feste `viewBox`, `display:block`) statt Text-Glyphe (×, ‹, ›), Schaltfläche mit `display:grid; place-items:center; padding:0`.

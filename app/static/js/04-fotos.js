@@ -20,7 +20,7 @@ function bindThumbs(box, list) {
   box.querySelectorAll("img[data-i]").forEach(im => (im.onclick = () => openLb(list, +im.dataset.i)));
 }
 $("#lb").onclick = e => {
-  const a = e.target.dataset.a;
+  const a = e.target.closest && e.target.closest("[data-a]") ? e.target.closest("[data-a]").dataset.a : e.target.dataset.a;
   if (a === "next") {
     LB_I = (LB_I + 1) % PH_LIST.length;
     showLb();
@@ -165,7 +165,7 @@ function photoSelect(ph, Y, o = {box: "#pg", anchor: ".sec .sp"}) {
       h.appendChild(b);
     });
   tb.onclick = async e => {
-    const a = e.target.dataset.a;
+    const a = e.target.closest && e.target.closest("[data-a]") ? e.target.closest("[data-a]").dataset.a : e.target.dataset.a;
     if (!a) return;
     if (a === "off") return btn.click();
     const ids = [...sel];
