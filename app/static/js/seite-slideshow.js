@@ -89,11 +89,13 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       castb.textContent = z === "verbunden" ? (castGeraet ? `Fernseher: ${castGeraet}` : "Fernseher") : z === "verbinde" ? "Verbinde mit dem Fernseher …" : ""; castb.style.display = z === "verbunden" || z === "verbinde" ? "" : "none";
     };
     const castNote = (txt, ms) => { fsh.textContent = txt; fsh.style.display = "block"; setTimeout(() => { if (fsh.textContent === txt) fsh.style.display = "none"; }, ms || 7000); };
-    // Der Fernseher lädt die Fotos selbst vom Server: nicht erreichbar (localhost, nur im VPN) -> verständliche Meldung, höchstens alle 20 s
-    const castFehler = art => {
+    // Der Fernseher lädt die Fotos selbst vom Server, und zwar unter der Heimnetz-Adresse, die der Server liefert (3.82.1; unabhängig von der Adresse, mit der die App verbunden ist).
+    // Nicht erreichbar -> verständliche Meldung mit dieser Adresse, höchstens alle 20 s
+    let castBasis = "", castOhneBasis = false;
+    const castFehler = () => {
       if (Date.now() - castMsgT < 20000) return; castMsgT = Date.now();
-      castNote(art === "adresse" ? `Die Server-Adresse (${location.hostname}) ist für den Fernseher nicht erreichbar: Der Server muss im Heimnetz erreichbar sein, nicht nur über VPN.`
-        : "Der Fernseher kann die Fotos nicht laden. Der Server muss im Heimnetz erreichbar sein, nicht nur über VPN.", 12000);
+      castNote(castOhneBasis ? "Für den Fernseher konnte keine Heimnetz-Adresse des Servers ermittelt werden. Trage sie in der Verwaltung ein (Handy & App → Fernseher)."
+        : `Der Fernseher erreicht den Server unter ${castBasis || location.origin} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse.`, 12000);
     };
     const castUrl = async idx => {
       const jetzt = Date.now() / 1000, id = list[idx].id, c = castCache[id];
@@ -102,7 +104,11 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       const r = await fetch("/api/cast/urls", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({ids})});
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
-      Object.keys(j.urls || {}).forEach(k => { castCache[k] = {url: location.origin + j.urls[k], exp: j.exp}; });
+      castBasis = String(j.basis || ""); castOhneBasis = !castBasis;
+      // der App die Heimnetz-Adresse nennen (sie nimmt nur private Adressen bzw. die in der Verwaltung eingestellte an); ältere Apps kennen basis() nicht und nehmen die Server-Adresse
+      if (typeof cast.basis === "function") { try { cast.basis(castBasis, String(j.basis_quelle || "")); } catch (err) {} }
+      const vorn = castBasis || location.origin;
+      Object.keys(j.urls || {}).forEach(k => { castCache[k] = {url: vorn + j.urls[k], exp: j.exp}; });
       return (castCache[id] || {}).url || null;
     };
     castSend = async () => {
@@ -112,15 +118,14 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       try { url = await castUrl(idx); } catch (err) { castNote("Foto für den Fernseher konnte nicht vorbereitet werden: " + err.message, 4000); return; }
       if (mein !== castSeq || !castAn || !url) return;
       let r = ""; try { r = String(cast.senden(url, p.tour_name || "")); } catch (err) { r = "nicht-verfuegbar"; }
-      if (r.startsWith("adresse:")) castFehler("adresse");
+      if (r.startsWith("adresse:")) castFehler();
       else if (r === "nicht-verbunden") { castAn = false; castUi("aus"); }
     };
     const castStatus = d => {
       const z = d.zustand || "aus";
       if (z === "verbunden") {
         const neu = !castAn; castAn = true; castGeraet = d.geraet || ""; castUi("verbunden");
-        if (d.fehler === "laden") castFehler("laden");
-        else if (d.fehler === "adresse") castFehler("adresse");
+        if (d.fehler === "laden" || d.fehler === "adresse") castFehler();
         else if (neu) { castNote(castGeraet ? `Läuft auf dem Fernseher: ${castGeraet}` : "Läuft auf dem Fernseher", 4000); castSend(); }
       } else if (z === "verbinde") castUi("verbinde");
       else if (z === "fehler") {

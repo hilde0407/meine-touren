@@ -6,6 +6,7 @@ import java.util.Locale;
 /**
  * 3.81.0 Regeln für „Auf Fernseher streamen“ (reines Java, ohne Android-Klassen, damit sie in GitHub Actions mit javac geprüft werden können).
  * Der Chromecast lädt die Bilder selbst vom Server: Die Adresse muss für ein anderes Gerät im Heimnetz erreichbar sein.
+ * 3.82.1: Die Adresse dafür (Heimnetz-Basis) liefert der Server; sie muss nicht die sein, mit der die App verbunden ist (z. B. Tailscale).
  */
 final class CastRegeln {
     private CastRegeln() {}
@@ -58,13 +59,64 @@ final class CastRegeln {
         return r;
     }
 
-    /** Nur Foto-Adressen des eigenen Servers (/cast/…) werden an den Fernseher geschickt – nie eine beliebige Adresse, die eine Seite nennt. */
+    /** Heimnetz-Adressen: 10/8, 172.16/12, 192.168/16 oder ein .local-Name (mDNS). */
+    static boolean istPrivat(String host) {
+        if (host == null) return false;
+        if (host.endsWith(".local") && host.length() > 6) return true;
+        int[] ip = ipv4(host);
+        if (ip == null) return false;
+        return ip[0] == 10 || (ip[0] == 172 && ip[1] >= 16 && ip[1] <= 31) || (ip[0] == 192 && ip[1] == 168);
+    }
+
+    /**
+     * 3.82.1 Form einer Heimnetz-Basis: nur "http(s)://Rechner[:Port]" (kein Benutzername, kein Pfad, keine Abfrage, kein Fragment, keine Leerzeichen). Rückgabe ohne Schrägstrich am Ende, "" wenn ungültig.
+     */
+    static String basisNormal(String basis) {
+        try {
+            if (basis == null) return "";
+            String b = basis.trim();
+            if (b.isEmpty() || b.length() > 200) return "";
+            for (int i = 0; i < b.length(); i++) if (b.charAt(i) <= ' ' || b.charAt(i) == '\\') return "";
+            if (b.endsWith("/")) b = b.substring(0, b.length() - 1);
+            URI u = new URI(b);
+            String sch = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
+            if (!sch.equals("http") && !sch.equals("https")) return "";
+            if (u.getHost() == null || u.getUserInfo() != null || u.getQuery() != null || u.getFragment() != null) return "";
+            if (u.getRawPath() != null && !u.getRawPath().isEmpty()) return "";
+            return b;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /**
+     * Leer = die Basis darf für den Fernseher benutzt werden. Sonst Stichwort wie bei grund(), dazu "nicht-privat": Ohne ausdrückliche Einstellung (ausdruecklich=false, automatisch vom Server ermittelt)
+     * muss die Basis eine private Heimnetz-Adresse sein; eine vom Benutzer eingestellte Adresse (ausdruecklich=true) darf auch ein anderer Name sein, nie aber localhost, Tailscale/VPN oder link-lokal.
+     */
+    static String basisGrund(String basis, boolean ausdruecklich) {
+        String b = basisNormal(basis);
+        if (b.isEmpty()) return "ungueltig";
+        String g = grund(b);
+        if (!g.isEmpty()) return g;
+        if (!ausdruecklich && !istPrivat(host(b))) return "nicht-privat";
+        return "";
+    }
+
+    /**
+     * Nur Foto-Adressen unter der Basis werden an den Fernseher geschickt – nie eine beliebige Adresse, die eine Seite nennt:
+     * Basis + "/cast/" + Foto-Nummer + ".jpg" + optional "?" und Abfrage aus harmlosen Zeichen (so liefert sie app/cast.py).
+     */
+    static boolean fotoAdresse(String url, String basis) {
+        if (url == null || basis == null || basis.isEmpty() || url.length() > 600) return false;
+        String b = basis.endsWith("/") ? basis.substring(0, basis.length() - 1) : basis;
+        String pre = b + "/cast/";
+        if (!url.startsWith(pre)) return false;
+        return url.substring(pre.length()).matches("[0-9]{1,12}\\.jpg(\\?[A-Za-z0-9=&%_.\\-]{0,400})?");
+    }
+
+    /** Wie fotoAdresse; Name aus 3.81.0 (Basis = eigene Server-Adresse). */
     static boolean eigeneFotoAdresse(String url, String server) {
-        if (url == null || server == null || server.isEmpty() || url.length() > 600) return false;
-        String s = server.endsWith("/") ? server.substring(0, server.length() - 1) : server;
-        if (!url.startsWith(s + "/cast/")) return false;
-        for (int i = 0; i < url.length(); i++) if (url.charAt(i) <= ' ' || url.charAt(i) == '\\') return false;
-        return true;
+        return fotoAdresse(url, server);
     }
 
     /** Zustand für die Seite als JSON: {"zustand":"aus|suche|verbunden|fehler","geraet":"…","fehler":"…","detail":"…"}; detail (seit 3.81.3) nur bei Fehlern: Klassenname der Ausnahme, keine Daten. */

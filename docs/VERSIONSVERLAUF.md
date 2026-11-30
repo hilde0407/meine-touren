@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.82.1 – Diashow auf den Fernseher über die Heimnetz-Adresse des Servers
+
+- Behoben (nicht auf dem Gerät geprüft): Mit einer Tailscale-Adresse in der App lehnte die Diashow das Streamen ab („Server-Adresse … nicht erreichbar“), obwohl der Chromecast den Server im Heimnetz erreicht. Die Fotos für den Fernseher gehen jetzt über die **Heimnetz-Adresse des Servers** (automatisch ermittelt oder in Verwaltung → Handy & App → „Fernseher (Diashow)“ eingetragen), unabhängig von der Adresse, mit der die App verbunden ist
+- Neu: Einstellung „Heimnetz-Adresse für den Fernseher“ und Knopf „Adresse für den Fernseher prüfen“; die Diashow nennt bei einem Fehler die benutzte Adresse
+- Details: [3.82.1](versionen/3.82.1.md)
+
 ## Version 3.82.0 – Aufräumen: Karte „Schneeschuh-Touren“ aus Prüfen & Aufräumen entfernt
 
 - Entfernt: Die Karte „Schneeschuh-Touren“ (Knöpfe „Schneeschuh-Touren als Schneeschuh führen“ und „Zurücknehmen“) unter Verwaltung → Prüfen & Aufräumen, samt ihren Endpunkten (`/api/schneeschuh…`) und Texten

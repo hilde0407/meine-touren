@@ -25,7 +25,7 @@ ERWARTET = {
     "weitergabe": ["Portale (Upload)", "#brpanel"],
     "fotos": ["Fotos", "Foto-Eingang"],
     "auto": ["Automatik", "Benachrichtigung (optional)"],
-    "handy": ["#livebox", "#rescue", "#handy"],
+    "handy": ["#livebox", "#castbox", "#rescue", "#handy"],
     "sicher": ["Sicherung", "#uipw", "#offprep"],
 }
 # Deutscher Originaltitel -> Überschrift in der Sprache (nur Stichproben für die Übersetzung selbst)

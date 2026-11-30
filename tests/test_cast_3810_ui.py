@@ -1,6 +1,7 @@
 """3.81.0 – „Auf Fernseher streamen“ (Browser, Chromium, Bridge als Mock): Der Knopf erscheint nur, wenn die Android-App window.MTCast bereitstellt (Browser/Desktop: kein Knopf, keine Anfrage);
 Klick öffnet die Geräteauswahl (start), nach „verbunden“ geht jedes angezeigte Foto mit einer signierten Adresse an senden (Weiter, Zurück, Wischen, Pause hält an, Tempo ändert nichts am Foto);
 die Adresse ist ohne Anmeldung ladbar (CORS); Fehler „Adresse nicht erreichbar“ / „Fernseher kann nicht laden“ zeigen eine verständliche Meldung; Schließen/Verlassen beendet die Sitzung."""
+import json
 import re
 import urllib.request
 
@@ -15,6 +16,7 @@ window.MTCast = {
   verfuegbar: () => true,
   status: () => JSON.stringify({zustand: window.__st, geraet: window.__st === 'verbunden' ? 'Wohnzimmer' : '', fehler: ''}),
   start: () => { window.mtlog && window.mtlog('start'); },
+  basis: (b, q) => { window.mtlog && window.mtlog('basis', b, q); return 'ok'; },
   senden: (u, t) => { window.mtlog && window.mtlog('senden', u, t); return window.__ret; },
   stop: () => { window.mtlog && window.mtlog('stop'); try { sessionStorage.setItem('stop', '1'); } catch (e) {} }
 };
@@ -22,7 +24,14 @@ window.MTCast = {
 URLRE = re.compile(r"^http://127\.0\.0\.1:\d+/cast/(\d+)\.jpg\?u=&z=1920&e=\d+&s=[0-9a-f]{40}$")
 
 
-def seite(pw, app, mock=True, width=1280, height=800, lang="de", query="sec=15"):
+def setze_basis(app, wert):
+    """Heimnetz-Adresse für den Fernseher (Einstellung cast_basis); ohne Eintrag wäre sie die LAN-IP dieses Rechners."""
+    rq = urllib.request.Request(app + "/api/settings", data=json.dumps({"cast_basis": wert}).encode(), headers={"content-type": "application/json"}, method="POST")
+    urllib.request.urlopen(rq, timeout=15).read()
+
+
+def seite(pw, app, mock=True, width=1280, height=800, lang="de", query="sec=15", basis=None):
+    setze_basis(app, app if basis is None else basis)
     pg = browser(pw, app, width=width, height=height, wait=False, lang=lang)
     pg.log = []
     pg.expose_function("mtlog", lambda *a: pg.log.append(a))
@@ -162,6 +171,7 @@ def test_verlassen_beendet_sitzung_und_ohne_verbindung_nicht(pw, app):
 
 
 def test_bereits_verbunden_beim_oeffnen(pw, app):
+    setze_basis(app, app)
     pg = browser(pw, app, wait=False)
     pg.log = []
     pg.expose_function("mtlog", lambda *a: pg.log.append(a))
@@ -178,16 +188,22 @@ def test_fehler_adresse_und_laden_verstaendlich(pw, app):
     pg.evaluate("() => { window.__ret = 'adresse:vpn'; }")
     verbinden(pg)
     warte_senden(pg, 1)
-    pg.wait_for_function("() => /nicht erreichbar/.test(document.getElementById('fsh').textContent)", timeout=T)
+    pg.wait_for_function("() => /erreicht den Server/.test(document.getElementById('fsh').textContent)", timeout=T)
     t = pg.inner_text("#fsh")
-    assert "127.0.0.1" in t and "Heimnetz" in t and "VPN" in t and pg.locator("#fsh").is_visible()
+    assert t == f"Der Fernseher erreicht den Server unter {app} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse." and pg.locator("#fsh").is_visible()
+    close(pg)
+    pg = seite(pw, app, lang="en")                                                       # Übersetzung (EN)
+    pg.evaluate("() => { window.__ret = 'adresse:nicht-privat'; }")
+    verbinden(pg)
+    pg.wait_for_function("() => /cannot reach the server/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert app in pg.inner_text("#fsh") and "home network address" in pg.inner_text("#fsh")
     close(pg)
     pg = seite(pw, app)                                                                  # der Empfänger meldet „Bild nicht ladbar“
     verbinden(pg)
     warte_senden(pg, 1)
     pg.evaluate("() => window.dispatchEvent(new CustomEvent('mtcast', {detail: {zustand: 'verbunden', geraet: 'Wohnzimmer', fehler: 'laden'}}))")
-    pg.wait_for_function("() => /Fotos nicht laden/.test(document.getElementById('fsh').textContent)", timeout=T)
-    assert "Heimnetz" in pg.inner_text("#fsh") and pg.locator("#bcast").get_attribute("aria-pressed") == "true"      # Verbindung bleibt, Meldung erklärt
+    pg.wait_for_function("() => /erreicht den Server/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert app in pg.inner_text("#fsh") and "Heimnetz-Adresse" in pg.inner_text("#fsh") and pg.locator("#bcast").get_attribute("aria-pressed") == "true"      # Verbindung bleibt, Meldung erklärt
     close(pg)
     pg = seite(pw, app)                                                                  # Verbinden fehlgeschlagen / Cast nicht möglich
     pg.evaluate("() => window.dispatchEvent(new CustomEvent('mtcast', {detail: {zustand: 'fehler', geraet: '', fehler: 'verbinden'}}))")
@@ -212,3 +228,56 @@ def test_handy_und_englisch(pw, app):
     warte_senden(pg, 1)
     assert "TV: Wohnzimmer" in pg.inner_text("#castb") and "Stop casting" in b.get_attribute("title")
     close(pg)
+
+
+def test_heimnetz_basis_statt_app_adresse(pw, app):
+    """3.82.1: Die Fotos gehen mit der Heimnetz-Adresse des Servers an den Fernseher, nicht mit der Adresse, mit der die Seite geöffnet ist (z. B. Tailscale); die App bekommt die Basis vorher genannt."""
+    pg = seite(pw, app, basis="http://192.168.178.230:8000")
+    verbinden(pg)
+    s = warte_senden(pg, 1)
+    assert re.match(r"^http://192\.168\.178\.230:8000/cast/\d+\.jpg\?u=&z=1920&e=\d+&s=[0-9a-f]{40}$", s[0][1]), s[0][1]
+    b = [a for a in pg.log if a[0] == "basis"]
+    assert b and b[0][1:] == ("http://192.168.178.230:8000", "einstellung") and pg.log.index(b[0]) < pg.log.index(s[0])      # basis() vor dem ersten senden()
+    close(pg)
+    # keine Einstellung: die automatisch ermittelte Basis (hier: LAN-IP des Rechners oder keine) – nie die Seitenadresse als „einstellung“
+    pg = seite(pw, app, basis="")
+    verbinden(pg)
+    s = warte_senden(pg, 1)
+    b = [a for a in pg.log if a[0] == "basis"][0]
+    assert b[2] in ("auto", "keine")
+    assert (s[0][1].startswith(b[1] + "/cast/") if b[1] else s[0][1].startswith(app + "/cast/"))                              # ohne Basis: wie bisher die Seitenadresse
+    close(pg)
+
+
+def test_keine_heimnetz_adresse_meldung(pw, app):
+    """Keine Basis ermittelbar und die App lehnt die Seitenadresse ab: klare Meldung mit Hinweis auf die Verwaltung."""
+    pg = seite(pw, app, basis="")
+    pg.evaluate("() => { window.__ret = 'adresse:vpn'; }")
+    pg.evaluate("() => { const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (String(u).includes('/api/cast/urls')) { const j = await r.json(); j.basis = ''; j.basis_quelle = 'keine'; return new Response(JSON.stringify(j), {status: 200, headers: {'content-type': 'application/json'}}); } return r; }; }")
+    verbinden(pg)
+    pg.wait_for_function("() => /Heimnetz-Adresse des Servers/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert "Verwaltung" in pg.inner_text("#fsh") and "ermittelt" in pg.inner_text("#fsh")
+    close(pg)
+
+
+def test_verwaltung_heimnetz_adresse_pruefen(pw, app):
+    """3.82.1: Verwaltung → Handy & App → „Fernseher (Diashow)“: Eingabe speichern und „Adresse für den Fernseher prüfen“ (der Server fragt sich selbst unter dieser Adresse an)."""
+    for width in (390, 1280):
+        setze_basis(app, "")
+        pg = browser(pw, app, width=width, height=900, wait=False)
+        pg.goto(app + "/#/admin?tab=handy")
+        pg.wait_for_selector("#castbox", timeout=T)
+        assert pg.locator("#castbox").is_visible() and pg.locator("#castb-in").input_value() == ""
+        assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth")
+        pg.fill("#castb-in", app)
+        pg.click("#castb-test")                                                         # speichert vorher selbst
+        pg.wait_for_function("() => /antwortet dort/.test(document.getElementById('castb-msg').textContent)", timeout=T)
+        t = pg.inner_text("#castb-msg")
+        assert t.startswith(f"Adresse für den Fernseher: {app} (eingetragen). Der Server antwortet dort (")
+        assert json.loads(urllib.request.urlopen(app + "/api/settings", timeout=15).read())["cast_basis"] == app
+        pg.fill("#castb-in", "http://127.0.0.1:9")                                       # hier lauscht nichts
+        pg.click("#castb-test")
+        pg.wait_for_function("() => /antwortet dort nicht/.test(document.getElementById('castb-msg').textContent)", timeout=T)
+        assert not pg.errors
+        close(pg)
+    setze_basis(app, "")

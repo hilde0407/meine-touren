@@ -35,7 +35,9 @@ import java.util.function.Supplier;
  *   verfuegbar()          true, wenn Google Play Services und Cast bereit sind
  *   status()              aktueller Zustand als JSON (siehe CastRegeln.status)
  *   start()               öffnet die Geräteauswahl (verbunden: meldet nur den Zustand)
- *   senden(url, titel)    zeigt das Foto auf dem Fernseher: "ok" | "nicht-verbunden" | "nicht-verfuegbar" | "ungueltig" | "adresse:<localhost|vpn|linklokal|ungueltig>"
+ *   basis(basis, quelle)  3.82.1: Heimnetz-Adresse des Servers für den Fernseher setzen (quelle "einstellung" = vom Benutzer eingestellt, sonst automatisch); "ok" | "adresse:<Grund>";
+ *                         "" setzt zurück (dann gilt die Server-Adresse der App wie bis 3.82.0). Der Fernseher bekommt nur /cast/<Nr>.jpg?…-Adressen unter dieser Basis.
+ *   senden(url, titel)    zeigt das Foto auf dem Fernseher: "ok" | "nicht-verbunden" | "nicht-verfuegbar" | "ungueltig" | "adresse:<localhost|vpn|linklokal|ungueltig|nicht-privat>"
  *   stop()                beendet die Sitzung (der Fernseher schließt den Empfänger)
  * Hinweis: Alles hier läuft nur auf einem Gerät mit Google Play Services und einem Chromecast im selben WLAN; es ist ohne Gerät nicht prüfbar.
  */
@@ -50,6 +52,8 @@ public class CastBridge {
     private volatile boolean connected;
     private volatile String zustand = "aus";
     private volatile String geraet = "";
+    private volatile String basis = "";                  // 3.82.1: vom Server gelieferte Heimnetz-Adresse für den Fernseher ("" = nicht gesetzt: dann gilt die Server-Adresse der App)
+    private volatile boolean basisAusdruecklich;         // vom Benutzer in der Verwaltung eingestellt (nicht automatisch ermittelt)
 
     CastBridge(Activity act, WebView web, Supplier<String> server) {
         this.act = act;
@@ -187,12 +191,35 @@ public class CastBridge {
     }
 
     @JavascriptInterface
+    public String basis(String b, String quelle) {
+        try {
+            String n = b == null ? "" : b.trim();
+            if (n.isEmpty()) { basis = ""; basisAusdruecklich = false; return "ok"; }
+            boolean aus = "einstellung".equals(quelle);
+            String g = CastRegeln.basisGrund(n, aus);
+            if (!g.isEmpty()) { basis = ""; basisAusdruecklich = false; return "adresse:" + g; }
+            basis = CastRegeln.basisNormal(n);
+            basisAusdruecklich = aus;
+            return "ok";
+        } catch (Throwable t) {
+            return "adresse:ungueltig";
+        }
+    }
+
+    @JavascriptInterface
     public String senden(String url, String titel) {
         try {
             if (!ok) return "nicht-verfuegbar";
-            String g = CastRegeln.grund(server.get());
-            if (!g.isEmpty()) return "adresse:" + g;
-            if (!CastRegeln.eigeneFotoAdresse(url, server.get())) return "ungueltig";
+            String b = basis;
+            if (b.isEmpty()) {
+                b = server.get();                         // ältere Seite oder keine Heimnetz-Adresse ermittelt: wie bis 3.82.0
+                String g = CastRegeln.grund(b);
+                if (!g.isEmpty()) return "adresse:" + g;
+            } else {
+                String g = CastRegeln.basisGrund(b, basisAusdruecklich);
+                if (!g.isEmpty()) return "adresse:" + g;
+            }
+            if (!CastRegeln.fotoAdresse(url, b)) return "ungueltig";
             if (!connected) return "nicht-verbunden";
             final String t = titel == null ? "" : titel;
             act.runOnUiThread(() -> laden(url, t));

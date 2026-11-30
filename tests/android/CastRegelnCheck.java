@@ -24,6 +24,28 @@ public class CastRegelnCheck {
         check(!CastRegeln.eigeneFotoAdresse(s + "/api/tours", s) && !CastRegeln.eigeneFotoAdresse(s + "/pic/1", s) && !CastRegeln.eigeneFotoAdresse(null, s) && !CastRegeln.eigeneFotoAdresse(s + "/cast/1.jpg", ""), "nur /cast/");
         check(!CastRegeln.eigeneFotoAdresse(s + "/cast/1.jpg x", s) && !CastRegeln.eigeneFotoAdresse(s + "/cast/1.jpg\n", s), "Leerzeichen/Zeilenumbruch");
 
+        // 3.82.1 Heimnetz-Basis
+        for (String h : new String[]{"192.168.178.230", "10.1.2.3", "172.16.0.1", "172.31.255.254", "tv-server.local"}) check(CastRegeln.istPrivat(h), "privat: " + h);
+        for (String h : new String[]{"172.15.0.1", "172.32.0.1", "100.64.0.1", "8.8.8.8", "touren.example.org", "local", "x.localhost", "192.169.1.1", ""}) check(!CastRegeln.istPrivat(h), "nicht privat: " + h);
+        check(CastRegeln.basisNormal("http://192.168.178.230:8080/").equals("http://192.168.178.230:8080") && CastRegeln.basisNormal(" http://nas.local ").equals("http://nas.local"), "Basis normalisiert");
+        for (String b : new String[]{null, "", "192.168.1.2:8080", "ftp://192.168.1.2", "http://192.168.1.2/x", "http://u:p@192.168.1.2", "http://192.168.1.2?a=1", "http://192.168.1.2#x", "http://a b", "javascript:alert(1)", "http://192.168.1.2\\@evil.example"})
+            check(CastRegeln.basisNormal(b).isEmpty(), "Basis ungültig: " + b);
+        check(CastRegeln.basisGrund("http://192.168.178.230:8080", false).isEmpty() && CastRegeln.basisGrund("http://10.0.0.5", false).isEmpty() && CastRegeln.basisGrund("http://meinnas.local:8080", false).isEmpty(), "LAN-Basis ok");
+        check(CastRegeln.basisGrund("https://touren.example.org", false).equals("nicht-privat") && CastRegeln.basisGrund("http://nas", false).equals("nicht-privat"), "automatisch: nur privat");
+        check(CastRegeln.basisGrund("https://touren.example.org", true).isEmpty() && CastRegeln.basisGrund("http://nas:8080", true).isEmpty(), "eingestellt: auch anderer Name");
+        for (boolean aus : new boolean[]{false, true}) {
+            check(CastRegeln.basisGrund("http://meine-touren.tail8f0e25.ts.net", aus).equals("vpn") && CastRegeln.basisGrund("http://100.101.102.103:8080", aus).equals("vpn"), "Tailscale nie");
+            check(CastRegeln.basisGrund("http://localhost:8080", aus).equals("localhost") && CastRegeln.basisGrund("http://127.0.0.1", aus).equals("localhost"), "localhost nie");
+            check(CastRegeln.basisGrund("http://169.254.1.1", aus).equals("linklokal"), "link-lokal nie");
+            check(CastRegeln.basisGrund("http://192.168.1.2/pfad", aus).equals("ungueltig") && CastRegeln.basisGrund("", aus).equals("ungueltig"), "Form");
+        }
+        String hb = "http://192.168.178.230:8080";
+        check(CastRegeln.fotoAdresse(hb + "/cast/12.jpg?u=max&z=1920&e=1790000000&s=0123abcd", hb) && CastRegeln.fotoAdresse(hb + "/cast/12.jpg", hb + "/") && CastRegeln.fotoAdresse(hb + "/cast/7.jpg?u=&z=1920&e=1&s=ab", hb), "Foto-Adresse unter der Basis");
+        for (String u : new String[]{"http://meine-touren.tail8f0e25.ts.net/cast/1.jpg?u=&z=1920", hb + "/api/photos", hb + "/cast/../api/x.jpg", hb + "/cast/1.png", hb + "/cast/x.jpg", hb + "/cast/1.jpg/../../x", hb + "/cast/1.jpg?a=1#f", hb + "/cast/1.jpg?u=<x>",
+                hb + ".evil.example/cast/1.jpg", "http://192.168.178.2301/cast/1.jpg", hb + "/cast/1.jpg?x=" + "a".repeat(600), hb + "/cast/", hb + "/cast//1.jpg"})
+            check(!CastRegeln.fotoAdresse(u, hb), "abgelehnt: " + u);
+        check(!CastRegeln.fotoAdresse(hb + "/cast/1.jpg", "") && !CastRegeln.fotoAdresse(hb + "/cast/1.jpg", null) && !CastRegeln.fotoAdresse(null, hb), "ohne Basis nichts");
+
         check(CastRegeln.status("verbunden", "Wohnzimmer", "").equals("{\"zustand\":\"verbunden\",\"geraet\":\"Wohnzimmer\",\"fehler\":\"\",\"detail\":\"\"}"), CastRegeln.status("verbunden", "Wohnzimmer", ""));
         check(CastRegeln.status("fehler", "TV \"1\"", "laden").equals("{\"zustand\":\"fehler\",\"geraet\":\"TV \\\"1\\\"\",\"fehler\":\"laden\",\"detail\":\"\"}"), CastRegeln.status("fehler", "TV \"1\"", "laden"));
         check(CastRegeln.status(null, null, null).equals("{\"zustand\":\"\",\"geraet\":\"\",\"fehler\":\"\",\"detail\":\"\"}"), "null");
