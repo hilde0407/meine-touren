@@ -38,6 +38,22 @@ def test_deviceinfo_java(tmp_path):
     assert r.returncode == 0 and "OK" in r.stdout, r.stdout + r.stderr
 
 
+def test_cast_regeln_java(tmp_path):
+    """3.81.0 – Regeln für „Auf Fernseher streamen“ (reines Java): Server-Adresse für den Fernseher erreichbar?, nur eigene /cast/-Adressen, Status-JSON."""
+    d = ROOT / "android/app/src/main/java/de/meinetouren/app"
+    subprocess.run(["javac", "-d", str(tmp_path), str(d / "DeviceInfo.java"), str(d / "CastRegeln.java"), str(ROOT / "tests/android/CastRegelnCheck.java")], check=True)
+    r = subprocess.run(["java", "-cp", str(tmp_path), "de.meinetouren.app.CastRegelnCheck"], capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 0 and "OK" in r.stdout, r.stdout + r.stderr
+    wf = (ROOT / ".github/workflows/android.yml").read_text(encoding="utf8")
+    assert "CastRegelnCheck" in wf
+    ma = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf8")
+    assert "com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME" in ma and "de.meinetouren.app.CastOptionsProvider" in ma
+    gr = (ROOT / "android/app/build.gradle").read_text(encoding="utf8")
+    assert "play-services-cast-framework" in gr and "androidx.mediarouter:mediarouter" in gr and "android.useAndroidX=true" in (ROOT / "android/gradle.properties").read_text(encoding="utf8")
+    ma_j = (d / "MainActivity.java").read_text(encoding="utf8")
+    assert 'web.addJavascriptInterface(cast, "MTCast")' in ma_j and "cast.ende()" in ma_j
+
+
 def test_bridge_device_info_wired():
     """3.49.0 – Brücke: deviceInfo() und die echte App-Version (kein fest eingetragener Stand); die Kennung ist eine zufällige UUID, keine Hardware-Kennung."""
     import re

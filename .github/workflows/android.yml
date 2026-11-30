@@ -48,6 +48,8 @@ jobs:
           java -cp /tmp/jc GuideTextCheck
           javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/DeviceInfo.java tests/android/DeviceInfoCheck.java
           java -cp /tmp/jc de.meinetouren.app.DeviceInfoCheck
+          javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/DeviceInfo.java android/app/src/main/java/de/meinetouren/app/CastRegeln.java tests/android/CastRegelnCheck.java
+          java -cp /tmp/jc de.meinetouren.app.CastRegelnCheck
       - name: Signierschlüssel bereitstellen (falls als Secret hinterlegt)
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

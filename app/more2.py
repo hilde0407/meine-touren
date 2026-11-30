@@ -887,7 +887,7 @@ async def api_public_comment_add(token: str, request: Request):
     return {"ok": True, "ts": int(now), "author": author + " (Gast)", "text": text}
 
 
-PUBLIC_PREFIXES = ("/s/", "/api/public/", "/pub/", "/vendor/", "/tiles/", "/reset/")
+PUBLIC_PREFIXES = ("/s/", "/api/public/", "/pub/", "/vendor/", "/tiles/", "/reset/", "/cast/")      # 3.81.0: /cast/ = signierte Fotoadressen für den Chromecast (app/cast.py)
 
 
 # ---------- Benachrichtigung (freier Webhook, standardmäßig aus) ----------

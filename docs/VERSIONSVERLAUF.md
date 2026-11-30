@@ -7,6 +7,13 @@ Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabe
 - Geändert: Tempo, Pulszonen, Gesamtkarte, höchste Punkte, Neuland, Wiederholungen und Wanderführer-Abgleich werden nach dem Start und beim Laden der Tourenliste im Hintergrund vorgerechnet und zwischengespeichert (Ergebnisse unverändert); GPX lesen, Wiederholungs-Vergleich und Steigungsraster rechnen schneller
 - Details: [3.80.0](versionen/3.80.0.md)
 
+## Version 3.81.0 – Diashow auf den Fernseher streamen (Chromecast, Prototyp)
+
+- Neu: In der Diashow der Android-App gibt es den Knopf „Auf Fernseher streamen“ (Google Cast, Standard-Medienempfänger): Geräteauswahl, Weiter/Zurück/Pause/Tempo steuern auch den Fernseher, beim Verlassen der Diashow endet die Sitzung; im Browser gibt es den Knopf nicht
+- Neu: signierte, 6 Stunden gültige Foto-Adressen `/cast/<Nr>.jpg` (1920 px, CORS) für den Chromecast; nur Fotos, nie Verborgenes
+- **Nicht auf echtem Gerät geprüft** (Android-Teil unkompiliert, kein Chromecast verfügbar); Testanleitung in der Versionsdatei
+- Details: [3.81.0](versionen/3.81.0.md)
+
 ## Version 3.79.1 – Bedienknöpfe der Diashow einheitlich und schlicht
 
 - Geändert: Foto-Viewer, Diashow, Einzelbild-Show (Link) und Baustein „Erinnerungen“ haben dieselben runden, dezenten Knöpfe (48 px, schwarz 55 %, ein Symbol-Stil wie im Tagebuch, mittig, sichtbarer Tastaturfokus) und dieselben Namen: Vorheriges Foto, Nächstes Foto, Pause/Abspielen, Vollbild, Diashow teilen, Schließen

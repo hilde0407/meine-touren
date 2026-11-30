@@ -57,3 +57,10 @@ android {
         abortOnError false
     }
 }
+
+dependencies {
+    // 3.81.0 „Auf Fernseher streamen“ (Chromecast): Cast-Framework mit Geräteauswahl (MediaRouter); Empfänger = Standard-Medienempfänger von Google, keine Registrierung nötig
+    implementation 'com.google.android.gms:play-services-cast-framework:21.5.0'
+    implementation 'androidx.mediarouter:mediarouter:1.7.0'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}

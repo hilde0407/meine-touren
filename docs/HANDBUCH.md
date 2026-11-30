@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.80.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.81.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -779,6 +779,23 @@ Die Diashow läuft im Vollbild: automatischer Wechsel (3, 5 oder 8 Sekunden), un
 *Abbildung 37: Die Diashow des Jahres 2025 (30 Fotos).*
 
 **Diashow teilen:** In einer Tour über **Teilen & Export → Diashow senden** bzw. **Diashow-Link**; für ein ganzes Jahr, alle Fotos oder den Zeitraum einer Reise über den Teilen-Knopf in der Diashow (bei Reisen auch über **Diashow teilen** im Baustein „Fotos der Reise“). Der Link braucht beim Empfänger **kein Konto**. Beim Tour-Link wählst du vorher, welche Fotos (alle oder nur die besten) und die Gültigkeit (7 Tage, 30 Tage, unbegrenzt). Der **Diashow-Link für ein Jahr oder alle Fotos gilt 24 Stunden** und enthält bis zu 300 der besten Fotos; abgelehnte und ausgeblendete Fotos fehlen. Der Link zeigt nur Fotos, ihre Aufnahmezeit und den Tournamen – keine Karte, keine Orte, keine Notizen, keine Strecken, keine Kommentare.
+
+**Diashow auf den Fernseher (ab 3.81.0, nur in der Android-App).** In der Diashow gibt es in der Knopfleiste den Knopf **Auf Fernseher streamen** (Symbol: Bildschirm mit Funkbögen). Er erscheint nur in der **Android-App** auf einem Handy mit Google Play Services – im Browser und am Computer gibt es ihn nicht. So geht es:
+
+1. Handy und **Chromecast** (oder ein Fernseher mit Chromecast eingebaut) sind **im selben WLAN**.
+2. Diashow öffnen, Knopf **Auf Fernseher streamen** tippen und den Fernseher aus der Liste wählen. Der Knopf leuchtet hell, oben links steht „Fernseher: <Name>“.
+3. Die Fotos erscheinen auf dem Fernseher. **Weiter**, **Zurück**, **Wischen**, **Pause** und **Tempo** am Handy steuern auch den Fernseher; das Handy zeigt dasselbe Foto und bleibt bedienbar. Zum Beenden den leuchtenden Knopf noch einmal tippen. **Verlässt du die Diashow** (Schließen, Zurück) oder schließt du die App, **endet das Streamen** – der Fernseher kehrt zum Startbild zurück.
+
+**Voraussetzung: Der Server muss im Heimnetz erreichbar sein, nicht nur über VPN.** Der Chromecast lädt die Fotos **selbst vom Server** (er ist nicht angemeldet). Dafür bekommt jedes Foto eine eigene Adresse, die **6 Stunden gültig** ist, nur dieses eine Foto (1920 Pixel an der langen Kante) zeigt und nichts anderes freigibt; ausgeblendete oder abgelehnte Fotos werden nie gesendet. Die in der App eingetragene Server-Adresse muss also auch **für den Fernseher** gelten, zum Beispiel `http://192.168.1.20:8080` oder ein Name im Heimnetz.
+
+**Fehlersuche.**
+
+* **Der Knopf fehlt:** nur in der Android-App und nur mit Google Play Services; im Browser gibt es ihn nicht. Die App muss die Version 3.81.0 oder neuer sein.
+* **Die Liste der Geräte ist leer:** Handy und Chromecast müssen im selben WLAN sein (nicht im Gast-WLAN, das Geräte trennt); in der Google-Home-App prüfen, ob der Chromecast dort erscheint.
+* **Meldung „Die Server-Adresse (…) ist für den Fernseher nicht erreichbar“:** In der App steht `localhost`, eine `127.…`-Adresse oder eine VPN-Adresse (Tailscale `100.…` oder `….ts.net`). Trage unter „Server ändern“ die **Heimnetz-Adresse** ein.
+* **Der Fernseher zeigt nichts oder die Meldung „Der Fernseher kann die Fotos nicht laden“ erscheint:** Der Chromecast erreicht den Server nicht. Gründe: der Server ist nur über VPN oder nur vom Handy aus erreichbar, eine Firewall oder das Router-Gerät-zu-Gerät-Verbot (Client-Isolation) sperrt den Chromecast, oder der Server nutzt **HTTPS mit eigenem Zertifikat**, dem der Chromecast nicht vertraut (dann die Heimnetz-Adresse mit `http://` verwenden oder ein anerkanntes Zertifikat einrichten). Test: Öffne am Handy im Browser dieselbe Server-Adresse – kommt dort keine Anmeldeseite, kann sie auch der Fernseher nicht erreichen.
+* **Nach vielen Stunden bleiben Bilder leer:** Die Adressen sind 6 Stunden gültig; ein neues Foto bekommt immer eine frische Adresse, Streamen neu starten hilft in jedem Fall.
+* Betrachter-Zugänge (nur ansehen) können nicht auf den Fernseher streamen.
 
 ### 10.5 Erinnerungen
 

@@ -39,6 +39,7 @@ import java.util.UUID;
 public class MainActivity extends Activity {
     private static final int REQ_PERM = 11, REQ_FILE = 12, REQ_PHOTO = 13;
     private WebView web;
+    private CastBridge cast;
     private SharedPreferences prefs;
     private ValueCallback<Uri[]> fileCb;
     private GeolocationPermissions.Callback geoCb;
@@ -62,6 +63,9 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
         web.addJavascriptInterface(new Bridge(), "MTApp");
+        cast = new CastBridge(this, web, this::server);      // 3.81.0: „Auf Fernseher streamen“ (Chromecast) – window.MTCast; ohne Google Play bleibt verfuegbar() false
+        cast.init();
+        web.addJavascriptInterface(cast, "MTCast");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -239,6 +243,12 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         web.evaluateJavascript("window.dispatchEvent(new Event('mtresume'))", null);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (cast != null) cast.ende();      // 3.81.0: App schließt – Cast-Sitzung beenden, der Fernseher kehrt zum Startbild zurück
+        super.onDestroy();
     }
 
     private View customView;

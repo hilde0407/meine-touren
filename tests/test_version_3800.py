@@ -19,12 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_version_3800():
-    assert config.VERSION.startswith("3.80.0 · Meine Touren")
-    assert 'SL_APPV = "3.80.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v186"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.80.0.md").read_text(encoding="utf-8").startswith("# 3.80.0")
     assert "3.80.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "Version 3.80.0" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
     assert "3.80.0" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
 
 
