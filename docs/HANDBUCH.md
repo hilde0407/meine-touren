@@ -797,6 +797,7 @@ Die Diashow läuft im Vollbild: automatischer Wechsel (3, 5 oder 8 Sekunden), un
 
 **Fehlersuche.**
 
+* **Die Meldung „Der Fernseher erreicht den Server unter … nicht“ endet mit „(Code: …)“ (ab 3.82.2):** Der Code nennt die Ursache, die die App vom Fernseher bekommen hat (z. B. `S2100/E905/LOAD_FAILED/ERROR`: Status-Code, Fehlercode des Empfängers, Grund). Die App-Diagnose (Verwaltung → Handy & App bzw. Einstellungen der App) enthält dazu die Zeilen „Cast: Laden …“ (benutzte Adresse ohne Signatur) und „Cast: Laden fehlgeschlagen (…)“. Bitte beides weitergeben, wenn das Foto nicht erscheint.
 * **Der Knopf fehlt:** nur in der Android-App und nur mit Google Play Services; im Browser gibt es ihn nicht. Die App muss die Version 3.81.0 oder neuer sein.
 * **Meldung „Streamen auf den Fernseher ist auf diesem Gerät nicht möglich“ (mit „Grund: …“):** Die Geräteauswahl konnte nicht geöffnet werden (bis 3.81.1 ein Darstellungsfehler der App, ab 3.81.3 behoben). Kommt sie trotzdem, den Zusatz „Grund“ und die Zeilen „Cast: …“ aus der App-Diagnose weitergeben.
 * **Die Liste der Geräte ist leer:** Handy und Chromecast müssen im selben WLAN sein (nicht im Gast-WLAN, das Geräte trennt); in der Google-Home-App prüfen, ob der Chromecast dort erscheint.

@@ -129,6 +129,66 @@ final class CastRegeln {
         return status(zustand, geraet, fehler, "");
     }
 
+    /** 3.82.2: Name des Leerlauf-Grundes im Medienstatus (MediaStatus.IDLE_REASON_*): 1 FINISHED, 2 CANCELED, 3 INTERRUPTED, 4 ERROR; sonst "I<Zahl>"; 0 (kein Grund) = leer. */
+    static String idleGrund(int g) {
+        switch (g) {
+            case 0: return "";
+            case 1: return "FINISHED";
+            case 2: return "CANCELED";
+            case 3: return "INTERRUPTED";
+            case 4: return "ERROR";
+            default: return "I" + g;
+        }
+    }
+
+    /** Nur harmlose Zeichen (Buchstaben, Ziffern, _ . : -) für die Anzeige in der Diashow; alles andere wird zu „_“, höchstens max Zeichen. */
+    static String harmlos(String s, int max) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < s.length() && b.length() < max; i++) {
+            char c = s.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == ':' || c == '-';
+            if (ok) b.append(c); else if (b.length() > 0 && b.charAt(b.length() - 1) != '_') b.append('_');
+        }
+        int e = b.length();
+        while (e > 0 && b.charAt(e - 1) == '_') e--;
+        return b.substring(0, e);
+    }
+
+    /**
+     * 3.82.2: Fehlerursache beim Laden eines Fotos auf den Fernseher als kurzer Text für die Diashow („Code: …“) und die App-Diagnose, z. B. "S2100/E905/LOAD_FAILED/ERROR".
+     * statusCode = Status-Code des Cast-Aufrufs (S), statusText = Name/Meldung dazu (optional), fehlerCode = detailedErrorCode des Empfängers (E, 0 = keiner),
+     * fehlerGrund = Text des Empfängers (optional, z. B. LOAD_FAILED), idle = IDLE_REASON des Medienstatus (0 = keiner). Nur harmlose Zeichen, höchstens 60.
+     */
+    static String ladeDetail(int statusCode, String statusText, int fehlerCode, String fehlerGrund, int idle) {
+        StringBuilder b = new StringBuilder();
+        if (statusCode != 0) b.append('S').append(statusCode);
+        String t = harmlos(statusText, 24);
+        if (!t.isEmpty()) b.append(b.length() > 0 ? "/" : "").append(t);
+        if (fehlerCode > 0) b.append(b.length() > 0 ? "/" : "").append('E').append(fehlerCode);
+        String g = harmlos(fehlerGrund, 24);
+        if (!g.isEmpty()) b.append(b.length() > 0 ? "/" : "").append(g);
+        String i = idleGrund(idle);
+        if (!i.isEmpty()) b.append(b.length() > 0 ? "/" : "").append(i);
+        String r = b.toString();
+        return r.length() > 60 ? r.substring(0, 60) : r;
+    }
+
+    /** 3.82.2: Adresse ohne Schema, Benutzerangabe, Abfrage und Fragment („192.168.178.230:8080/cast/12.jpg“) für die App-Diagnose; die Abfrage enthält die Signatur und gehört nicht ins Protokoll. */
+    static String urlOhneAbfrage(String url) {
+        if (url == null) return "";
+        String u = url.trim();
+        int q = u.length();
+        for (char c : new char[]{'?', '#'}) { int k = u.indexOf(c); if (k >= 0 && k < q) q = k; }
+        u = u.substring(0, q);
+        int sch = u.indexOf("://");
+        if (sch >= 0) u = u.substring(sch + 3);
+        int sl = u.indexOf('/');
+        int at = u.lastIndexOf('@', sl < 0 ? u.length() : sl);
+        if (at >= 0) u = u.substring(at + 1);
+        return DeviceInfo.clean(u, 160);
+    }
+
     /** Nur der Klassenname einer Ausnahme (ohne Paket, nur Buchstaben/Ziffern/_/$), für die Anzeige in der Diashow. */
     static String klassenname(Throwable t) {
         if (t == null) return "";

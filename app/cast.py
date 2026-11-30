@@ -30,7 +30,7 @@ TTL_S = 6 * 3600
 SIZE = 1920                  # Kantenlänge für den Fernseher (Full HD); vorhandene Vorschau-Funktion photos.thumb
 SIZE_MIN, SIZE_MAX = 320, 3000
 MAX_IDS = 200
-CORS = {"Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin"}
+CORS = {"Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin", "Access-Control-Expose-Headers": "Content-Length, Content-Range, Accept-Ranges, Content-Type"}   # 3.82.2: Empfänger dürfen Länge und Bereiche lesen
 
 
 def _mac(uid, pid, size, exp):
@@ -227,7 +227,7 @@ async def api_cast_urls(request: Request):
 
 @router.options("/cast/{name}")
 def cast_options(name: str):
-    return Response(status_code=204, headers={**CORS, "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Allow-Headers": "*", "Access-Control-Max-Age": "86400"})
+    return Response(status_code=204, headers={**CORS, "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Allow-Headers": "Range, Content-Type, Accept, Origin", "Access-Control-Max-Age": "86400"})
 
 
 @router.api_route("/cast/{name}", methods=["GET", "HEAD"])

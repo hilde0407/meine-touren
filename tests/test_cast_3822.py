@@ -1,0 +1,55 @@
+"""3.82.2 – Fernseher: Fehlerursache sichtbar (Versionsstellen, Android-Brücke statisch, Seite) und Foto-Adresse für Chromecast-Empfänger (HEAD, Preflight, Range)."""
+from pathlib import Path
+
+from tests.test_core import fresh  # noqa: F401  (autouse: frische Datenbank je Test)
+from tests.test_fotostreifen_351 import _tour, _client
+
+ROOT = Path(__file__).resolve().parent.parent
+J = ROOT / "android/app/src/main/java/de/meinetouren/app"
+
+
+def test_version_3822():
+    from app import config
+    assert config.VERSION.startswith("3.82.2 · Meine Touren")
+    assert 'SL_APPV = "3.82.2"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v193"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert (ROOT / "docs" / "versionen" / "3.82.2.md").read_text(encoding="utf-8").startswith("# 3.82.2")
+    assert "Version 3.82.2" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
+    assert "3.82.2" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
+
+
+def test_foto_adresse_head_preflight_range():
+    ids = _tour(n=1)
+    with _client() as c:
+        u = c.post("/api/cast/urls", json={"ids": [ids[0]]}).json()["urls"][str(ids[0])]
+        g = c.get(u)
+        assert g.status_code == 200 and g.headers["content-type"] == "image/jpeg" and g.headers["accept-ranges"] == "bytes"
+        h = c.head(u)
+        assert h.status_code == 200 and h.headers["content-type"] == "image/jpeg" and h.headers["access-control-allow-origin"] == "*"
+        assert int(h.headers["content-length"]) == len(g.content) and h.content == b""
+        o = c.options(u, headers={"Origin": "https://www.gstatic.com", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "range"})
+        assert o.status_code in (200, 204) and o.headers["access-control-allow-origin"] == "*"
+        assert "HEAD" in o.headers["access-control-allow-methods"] and "range" in o.headers["access-control-allow-headers"].lower()
+        r = c.get(u, headers={"Range": "bytes=0-99"})
+        assert r.status_code == 206 and len(r.content) == 100 and r.headers["content-range"].startswith("bytes 0-99/")
+        assert r.headers["access-control-allow-origin"] == "*" and "content-range" in r.headers["access-control-expose-headers"].lower()
+        assert "content-length" in g.headers["access-control-expose-headers"].lower()
+        # Fehlerantworten tragen CORS ebenfalls (sonst sieht der Empfänger nur „Netzwerkfehler“ statt 403)
+        bad = c.get(u.split("?")[0] + "?u=x&z=1920&e=1&s=" + "0" * 40)
+        assert bad.status_code == 403 and bad.headers["access-control-allow-origin"] == "*"
+
+
+def test_android_fehlerursache_statisch():
+    b = (J / "CastBridge.java").read_text(encoding="utf8")
+    assert "r.getStatus().getStatusCode()" in b and "CastRegeln.urlOhneAbfrage(url)" in b
+    assert 'AppLog.log("Cast: Laden ' in b and "getIdleReason()" in b and "getCustomData()" in b
+    assert 'melde("verbunden", geraet, "laden", ' in b
+    r = (J / "CastRegeln.java").read_text(encoding="utf8")
+    assert "static String urlOhneAbfrage(String url)" in r and "static String ladeDetail(" in r and "static String idleGrund(int" in r
+
+
+def test_seite_zeigt_code():
+    s = (ROOT / "app" / "static" / "js" / "seite-slideshow.js").read_text(encoding="utf-8")
+    assert "(Code: ${code})" in s and "castFehler(d.detail)" in s
+    n = (ROOT / "app" / "static" / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
+    assert "(Code: {}) || The TV cannot reach the server at {}. Check the home network address in Admin. (code: {}) || " in n

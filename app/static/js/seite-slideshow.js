@@ -92,10 +92,13 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     // Der Fernseher lädt die Fotos selbst vom Server, und zwar unter der Heimnetz-Adresse, die der Server liefert (3.82.1; unabhängig von der Adresse, mit der die App verbunden ist).
     // Nicht erreichbar -> verständliche Meldung mit dieser Adresse, höchstens alle 20 s
     let castBasis = "", castOhneBasis = false;
-    const castFehler = () => {
+    // 3.82.2: mit dem Code der App („S2100/E905/…“: Status-Code, Fehlercode des Empfängers, Grund), damit die Ursache sichtbar ist; nur harmlose Zeichen
+    const castFehler = detail => {
       if (Date.now() - castMsgT < 20000) return; castMsgT = Date.now();
+      const code = String(detail || "").replace(/[^A-Za-z0-9_$.:\/-]/g, "").slice(0, 60), adr = castBasis || location.origin;
       castNote(castOhneBasis ? "Für den Fernseher konnte keine Heimnetz-Adresse des Servers ermittelt werden. Trage sie in der Verwaltung ein (Handy & App → Fernseher)."
-        : `Der Fernseher erreicht den Server unter ${castBasis || location.origin} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse.`, 12000);
+        : code ? `Der Fernseher erreicht den Server unter ${adr} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse. (Code: ${code})`
+        : `Der Fernseher erreicht den Server unter ${adr} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse.`, 12000);
     };
     const castUrl = async idx => {
       const jetzt = Date.now() / 1000, id = list[idx].id, c = castCache[id];
@@ -125,7 +128,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       const z = d.zustand || "aus";
       if (z === "verbunden") {
         const neu = !castAn; castAn = true; castGeraet = d.geraet || ""; castUi("verbunden");
-        if (d.fehler === "laden" || d.fehler === "adresse") castFehler();
+        if (d.fehler === "laden" || d.fehler === "adresse") castFehler(d.detail);
         else if (neu) { castNote(castGeraet ? `Läuft auf dem Fernseher: ${castGeraet}` : "Läuft auf dem Fernseher", 4000); castSend(); }
       } else if (z === "verbinde") castUi("verbinde");
       else if (z === "fehler") {

@@ -46,6 +46,18 @@ public class CastRegelnCheck {
             check(!CastRegeln.fotoAdresse(u, hb), "abgelehnt: " + u);
         check(!CastRegeln.fotoAdresse(hb + "/cast/1.jpg", "") && !CastRegeln.fotoAdresse(hb + "/cast/1.jpg", null) && !CastRegeln.fotoAdresse(null, hb), "ohne Basis nichts");
 
+        // 3.82.2 Fehlerursache beim Laden
+        check(CastRegeln.idleGrund(4).equals("ERROR") && CastRegeln.idleGrund(1).equals("FINISHED") && CastRegeln.idleGrund(0).isEmpty() && CastRegeln.idleGrund(9).equals("I9"), "Leerlauf-Grund");
+        check(CastRegeln.harmlos("Load failed: <x> \"y\"\n", 40).equals("Load_failed:_x_y"), CastRegeln.harmlos("Load failed: <x> \"y\"\n", 40));
+        check(CastRegeln.harmlos(null, 5).isEmpty() && CastRegeln.harmlos("abcdefgh", 5).equals("abcde"), "harmlos null/kurz");
+        check(CastRegeln.ladeDetail(2100, "FAILED", 905, "LOAD_FAILED", 4).equals("S2100/FAILED/E905/LOAD_FAILED/ERROR"), CastRegeln.ladeDetail(2100, "FAILED", 905, "LOAD_FAILED", 4));
+        check(CastRegeln.ladeDetail(2100, null, 0, "", 0).equals("S2100") && CastRegeln.ladeDetail(0, null, 0, null, 4).equals("ERROR") && CastRegeln.ladeDetail(0, null, 0, null, 0).isEmpty(), "Detail nur Code / nur Leerlauf / leer");
+        check(CastRegeln.ladeDetail(2100, "x".repeat(100), 1, "y".repeat(100), 4).length() <= 60, "Detail höchstens 60");
+        check(CastRegeln.ladeDetail(2100, "a<b>\"c\\", 0, "", 0).matches("[A-Za-z0-9_./:\\-]+"), "Detail nur harmlose Zeichen");
+        check(CastRegeln.urlOhneAbfrage(hb + "/cast/12.jpg?u=max&z=1920&e=1&s=0123abcd").equals("192.168.178.230:8080/cast/12.jpg"), CastRegeln.urlOhneAbfrage(hb + "/cast/12.jpg?u=max&z=1920&e=1&s=0123abcd"));
+        check(CastRegeln.urlOhneAbfrage("http://u:p@192.168.1.2/cast/1.jpg#f").equals("192.168.1.2/cast/1.jpg") && CastRegeln.urlOhneAbfrage(null).isEmpty() && !CastRegeln.urlOhneAbfrage(hb + "/cast/1.jpg?s=geheim").contains("geheim"), "URL ohne Abfrage/Benutzer/Fragment");
+        check(CastRegeln.status("verbunden", "TV", "laden", "S2100/E905").equals("{\"zustand\":\"verbunden\",\"geraet\":\"TV\",\"fehler\":\"laden\",\"detail\":\"S2100/E905\"}"), "status mit Code");
+
         check(CastRegeln.status("verbunden", "Wohnzimmer", "").equals("{\"zustand\":\"verbunden\",\"geraet\":\"Wohnzimmer\",\"fehler\":\"\",\"detail\":\"\"}"), CastRegeln.status("verbunden", "Wohnzimmer", ""));
         check(CastRegeln.status("fehler", "TV \"1\"", "laden").equals("{\"zustand\":\"fehler\",\"geraet\":\"TV \\\"1\\\"\",\"fehler\":\"laden\",\"detail\":\"\"}"), CastRegeln.status("fehler", "TV \"1\"", "laden"));
         check(CastRegeln.status(null, null, null).equals("{\"zustand\":\"\",\"geraet\":\"\",\"fehler\":\"\",\"detail\":\"\"}"), "null");

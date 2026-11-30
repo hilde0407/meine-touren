@@ -281,3 +281,16 @@ def test_verwaltung_heimnetz_adresse_pruefen(pw, app):
         assert not pg.errors
         close(pg)
     setze_basis(app, "")
+
+
+def test_fehler_laden_mit_code_3822(pw, app):
+    """3.82.2: Meldet die App einen Code (detail), steht er in der Meldung (nur harmlose Zeichen); ohne detail bleibt der Text wie bisher; EN/FR/ES übersetzt."""
+    for lang, teil in (("de", "(Code: S2100/E905/LOAD_FAILED)"), ("en", "(code: S2100/E905/LOAD_FAILED)"), ("fr", "(code : S2100/E905/LOAD_FAILED)"), ("es", "(código: S2100/E905/LOAD_FAILED)")):
+        pg = seite(pw, app, lang=lang)
+        verbinden(pg)
+        warte_senden(pg, 1)
+        pg.evaluate("() => window.dispatchEvent(new CustomEvent('mtcast', {detail: {zustand: 'verbunden', geraet: 'Wohnzimmer', fehler: 'laden', detail: 'S2100/E905/LOAD_FAILED<> '}}))")
+        pg.wait_for_function("() => document.getElementById('fsh').textContent.length > 20 && /S2100/.test(document.getElementById('fsh').textContent)", timeout=T)
+        t = pg.inner_text("#fsh")
+        assert t.endswith(teil) and app in t and "<" not in t, (lang, t)
+        close(pg)

@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.82.2 – Fernseher: Fehlerursache sichtbar
+
+- Neu (nicht auf dem Gerät geprüft): Scheitert das Laden eines Fotos auf dem Fernseher, nennt die Meldung der Diashow jetzt den **Code** der Ursache („… Heimnetz-Adresse. (Code: S2100/E905/…)“); die App schreibt Adresse (ohne Signatur), Status-Code und Fehlerdetail des Empfängers in die App-Diagnose
+- Server: Antworten unter `/cast/<Nr>.jpg` tragen zusätzlich `Access-Control-Expose-Headers`, der Preflight nennt `Range` ausdrücklich; HEAD, Preflight und Range-Anfragen sind per Test abgesichert
+- Details: [3.82.2](versionen/3.82.2.md)
+
 ## Version 3.82.1 – Diashow auf den Fernseher über die Heimnetz-Adresse des Servers
 
 - Behoben (nicht auf dem Gerät geprüft): Mit einer Tailscale-Adresse in der App lehnte die Diashow das Streamen ab („Server-Adresse … nicht erreichbar“), obwohl der Chromecast den Server im Heimnetz erreicht. Die Fotos für den Fernseher gehen jetzt über die **Heimnetz-Adresse des Servers** (automatisch ermittelt oder in Verwaltung → Handy & App → „Fernseher (Diashow)“ eingetragen), unabhängig von der Adresse, mit der die App verbunden ist

@@ -103,7 +103,8 @@ public class CastBridge {
         @Override public void onSessionSuspended(CastSession s, int reason) { }
     };
 
-    /** Der Empfänger meldet Ladefehler (Bild nicht erreichbar) über den Medienstatus: Leerlauf mit Grund „Fehler“. */
+    /** Der Empfänger meldet Ladefehler (Bild nicht erreichbar) über den Medienstatus: Leerlauf mit Grund „Fehler“. 3.82.2: mit Code/Detail (Seite und App-Diagnose). */
+    private volatile String letzterFehler = "";
     private final RemoteMediaClient.Callback medien = new RemoteMediaClient.Callback() {
         @Override
         public void onStatusUpdated() {
@@ -111,10 +112,27 @@ public class CastBridge {
                 CastSession s = sm == null ? null : sm.getCurrentCastSession();
                 RemoteMediaClient rc = s == null ? null : s.getRemoteMediaClient();
                 MediaStatus ms = rc == null ? null : rc.getMediaStatus();
-                if (ms != null && ms.getPlayerState() == MediaStatus.PLAYER_STATE_IDLE && ms.getIdleReason() == MediaStatus.IDLE_REASON_ERROR) melde("verbunden", geraet, "laden");
+                if (ms != null && ms.getPlayerState() == MediaStatus.PLAYER_STATE_IDLE && ms.getIdleReason() == MediaStatus.IDLE_REASON_ERROR) {
+                    String d = detail(0, null, ms.getCustomData(), ms.getIdleReason());
+                    if (!d.equals(letzterFehler)) { letzterFehler = d; AppLog.log("Cast: Empfänger meldet Fehler (" + d + ")"); }
+                    melde("verbunden", geraet, "laden", d);
+                }
             } catch (Throwable t) { /* nur Hinweis */ }
         }
     };
+
+    /** 3.82.2: Fehlerursache als kurzer harmloser Text: Status-Code, Meldung, detailedErrorCode/reason aus den Zusatzdaten des Empfängers (soweit vorhanden), Leerlauf-Grund. */
+    private static String detail(int code, String text, org.json.JSONObject extra, int idle) {
+        int ec = 0;
+        String er = "";
+        try {
+            if (extra != null) {
+                ec = extra.optInt("detailedErrorCode", 0);
+                er = extra.optString("reason", extra.optString("type", ""));
+            }
+        } catch (Throwable t) { /* Zusatzdaten sind nur Hinweis */ }
+        return CastRegeln.ladeDetail(code, text, ec, er, idle);
+    }
 
     private void verbunden(CastSession s) {
         connected = true;
@@ -239,14 +257,28 @@ public class CastBridge {
             if (!t.isEmpty()) md.putString(MediaMetadata.KEY_TITLE, t);
             MediaInfo mi = new MediaInfo.Builder(url).setStreamType(MediaInfo.STREAM_TYPE_NONE).setContentType("image/jpeg").setMetadata(md).build();
             MediaLoadRequestData rq = new MediaLoadRequestData.Builder().setMediaInfo(mi).setAutoplay(true).build();
+            AppLog.log("Cast: Laden " + CastRegeln.urlOhneAbfrage(url));          // ohne Abfrage: die Signatur gehört nicht ins Protokoll
             rc.load(rq).setResultCallback(r -> {
                 int c = r.getStatus().getStatusCode();
                 // 2002 = abgebrochen, 2103 = durch das nächste Foto ersetzt (schnelles Weiterschalten): kein Fehler
-                if (!r.getStatus().isSuccess() && c != 2002 && c != 2103) melde("verbunden", geraet, "laden");
+                if (!r.getStatus().isSuccess() && c != 2002 && c != 2103) {
+                    String txt = null;
+                    try { txt = com.google.android.gms.cast.CastStatusCodes.getStatusCodeString(c); } catch (Throwable x) { /* nur Name */ }
+                    String d;
+                    try {
+                        int idle = 0;
+                        MediaStatus ms = rc.getMediaStatus();
+                        if (ms != null) idle = ms.getIdleReason();
+                        d = detail(c, txt, r.getCustomData(), idle);
+                    } catch (Throwable x) { d = CastRegeln.ladeDetail(c, txt, 0, "", 0); }
+                    letzterFehler = d;
+                    AppLog.log("Cast: Laden fehlgeschlagen (" + d + ") " + CastRegeln.urlOhneAbfrage(url));
+                    melde("verbunden", geraet, "laden", d);
+                }
             });
         } catch (Throwable t) {
-            AppLog.log("Cast: Laden " + t.getClass().getSimpleName());
-            melde("verbunden", geraet, "laden");
+            AppLog.log("Cast: Laden " + CastRegeln.fehlerText(t));
+            melde("verbunden", geraet, "laden", CastRegeln.klassenname(t));
         }
     }
 
