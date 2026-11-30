@@ -7,7 +7,8 @@
     python scripts/test.py tests/test_gruppen_ui.py -k link      # mit Dateien/Tests: alle genannten Tests (kein Kern-Filter, außer mit --kern)
     MT_TEST_WORKERS=1 python scripts/test.py    # seriell (Fehlersuche); MT_TEST_WORKERS=4 für feste Anzahl
     MT_TEST_RERUNS=0 python scripts/test.py     # ohne Wiederholung (Flakes sichtbar machen)
-    MT_TEST_TIMEOUT=0 python scripts/test.py    # ohne Zeitgrenze je Test (Standard 600 s, pytest-timeout; ein hängender Test scheitert dann und wird wiederholt)
+    MT_TEST_TIMEOUT=0 python scripts/test.py    # ohne Zeitgrenze je Test (Standard 300 s, pytest-timeout; ein hängender Test scheitert mit Namen und Stack und wird wiederholt)
+    MT_TEST_VERBOSE=1 python scripts/test.py    # je Test eine Zeile (Name, Ergebnis) statt Punkten – die CI nutzt das, damit auch ein Abbruch zeigt, wo der Lauf stand
 
 Worker: Standard = Zahl der Prozessoren, mindestens 2 und höchstens 4 (die Browsertests warten viel und belasten die CPU nur zur Hälfte).
 Je Worker laufen ganze Dateien nacheinander (--dist loadfile): die Server der Browsertests werden je Datei einmal gestartet.
@@ -34,11 +35,11 @@ def build(argv):
         raise SystemExit("Bitte nur einen Modus angeben: --kern, --voll oder --rest.")
     paths = any(not a.startswith("-") and (ROOT / a.split("::")[0]).exists() for a in argv)
     mode = modes[0] if modes else ("--voll" if paths else "--kern")    # genannte Dateien laufen ganz; ohne Angabe der Kern
-    cmd = [sys.executable, "-m", "pytest", "-q", "-rfER"]            # -rR: Tests, die erst beim Wiederholen bestanden, am Ende auflisten
+    cmd = [sys.executable, "-m", "pytest", "-v" if os.environ.get("MT_TEST_VERBOSE") == "1" else "-q", "-rfER"]            # -rR: Tests, die erst beim Wiederholen bestanden, am Ende auflisten
     reruns = os.environ.get("MT_TEST_RERUNS", "2")
     if reruns != "0" and _has("pytest_rerunfailures"):
         cmd += ["--reruns", reruns]
-    timeout = os.environ.get("MT_TEST_TIMEOUT", "600")                # je Test höchstens 10 min (der längste braucht rund 1 min); 0 = aus
+    timeout = os.environ.get("MT_TEST_TIMEOUT", "300")                # je Test höchstens 5 min (der längste braucht rund 1 min); 0 = aus
     if timeout != "0" and _has("pytest_timeout") and os.name != "nt":    # Windows kennt kein SIGALRM: dort beendet pytest-timeout den ganzen Worker – lieber ohne
         cmd += ["--timeout", timeout]
     workers = os.environ.get("MT_TEST_WORKERS") or str(min(4, max(2, os.cpu_count() or 2)))
@@ -53,10 +54,21 @@ def build(argv):
     return cmd + argv, mode
 
 
+def watch_env(env=None):
+    """Wächter in tests/conftest.py (Hänger sichtbar und begrenzt): nach MT_TEST_SLOW s Name + Stacks, nach MT_TEST_HARD s wird der Worker beendet (der Test scheitert mit Namen, die Suite läuft weiter).
+    pytest-timeout (Signal) ist die erste Grenze; der Wächter greift, wenn das Signal nicht ankommt (Playwright/greenlet, Systemaufruf) oder unter Windows, wo es kein Signal gibt."""
+    env = dict(os.environ if env is None else env)
+    t = float(env.get("MT_TEST_TIMEOUT", "300") or 0)
+    if t > 0:
+        env.setdefault("MT_TEST_SLOW", str(int(t * 0.5)))
+        env.setdefault("MT_TEST_HARD", str(int(t * 2)))
+    return env
+
+
 def main(argv):
     cmd, mode = build(argv)
     print(f"Testlauf: {'schneller Kern' if mode == '--kern' else 'volle Suite' if mode == '--voll' else 'nur der Rest (ohne Kern)'}", file=sys.stderr)
-    return subprocess.call(cmd, cwd=ROOT)
+    return subprocess.call(cmd, cwd=ROOT, env=watch_env())
 
 
 if __name__ == "__main__":

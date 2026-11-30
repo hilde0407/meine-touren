@@ -7,10 +7,13 @@ geschlossen, damit nichts in den nächsten Test hineinragt (Cookies, Speicher, R
 Stürzt der Chromium ab, wird beim nächsten `launch()` ein neuer gestartet.
 Fehlersuche: MT_NO_SHARED=1 schaltet das gemeinsame Browser-Handling ab (jeder Test startet seinen eigenen Chromium), MT_NO_QUIET_INIT=1 lässt den Zähler für `quiet` weg.
 """
+import faulthandler
 import inspect
 import os
 import re
 import sys
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -163,7 +166,83 @@ def _browser_aufraeumen():
 
 
 def pytest_sessionfinish(session, exitstatus):
-    _shutdown()
+    _WATCH.update(item="Sitzungsende (Browser/Playwright beenden)", t0=time.monotonic(), warned=False, hard=min(_HARD, 120) if _HARD else 0, slow=60 if _HARD else 0)
+    try:
+        _shutdown()
+    finally:
+        _WATCH["item"] = None
+
+
+# ---------- Wächter gegen Hänger (3.82.4: Test-Infrastruktur, keine App-Änderung) ----------
+# Die CI-Läufe „Tests (voll)“ blieben gelegentlich ohne Ausgabe bis zum Abbruch nach 60 min hängen; pytest-timeout (Signal) und -q ließen nicht erkennen, WELCHER Test das war.
+# Ein Wächter-Thread je Prozess (bei xdist: je Worker) behebt beides, unabhängig davon, ob Signale ankommen (Playwright, greenlet, hängende Systemaufrufe):
+#   * nach MT_TEST_SLOW s (Standard aus scripts/test.py): eine Zeile „[mt-wächter] gwN: Test läuft seit N s: <Name>“ plus die Stacks aller Threads (stderr, sofort im CI-Protokoll);
+#   * nach MT_TEST_HARD s: Stacks, Zeile „HART BEENDET: <Name>“ und os._exit – xdist meldet den Test als gescheitert („worker crashed while running <Name>“), startet einen neuen Worker, die Suite läuft weiter.
+# Gezählt wird je Versuch (setup beginnt) bis zum Ende des Tests (logfinish). Ohne die Umgebungsvariablen (reines `pytest`) tut der Wächter nichts.
+def _envs(name):
+    try:
+        return float(os.environ.get(name) or 0)
+    except ValueError:
+        return 0.0
+
+
+_HARD = _envs("MT_TEST_HARD")
+_SLOW = _envs("MT_TEST_SLOW")
+_WATCH = {"item": None, "t0": 0.0, "warned": False, "hard": _HARD, "slow": _SLOW, "thread": None}
+
+
+def _worker_name():
+    return os.environ.get("PYTEST_XDIST_WORKER", "main")
+
+
+def _melden(text, stacks=True):
+    """Auf den echten stderr schreiben: pytest fängt fd 2 während der Tests ab, deshalb den Abfang kurz aussetzen (der Wächter-Thread läuft neben dem hängenden Test)."""
+    cm = _WATCH.get("capman")
+    try:
+        if cm is not None:
+            cm.suspend_global_capture(in_=False)
+    except Exception:
+        pass
+    try:
+        err = sys.__stderr__
+        print(text, file=err, flush=True)
+        if stacks:
+            faulthandler.dump_traceback(file=err, all_threads=True)
+        err.flush()
+    except Exception:
+        pass
+    return cm
+
+
+def _watch_loop():
+    while True:
+        time.sleep(5)
+        name = _WATCH["item"]
+        if not name:
+            continue
+        dauer = time.monotonic() - _WATCH["t0"]
+        if _WATCH["hard"] and dauer > _WATCH["hard"]:
+            _melden(f"\n[mt-wächter] {_worker_name()}: HART BEENDET nach {dauer:.0f} s: {name}\n")
+            os._exit(70)
+        if _WATCH["slow"] and dauer > _WATCH["slow"] and not _WATCH["warned"]:
+            _WATCH["warned"] = True
+            cm = _melden(f"\n[mt-wächter] {_worker_name()}: Test läuft seit {dauer:.0f} s: {name}\n")
+            try:
+                if cm is not None:
+                    cm.resume_global_capture()
+            except Exception:
+                pass
+
+
+def _watch_start():
+    if (_HARD or _SLOW) and _WATCH["thread"] is None:
+        t = threading.Thread(target=_watch_loop, name="mt-waechter", daemon=True)
+        t.start()
+        _WATCH["thread"] = t
+
+
+def pytest_runtest_logfinish(nodeid, location):
+    _WATCH["item"] = None
 
 
 # ---------- Kern und volle Suite (tests/README.md, Abschnitt „Kern und volle Suite“) ----------
@@ -227,6 +306,7 @@ def _browser_item(item):
 
 
 def pytest_configure(config):
+    _WATCH["capman"] = config.pluginmanager.getplugin("capturemanager")
     config.addinivalue_line("markers", "browser: Browsertest (wird meist automatisch erkannt; erzwingt die Einordnung)")
     config.addinivalue_line("markers", "kern: Browsertest, der als Stichprobe zum schnellen Kern gehört (jeder Push)")
     config.addinivalue_line("markers", "voll: automatisch gesetzt – Browsertest nur in der vollen Suite (vor dem Veröffentlichen, nachts, manuell)")
@@ -244,6 +324,8 @@ def pytest_collection_modifyitems(config, items):
 @pytest.hookimpl(tryfirst=True)
 def pytest_runtest_setup(item):
     _STATE["item"] = item
+    _watch_start()
+    _WATCH.update(item=item.nodeid, t0=time.monotonic(), warned=False, hard=_HARD, slow=_SLOW)
 
 
 def pytest_runtest_teardown(item, nextitem):

@@ -75,6 +75,19 @@ def test_skript_modi():
     assert cmd[cmd.index("-m", 3) + 1] == "not voll"
 
 
+def test_haenger_waechter():
+    """3.82.4: Zeitgrenze je Test (pytest-timeout), Wächter-Umgebung und -v für die CI; die CI lädt das Protokoll auch bei Abbruch hoch."""
+    spec = importlib.util.spec_from_file_location("mt_test_script2", ROOT / "scripts" / "test.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    env = m.watch_env({"MT_TEST_TIMEOUT": "300"})
+    assert env["MT_TEST_SLOW"] == "150" and env["MT_TEST_HARD"] == "600"
+    assert "MT_TEST_HARD" not in m.watch_env({"MT_TEST_TIMEOUT": "0"})
+    v = (WF / "tests-voll.yml").read_text(encoding="utf-8")
+    assert 'MT_TEST_VERBOSE: "1"' in v and "tee testlauf.log" in v and "if: always()" in v and "actions/upload-artifact" in v
+    assert re.search(r"(?m)^pytest-timeout==\d", (ROOT / "requirements-dev.txt").read_text(encoding="utf-8"))
+
+
 def test_workflows():
     t = (WF / "tests.yml").read_text(encoding="utf-8")
     v = (WF / "tests-voll.yml").read_text(encoding="utf-8")

@@ -32,7 +32,36 @@ jobs:
           restore-keys: pw-${{ runner.os }}-
       - run: pip install -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
-      - run: python scripts/test.py --voll
+      # Hänger sichtbar machen (3.82.4): je Test eine Zeile (-v), Protokoll zusätzlich in testlauf.log (Artefakt, auch bei Abbruch); der Schritt hat eine eigene Grenze (50 min), damit die Schritte danach noch laufen.
+      # Je Test gilt pytest-timeout (300 s); der Wächter in tests/conftest.py nennt nach 150 s den Namen und die Stacks und beendet nach 600 s den Worker (siehe tests/README.md, „Hänger“).
+      - name: Testlauf (voll)
+        shell: bash
+        timeout-minutes: 50
+        run: python scripts/test.py --voll 2>&1 | tee testlauf.log; exit "${PIPESTATUS[0]}"
         env:
           MT_TEST_WORKERS: "4"
+          MT_TEST_VERBOSE: "1"
+          PYTHONUNBUFFERED: "1"
+      - name: Hänger im Protokoll
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Tests (voll): Hänger und Wiederholungen"
+            echo '```'
+            grep -E "mt-wächter|crashed while running|Timeout \(>|RERUN" testlauf.log | head -60 || true
+            echo '```'
+            echo "Letzte Zeilen:"
+            echo '```'
+            tail -15 testlauf.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Protokoll hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testlauf-voll
+          path: testlauf.log
+          retention-days: 14
+          if-no-files-found: ignore
       - run: bash -n deploy/install.sh && bash -n deploy/update.sh && bash -n deploy/restore.sh && bash -n ct/meine-touren.sh && bash -n install/meine-touren-install.sh

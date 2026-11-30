@@ -14,7 +14,8 @@ python scripts/test.py --rest                            # nur die Tests außerh
 python scripts/test.py tests/test_gruppen_ui.py -k link  # Auswahl: alle genannten Tests (ohne Kern-Filter); weitere Argumente gehen an pytest
 MT_TEST_WORKERS=1 python scripts/test.py                 # seriell (Fehlersuche)
 MT_TEST_RERUNS=0 python scripts/test.py                  # ohne Wiederholung: Flakes sichtbar machen
-MT_TEST_TIMEOUT=0 python scripts/test.py                 # ohne Zeitgrenze je Test (Standard 600 s: ein hängender Test scheitert und wird wiederholt, statt den Lauf anzuhalten)
+MT_TEST_TIMEOUT=0 python scripts/test.py                 # ohne Zeitgrenze je Test (Standard 300 s: ein hängender Test scheitert mit Namen und Stack und wird wiederholt, statt den Lauf anzuhalten)
+MT_TEST_VERBOSE=1 python scripts/test.py                 # eine Zeile je Test statt Punkten (die CI nutzt das)
 MT_CPU_THROTTLE=6 python -m pytest -q tests/test_x_ui.py # Stresstest: CPU der Browserseiten um Faktor 6 bremsen
 ```
 
@@ -86,3 +87,12 @@ Eine Stichprobe soll schnell sein (eine vorhandene Datei mit ohnehin gestartetem
 * `MT_CPU_THROTTLE=6` verlangsamt die Seiten im Browser (Wettläufe zeigen sich auch auf schnellen Rechnern); dazu den Test mehrfach laufen lassen, z. B. `for i in $(seq 10); do MT_CPU_THROTTLE=6 python -m pytest -q tests/test_x_ui.py -k name || break; done`.
 * `MT_TEST_RERUNS=0 python scripts/test.py ...` zeigt auch Tests, die erst im zweiten Versuch bestehen (die CI wiederholt fehlgeschlagene Tests bis zu 2-mal und meldet sie dann als bestanden).
 * Beim Parallellauf bleibt eine Datei immer in einem Worker; scheitert etwas nur parallel, mit `MT_TEST_WORKERS=1` gegenprüfen.  Bisher gibt es keinen Test, der nicht parallel zu anderen Dateien laufen darf; käme einer dazu, ihn mit `@pytest.mark.xdist_group("serial")` kennzeichnen und die CI auf `--dist loadgroup` umstellen.
+
+## Hänger (3.82.4)
+
+Die volle Suite in der CI blieb gelegentlich bis zum Abbruch nach 60 min hängen (ein Neustart lief normal durch), ohne dass das Protokoll zeigte, welcher Test das war (pytest -q druckt Fehler erst am Ende, und GitHub liefert bei einem Abbruch nur die bis dahin geschriebenen Zeilen). Jetzt gilt:
+
+* **Zeitgrenze je Test:** `pytest-timeout`, Standard 300 s (`MT_TEST_TIMEOUT`, 0 = aus; unter Windows ohne Signal-Methode, dort greift der Wächter). Ein Test scheitert mit Name und Stack und wird wie jeder Fehler bis zu 2-mal wiederholt (in der Zusammenfassung unter `RERUN`).
+* **Wächter** (`tests/conftest.py`, nur mit `scripts/test.py` oder gesetztem `MT_TEST_SLOW`/`MT_TEST_HARD`): ein Thread je Worker. Nach 150 s schreibt er auf den echten stderr „[mt-wächter] gwN: Test läuft seit N s: <Test>“ samt Stacks aller Threads, nach 600 s beendet er den Worker (xdist: „worker crashed while running <Test>“, neuer Worker, Lauf geht weiter). Er greift auch, wenn das Signal des Timeouts nicht ankommt (Playwright/greenlet, hängender Systemaufruf) oder beim Beenden von Playwright am Ende der Sitzung.
+* **CI (Tests (voll)):** `MT_TEST_VERBOSE=1` (eine Zeile je Test mit `[gwN]`), Protokoll zusätzlich in `testlauf.log`, als Artefakt „testlauf-voll“ (14 Tage, auch bei Abbruch), Auszug mit Wächter-Zeilen/Wiederholungen in der Zusammenfassung des Laufs; der Testschritt hat eine eigene Grenze von 50 min, damit die Schritte danach noch laufen.
+* **Hängt es wieder:** im Artefakt/Protokoll nach `mt-wächter`, `crashed while running` und `RERUN` suchen; ohne Wächter-Zeile zeigt die letzte `[gwN]`-Zeile je Worker, wo er stand (der nächste Test der Datei war der hängende).
