@@ -4,7 +4,7 @@ const _loadToursR = loadTours;
 loadTours = async (...a) => {
   await _loadToursR(...a);
   // Die Auswertung kann bei großen Bibliotheken ein paar Sekunden dauern: nicht darauf warten, sondern nachreichen
-  window.REPP = api("/api/repeats")
+  window.REPP = api("/api/repeats", {keep: true})
     .then(r => {
       REP = r;
       if (location.hash.startsWith("#/tours") && $("#q") && window.scrollY < 40) $("#q").dispatchEvent(new Event("input")); // Liste mit 🔁 neu zeichnen

@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.78.1 – Tests stabilisiert, Start-Navigation repariert
+
+- Behoben: Ein Wechsel der Adresse während die Tourenliste noch lädt („Tour nicht gefunden“ oder leere Seite) – das Laden der globalen Daten hing an der verlassenen Seite
+- Tagebuch-Test an das seit 2.30.0 korrekte Zusammenführen doppelter Bücher angepasst (kein Formatbruch); Browsertests ohne Netz zu fremden Hosts
+- Details: [3.78.1](versionen/3.78.1.md)
+
 ## Version 3.78.0 – Tournamen angleichen: „(gekürzt)“ für Teiltouren
 
 - Nur teilweise gelaufene Touren (unter 85 % der Buchtour) bekommen den Namen „Titel der Buchtour (gekürzt)“, weiterhin nicht vorgewählt

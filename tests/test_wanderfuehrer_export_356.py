@@ -43,10 +43,10 @@ def _line(lat, lon, n=60):
     return [[round(lat + j * 0.0005, 5), round(lon + j * 0.0004, 5)] for j in range(n)]
 
 
-def _book(book="Rother Testgebirge", n=3, lat=47.5, lon=11.0, npts=60):
+def _book(book="Rother Testgebirge", n=3, lat=47.5, lon=11.0, npts=60, titel="Tour", km0=3.0):
     for i in range(n):
         db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)",
-                   (book, f"{i + 1} Tour {i + 1}", json.dumps(_line(lat + i * 0.02, lon, npts)), 3.0 + i, 200 + 10 * i))
+                   (book, f"{i + 1} {titel} {i + 1}", json.dumps(_line(lat + i * 0.02, lon, npts)), km0 + i, 200 + 10 * i))
     return book
 
 
@@ -102,7 +102,7 @@ def test_format_wie_tagebuch_und_gewandert():
         r = c.get("/api/guides/export")
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/json")
     d = r.json()
-    assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and d["app"].startswith("Meine Touren 3.78.0")
+    assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and d["app"].startswith("Meine Touren 3.78.1")
     assert re.match(r"\d{4}-\d\d-\d\dT", d["erstellt"])
     (bk,) = d["buecher"]
     assert bk["name"] == b and bk["key"] == b and re.fullmatch(r"mt-[0-9a-f]{12}", bk["id"]) and bk["cover_v"] is None and "cover" not in bk
@@ -241,7 +241,10 @@ def test_rechte_liste():
 @pytest.mark.skipif(not shutil.which("node") or not (TAGEBUCH_JS / "calc-fuehrer-datei.js").exists(), reason="Node oder Tagebuch-Repo nicht vorhanden")
 def test_echtes_tagebuch_modul_liest_die_antwort(tmp_path):
     b = _book()
-    _book("Zweites Buch mit Leerzeichen", n=2, lat=46.0)
+    # 3.78.1: Das zweite Buch braucht EIGENE Titel und Längen. Seit Tagebuch 2.30.0 gilt eine Buchtour mit gleichem Titel und gleicher Länge (±50 m/2 %) als dieselbe;
+    # ein Buch, dessen Buchtouren schon zu ≥ 80 % in einem anderen stecken, wird beim Import dort hineingelegt (doppelte Bücher/Touren) und zählt nicht als neues Buch.
+    # Mit den alten Daten („1 Tour 1“ 3,0 km, „2 Tour 2“ 4,0 km in beiden Büchern) ergab das zu Recht nNeu 1: der Export (Format Version 1) ist unverändert gültig.
+    _book("Zweites Buch mit Leerzeichen", n=2, lat=46.0, titel="Pfad", km0=7.0)
     _walk("m1", "Runde", 47.5, 11.0, int(time.time()) - 86400)
     with _client() as c:
         c.post("/api/guides/cover", params={"book": b}, files={"file": ("x.png", _png(), "image/png")})

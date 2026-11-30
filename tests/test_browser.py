@@ -3,7 +3,7 @@ import os, socket, subprocess, sys, time, urllib.request
 from pathlib import Path
 import pytest
 
-from tests.helpers_ui import open_details, quiet
+from tests.helpers_ui import open_details, quiet, tours_bereit
 ROOT = Path(__file__).parent.parent
 VIEWS = ["dash", "map", "tours", "records", "records?s=hike", "recap/2024", "trips", "places", "photos", "check", "admin", "account",
          "search?q=Runde", "tour/g1717225200", "compare"]
@@ -155,21 +155,29 @@ def test_interactions(page):
 def test_photo_selection_from_clicked(page):
     page.errors.clear()
     page.evaluate("location.hash = '#/tour/' + TOURS.filter(t => t.source === 'local').sort((a, b) => a.start_ts - b.start_ts)[0].id")
-    page.wait_for_timeout(1500)
+    page.wait_for_selector("button:has-text('Fotos bearbeiten')", timeout=15000)        # 3.78.1: auf den Zustand warten statt 1,5 s schlafen
+    quiet(page, 3000)                                    # die Tourseite zeichnet die Fotos nach dem ersten Aufbau noch einmal: erst klicken, wenn Anfragen und DOM ruhen (sonst geht die Auswahl-Betriebsart verloren)
     page.click("button:has-text('Fotos bearbeiten')")
     imgs = page.locator(".thumbs img[data-i]")
+    page.wait_for_function("() => document.querySelectorAll('.thumbs img[data-i]').length === 6", timeout=15000)
     assert imgs.count() == 6
     cap = lambda sel: page.evaluate(f"[...document.querySelectorAll('.thumbs {sel}')].map(i => i.parentElement.querySelector('.cap').textContent.slice(-9)).sort()")
     clicked = page.evaluate("document.querySelectorAll('.thumbs img[data-i]')[2].parentElement.querySelector('.cap').textContent.slice(-9)")
     alle = cap("img[data-i]")
     page.evaluate("document.querySelectorAll('.thumbs img[data-i]')[2].scrollIntoView({block: 'start'})")     # nicht unter der Auswahlleiste klicken
+    nsel = lambda n: page.wait_for_function("n => document.querySelectorAll('.thumbs img.sel').length === n", arg=n, timeout=15000)      # 3.78.1: auf die Auswahl warten (sie wird nach dem Klick gesetzt), nicht sofort lesen
     imgs.nth(2).click(force=True)
+    nsel(len([x for x in alle if x >= clicked]))
     assert cap("img.sel") == [x for x in alle if x >= clicked]
-    page.click("[data-a=off]"); page.click("button:has-text('Fotos bearbeiten')")
+    page.click("[data-a=off]"); page.wait_for_function("() => !document.querySelector('.thumbs img.sel')", timeout=15000)
+    page.click("button:has-text('Fotos bearbeiten')")
     imgs.nth(2).click(force=True, modifiers=["Shift"])
+    nsel(len([x for x in alle if x <= clicked]))
     assert cap("img.sel") == [x for x in alle if x <= clicked]
     imgs.nth(0).click(force=True)                      # danach: einzelnes Foto umschalten
-    assert len(cap("img.sel")) in (len([x for x in alle if x <= clicked]) - 1, len([x for x in alle if x <= clicked]) + 1)
+    bis = len([x for x in alle if x <= clicked])
+    page.wait_for_function("n => [n - 1, n + 1].includes(document.querySelectorAll('.thumbs img.sel').length)", arg=bis, timeout=15000)
+    assert len(cap("img.sel")) in (bis - 1, bis + 1)
     assert not page.errors, page.errors
 
 
@@ -770,7 +778,7 @@ def test_share_send_button(page):
     """„Senden“ erzeugt einen Link und reicht ihn an das Android-Auswahlmenü (MTApp.shareText) weiter."""
     base = page.url.split("#")[0]
     page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.evaluate("window._sent = null; window.MTApp = {shareText: t => { window._sent = t; }, hasPermission: () => true, status: () => '{}', version: () => '2.3.0', serverUrl: () => ''}")
     page.goto(base + "#/tour/" + page.evaluate("TOURS[0].id")); quiet(page, 1200)
     page.evaluate("document.querySelector('#esnd').click()"); page.wait_for_selector(".uidlg .shrdlg", timeout=8000)
@@ -783,7 +791,7 @@ def test_share_send_button(page):
 def test_3d_flug_fuer_lokale_tour(page):
     """Auch Touren ohne Komoot (Zepp, GPX-Datei, Aufzeichnung) bieten den 3D-Flug an."""
     base = page.url.split("#")[0]
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     tid = _tour_id(page)
     page.goto(base + "#/tour/" + tid); page.wait_for_selector("#e3d", state="attached", timeout=8000)
     assert page.get_attribute("#e3d", "href") == "#/flight/" + tid
@@ -792,7 +800,7 @@ def test_3d_flug_fuer_lokale_tour(page):
 def test_links_overview(page):
     """Übersicht „Freigegebene Links“: Links erscheinen mit Tourname, Laufzeit lässt sich ändern, Widerruf entfernt sie."""
     base = page.url.split("#")[0]
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.evaluate("async () => { const id = TOURS[0].id; for (const b of [{days: 7}, {show: true}]) await api('/api/tours/' + id + '/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(b)}); }")
     page.goto(base + "#/links"); page.wait_for_selector("[data-rv]", timeout=8000)
     assert page.locator("[data-rv]").count() >= 2 and "Diashow" in page.inner_text("#lkb")
@@ -808,7 +816,7 @@ def test_share_slideshow_button(page):
     """„Diashow senden“ erzeugt einen Diashow-Link; die öffentliche Seite zeigt Titel, Bedienelemente und lädt ohne Konto."""
     base = page.url.split("#")[0]
     page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.evaluate("window._sent = null; window.MTApp = {shareText: t => { window._sent = t; }, hasPermission: () => true, status: () => '{}', version: () => '2.5.0', serverUrl: () => ''}")
     page.goto(base + "#/tour/" + page.evaluate("TOURS[0].id")); quiet(page, 1200)
     page.evaluate("document.querySelector('#eshow').click()")
@@ -839,7 +847,7 @@ def test_mobile_tour_menus(page):
     """Mobile Tour-Ansicht: zwei Menüknöpfe statt elf Einzelknöpfe; Menüpunkte lösen die ursprünglichen Funktionen aus."""
     base = page.url.split("#")[0]
     page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.goto(base + "#/tour/" + page.evaluate("TOURS.find(t => t.source === 'local').id")); page.wait_for_selector(".tact .tk", timeout=8000)
     vis = page.evaluate("[...document.querySelectorAll('#main .tact > *')].filter(e => e.offsetParent && e.textContent.trim()).map(e => e.className)")
     assert len(vis) <= 2 and page.is_visible("#main .tact-bar")                  # nur Menüleiste (und ggf. „lokal gespeichert“)
@@ -889,7 +897,7 @@ def test_mobile_map_and_more_menu(page):
 def test_viewer_ui(page):
     """Betrachter: kein Verwaltungs-Menü, keine Bearbeiten-Knöpfe; Karte lädt ohne Fehler."""
     base = page.url.split("#")[0]
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.evaluate("ME.user = {name:'Oma', role:'viewer'}; applyView()")
     assert page.evaluate("document.documentElement.classList.contains('viewer')")
     assert not page.is_visible("nav a[data-k=admin]")
@@ -902,7 +910,7 @@ def test_viewer_ui(page):
 def test_viewer_tour_page_readonly(page):
     """Betrachter: Tourseite ohne Umbenennen, Höhenkorrektur, Foto-Bearbeitung, PDF und Teilen; GPX bleibt."""
     base = page.url.split("#")[0]
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.evaluate("ME.user = {name:'Oma', role:'viewer'}; applyView()")
     page.goto(base + "#/tour/" + page.evaluate("TOURS[0].id")); quiet(page, 2000)
     for sel in ("#ren", "#efix", "#etag", "#eshr", "#esheet", "#eup", "#padd", "#pgps", "#esnd"):
@@ -967,7 +975,7 @@ def test_record_live_values_and_photos(page):
 def test_admin_tabs_uniform(page):
     """Verwaltung: acht Reiter (3.60.0/3.60.1: „Sportarten“), jeder Bereich liegt in genau einem Reiter und ist eine gleich gestaltete Karte."""
     base = page.url.split("#")[0]
-    page.goto(base + "#/admin?tab=uebersicht"); page.reload(); quiet(page, 1800)
+    page.goto(base + "#/admin?tab=uebersicht"); page.reload(); page.wait_for_selector("#atabs button", timeout=15000); quiet(page, 1800)
     tabs = page.evaluate("[...document.querySelectorAll('#atabs button')].map(b=>b.textContent)")
     assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Hochladen & Planen", "Fotos", "Automatik & Meldungen", "Handy & App", "Sicherung & Zugang"]
     where = page.evaluate("Object.fromEntries([...document.querySelectorAll('.atab')].map(s=>[s.dataset.t,[...s.querySelectorAll(':scope > .gbody > *')].map(c=>(c.querySelector('h2')||{}).textContent||'').map(t=>t.trim().split(' ')[0])]))")
@@ -1042,7 +1050,7 @@ def test_story_photo_markers(page, app_url):
     """Erzählung: Fotos ohne GPS erscheinen an der aus der Aufnahmezeit berechneten Stelle der Strecke als 📷 auf der Karte."""
     import json as _j
     base = page.url.split("#")[0]
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     t = page.evaluate("(()=>{const t=TOURS.find(t => t.source === 'local' && t.h > 0.5);return {id:t.id,ts:t.start_ts}})()")
     fake = [{"id": 900 + j, "taken_ts": t["ts"] + 300 * j, "lat": None, "lng": None, "manual": 0} for j in range(6)]
     page.route("**/api/photos?tour_id=*", lambda r: r.fulfill(status=200, content_type="application/json", body=_j.dumps(fake)))
@@ -1146,7 +1154,7 @@ def test_bedienelemente_lesbar(page, app_url):
 def test_messwerte_and_meine_geraete(page):
     """Tourseite: Messwerte-Chips nur für vorhandene Kanäle (hier nur aus GPS abgeleitet), Hover-Wert, Quelle; Verwaltung: „Meine Geräte“ anlegen, Tour zeigt den Namen, Löschen."""
     base = page.url.split("#")[0]
-    page.goto(base + "#/dash"); page.reload(); page.wait_for_function("() => typeof TOURS !== \"undefined\" && TOURS.length", timeout=10000)
+    page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     tid = page.evaluate("async () => { for (const t of TOURS.filter(t => t.source === 'local')) { const m = await api('/api/tours/' + t.id + '/metrics').catch(() => null); if (m && m.channels && m.channels.speed && m.src) return [t.id, m.src]; } return null; }")
     assert tid, "keine lokale Tour mit Messwerten gefunden"
     tid, kind = tid

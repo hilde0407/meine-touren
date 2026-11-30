@@ -44,7 +44,7 @@ Eine Stichprobe soll schnell sein (eine vorhandene Datei mit ohnehin gestartetem
 ## Aufbau
 
 * `conftest.py` – ein Playwright und ein Chromium je Prozess (Worker) statt je Test; `sync_playwright()` und `pw.chromium.launch()` in den Tests liefern den gemeinsamen Browser,
-  `b.close()` schließt nur die eigenen Kontexte, nach jedem Test werden alle offenen Kontexte geschlossen. Jeder Kontext bekommt den Zähler für `quiet` (siehe unten).
+  `b.close()` schließt nur die eigenen Kontexte, nach jedem Test werden alle offenen Kontexte geschlossen. Jeder Kontext bekommt den Zähler für `quiet` (siehe unten)
 * `helpers_ui.py` – gemeinsame Hilfen (siehe nächster Abschnitt).
 * `test_core.py` – Testumgebung der Server-Tests (`fresh`-Fixture; `DATA_DIR`/`PHOTOS_DIR` je xdist-Worker eigen).
 * Browsertests starten ihren Server als Unterprozess auf einem freien Port (`port 0`) mit eigenem `DATA_DIR` unter `tmp_path_factory`; nie feste Ports oder feste Pfade verwenden.
@@ -57,6 +57,8 @@ Eine Stichprobe soll schnell sein (eine vorhandene Datei mit ohnehin gestartetem
 | --- | --- |
 | `quiet(pg, cap, quiet_ms)` | wartet, bis keine fetch/XHR-Anfrage mehr läuft und sich das DOM `quiet_ms` (300 ms) nicht geändert hat, höchstens `cap` ms. Ersatz für `wait_for_timeout(cap)` nach Navigation/Klick |
 | `settled(pg)` | `quiet` plus Schriften geladen und stabile Seitenhöhe – vor Messungen (Boxen, Abstände) und Screenshots |
+| `tours_bereit(pg)` | wartet, bis die Tourenliste der Seite fertig ist (TOURS **und** BY gefüllt, kein Laden in Arbeit); `TOURS.length` allein ist zu früh (3.78.1) |
+| `stable_box(loc)` | gibt die Box eines Elements erst zurück, wenn sie über mehrere Frames gleich blieb – vor `mouse.down()`/Ziehen, wenn Bilder oder Karten nachladen und Elemente verschieben (3.78.1) |
 | `open_details(pg, sel, open)` | `<details>` explizit auf offen/zu setzen und warten (kein Umkehren durch Klick) |
 | `toggle_details(pg, sel, open)` | dasselbe per Klick auf die Zusammenfassung, für Tests, die das Klicken prüfen; wartet erst auf Ruhe und klickt nur, wenn der Zustand nicht passt |
 | `wait_route(pg, "#/tour/")` | auf die Route warten |

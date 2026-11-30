@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import entferne, wieder_hinzufuegen  # noqa: E402
+from tests.helpers_ui import entferne, stable_box, wieder_hinzufuegen  # noqa: E402
 from tests.test_seitenlayout_ui import ROOT, T, _api, _browser, _edit, _saved, pw  # noqa: F401
 from tests.test_bausteine_konfig_ui import click_gear, save_dialog  # noqa: E402
 from tests.test_bausteine_ui import TEXTCONTRAST  # noqa: E402
@@ -253,8 +253,9 @@ def test_trip_keyboard_move_and_drag_with_the_pointer(pw, app):
         pg.keyboard.press("Home")
         _order(pg, ["fotos", "kopf", "kennzahlen", "stat", "flug", "karte", "touren"], ALL_UNITS)
         # ziehen: Touren vor Kennzahlen
-        b = pg.locator('.slit[data-sl="touren"] .slgrip').bounding_box()
-        t = pg.locator('.slit[data-sl="kennzahlen"]').bounding_box()
+        b = stable_box(pg.locator('.slit[data-sl="touren"] .slgrip'))                   # Layout erst ruhig abwarten: Bilder/Karte laden spät nach und verschieben den Griff zwischen Messen und Mausdruck
+        t = stable_box(pg.locator('.slit[data-sl="kennzahlen"]'))
+        b = stable_box(pg.locator('.slit[data-sl="touren"] .slgrip'))
         x0, y0 = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
         pg.mouse.move(x0, y0)
         pg.mouse.down()
@@ -605,7 +606,7 @@ def test_export_and_import_of_a_view(pw, app, tmp_path, page, key, widget):
         d = dl.value
         assert d.suggested_filename == f"ansicht-{key}-mein-reiselayout.json"
         doc = json.loads(open(d.path(), encoding="utf-8").read())
-        assert doc["format"] == "meine-touren-ansicht" and doc["page"] == key and doc["app_version"] == "3.78.0" and list(doc["layouts"]) == [key] and doc["layouts"][key]["widgets"][0]["type"] == widget["type"]
+        assert doc["format"] == "meine-touren-ansicht" and doc["page"] == key and doc["app_version"] == "3.78.1" and list(doc["layouts"]) == [key] and doc["layouts"][key]["widgets"][0]["type"] == widget["type"]
         f = tmp_path / "gut.json"
         f.write_text(json.dumps(doc), encoding="utf-8")
         pg.locator(".slvws").get_by_role("button", name="Importieren …", exact=True).click()

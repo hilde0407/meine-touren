@@ -50,13 +50,13 @@ const api = async (u, o) => {
   const tok = window._rt;
   let r;
   try {
-    r = await (!o && typeof u === "string" ? _once(u) : fetch(u, o));
+    r = await ((!o || (o.keep && Object.keys(o).length === 1)) && typeof u === "string" ? _once(u) : fetch(u, o));      // {keep: true} allein bleibt eine einfache GET-Anfrage (gemeinsam genutzt)
   } catch (x) {
     const n = new Error("Keine Verbindung zum Server. Bitte Verbindung prüfen und noch einmal versuchen.");      // 3.71.0: statt „Failed to fetch“
     n.offline = true;
     throw n;
   }
-  if (tok && tok !== window._rt && (!o || !o.method || o.method === "GET")) return STALE();
+  if (tok && tok !== window._rt && (!o || !o.method || o.method === "GET") && !(o && o.keep)) return STALE();      // 3.78.1: o.keep = globale Daten (Tourenliste, Gruppen, Favoriten, Gebiete), nicht an die Seite gebunden
   if (r.status === 401 && ME.users_enabled && !(u + "").startsWith("/api/login")) {
     showAuth("login", "Bitte anmelden.");
     throw new Error("Bitte anmelden");
@@ -156,7 +156,7 @@ const FAV_DEF = ["hike", "jogging", "touringbicycle", "skitour", "mtb"];
 let FAV = FAV_DEF.slice();
 async function favLoad() {
   try {
-    const d = await api("/api/aktivitaeten/favoriten");
+    const d = await api("/api/aktivitaeten/favoriten", {keep: true});
     if (Array.isArray(d && d.favoriten) && d.favoriten.length) {
       const f = [...new Set(d.favoriten.filter(k => SPORT[k]))];              // 3.60.0: entfernte Aktivitäten fallen still weg
       FAV = f.length ? f : FAV_DEF.slice();
@@ -365,7 +365,7 @@ function sportWahlSet(id, k) {
 const sgClean = l => (Array.isArray(l) ? l : []).filter(k => !isSg(k) || sgById(k));
 async function sgLoad() {
   try {
-    const d = await api("/api/stats/gruppen");
+    const d = await api("/api/stats/gruppen", {keep: true});
     SGRP = Array.isArray(d && d.gruppen)
       ? d.gruppen.filter(g => g && g.id && Array.isArray(g.sports)).map(g => Object.assign({}, g, {sports: g.sports.filter(s => sNorm(s) === s)})).filter(g => g.sports.length >= 2)
       : [];                                                                     // 3.60.0: entfernte Aktivitäten fallen still weg (der Server bereinigt ebenso)
@@ -580,7 +580,7 @@ function regionOpts() {
 let EIGENE_GEB = [];
 async function gebieteLaden() {
   try {
-    const l = await api("/api/gebiete/eigene");
+    const l = await api("/api/gebiete/eigene", {keep: true});
     if (Array.isArray(l)) {
       EIGENE_GEB = l;
       Gebiete.setEigene(l);
@@ -847,7 +847,20 @@ const NAV = [
 ];
 $("#nav").innerHTML = NAV.map(([k, l]) => `<a href="#/${k}" data-k="${k}">${l}</a>`).join("");
 
+/* 3.78.1: Läuft gerade ein Laden der Tourenliste, wartet der Router darauf. Vorher sah ein zweiter Seitenaufruf (Adresse ändern, solange die Liste noch lädt) schon TOURS gefüllt, aber BY noch leer
+   und zeigte „Tour nicht gefunden“ (TOURS wird gesetzt, bevor Statistik-Gruppen/Favoriten/Gebiete geladen sind und BY gefüllt wird). Außerdem blieb das Laden hängen, wenn die Seite wechselte:
+   api() beantwortet Anfragen einer verlassenen Seite nie (STALE) – auch die der globalen Daten; sie tragen jetzt {keep: true}. */
+let toursBusy = null;
 async function loadTours() {
+  const p = loadToursNow();
+  toursBusy = p;
+  try {
+    await p;
+  } finally {
+    if (toursBusy === p) toursBusy = null;
+  }
+}
+async function loadToursNow() {
   let pre = null;
   if (window._preTours) {                    // 3.27.0: beim Start schon parallel zu „me“ und „settings“ angefragt (spart zwei Laufzeiten)
     const p = window._preTours;
@@ -857,7 +870,7 @@ async function loadTours() {
     } catch (e) {}
   }
   const gp = Promise.all([sgLoad(), favLoad(), gebieteLaden()]);   // 3.59.0: Statistik-Gruppen und Favoriten parallel zur Tourenliste; 3.65.0: eigene Gebiete
-  TOURS = pre || (await api("/api/tours"));
+  TOURS = pre || (await api("/api/tours", {keep: true}));
   await gp;
   if (pre && window.noTrAdd) window.noTrAdd("/api/tours", pre);
   TOURS.forEach(t => {
@@ -922,7 +935,9 @@ async function route() {
   window._cur = location.hash;
   const tok = (window._rt = (window._rt || 0) + 1); // nur die zuletzt geöffnete Seite darf Fehler anzeigen
   try {
-    if (!TOURS.length) await loadTours();
+    if (toursBusy) await toursBusy;                      // 3.78.1: laufendes Laden abwarten (TOURS ist schon gesetzt, BY noch nicht gefüllt)
+    else if (!TOURS.length) await loadTours();
+    if (tok !== window._rt) return;                      // 3.78.1: inzwischen wurde eine andere Seite geöffnet
     if (!TOURS.length && EMPTY_PAGES.includes(k)) {      // 3.71.0 (M-10): leerer Bestand – überall dieselbe Karte statt leerer Filter, leerer Karte oder doppelter Hinweise
       $("#main").innerHTML = emptyTours();
       return;
@@ -1091,9 +1106,10 @@ function mkMap(el, opt = {}) {
 const okPt = p => Array.isArray(p) && p[0] != null && p[1] != null && isFinite(p[0]) && isFinite(p[1]);
 const cleanPts = a => (Array.isArray(a) ? a.filter(okPt) : []);
 let _routesP = null;                         // 3.27.0: läuft das Laden der Strecken schon (z. B. „später nachladen“ und die Karte), wird auf dasselbe gewartet
+/* 3.78.1: {keep: true}: der gemeinsame Zwischenspeicher darf nicht an einer verlassenen Seite hängen (STALE löst nie auf; _routesP bliebe sonst für immer gesetzt und die Karte lud nie mehr) */
 const loadRoutes = async () => {
   if (ROUTES) return ROUTES;
-  if (!_routesP) _routesP = api("/api/routes").then(r => (ROUTES = r)).finally(() => (_routesP = null));
+  if (!_routesP) _routesP = api("/api/routes", {keep: true}).then(r => (ROUTES = r)).finally(() => (_routesP = null));
   return _routesP;
 };
 /* Mini-Strecken in den Listen nachreichen, ohne die Seite darauf warten zu lassen */

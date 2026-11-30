@@ -58,6 +58,11 @@ def quiet(pg, cap=2000, quiet_ms=300):
             pg.wait_for_load_state("load")                                    # Seite wurde neu geladen: danach noch einmal
 
 
+def tours_bereit(pg, timeout=T):
+    """Die Tourenliste der Seite ist fertig geladen: TOURS gefüllt UND BY/Felder gesetzt (loadTours setzt TOURS früher als BY, `TOURS.length` allein ist zu früh) und kein Laden mehr in Arbeit."""
+    pg.wait_for_function("() => typeof TOURS !== 'undefined' && TOURS.length > 0 && !toursBusy && TOURS.every(t => BY[t.id] === t && t.h !== undefined)", timeout=timeout)
+
+
 def settled(pg, timeout=T):
     """Layout fertig: Schriften geladen, zwei Frames ohne Änderung der Seitenhöhe und keine laufenden Anfragen/DOM-Änderungen
     (Screenshots und Messungen nie mitten im Aufbau)."""
@@ -65,6 +70,23 @@ def settled(pg, timeout=T):
     pg.wait_for_function("() => { const h = document.documentElement.scrollHeight, w = window.__hs = window.__hs || {h: 0, n: 0}; w.n = w.h === h ? w.n + 1 : 0; w.h = h; return w.n >= 3; }",
                          timeout=timeout, polling=100)
     quiet(pg, cap=timeout)
+
+
+def stable_box(loc, timeout=T, frames=5):
+    """Bounding-Box eines Elements erst zurückgeben, wenn sie über `frames` aufeinanderfolgende Frames gleich blieb (Layout fertig: spätes Nachladen von Bildern, Karten, Listen verschiebt sonst
+    Elemente zwischen Messen und Mausklick/Ziehen). Ersatz für ein einmaliges `bounding_box()` vor `mouse.down()`."""
+    loc.evaluate("""(el, [frames, timeout]) => new Promise((ok, no) => {
+      const t0 = performance.now(); let last = '', n = 0;
+      const tick = () => {
+        const r = el.getBoundingClientRect(), k = [r.x, r.y, r.width, r.height].map(v => v.toFixed(1)).join(',') + '|' + scrollY;
+        n = k === last ? n + 1 : 0; last = k;
+        if (n >= frames) return ok(true);
+        if (performance.now() - t0 > timeout) return no(new Error('Box wird nicht ruhig: ' + k));
+        requestAnimationFrame(tick);
+      };
+      tick();
+    })""", [frames, timeout])
+    return loc.bounding_box()
 
 
 def open_details(pg, selector, open=True, timeout=T):

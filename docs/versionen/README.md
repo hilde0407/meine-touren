@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.78.1](3.78.1.md) – Tests stabilisiert, Start-Navigation repariert
 - [3.78.0](3.78.0.md) – Tournamen angleichen: „(gekürzt)“ für Teiltouren
 - [3.77.1](3.77.1.md) – Wiederholungs-Badge nennt ausgeblendete Touren
 - [3.77.0](3.77.0.md) – Tourenliste: Wiederholungen gebündelt
