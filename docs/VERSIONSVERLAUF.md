@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.80.0 – Statistik- und Auswertungsseiten laden schneller
+
+- Geändert: Tempo, Pulszonen, Gesamtkarte, höchste Punkte, Neuland, Wiederholungen und Wanderführer-Abgleich werden nach dem Start und beim Laden der Tourenliste im Hintergrund vorgerechnet und zwischengespeichert (Ergebnisse unverändert); GPX lesen, Wiederholungs-Vergleich und Steigungsraster rechnen schneller
+- Details: [3.80.0](versionen/3.80.0.md)
+
 ## Version 3.79.1 – Bedienknöpfe der Diashow einheitlich und schlicht
 
 - Geändert: Foto-Viewer, Diashow, Einzelbild-Show (Link) und Baustein „Erinnerungen“ haben dieselben runden, dezenten Knöpfe (48 px, schwarz 55 %, ein Symbol-Stil wie im Tagebuch, mittig, sichtbarer Tastaturfokus) und dieselben Namen: Vorheriges Foto, Nächstes Foto, Pause/Abspielen, Vollbild, Diashow teilen, Schließen

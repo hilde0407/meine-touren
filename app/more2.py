@@ -510,9 +510,7 @@ def newground():
                 if k not in seen_d:
                     new += seg
                 mine.add(k)
-        for k in mine:
-            for o in nb:
-                seen_d.add(k + o)
+        seen_d.update([k + o for k in mine for o in nb])          # 3.80.0: ein Aufruf statt neun je Zelle (gleiche Menge)
         if total > 0:
             res[t["id"]] = {"new_km": round(new / 1000, 2), "km": round(total / 1000, 2), "pct": round(100 * new / total)}
     years = {}

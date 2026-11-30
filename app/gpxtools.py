@@ -100,9 +100,18 @@ class NoGps(Exception):
     pass
 
 
+_T_ZONE = re.compile(r"(Z|[+-]\d\d:?\d\d)$")
+_T_FRAC = re.compile(r"\.\d+")
+
+
 def parse_time(t):
-    t = re.sub(r"\.\d+", "", t.strip())
-    if not re.search(r"(Z|[+-]\d\d:?\d\d)$", t):
+    if len(t) == 20 and t[10] == "T" and t[19] == "Z":        # 3.80.0: der Regelfall „2026-05-01T09:30:00Z“ ohne Umwege (Ergebnis wie der allgemeine Zweig)
+        try:
+            return datetime.fromisoformat(t[:19] + "+00:00")
+        except ValueError:
+            pass
+    t = _T_FRAC.sub("", t.strip())
+    if not _T_ZONE.search(t):
         t += "Z"
     t = t.replace("Z", "+00:00")
     return datetime.fromisoformat(t).astimezone(timezone.utc)
@@ -121,20 +130,30 @@ def _hr_ok(v):
     return v if 30 <= v <= 240 else None
 
 
+_RE_HEAD = re.compile(r"<trkpt\b.*", re.S)
+_RE_TYPE = re.compile(r"<type>([^<]*)</type>")
+_RE_TRKPT = re.compile(r"<trkpt\b([^>]*)>(.*?)</trkpt>", re.S)
+_RE_LAT = re.compile(r"lat\s*=\s*[\"']([^\"']+)[\"']")
+_RE_LON = re.compile(r"lon\s*=\s*[\"']([^\"']+)[\"']")
+_RE_ELE = re.compile(r"<ele>([^<]*)</ele>")
+_RE_TIME = re.compile(r"<time>([^<]*)</time>")
+_RE_HR = re.compile(r"<(?:\w+:)?hr>\s*([^<\s]*)\s*</(?:\w+:)?hr>")
+
+
 def _points_gpx_hr(text):
-    """Wie _points_gpx, aber mit Puls als fünftem Wert (None, wenn nicht vorhanden)."""
-    head = re.sub(r"<trkpt\b.*", "", text, flags=re.S)
-    m = re.search(r"<type>([^<]*)</type>", head)
+    """Wie _points_gpx, aber mit Puls als fünftem Wert (None, wenn nicht vorhanden). 3.80.0: vorübersetzte Muster (Ergebnis unverändert)."""
+    head = _RE_HEAD.sub("", text)
+    m = _RE_TYPE.search(head)
     typ = m.group(1) if m else ""
     pts = []
-    for m in re.finditer(r"<trkpt\b([^>]*)>(.*?)</trkpt>", text, flags=re.S):
+    for m in _RE_TRKPT.finditer(text):
         attr, inner = m.group(1), m.group(2)
-        lat = re.search(r"lat\s*=\s*[\"']([^\"']+)[\"']", attr)
-        lon = re.search(r"lon\s*=\s*[\"']([^\"']+)[\"']", attr)
-        ele = re.search(r"<ele>([^<]*)</ele>", inner)
-        t = re.search(r"<time>([^<]*)</time>", inner)
+        lat = _RE_LAT.search(attr)
+        lon = _RE_LON.search(attr)
+        ele = _RE_ELE.search(inner)
+        t = _RE_TIME.search(inner)
         if lat and lon and t:
-            hr = re.search(r"<(?:\w+:)?hr>\s*([^<\s]*)\s*</(?:\w+:)?hr>", inner)
+            hr = _RE_HR.search(inner)
             pts.append((float(lat.group(1)), float(lon.group(1)), ele.group(1) if ele else "", t.group(1), _hr_ok(hr.group(1)) if hr else None))
     return typ, pts
 

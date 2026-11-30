@@ -22,14 +22,31 @@ def _pline(pts):
     return line
 
 
-def _cover(samp, line, r_m, cos):
-    """Anteil der Stützpunkte `samp`, die höchstens r_m Meter von der Linie `line` entfernt liegen."""
+_BAND = 400.0          # Höhe eines Streifens in Metern (nur für die Vorauswahl der Strecken-Abschnitte)
+
+
+def _bands(line):
+    """3.80.0: Strecken-Abschnitte (a, b) nach Breitenstreifen sortiert (je Abschnitt auch die Nachbarstreifen). Ein Abschnitt, der einem Punkt näher als r_m (< 400 m) kommt,
+    liegt immer in dessen Streifen."""
+    k = 111000.0
+    out = {}
+    for a, b in zip(line, line[1:]):
+        y0, y1 = a[0] * k, b[0] * k
+        lo, hi = (y0, y1) if y0 <= y1 else (y1, y0)
+        for i in range(int(lo // _BAND) - 1, int(hi // _BAND) + 2):
+            out.setdefault(i, []).append((a, b))
+    return out
+
+
+def _cover(samp, line, r_m, cos, bands=None):
+    """Anteil der Stützpunkte `samp`, die höchstens r_m Meter von der Linie `line` entfernt liegen.
+    3.80.0: mit `bands` (aus _bands(line)) werden nur Abschnitte in Reichweite geprüft; das Ergebnis ist dasselbe wie beim Prüfen aller Abschnitte."""
     k = 111000.0
     hit = 0
     for p in samp:
         px, py = p[1] * k * cos, p[0] * k
         best = 1e18
-        for a, b in zip(line, line[1:]):
+        for a, b in (bands.get(int(py // _BAND), ()) if bands is not None and r_m < _BAND else zip(line, line[1:])):
             if abs(a[0] - p[0]) > 0.02 and abs(b[0] - p[0]) > 0.02:
                 continue
             ax, ay, bx, by = a[1] * k * cos, a[0] * k, b[1] * k * cos, b[0] * k
@@ -95,7 +112,7 @@ def api_repeats():
         n = min(50, len(line))
         samp = [line[int(i * (len(line) - 1) / max(1, n - 1))] for i in range(n)]
         items.append({"id": t["id"], "ts": t["start_ts"], "km": (t["dist_m"] or 0) / 1000, "line": line, "samp": samp,
-                      "bb": (min(la), max(la), min(lo), max(lo)), "cos": math.cos(math.radians(sum(la) / len(la)))})
+                      "bb": (min(la), max(la), min(lo), max(lo)), "bands": _bands(line), "cos": math.cos(math.radians(sum(la) / len(la)))})
     out = {}
     srt = sorted(items, key=lambda x: x["bb"][0])           # Sweep nach Südkante: spätere Touren beginnen weiter nördlich
     for i, a in enumerate(srt):
@@ -106,9 +123,9 @@ def api_repeats():
                 continue
             if not 0.8 <= a["km"] / max(b["km"], 1e-6) <= 1.25:
                 continue
-            if _cover(a["samp"][:: max(1, len(a["samp"]) // 5)], b["line"], 60, a["cos"]) < 0.6:     # schneller Vortest mit wenigen Punkten
+            if _cover(a["samp"][:: max(1, len(a["samp"]) // 5)], b["line"], 60, a["cos"], b["bands"]) < 0.6:     # schneller Vortest mit wenigen Punkten
                 continue
-            if _cover(a["samp"], b["line"], 60, a["cos"]) >= 0.85 and _cover(b["samp"], a["line"], 60, a["cos"]) >= 0.85:
+            if _cover(a["samp"], b["line"], 60, a["cos"], b["bands"]) >= 0.85 and _cover(b["samp"], a["line"], 60, a["cos"], a["bands"]) >= 0.85:
                 out.setdefault(a["id"], []).append(b)
                 out.setdefault(b["id"], []).append(a)
     ts = {x["id"]: x["ts"] for x in items}

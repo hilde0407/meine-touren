@@ -113,8 +113,22 @@ def _grid(axis):
     """Höhe (geglättet) und Bewegungszeit auf dem 10-m-Raster."""
     d, h, mt = axis
     n = int(d[-1] // STEP) + 1
-    alt = [_interp(d, h, i * STEP) for i in range(n)]
-    tim = [_interp(d, mt, i * STEP) for i in range(n)]
+    alt, tim = [], []
+    j, m = 0, len(d)
+    for i in range(n):                       # 3.80.0: ein gemeinsamer Zeiger statt zweimal bisect je Rasterpunkt (d wächst nie; dieselben Formeln wie _interp, gleiche Werte)
+        x = i * STEP
+        while j < m and d[j] <= x:
+            j += 1
+        if j <= 0:
+            alt.append(h[0]); tim.append(mt[0])
+        elif j >= m:
+            alt.append(h[-1]); tim.append(mt[-1])
+        else:
+            x0, x1 = d[j - 1], d[j]
+            if x1 == x0:
+                alt.append(h[j]); tim.append(mt[j])
+            else:
+                alt.append(h[j - 1] + (h[j] - h[j - 1]) * (x - x0) / (x1 - x0)); tim.append(mt[j - 1] + (mt[j] - mt[j - 1]) * (x - x0) / (x1 - x0))
     w = SMOOTH_STEPS // 2
     sm = []
     for i in range(n):
@@ -280,8 +294,33 @@ def _med(vals):
     return (round(median(v), 2), len(v)) if v else (None, 0)
 
 
+_ST = {}          # (Datenbank, Jahr) -> (Datenstand, Ergebnis); nur vollständige Ergebnisse (offen = 0)
+
+
+def _st_sig():
+    from . import memo
+    try:
+        t = config.TRACK_DIR.stat().st_mtime_ns
+    except OSError:
+        t = None
+    return (memo._sig(), t)
+
+
 def stats(jahr=None, budget_s=BUDGET_S):
-    """Median über alle Touren je Sportgruppe. Rechnet höchstens budget_s Sekunden an noch nicht berechneten Touren; der Rest steht in "offen"."""
+    """Median über alle Touren je Sportgruppe. Rechnet höchstens budget_s Sekunden an noch nicht berechneten Touren; der Rest steht in "offen".
+    3.80.0: ein vollständiges Ergebnis (offen = 0) bleibt zwischengespeichert, solange sich Datenbank, Strecken und Trackordner nicht ändern (sonst jedes Mal alle Zwischendateien lesen)."""
+    import copy
+    key, sg = (str(config.DB_PATH), jahr or None), _st_sig()
+    hit = _ST.get(key)
+    if hit and hit[0] == sg:
+        return copy.deepcopy(hit[1])
+    r = _stats_rechne(jahr, budget_s)
+    if not r["offen"]:
+        _ST[key] = (sg, copy.deepcopy(r))
+    return r
+
+
+def _stats_rechne(jahr=None, budget_s=BUDGET_S):
     t_end = time.monotonic() + budget_s
     rows = db.query("SELECT id,sport,start_ts,dist_m FROM tours WHERE start_ts IS NOT NULL AND dist_m>=? ORDER BY start_ts DESC", (MIN_TOUR_M,))
     per = {g: [] for g in SPORTS}

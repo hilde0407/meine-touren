@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.80.0](3.80.0.md) – Statistik- und Auswertungsseiten laden schneller
 - [3.79.1](3.79.1.md) – Bedienknöpfe der Diashow einheitlich und schlicht
 - [3.79.0](3.79.0.md) – Zufalls-Diashow im Baustein Erinnerungen
 - [3.78.2](3.78.2.md) – Symbole in Schaltflächen mittig
