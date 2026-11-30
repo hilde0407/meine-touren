@@ -147,6 +147,8 @@ def _grid(rows):
         return None
     ds, hs = [x[0] for x in h], [x[1] for x in h]
     n = int(ds[-1] // 10) + 1
+    if n > 300_000:                                  # 3.81.2: unplausible Länge (GPS-Ausreißer, > 3000 km): kein Raster (sonst mehrere GB Arbeitsspeicher)
+        return None
     alt, j = [], 0
     for i in range(n):
         x = i * 10.0

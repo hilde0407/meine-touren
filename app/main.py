@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast
+from . import speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -214,8 +214,11 @@ def _warm_all():
         for u in auth.active_uids():
             try:
                 with ctx.as_user(u):
+                    if not vorwaermen.aktiv():          # 3.81.2: MT_NO_WARM=1 oder „Statistiken vorrechnen“ aus
+                        continue
                     vorwaermen.warm_now()               # 3.80.0: Tempo, Puls, höchste Punkte, Neuland, Wiederholungen, Wanderführer-Abgleich (je mit eigenem Zwischenspeicher)
-                    photos.warm_thumbs()
+                    if not speicher.knapp():            # 3.81.2: Vorschaubilder nur bei ausreichend freiem Speicher
+                        photos.warm_thumbs()
             except Exception:  # noqa
                 pass
         time.sleep(3 * 3600)

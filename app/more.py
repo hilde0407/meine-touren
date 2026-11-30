@@ -380,7 +380,10 @@ def warm_guides():
 
     def run():
         try:
-            with ctx.as_user(uid):
+            from . import vorwaermen
+            with vorwaermen._SERIAL, ctx.as_user(uid):      # 3.81.2: nie zwei große Auswertungen gleichzeitig
+                if not vorwaermen.erlaubt():              # aus oder Speicher knapp: erst beim Öffnen der Seite rechnen
+                    return
                 api_guides_progress()
         except Exception:  # noqa
             pass

@@ -476,6 +476,9 @@ def weather_fill(limit=None):
 _NG = {"key": None, "val": None}
 
 
+NEWGROUND_MAX_JUMP_M = 100_000          # 3.81.2: längere Sprünge zwischen zwei Punkten zählen nicht als gegangener Weg
+
+
 def newground():
     tours = db.query("SELECT id,start_ts,dist_m FROM tours WHERE start_ts IS NOT NULL ORDER BY start_ts")
     files = sum(1 for _ in routes.D.glob("*.json")) if routes.D.exists() else 0
@@ -496,8 +499,8 @@ def newground():
             la0, lb0 = radians(a[0]), radians(b[0]); dl, dn = lb0 - la0, radians(b[1] - a[1])
             c0 = cos(la0)
             d = 2 * 6371000 * asin(sqrt(sin(dl / 2) ** 2 + c0 * cos(lb0) * sin(dn / 2) ** 2))      # wie extras._hav
-            if d <= 0:
-                continue
+            if d <= 0 or d > NEWGROUND_MAX_JUMP_M:
+                continue                                     # 3.81.2: Sprung über > 100 km = GPS-Ausreißer (kein gegangener Weg); er füllte sonst Hunderttausende Rasterzellen im Speicher
             n = max(1, int(d / 30)); seg = d / n
             for i in range(n):
                 if i == 0:                                   # Anfangspunkt des Abschnitts: Breite und Kosinus sind schon bekannt

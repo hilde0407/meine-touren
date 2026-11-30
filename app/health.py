@@ -59,6 +59,17 @@ def health():
         add("Freier Speicher", free > 2, f"{free:.1f}".replace(".", ",") + " GB frei", "" if free > 2 else "Weniger als 2 GB frei – Platz schaffen")
     except OSError:
         pass
+    try:
+        from . import speicher
+        sm = speicher.status()
+        if sm["rss_mb"] is not None:
+            lim = sm["limit_mb"]
+            gb = f"{lim / 1024:.1f}".replace(".", ",") + " GB"
+            txt = f"{sm['rss_mb']:.0f} MB" + (f" ({sm['anteil'] * 100:.0f} % von {gb})" if lim else "")
+            add("Arbeitsspeicher der App", not sm["warn"], txt,
+                "" if not sm["warn"] else "Mehr als 75 % des Speichers belegt – „Statistiken vorrechnen“ ausschalten oder dem Server mehr Arbeitsspeicher geben (mehr Swap hilft nicht)")
+    except Exception:  # noqa
+        pass
     n = db.one("SELECT COUNT(*) n FROM tours")["n"]
     no_route = sum(1 for t in db.query("SELECT id FROM tours") if not routes.path_full(t["id"]).exists())
     add("Touren ohne Strecke", no_route == 0, f"{no_route} von {n}", "" if no_route == 0 else "Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“")
@@ -68,7 +79,7 @@ def health():
     err = db.get("backup_err")
     if err:
         add("Sicherungsfehler", False, err[:120], "Sicherungsordner prüfen")
-    return {"checks": checks, "ok": all(c["ok"] for c in checks), "duplicates": [], "version": config.VERSION}
+    return {"checks": checks, "ok": all(c["ok"] for c in checks), "duplicates": [], "version": config.VERSION, "vorrechnen": db.get("vorrechnen") != "0"}
 
 
 def update_check():

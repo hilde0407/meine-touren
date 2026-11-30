@@ -9,11 +9,32 @@ die Zwischenspeicher rechnen beim nächsten Aufruf bzw. beim nächsten Vorwärme
 import os
 import threading
 
-from . import config, ctx, memo
+from . import config, ctx, db, memo, speicher
 
 _WARM = {}          # Benutzer -> Faden
 _DONE = {}          # Benutzer -> Datenstand des letzten vollständigen Vorwärmens
+_SERIAL = threading.Lock()   # 3.81.2: nie zwei Vorwärm-Läufe gleichzeitig (auch nicht für verschiedene Benutzer): jede Auswertung hält große Zwischenergebnisse im Speicher
 BUDGET_S = 600.0    # so lange darf das Vorwärmen an noch nicht berechneten Touren (Tempo) rechnen
+
+
+def aktiv():
+    """3.81.2: Soll im Hintergrund vorgerechnet werden? Nicht bei MT_NO_WARM=1 und nicht, wenn es in Verwaltung → Allgemein → „Statistiken vorrechnen“ ausgeschaltet ist."""
+    if os.environ.get("MT_NO_WARM") == "1":
+        return False
+    try:
+        return db.get("vorrechnen") != "0"
+    except Exception:  # noqa
+        return True
+
+
+def erlaubt():
+    """Für die Fäden beim Laden der Tourenliste (warm_repeats, warm_guides): Einstellung „Statistiken vorrechnen“ an und genug freier Speicher."""
+    try:
+        if db.get("vorrechnen") == "0":
+            return False
+    except Exception:  # noqa
+        pass
+    return not speicher.knapp()
 
 
 def stand():
@@ -39,26 +60,34 @@ def _schritte():
 
 
 def warm_now():
-    """Alle Schritte nacheinander im aktuellen Benutzer rechnen. -> {Schritt: Sekunden oder None bei Fehler}. Die Fehler eines Schritts stoppen die anderen nicht."""
+    """Alle Schritte nacheinander im aktuellen Benutzer rechnen. -> {Schritt: Sekunden oder None bei Fehler bzw. übersprungen}. Die Fehler eines Schritts stoppen die anderen nicht.
+    3.81.2: höchstens ein Lauf zugleich (weitere warten); ist der freie Speicher knapp, werden die übrigen Schritte übersprungen (None); danach wird der Speicher aufgeräumt."""
     import time
-    st = stand()
-    res = {}
-    for name, f in _schritte():
-        t0 = time.time()
-        try:
-            f()
-            res[name] = round(time.time() - t0, 3)
-        except Exception:  # noqa
-            res[name] = None
-    if all(v is not None for v in res.values()):
-        _DONE[ctx.uid()] = st
-    return res
+    with _SERIAL:
+        st = stand()
+        res = {}
+        for name, f in _schritte():
+            if speicher.knapp():
+                res[name] = None
+                continue
+            t0 = time.time()
+            try:
+                f()
+                res[name] = round(time.time() - t0, 3)
+            except Exception:  # noqa
+                res[name] = None
+            speicher.aufraeumen()
+        if all(v is not None for v in res.values()):
+            _DONE[ctx.uid()] = st
+        return res
 
 
 def warm_stats(force=False):
     """Im Hintergrund vorwärmen (Aufruf beim Laden der Tourenliste). Kein neuer Faden, wenn einer läuft oder der Datenstand seit dem letzten Vorwärmen gleich ist.
     Bei MT_NO_WARM=1 (Tests) passiert nichts, außer mit force. -> der Faden oder None."""
     if os.environ.get("MT_NO_WARM") == "1" and not force:
+        return None
+    if not force and (not aktiv() or speicher.knapp()):
         return None
     uid = ctx.uid()
     if not force and _DONE.get(uid) == stand():

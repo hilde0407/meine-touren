@@ -53,13 +53,14 @@ DEFAULTS = {
     "suunto_key": "",            # Ocp-Apim-Subscription-Key (Suunto API Zone)
     "suunto_since": "",
     "suunto_auto": "0",
+    "vorrechnen": "1",           # 3.81.2: 1 = Statistiken im Hintergrund vorrechnen (nur bei genug freiem Arbeitsspeicher); 0 = erst beim Öffnen der Seite rechnen
     "update_check": "1",         # 1 = regelmäßig auf GitHub nach einer neuen Version sehen
     "ui_prefs": "",              # JSON: Streckenfarbe, Kartenstil (geräteübergreifend)
 }
 SECRET_KEYS = {"zepp_password", "zepp_token", "komoot_password", "strava_client_secret", "strava_tokens", "suunto_client_secret", "suunto_key", "suunto_tokens", "garmin_tokens"}
 ENCRYPTED_KEYS = SECRET_KEYS | {"zepp_key"}     # werden verschlüsselt in der Datenbank abgelegt (app/secret.py)
 
-VERSION = "3.81.1 · Meine Touren (2026-11-30)"
+VERSION = "3.81.2 · Meine Touren (2026-11-30)"
 
 
 SYSTEM_DB = DATA_DIR / "system.sqlite"          # Benutzer, Sitzungen, Freigaben

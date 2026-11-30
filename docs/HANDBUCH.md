@@ -107,6 +107,11 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 
 <a id="k3"></a>
 
+### 2.x Betrieb: Arbeitsspeicher (ab 3.81.2)
+
+* **4 GiB reichen** auch für rund 800 Touren mit GPX und 10 000 Fotos: gemessen belegt die App dabei nach dem Start 300 bis 400 MB. Die App läuft mit **einem** Prozess (ein uvicorn-Worker, kein `--workers`); mehrere Worker würden den Speicher vervielfachen und sind nicht nötig.
+* **Mehr Swap ist keine Lösung:** Läuft der Speicher voll, wird der Server durch das Auslagern praktisch unbenutzbar, ohne dass es etwas löst. Zeigt „Arbeitsspeicher der App“ (Verwaltung → Allgemein → Zustand) dauerhaft mehr als 1 GB oder ein Warnzeichen, liegt meist eine einzelne Tour mit fehlerhaften GPS-Punkten (Sprünge über Hunderte Kilometer) oder ein Fehler vor: Meldung an den Entwickler mit der Zahl und dem Protokoll. Als Notbremse `MT_NO_WARM=1` (und bei Bedarf `MT_NO_SCHEDULER=1`) in `/etc/meine-touren.env` setzen.
+
 ## 3. Erste Schritte: Konto, Rollen, Sprache, Hell und Dunkel
 
 ### 3.1 Benutzer einrichten
@@ -1220,7 +1225,7 @@ Die Verwaltung wird **Administratoren** angezeigt. Jeder Bereich ist eine gleich
 
 ### 15.1 Allgemein: Zustand, Updates, Heimatort
 
-* **Zustand:** Haken oder Warnzeichen für Komoot-Zugang, letzte Sicherung, Datenbank, freien Speicher, Touren ohne Strecke und Fotos ohne Tour.
+* **Zustand:** Haken oder Warnzeichen für Komoot-Zugang, letzte Sicherung, Datenbank, freien Speicher, Touren ohne Strecke und Fotos ohne Tour sowie (ab 3.81.2) den **Arbeitsspeicher der App** („640 MB (16 % von 4,0 GB)“; Warnzeichen ab 75 % des Container- bzw. Rechnerlimits). Darunter der Schalter **Statistiken vorrechnen** (Standard an): Die App rechnet Tempo, Puls, Neuland, Wiederholungen und den Wanderführer-Abgleich nach dem Start im Hintergrund vor, aber nie bei knappem Arbeitsspeicher (unter 300 MB oder 15 % frei). Aus: die Seiten rechnen erst beim Öffnen. Für Tests und Diagnose: Umgebungsvariable `MT_NO_WARM=1` schaltet das Vorrechnen ganz ab.
 * **Updates:** zeigt die installierte und die neueste Version auf GitHub. **Neue Version prüfen** fragt sofort nach (derselbe Knopf steht auch ganz oben in der Verwaltung unter „Version: …“ und zeigt das Ergebnis dort an, auch wenn ein anderer Reiter offen ist; ab 3.81.1). Die Karte „Updates“ ist immer da: Ist die Prüfung nicht möglich (kein Internet, GitHub nicht erreichbar, Server antwortet nicht), steht dort „Die Prüfung ist gerade nicht möglich (Grund)“, und der Knopf bleibt für einen neuen Versuch bedienbar; „Regelmäßig (alle 6 Stunden) auf neue Versionen prüfen“ kannst du einschalten. Administratoren installieren neue Versionen auf den meisten Installationen per Knopfdruck; bei Docker nennt die App nur den Befehl. Vor jedem Update gibt es automatisch eine Sicherung.
 * **Protokoll:** Meldungen der Hintergrundarbeiten.
 * **Heimatort und Puls:** Heimatort suchen und wählen (wird sofort gespeichert); **Maximalpuls (bpm)** für die Pulszonen (leer = 185 bzw. der höchste gemessene Wert).

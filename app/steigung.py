@@ -31,6 +31,8 @@ router = APIRouter()
 
 ALGO = 1                                  # Version der Rechenvorschrift: bei Änderung werden alle Zwischenwerte ungültig
 STEP = 10.0                               # Raster entlang der Strecke (m)
+MAX_GRID = 300_000                        # 3.81.2: höchstens so viele Rasterpunkte (= 3000 km Strecke). Ein GPS-Ausreißer (z. B. Sprung nach 0°/0°) verlängert die Strecke um Tausende km;
+                                          # ohne Grenze belegte eine solche Tour mehrere GB Arbeitsspeicher (Liste je Rasterpunkt). Echte Touren liegen weit darunter, ihr Ergebnis bleibt gleich.
 SMOOTH_STEPS = 5                          # Glättungsfenster: 5 × 10 m = 50 m
 SEG_STEPS = 5                             # Abschnitt: 50 m
 SEG_M = STEP * SEG_STEPS
@@ -148,6 +150,8 @@ def compute(pts):
     axis, why = _axis(pts)
     if axis is None:
         return {"status": why}
+    if axis[0][-1] // STEP + 1 > MAX_GRID:
+        return {"status": "zu_lang"}                       # unplausible Streckenlänge (Ausreißer): nicht rechnen
     alt, tim = _grid(axis)
     cl = {k: {"dist_m": 0.0, "zeit_s": 0.0, "hm": 0.0} for k in ("auf", "eben", "ab")}
     up = down = 0.0
@@ -236,7 +240,7 @@ def hoehen_je_haelfte(tid, k, dis):
     """Auf- und Abstieg (m, geglättet) der ersten und der zweiten Hälfte einer Tour mit k + k vollen Kilometern (Mittelstück bei ungerader Zahl
     ausgelassen). dis = Länge laut Uhr (m); die Aufteilung erfolgt anteilig an der Streckenlänge. -> {"erste": {"auf","ab"}, "zweite": {…}} oder None."""
     axis, _w = _axis(_points(str(tid)))
-    if axis is None or not dis or dis <= 0 or k < 1:
+    if axis is None or not dis or dis <= 0 or k < 1 or axis[0][-1] // STEP + 1 > MAX_GRID:
         return None
     alt, _tim = _grid(axis)
     total = len(alt) - 1

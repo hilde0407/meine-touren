@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.81.2](3.81.2.md) – Arbeitsspeicher: GPS-Ausreißer ließen den Server volllaufen
 - [3.81.1](3.81.1.md) – Updates: Knopf „Neue Version prüfen“ immer erreichbar
 - [3.81.0](3.81.0.md) – Diashow auf den Fernseher streamen (Chromecast, Prototyp)
 - [3.80.0](3.80.0.md) – Statistik- und Auswertungsseiten laden schneller

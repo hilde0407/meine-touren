@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.81.2 – Arbeitsspeicher: GPS-Ausreißer ließen den Server volllaufen
+
+- Behoben: Eine Tour mit GPS-Ausreißern (z. B. Punkte bei 0°/0° mitten im Track) ließ beim Vorwärmen der Statistikseiten (seit 3.80.0, sofort 20 Sekunden nach dem Start) Tempo-Raster und Neuland-Zellen auf Tausende Kilometer anwachsen – im Test mit 16 solcher Touren 5,9 GB in 45 Sekunden (Server vom Betriebssystem beendet); Volkers Server lief damit voll (RAM und Swap). Jetzt: Tempo und Raster-Höhen nur bis 3000 km Streckenlänge, Neuland ignoriert Sprünge über 100 km. Ergebnisse normaler Touren unverändert (Prüfsumme)
+- Geändert: Das Vorwärmen läuft nie zweimal gleichzeitig, rechnet bei knappem freiem Speicher (unter 300 MB oder 15 %) nicht vor und räumt danach den Speicher auf; `MT_NO_WARM=1` stoppt es jetzt auch nach dem Start
+- Neu: Zustand zeigt „Arbeitsspeicher der App“ (Warnzeichen ab 75 % des Limits); Einstellung „Statistiken vorrechnen“ (Verwaltung → Allgemein → Zustand, Standard an)
+- Details: [3.81.2](versionen/3.81.2.md)
+
 ## Version 3.80.0 – Statistik- und Auswertungsseiten laden schneller
 
 - Geändert: Tempo, Pulszonen, Gesamtkarte, höchste Punkte, Neuland, Wiederholungen und Wanderführer-Abgleich werden nach dem Start und beim Laden der Tourenliste im Hintergrund vorgerechnet und zwischengespeichert (Ergebnisse unverändert); GPX lesen, Wiederholungs-Vergleich und Steigungsraster rechnen schneller
