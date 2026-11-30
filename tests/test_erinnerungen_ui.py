@@ -155,7 +155,7 @@ def test_default_is_the_old_tile(pw, app):
     assert reqs and reqs[0].endswith("/api/photos?random=true&limit=6"), reqs                    # dieselbe Abfrage wie bisher
     assert pg.evaluate(NIMG) == 6
     assert pg.locator("#hmemsec h2").inner_text() == "Erinnerungen"
-    a = pg.locator("#hmemsec a.hmore")
+    a = pg.locator("#hmemsec a.erdia")
     assert a.inner_text() == "Zufalls-Diashow" and a.get_attribute("href") == "slideshow.html?random=1" and a.get_attribute("target") == "_blank"
     assert pg.locator("#hmemsec .ernew, #hmemsec figcaption, #hmemsec .flk").count() == 0 and pg.locator("main.home .slit").count() == 0
     assert pg.evaluate("() => document.querySelector('#hmemsec').classList.contains('slcell')") and pg.locator("#hmemsec.w-halb").count() == 1

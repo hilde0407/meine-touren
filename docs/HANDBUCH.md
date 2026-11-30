@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.78.2**
+**Für Anwenderinnen und Anwender · Stand: Version 3.79.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -336,7 +336,7 @@ Von oben nach unten (in der Standardeinstellung):
 2. **Dein Jahr 2026:** Touren, Strecke, Aufstieg und Dauer mit Monatssäulen und Vergleich zum Vorjahr bis zum selben Tag („–17 % gegenüber 2025 bis heute“). Darunter stehen deine Jahresziele mit Fortschritt (z. B. „243 / 400 km“). **Zur Statistik** führt weiter.
 3. **Touren holen:** der Import-Bereich ([Abschnitt 4.5](#k4)).
 4. **Zuletzt unterwegs:** Kacheln der letzten Touren; **Alle 27 Touren** öffnet die Liste.
-5. **Erinnerungen:** eine Auswahl deiner Fotos mit Link **Zufalls-Diashow**.
+5. **Erinnerungen:** eine Auswahl deiner Fotos mit dem Knopf **Zufalls-Diashow** (ab 3.79.0 immer da, auch wenn der Baustein „Beste“ oder „An diesem Tag“ zeigt).
 
 Über **Seite anpassen** und **Ansichten** gestaltest du die Übersicht selbst ([Kapitel 13](#k13)).
 
@@ -787,6 +787,8 @@ Der Baustein **Erinnerungen** (Übersicht und Statistik) zeigt Fotos aus deinem 
 * **Welche Fotos:** zufällig, beste Fotos, „an diesem Tag in früheren Jahren“ oder neueste; optional nach Sportart und Zeitraum gefiltert; 3, 6, 9 oder 12 Stück.
 * **Darstellung:** Raster, Streifen (seitlich wischen) oder Einzelbild-Show (blättert selbst).
 * **Anzeige:** Titel, Bildunterschrift, „Neu mischen“, Link „Diashow starten“.
+
+**Zufalls-Diashow (ab 3.79.0).** Neben „Diashow starten“ steht im Baustein immer der Knopf **Zufalls-Diashow** (er öffnet in einem neuen Tab). Er zeigt zufällige Fotos aus allen Touren, **endlos und ohne Wiederholung**: erst wenn alle Fotos gezeigt wurden, wird neu gemischt. Hast du im Baustein eine **Sportart** oder einen **Zeitraum** gewählt, gelten sie auch hier. Unten steht der Tourname (als Link zur Tour) mit Datum. Bedienung: **Leertaste** Pause, **Pfeiltasten** zurück und weiter, **F** Vollbild; am Handy **Tippen** auf das linke oder rechte Drittel (zurück, weiter), in die Mitte (zeigt die Knöpfe), **Wischen**. Der Knopf verschwindet mit dem Haken „Link Diashow starten“ in den Einstellungen.
 
 Der Baustein lässt sich mehrfach mit unterschiedlichen Einstellungen hinzufügen.
 

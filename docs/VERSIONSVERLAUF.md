@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.79.0 – Zufalls-Diashow im Baustein Erinnerungen
+
+- Neu: Im Baustein **Erinnerungen** steht immer der Knopf **Zufalls-Diashow** (auch bei „Beste“, „An diesem Tag“, „Neueste“), er übernimmt Sportart und Zeitraum des Bausteins
+- Die Zufalls-Diashow läuft endlos, zeigt kein Foto doppelt, bis alle gezeigt wurden, mischt dann neu und verlinkt den Tournamen zur Tour; Schaltflächen der Diashow mit SVG-Symbolen
+- Details: [3.79.0](versionen/3.79.0.md)
+
 ## Version 3.78.2 – Symbole in Schaltflächen mittig
 
 - Behoben: „×“, „‹“, „›“ (Foto-Viewer, Start-Kopf, Tour-Pfeile, Ziel löschen, Sterne, Diashow) saßen wegen des Schrift-Versatzes nicht mittig; jetzt Linien-Symbole (SVG) in zentrierten Schaltflächen

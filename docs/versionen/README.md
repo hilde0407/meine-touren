@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.79.0](3.79.0.md) – Zufalls-Diashow im Baustein Erinnerungen
 - [3.78.2](3.78.2.md) – Symbole in Schaltflächen mittig
 - [3.78.1](3.78.1.md) – Tests stabilisiert, Start-Navigation repariert
 - [3.78.0](3.78.0.md) – Tournamen angleichen: „(gekürzt)“ für Teiltouren

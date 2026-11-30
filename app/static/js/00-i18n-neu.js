@@ -4216,4 +4216,5 @@ Die Planung von „{}“ wird auf „verworfen“ gesetzt. Notizen und Links ble
 Alle offenen Buchtouren dieses Buchs sind schon geplant. || All open guide tours of this book are already planned. || Tous les parcours ouverts de ce livre sont déjà planifiés. || Todas las rutas abiertas de este libro ya están planificadas.
 Aus diesem Buch ist noch keine Buchtour geplant. || No guide tour from this book is planned yet. || Aucun parcours de ce livre n’est encore planifié. || Aún no hay ninguna ruta de este libro planificada.
 Auswahl || Selection || Sélection || Selección
+Zufällige Fotos aus allen Touren, endlos und ohne Wiederholung (mit Sportart und Zeitraum dieses Bausteins) || Random photos from all tours, endless and without repeats (with the sport and period of this widget) || Photos aléatoires de tous les parcours, sans fin et sans répétition (avec le sport et la période de ce bloc) || Fotos aleatorias de todas las rutas, sin fin y sin repeticiones (con el deporte y el período de este bloque)
 `;

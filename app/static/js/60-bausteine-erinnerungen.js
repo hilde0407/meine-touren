@@ -69,10 +69,12 @@ function erUrl(cfg, fix, cap) {
   }
   return "/api/photos?" + u;
 }
+const ER_ZUFALL_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';   // 3.79.0 Symbol „mischen“
 /* Link „Diashow starten“: nur Parameter, die slideshow.html versteht (js/seite-slideshow.js): random, best, recent, day, before, sport, from, to, year, sec */
-function erSlideUrl(cfg, fix) {
+function erSlideUrl(cfg, fix, zufall) {                                                       // 3.79.0: zufall = true: immer die Zufalls-Diashow, Sportart und Zeitraum des Bausteins bleiben
   const c = erCfg(cfg), u = new URLSearchParams();
-  if (c.mode === "random") u.set("random", "1");
+  if (zufall || c.mode === "random") u.set("random", "1");
+  else if (zufall) { /* nur random */ }
   else if (c.mode === "best") u.set("best", "60");
   else if (c.mode === "recent") u.set("recent", "1");
   else if (c.mode !== "all") {                                                               // „all“: alle Fotos im Zeitraum (from/to), ohne weitere Auswahl
@@ -336,7 +338,8 @@ function erShell(it, o = {}) {
   sec.hidden = !o.preview;
   sec.innerHTML = `<div class="hsh erh"><h2>${esc(title)}</h2>${fl.length ? `<span class="flk">${fl.map(p => `<span>${esc(p)}</span>`).join(", ")}</span>` : ""}<span class="sp"></span>` +
     (c.shuffle ? `<button type="button" class="btn ghost sm ernew">Neu mischen</button>` : "") +
-    (c.link ? `<a class="hmore erdia" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, o.fix))}">${c.mode === "random" ? "Zufalls-Diashow" : "Diashow starten"}</a>` : "") + `</div><div class="erb"></div>`;
+    (c.link && c.mode !== "random" ? `<a class="hmore erdia" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, o.fix))}">Diashow starten</a>` : "") +
+    (c.link ? `<a class="btn alt sm erzufall${c.mode === "random" ? " erdia" : ""}" target="_blank" rel="noopener" href="${esc(erSlideUrl(cfg, o.fix, true))}" title="Zufällige Fotos aus allen Touren, endlos und ohne Wiederholung (mit Sportart und Zeitraum dieses Bausteins)">${ER_ZUFALL_SVG}Zufalls-Diashow</a>` : "") + `</div><div class="erb"></div>`;
   const nb = sec.querySelector(".ernew");
   if (nb) nb.onclick = () => erLoad(sec, cfg, c.mode === "random" ? {...o, fresh: true} : {...o, mix: true});
   erLoad(sec, cfg, o);

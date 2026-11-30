@@ -1630,6 +1630,8 @@ body.sl-editing .tlw[data-hn=lade],body.sl-editing .tlw[data-hn=aus]{display:fle
 .erh .hmore,html .erh .btn.ernew{min-height:44px}
 .erh .hmore{display:inline-flex;align-items:center;box-sizing:border-box}
 .erh .ernew{margin:0}
+/* 3.79.0 Knopf „Zufalls-Diashow“ im Baustein Erinnerungen: Symbol und Text mittig, 44 px hoch */
+.erh .erzufall{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;box-sizing:border-box;margin:0;text-decoration:none}.erh .erzufall svg{flex:none;display:block}
 .er-s-s{--erw:90px;--erh:120px}.er-s-m{--erw:130px;--erh:170px}.er-s-l{--erw:170px;--erh:240px}
 .erf{margin:0;min-width:0}
 .erf img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:var(--soft)}

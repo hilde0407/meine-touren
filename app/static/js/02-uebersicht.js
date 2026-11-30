@@ -144,7 +144,7 @@ VIEWS.dash = async (_, q) => {
       $("#mem").innerHTML = r
         .map((p, i) => `<img loading="lazy" decoding="async" src="${picSrc(p, 400)}" data-i="${i}" title="${esc(p.tour_name || "")}">`)
         .join("");
-      $("#memsub").innerHTML = `<a target="_blank" href="slideshow.html?random=1">Zufalls-Diashow starten</a>`;
+      $("#memsub").innerHTML = `<a class="btn alt sm" target="_blank" href="slideshow.html?random=1">Zufalls-Diashow</a>`;
       bindThumbs($("#mem"), r);
     } else {
       $("#memh").remove();
