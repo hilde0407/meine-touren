@@ -67,9 +67,33 @@ final class CastRegeln {
         return true;
     }
 
-    /** Zustand für die Seite als JSON: {"zustand":"aus|suche|verbunden|fehler","geraet":"…","fehler":"…"}. */
-    static String status(String zustand, String geraet, String fehler) {
+    /** Zustand für die Seite als JSON: {"zustand":"aus|suche|verbunden|fehler","geraet":"…","fehler":"…","detail":"…"}; detail (seit 3.81.3) nur bei Fehlern: Klassenname der Ausnahme, keine Daten. */
+    static String status(String zustand, String geraet, String fehler, String detail) {
         return "{\"zustand\":" + DeviceInfo.quote(DeviceInfo.clean(zustand, 20)) + ",\"geraet\":" + DeviceInfo.quote(DeviceInfo.clean(geraet, 80))
-                + ",\"fehler\":" + DeviceInfo.quote(DeviceInfo.clean(fehler, 40)) + "}";
+                + ",\"fehler\":" + DeviceInfo.quote(DeviceInfo.clean(fehler, 40)) + ",\"detail\":" + DeviceInfo.quote(DeviceInfo.clean(detail, 60)) + "}";
+    }
+
+    static String status(String zustand, String geraet, String fehler) {
+        return status(zustand, geraet, fehler, "");
+    }
+
+    /** Nur der Klassenname einer Ausnahme (ohne Paket, nur Buchstaben/Ziffern/_/$), für die Anzeige in der Diashow. */
+    static String klassenname(Throwable t) {
+        if (t == null) return "";
+        String n = t.getClass().getSimpleName();
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < n.length() && b.length() < 60; i++) {
+            char c = n.charAt(i);
+            if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '$') b.append(c);
+        }
+        return b.toString();
+    }
+
+    /** Eine Zeile für die App-Diagnose: „Klassenname: Meldung“, Meldung auf 120 Zeichen gekürzt, ohne Zeilenumbrüche. */
+    static String fehlerText(Throwable t) {
+        if (t == null) return "";
+        String m = t.getMessage() == null ? "" : t.getMessage().replace('\n', ' ').replace('\r', ' ').trim();
+        if (m.length() > 120) m = m.substring(0, 120);
+        return t.getClass().getSimpleName() + (m.isEmpty() ? "" : ": " + m);
     }
 }

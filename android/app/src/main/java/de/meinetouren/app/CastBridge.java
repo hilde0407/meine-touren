@@ -1,13 +1,17 @@
 package de.meinetouren.app;
 
 import android.app.Activity;
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
+import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.mediarouter.app.MediaRouteChooserDialog;
+import androidx.mediarouter.media.MediaRouteSelector;
 
+import com.google.android.gms.cast.CastMediaControlIntent;
 import com.google.android.gms.cast.MediaInfo;
 import com.google.android.gms.cast.MediaLoadRequestData;
 import com.google.android.gms.cast.MediaMetadata;
@@ -131,9 +135,11 @@ public class CastBridge {
     }
 
     /** Zustand merken und der Seite als Ereignis melden (immer auf dem Hauptfaden). */
-    private void melde(String z, String g, String fehler) {
+    private void melde(String z, String g, String fehler) { melde(z, g, fehler, ""); }
+
+    private void melde(String z, String g, String fehler, String detail) {
         if (!"fehler".equals(z) && fehler.isEmpty()) zustand = z;
-        final String json = CastRegeln.status(z, g, fehler);
+        final String json = CastRegeln.status(z, g, fehler, detail);
         act.runOnUiThread(() -> web.evaluateJavascript("window.dispatchEvent(new CustomEvent('mtcast',{detail:" + json + "}))", null));
     }
 
@@ -148,19 +154,36 @@ public class CastBridge {
                 if (!ok) { melde("fehler", "", "nicht-verfuegbar"); return; }
                 CastSession s = sm.getCurrentCastSession();
                 if (s != null && s.isConnected()) { verbunden(s); return; }
-                MediaRouteChooserDialog d = new MediaRouteChooserDialog(act);
-                d.setRouteSelector(cast.getMergedSelector());
-                // Auswahl abgebrochen (kein Gerät gewählt): nach kurzer Zeit zurück auf „aus“, sonst bliebe der Knopf auf „suche“
-                d.setOnDismissListener(x -> ui.postDelayed(() -> {
-                    com.google.android.gms.cast.framework.Session cur = sm.getCurrentSession();
-                    if (cur == null || !(cur.isConnected() || cur.isConnecting() || cur.isResuming())) melde("aus", "", "");
-                }, 1500));
-                d.show();
+                try {
+                    auswahl(R.style.MTCastTheme);
+                } catch (Throwable t1) {
+                    // Eigenes Theme unbrauchbar (z. B. Ressourcenfehler): mit dem reinen AppCompat-Theme noch einmal versuchen
+                    AppLog.log("Cast: Geräteauswahl (MTCastTheme) " + CastRegeln.fehlerText(t1));
+                    auswahl(androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar);
+                }
             } catch (Throwable t) {
-                AppLog.log("Cast: Geräteauswahl " + t.getClass().getSimpleName());
-                melde("fehler", "", "nicht-verfuegbar");
+                AppLog.log("Cast: Geräteauswahl " + CastRegeln.fehlerText(t));
+                melde("fehler", "", "nicht-verfuegbar", CastRegeln.klassenname(t));
             }
         });
+    }
+
+    /**
+     * Geräteauswahl öffnen. Der Dialog ist ein AppCompatDialog und verlangt ein Theme.AppCompat im Kontext; die Activity selbst hat ein Material-Theme
+     * (android:Theme.Material…) und würde „You need to use a Theme.AppCompat theme“ werfen. Darum wird sie mit einem AppCompat-Theme umhüllt (nur für den Dialog).
+     */
+    private void auswahl(int themeRes) {
+        final Context ctx = new ContextThemeWrapper(act, themeRes);
+        MediaRouteChooserDialog d = new MediaRouteChooserDialog(ctx);
+        MediaRouteSelector sel = cast.getMergedSelector();
+        if (sel == null) sel = new MediaRouteSelector.Builder().addControlCategory(CastMediaControlIntent.categoryForCast(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)).build();
+        d.setRouteSelector(sel);
+        // Auswahl abgebrochen (kein Gerät gewählt): nach kurzer Zeit zurück auf „aus“, sonst bliebe der Knopf auf „suche“
+        d.setOnDismissListener(x -> ui.postDelayed(() -> {
+            com.google.android.gms.cast.framework.Session cur = sm.getCurrentSession();
+            if (cur == null || !(cur.isConnected() || cur.isConnecting() || cur.isResuming())) melde("aus", "", "");
+        }, 1500));
+        d.show();
     }
 
     @JavascriptInterface

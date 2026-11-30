@@ -125,7 +125,9 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       } else if (z === "verbinde") castUi("verbinde");
       else if (z === "fehler") {
         castAn = false; castUi("aus");
-        castNote(d.fehler === "verbinden" ? "Verbindung zum Fernseher fehlgeschlagen" : "Streamen auf den Fernseher ist auf diesem Gerät nicht möglich.");
+        // 3.81.3: bei „nicht möglich“ der Grund aus der App (nur Klassenname der Ausnahme, keine Daten) als Zusatz – zum Weitersagen bei Problemen
+        const grund = String(d.detail || "").replace(/[^A-Za-z0-9_$]/g, "").slice(0, 60);
+        castNote(d.fehler === "verbinden" ? "Verbindung zum Fernseher fehlgeschlagen" : grund ? `Streamen auf den Fernseher ist auf diesem Gerät nicht möglich. (Grund: ${grund})` : "Streamen auf den Fernseher ist auf diesem Gerät nicht möglich.");
       } else { const war = castAn; castAn = false; castSeq++; castGeraet = ""; castUi("aus"); if (war) castNote("Fernseher getrennt", 4000); }
     };
     addEventListener("mtcast", e => castStatus((e && e.detail) || {}));

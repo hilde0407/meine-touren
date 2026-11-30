@@ -24,9 +24,13 @@ public class CastRegelnCheck {
         check(!CastRegeln.eigeneFotoAdresse(s + "/api/tours", s) && !CastRegeln.eigeneFotoAdresse(s + "/pic/1", s) && !CastRegeln.eigeneFotoAdresse(null, s) && !CastRegeln.eigeneFotoAdresse(s + "/cast/1.jpg", ""), "nur /cast/");
         check(!CastRegeln.eigeneFotoAdresse(s + "/cast/1.jpg x", s) && !CastRegeln.eigeneFotoAdresse(s + "/cast/1.jpg\n", s), "Leerzeichen/Zeilenumbruch");
 
-        check(CastRegeln.status("verbunden", "Wohnzimmer", "").equals("{\"zustand\":\"verbunden\",\"geraet\":\"Wohnzimmer\",\"fehler\":\"\"}"), CastRegeln.status("verbunden", "Wohnzimmer", ""));
-        check(CastRegeln.status("fehler", "TV \"1\"", "laden").equals("{\"zustand\":\"fehler\",\"geraet\":\"TV \\\"1\\\"\",\"fehler\":\"laden\"}"), CastRegeln.status("fehler", "TV \"1\"", "laden"));
-        check(CastRegeln.status(null, null, null).equals("{\"zustand\":\"\",\"geraet\":\"\",\"fehler\":\"\"}"), "null");
+        check(CastRegeln.status("verbunden", "Wohnzimmer", "").equals("{\"zustand\":\"verbunden\",\"geraet\":\"Wohnzimmer\",\"fehler\":\"\",\"detail\":\"\"}"), CastRegeln.status("verbunden", "Wohnzimmer", ""));
+        check(CastRegeln.status("fehler", "TV \"1\"", "laden").equals("{\"zustand\":\"fehler\",\"geraet\":\"TV \\\"1\\\"\",\"fehler\":\"laden\",\"detail\":\"\"}"), CastRegeln.status("fehler", "TV \"1\"", "laden"));
+        check(CastRegeln.status(null, null, null).equals("{\"zustand\":\"\",\"geraet\":\"\",\"fehler\":\"\",\"detail\":\"\"}"), "null");
+        check(CastRegeln.status("fehler", "", "nicht-verfuegbar", "IllegalStateException").equals("{\"zustand\":\"fehler\",\"geraet\":\"\",\"fehler\":\"nicht-verfuegbar\",\"detail\":\"IllegalStateException\"}"), "detail");
+        check(CastRegeln.klassenname(new IllegalStateException("x")).equals("IllegalStateException") && CastRegeln.klassenname(null).isEmpty(), "Klassenname");
+        check(CastRegeln.fehlerText(new IllegalStateException("You need\nTheme")).equals("IllegalStateException: You need Theme") && CastRegeln.fehlerText(new RuntimeException()).equals("RuntimeException"), "Fehlertext");
+        check(CastRegeln.fehlerText(new RuntimeException("a".repeat(300))).length() == "RuntimeException: ".length() + 120, "Fehlertext gekürzt");
         System.out.println("OK CastRegeln");
     }
 }
