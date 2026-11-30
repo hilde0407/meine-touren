@@ -415,42 +415,91 @@ async function installUpdate(u, say) {
   };
   setTimeout(tick, 4000);
 }
-async function updatePanel() {
-  const b = $("#upd");
-  if (!b) return;
-  let u;
-  try {
-    u = await api("/api/update-check");
-  } catch (e) {
-    return;
-  }
-  const admin = isAdmin();
-  const notes = (u.notes || "").trim();
-  b.innerHTML = `<div class="panel" style="margin-bottom:16px${u.newer ? ";border-color:var(--yellow)" : ""}"><h2>Updates</h2>
-   <p>Installiert: <b>${esc(u.current)}</b>${u.latest ? ` · neueste Version auf GitHub: <b>${esc(u.latest)}</b>${u.published ? ` (${esc(u.published)})` : ""}` : ` · <span class="mut">GitHub war nicht erreichbar${u.error ? " (" + esc(u.error) + ")" : ""}</span>`}
-   ${u.newer ? `<span class="bad"> – es gibt eine neuere Version</span>` : u.ok ? `<span class="ok"> ✓ aktuell</span>` : ""}</p>
-   ${notes && u.newer ? `<details><summary>Was ist neu?</summary><pre class="pre ova" style="white-space:pre-wrap;max-height:240px">${esc(notes)}</pre></details>` : ""}
-   <div class="row"><button class="btn alt" id="ucheck">Jetzt prüfen</button>
-   ${u.newer && admin && u.can_install ? `<button class="btn" id="uinst">Version ${esc(u.latest)} installieren</button>` : ""}
-   ${u.newer ? `<a class="btn alt" target="_blank" rel="noopener" href="${esc(u.url)}">Auf GitHub ansehen</a>` : ""}<span id="umsg"></span></div>
+/* 3.81.1 Updates: Die Karte „Updates“ mit dem Knopf „Neue Version prüfen“ steht SOFORT da („Prüfe …“) und bleibt auch bei Fehler oder langsamer Antwort sichtbar
+   (vorher wurde sie erst nach der Antwort gezeichnet und bei einem Fehler gar nicht). Dieselbe Prüfung löst der Knopf im Kopf der Verwaltung aus (#updk). */
+let UPD_WARTE_MS = 20000;       // let: der Browser-Test verkürzt die Frist
+let _updSeq = 0;
+function updAsk(force) {
+  let t;
+  const frist = new Promise((_, no) => (t = setTimeout(() => no(new Error("keine Antwort innerhalb von " + UPD_WARTE_MS / 1000 + " Sekunden")), UPD_WARTE_MS)));
+  return Promise.race([api("/api/update-check" + (force ? "?force=1" : "")), frist]).then(
+    u => (clearTimeout(t), u && typeof u === "object" ? u : {ok: false, error: "leere Antwort"}),
+    e => (clearTimeout(t), {ok: false, error: String((e && e.message) || e || "unbekannter Fehler").slice(0, 120)})
+  );
+}
+function updDraw(b, u, admin) {
+  const notes = ((u && u.notes) || "").trim(),
+    fail = !!u && !u.ok;
+  const info = !u
+    ? `<span class="mut">Prüfe …</span>`
+    : (u.current ? `Installiert: <b>${esc(u.current)}</b>` : "") +
+      (u.latest ? ` · neueste Version auf GitHub: <b>${esc(u.latest)}</b>${u.published ? ` (${esc(u.published)})` : ""}` : "") +
+      (fail ? `${u.current ? " · " : ""}<span class="bad">Die Prüfung ist gerade nicht möglich${u.error ? " (" + esc(u.error) + ")" : ""}</span>` : "") +
+      (u.newer ? `<span class="bad"> – es gibt eine neuere Version</span>` : u.ok ? `<span class="ok"> ✓ aktuell</span>` : "");
+  b.innerHTML = `<div class="panel" id="updcard" style="margin-bottom:16px${u && u.newer ? ";border-color:var(--yellow)" : ""}"><h2>Updates</h2>
+   <p id="updinfo" aria-live="polite">${info}</p>
+   ${notes && u && u.newer ? `<details><summary>Was ist neu?</summary><pre class="pre ova" style="white-space:pre-wrap;max-height:240px">${esc(notes)}</pre></details>` : ""}
+   <div class="row"><button class="btn alt" id="ucheck">Neue Version prüfen</button>
+   ${u && u.newer && admin && u.can_install ? `<button class="btn" id="uinst">Version ${esc(u.latest)} installieren</button>` : ""}
+   ${u && u.newer ? `<a class="btn alt" target="_blank" rel="noopener" href="${esc(u.url)}">Auf GitHub ansehen</a>` : ""}<span id="umsg"></span></div>
    ${
-     u.newer && !u.can_install
+     u && u.newer && !u.can_install
        ? `<p class="mut fs13">Die Installation aus der Oberfläche ist hier noch nicht eingerichtet. Im Container <b>einmal</b> ausführen: <code>${esc(u.command)}</code> – danach klappt es per Knopfdruck.</p>`
        : ""
    }
-   ${swField("update_check", "Regelmäßig (alle 6 Stunden) auf neue Versionen prüfen", "", "mt8")}
-   ${u.status && u.status.state === "error" ? `<p class="bad fs13">Letztes Update nicht möglich: ${esc(u.status.message || "")}</p>` : ""}</div>`;
+   ${u && u.enabled !== undefined ? swField("update_check", "Regelmäßig (alle 6 Stunden) auf neue Versionen prüfen", "", "mt8") : ""}
+   ${u && u.status && u.status.state === "error" ? `<p class="bad fs13">Letztes Update nicht möglich: ${esc(u.status.message || "")}</p>` : ""}</div>`;
   const sel = b.querySelector('[data-k="update_check"]');
   if (sel) sel.checked = !!u.enabled;
+}
+/* Eine Prüfung (force = GitHub neu fragen); zeichnet Karte und Kopf-Meldung, auch bei Fehler. */
+async function updRun(force) {
+  const b = $("#upd");
+  if (!b) return;
+  const me = ++_updSeq,
+    admin = isAdmin(),
+    focus = document.activeElement && document.activeElement.id;
+  updDraw(b, null, admin);
+  updWire(b, null);
+  const hm = $("#updkmsg");
+  if (hm) hm.textContent = "Prüfe …";
+  const u = await updAsk(force);
+  if (me !== _updSeq || !b.isConnected) return;       // eine neuere Prüfung läuft oder die Seite wurde gewechselt
+  updDraw(b, u, admin);
+  updWire(b, u);
+  if (focus === "ucheck" || focus === "updk") {
+    const f = b.querySelector("#ucheck");
+    if (f) f.focus();
+  }
+  const hm2 = $("#updkmsg");
+  if (hm2)
+    hm2.innerHTML = !u.ok
+      ? `<span class="bad">Die Prüfung ist gerade nicht möglich${u.error ? " (" + esc(u.error) + ")" : ""}</span>`
+      : u.newer
+        ? `<span class="bad">Version ${esc(u.latest)} ist verfügbar</span> · <a href="#" id="updgo">zur Karte „Updates“</a>`
+        : `<span class="ok">✓ aktuell</span> (${esc(u.current)})`;
+  const go = $("#updgo");
+  if (go)
+    go.onclick = e => {
+      e.preventDefault();
+      const t = document.querySelector('#atabs [data-t="allgemein"]');
+      if (t && !t.classList.contains("on")) t.click();
+      const c = $("#updcard");
+      if (c) c.scrollIntoView({block: "start"});
+    };
+}
+function updWire(b, u) {
   const uc = b.querySelector("#ucheck");
-  if (!uc || !b.isConnected) return;       // Seite wurde inzwischen gewechselt
-  uc.onclick = async () => {
-    b.querySelector("#umsg").textContent = "…";
-    await api("/api/update-check?force=1").catch(() => {});
-    updatePanel();
-  };
+  if (uc) uc.onclick = () => updRun(true);
   const ui = b.querySelector("#uinst");
   if (ui) ui.onclick = () => installUpdate(u, h => (b.querySelector("#umsg").innerHTML = h));
+}
+async function updatePanel() {
+  const b = $("#upd");
+  if (!b) return;
+  const k = $("#updk");
+  if (k) k.onclick = () => updRun(true);
+  return updRun(false);
 }
 
 const _adm = VIEWS.admin;

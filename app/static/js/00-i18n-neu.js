@@ -4234,4 +4234,10 @@ Streamen auf den Fernseher ist auf diesem Gerät nicht möglich. || Casting to a
 Die Server-Adresse ({}) ist für den Fernseher nicht erreichbar: Der Server muss im Heimnetz erreichbar sein, nicht nur über VPN. || The server address ({}) cannot be reached by the TV: the server must be reachable on your home network, not only via VPN. || L’adresse du serveur ({}) n’est pas joignable par le téléviseur : le serveur doit être accessible depuis le réseau domestique, pas seulement par VPN. || El televisor no puede alcanzar la dirección del servidor ({}): el servidor debe ser accesible desde la red doméstica, no solo por VPN.
 Der Fernseher kann die Fotos nicht laden. Der Server muss im Heimnetz erreichbar sein, nicht nur über VPN. || The TV cannot load the photos. The server must be reachable on your home network, not only via VPN. || Le téléviseur ne peut pas charger les photos. Le serveur doit être accessible depuis le réseau domestique, pas seulement par VPN. || El televisor no puede cargar las fotos. El servidor debe ser accesible desde la red doméstica, no solo por VPN.
 Foto für den Fernseher konnte nicht vorbereitet werden: {} || The photo could not be prepared for the TV: {} || La photo n’a pas pu être préparée pour le téléviseur : {} || No se pudo preparar la foto para el televisor: {}
+Neue Version prüfen || Check for new version || Rechercher une nouvelle version || Buscar una versión nueva
+Prüfe … || Checking … || Vérification … || Comprobando …
+Die Prüfung ist gerade nicht möglich ({}) || The check is not possible right now ({}) || La vérification est impossible pour le moment ({}) || La comprobación no es posible ahora ({})
+Die Prüfung ist gerade nicht möglich || The check is not possible right now || La vérification est impossible pour le moment || La comprobación no es posible ahora
+Version {} ist verfügbar || Version {} is available || La version {} est disponible || La versión {} está disponible
+zur Karte „Updates“ || to the “Updates” card || vers la carte « Mises à jour » || a la tarjeta «Actualizaciones»
 `;

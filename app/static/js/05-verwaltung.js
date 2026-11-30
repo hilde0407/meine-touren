@@ -29,6 +29,7 @@ VIEWS.admin = async (_, q) => {
     `<div class="field"><label>${l}</label><input data-k="${k}" type="${t}" value="${esc(s[k])}" placeholder="${ph}"></div>`;
   $("#main").innerHTML = `
   <div class="sec admin mt0"><h2>Verwaltung</h2><span class="sub" id="st"></span><span class="sp"></span><span class="mut fs13" id="ver"></span></div>
+  <p class="updk"><button class="btn alt sm" id="updk" type="button">Neue Version prüfen</button> <span class="fs13" id="updkmsg" aria-live="polite"></span></p>
   <div id="upd"></div><div class="panel mb16" id="hlt"><h2>Zustand</h2><p class="mut">wird geprüft …</p></div>
   <div class="grid g2">
    <div class="panel"><h2>Komoot <span class="mut h2sub">(optional)</span></h2><p class="mut">${fmtAnzahl(st.tours, "Tour", "Touren")} (davon ${nf(st.local_tours, 0)} nur lokal) · ${nf(st.routes, 0)} Strecken lokal gespeichert. Karten und Tourdetails nutzen immer die lokal gespeicherten Strecken; Komoot wird nur zum Holen und Hochladen gebraucht.</p>

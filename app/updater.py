@@ -173,7 +173,14 @@ def restart_soon():
 
 @router.get("/api/update-check")
 def api_update(force: bool = False, request: Request = None):
-    return info(force)
+    """Nie ein Serverfehler (3.81.1): bei jeder Ausnahme {ok:false, error, current}, damit die Karte „Updates“ den Grund zeigen und erneut prüfen kann."""
+    try:
+        return info(force)
+    except Exception as e:  # noqa
+        _LOG.warning("Update-Prüfung fehlgeschlagen: %s", e)
+        return {"ok": False, "error": f"{type(e).__name__}: {str(e)[:90]}", "current": config.VERSION.split(" ")[0], "latest": None, "newer": False,
+                "can_install": False, "url": f"https://github.com/{health.REPO}/releases/latest", "notes": "", "published": "", "checked": int(time.time()),
+                "mode": "manual", "command": f"{config.APP_NAME}-update github", "status": {}, "enabled": True}
 
 
 @router.get("/api/update/status")

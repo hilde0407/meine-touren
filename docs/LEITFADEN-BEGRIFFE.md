@@ -41,6 +41,7 @@ Interne Bezeichner (Dateinamen, Funktionen, Einstellungsschlüssel, API-Pfade, E
 | Tour mit Stern | Lieblingstour bzw. Bewertung (Sterne) | Favorit |
 | Startbildschirm | Meine Touren: „Übersicht“; Tagebuch: „Start“ (Seitentitel gleich dem Reiter) | Dashboard |
 | Erster Reiter der Verwaltung (Meine Touren) | „Allgemein“ | „Übersicht“ (doppelt belegt) |
+| Nach einer neuen App-Version fragen (3.81.1; Verwaltung → Allgemein → „Updates“ und gleich lautend im Kopf der Verwaltung) | „Neue Version prüfen“ (ein Name für den Knopf an beiden Stellen; der Karte „Updates“ fehlt nie der Knopf, bei Fehler „Die Prüfung ist gerade nicht möglich (Grund)“) | „Jetzt prüfen“ (ohne Gegenstand, am Handy nicht zu finden), „Auf Updates prüfen“, „Nach Updates suchen“ |
 | Jahresauswertung | Jahresrückblick | Rückblick ohne „Jahres“ (wenn das Jahr gemeint ist) |
 | Gebirge, Tal, Insel, Küste, Landschaft einer Tour (eingebaute Tabelle) | Gebiet, Gebiete („Alle Gebiete“); Land und Bundesland bleiben „Region“ („Alle Regionen“) | „Gegend“, „Landschaft“ als Filtername |
 | Von dir angelegtes Gebiet (Rechteck, Name, Typ) | „Eigenes Gebiet“, Kennzeichen „eigen“; Knöpfe „＋ Gebiet hinzufügen …“, „✎ Gebiet bearbeiten“, „Löschen“ | „Benutzerdefiniertes Gebiet“, „Custom“, „Zone“, „Bereich“ |

@@ -7,6 +7,13 @@ Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabe
 - Geändert: Tempo, Pulszonen, Gesamtkarte, höchste Punkte, Neuland, Wiederholungen und Wanderführer-Abgleich werden nach dem Start und beim Laden der Tourenliste im Hintergrund vorgerechnet und zwischengespeichert (Ergebnisse unverändert); GPX lesen, Wiederholungs-Vergleich und Steigungsraster rechnen schneller
 - Details: [3.80.0](versionen/3.80.0.md)
 
+## Version 3.81.1 – Updates: Knopf „Neue Version prüfen“ immer erreichbar
+
+- Behoben: Die Karte „Updates“ (Verwaltung → Allgemein) wurde erst nach der Antwort des Servers gezeichnet und fehlte bei einem Fehler oder langer Wartezeit ganz – damit auch der Knopf zum Prüfen (Meldung am Handy: „Ich finde ‚Neue Version prüfen‘ nicht mehr“). Jetzt steht die Karte sofort da („Prüfe …“); bei Fehler oder ohne Antwort nach 20 Sekunden steht dort „Die Prüfung ist gerade nicht möglich (Grund)“, der Knopf bleibt bedienbar
+- Neu: Knopf „Neue Version prüfen“ auch im Kopf der Verwaltung (unter „Version: …“), mit Ergebnis an Ort und Stelle; Knopf der Karte heißt jetzt ebenfalls „Neue Version prüfen“ (vorher „Jetzt prüfen“)
+- Geändert: `/api/update-check` liefert bei jedem Fehler `{ok:false, error, current}` statt eines Serverfehlers
+- Details: [3.81.1](versionen/3.81.1.md)
+
 ## Version 3.81.0 – Diashow auf den Fernseher streamen (Chromecast, Prototyp)
 
 - Neu: In der Diashow der Android-App gibt es den Knopf „Auf Fernseher streamen“ (Google Cast, Standard-Medienempfänger): Geräteauswahl, Weiter/Zurück/Pause/Tempo steuern auch den Fernseher, beim Verlassen der Diashow endet die Sitzung; im Browser gibt es den Knopf nicht
