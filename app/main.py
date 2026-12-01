@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast
+from . import speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -1018,6 +1018,7 @@ app.include_router(metrics.router)
 app.include_router(mydevices.router)
 app.include_router(devquality.router)
 app.include_router(devbatch.router)
+app.include_router(datenpflege.router)
 app.include_router(uhrdiag.router)
 app.include_router(uhrtraining.router)
 app.include_router(belastung.router)

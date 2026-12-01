@@ -520,6 +520,7 @@ VIEWS.admin = async (...a) => {
           : "") +
         `<p class="mut fs13 mt8">Rechnet die Statistikseiten (Tempo, Puls, Neuland, Wiederholungen, Wanderführer) nach dem Start im Hintergrund vor. Bei knappem Arbeitsspeicher geschieht das nie; ausgeschaltet rechnen sie erst beim Öffnen der Seite. Wirkt nach „Speichern“.</p>` + swField("vorrechnen", "Statistiken vorrechnen");
       swSet("vorrechnen", h.vorrechnen ? "1" : "0");
+      if (typeof dpfInit === "function") dpfInit(b);                       // 3.87.0: Abschnitt „Datenpflege“ im Zustand (68-datenpflege.js)
       const bb = b.querySelector('[data-act="backup"]');
       if (bb)
         bb.onclick = async () => {

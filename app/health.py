@@ -73,9 +73,7 @@ def health():
     n = db.one("SELECT COUNT(*) n FROM tours")["n"]
     no_route = sum(1 for t in db.query("SELECT id FROM tours") if not routes.path_full(t["id"]).exists())
     add("Touren ohne Strecke", no_route == 0, f"{no_route} von {n}", "" if no_route == 0 else "Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“")
-    r = db.one("SELECT COUNT(*) n, SUM(tour_id IS NULL) o FROM photos")
-    o = r["o"] or 0
-    add("Fotos ohne Tour", True, f"{o} von {r['n'] or 0}", "")
+    # „Fotos ohne Tour“ steht seit 3.87.0 in der Datenpflege (darunter); hier war es nur eine Anzeige ohne Bewertung
     err = extras.backup_fehler()
     if err:
         add("Sicherungsfehler", False, err[:120], "Sicherungsordner prüfen")

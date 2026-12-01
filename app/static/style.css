@@ -2742,3 +2742,21 @@ html.mob .trgl{margin-left:8px}
 .gform .flchip:has(input:checked) i{box-shadow:0 0 0 1px var(--yellow-ink)}
 @media (max-width:700px){.gform .flchip{min-height:44px}}
 .uibox:has(.gform){width:min(600px,100%)}
+
+/* 3.87.0 Datenpflege (68-datenpflege.js): Abschnitt im Zustand der Verwaltung – je Kategorie Zahl, Erklärung, „Ansehen“; Liste der Touren; Vorschau-Dialog */
+.dpf h3{margin:18px 0 4px}
+.dpfst{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:10px 0}
+.dpfr{padding:12px 0;border-bottom:1px solid var(--rule);min-width:0}.dpfr:last-child{border:0}
+.dpfk{display:flex;gap:12px;align-items:baseline;min-width:0}
+.dpfn{font:600 22px var(--d);font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:right;flex:none}
+.dpft{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.dpfe{margin:2px 0 8px 0;overflow-wrap:anywhere}
+.dpfl{margin-top:8px}
+.dpful{list-style:none;margin:8px 0 0;padding:0;border:1px solid var(--rule);border-radius:var(--r);max-height:320px;overflow-y:auto}
+.dpful li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;padding:6px 12px;border-bottom:1px solid var(--rule);min-width:0}.dpful li:last-child{border:0}
+.dpful li>:first-child{min-width:0;overflow-wrap:anywhere}
+.dpful li a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.dpfvl{margin:6px 0 12px;padding-left:20px}.dpfvl li{margin:8px 0}
+.dpfpr{margin-top:14px}.dpfpr>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.dpfpl{max-height:none}
+.dpf .row .btn,.dpfst .btn{min-height:44px}

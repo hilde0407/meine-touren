@@ -4292,4 +4292,79 @@ Höhensprung {} m || Elevation jump {} m || Saut d’altitude {} m || Salto de a
 {} GPS-Ausreißer || {} GPS outlier(s) || {} valeur(s) aberrante(s) GPS || {} valor(es) atípico(s) GPS
 {} Höhen-Ausreißer || {} elevation outlier(s) || {} valeur(s) aberrante(s) d’altitude || {} valor(es) atípico(s) de altitud
 Wird automatisch zugeordnet bei Touren dieser Sportarten (sonst wählst du es in der Tour selbst) || Assigned automatically to tours of these sports (otherwise choose it in the tour itself) || Attribué automatiquement aux sorties de ces sports (sinon choisissez-le dans la sortie) || Se asigna automáticamente a rutas de estos deportes (si no, elígelo en la propia ruta)
+Datenpflege || Data care || Entretien des données || Mantenimiento de datos
+Hier steht, wo deine Daten Pflege brauchen. „Ansehen“ zeigt die betroffenen Touren. „Alles Sinnvolle beheben“ erledigt nur, was sicher ist und sich rückgängig machen lässt; gelöscht wird nie etwas. || This shows where your data needs care. “View” lists the affected tours. “Fix everything sensible” only does what is safe and can be undone; nothing is ever deleted. || Cette section montre où vos données demandent de l’attention. « Voir » affiche les parcours concernés. « Tout corriger de manière sensée » ne fait que ce qui est sûr et réversible ; rien n’est jamais supprimé. || Aquí ves dónde tus datos necesitan atención. «Ver» muestra las rutas afectadas. «Arreglar todo lo razonable» solo hace lo que es seguro y reversible; nunca se borra nada.
+Zuletzt geprüft: || Last checked: || Dernière vérification : || Última comprobación:
+Noch nicht geprüft || Not checked yet || Pas encore vérifié || Aún sin comprobar
+{} Tour noch nicht geprüft || {} tour not checked yet || {} parcours pas encore vérifié || {} ruta aún sin comprobar
+{} Touren noch nicht geprüft || {} tours not checked yet || {} parcours pas encore vérifiés || {} rutas aún sin comprobar
+Neu prüfen || Check again || Vérifier à nouveau || Comprobar de nuevo
+Noch nicht geprüft: „Neu prüfen“ liest dazu einmal alle Strecken, im Hintergrund. || Not checked yet: “Check again” reads all tracks once, in the background. || Pas encore vérifié : « Vérifier à nouveau » lit une fois tous les tracés, en arrière-plan. || Aún sin comprobar: «Comprobar de nuevo» lee una vez todos los trazados, en segundo plano.
+Ausreißer in der Strecke || Outliers in the track || Valeurs aberrantes dans le tracé || Valores atípicos en el trazado
+GPS-Punkte, die kurz weit von der Strecke wegspringen, und Höhensprünge. Beheben legt die Punkte auf die Linie dazwischen; das Original bleibt und lässt sich wiederherstellen. || GPS points that briefly jump far from the track, and elevation jumps. Fixing puts the points on the line between them; the original is kept and can be restored. || Points GPS qui s’écartent brièvement du tracé, et sauts d’altitude. La correction replace les points sur la ligne qui les relie ; l’original est conservé et peut être rétabli. || Puntos GPS que se alejan un momento del trazado y saltos de altitud. Al arreglar se colocan los puntos sobre la línea intermedia; el original se conserva y se puede restaurar.
+Auffällige Höhe || Conspicuous elevation || Dénivelé suspect || Altitud llamativa
+Der Aufstieg passt nicht zur Strecke (viel zu steil oder laut Uhr deutlich anders als das Gelände). Beheben berechnet die Höhe aus dem Geländemodell (braucht Internet); das Original bleibt. || The ascent does not fit the track (far too steep, or clearly different from the terrain according to the watch). Fixing calculates the elevation from the terrain model (needs internet); the original is kept. || Le dénivelé positif ne correspond pas au tracé (beaucoup trop raide, ou nettement différent du terrain selon la montre). La correction calcule l’altitude à partir du modèle de terrain (nécessite Internet) ; l’original est conservé. || El desnivel positivo no encaja con el trazado (demasiado empinado o muy distinto del terreno según el reloj). Al arreglar se calcula la altitud con el modelo del terreno (necesita internet); el original se conserva.
+Touren ohne Region || Tours without a region || Parcours sans région || Rutas sin región
+Land, Bundesland und Ort fehlen noch. Beheben ergänzt sie (braucht Internet); vorhandene Angaben bleiben. || Country, state and place are still missing. Fixing adds them (needs internet); existing details stay. || Le pays, la région et le lieu manquent encore. La correction les ajoute (nécessite Internet) ; les informations existantes restent. || Faltan el país, la región y el lugar. Al arreglar se añaden (necesita internet); los datos existentes se mantienen.
+Mögliche doppelte Touren || Possible duplicate tours || Parcours en double possibles || Posibles rutas duplicadas
+Touren zur selben Zeit mit ähnlicher Länge. Nichts wird automatisch gelöscht; du entscheidest je Paar. || Tours at the same time with a similar length. Nothing is deleted automatically; you decide for each pair. || Parcours à la même heure et de longueur similaire. Rien n’est supprimé automatiquement ; vous décidez pour chaque paire. || Rutas a la misma hora con longitud similar. No se borra nada automáticamente; decides tú en cada pareja.
+Unplausible Touren || Implausible tours || Parcours invraisemblables || Rutas inverosímiles
+Fehlaufzeichnungen und Tempo, das nicht zur Sportart passt. Du änderst die Sportart oder blendest die Tour aus. || Failed recordings and speeds that do not fit the sport. You change the sport or hide the tour. || Enregistrements ratés et vitesses qui ne correspondent pas au sport. Vous modifiez le sport ou masquez le parcours. || Grabaciones fallidas y velocidades que no encajan con el deporte. Cambias el deporte u ocultas la ruta.
+Noch mit Standardname || Still with default name || Encore avec le nom par défaut || Aún con el nombre por defecto
+Der Name ist noch das Datum. Namen vergibst du je Tour, Vorschläge gibt es unter „Prüfen & Aufräumen“. || The name is still the date. You name each tour yourself; suggestions are under “Check & tidy up”. || Le nom est encore la date. Vous nommez chaque parcours ; des suggestions se trouvent sous « Vérifier et ranger ». || El nombre sigue siendo la fecha. Pones el nombre a cada ruta; hay sugerencias en «Revisar y ordenar».
+Touren ohne gespeicherte Strecke || Tours without a stored track || Parcours sans tracé enregistré || Rutas sin trazado guardado
+Die Strecke fehlt lokal. Holen: Verwaltung → Touren holen → Komoot → „Fehlende Strecken holen“. || The track is missing locally. Fetch it: Admin → Get tours → Komoot → “Fetch missing tracks”. || Le tracé manque en local. À récupérer : Administration → Récupérer des parcours → Komoot → « Récupérer les tracés manquants ». || Falta el trazado en local. Cárgalo: Administración → Obtener rutas → Komoot → «Obtener trazados que faltan».
+Fotos ohne Tour || Photos without a tour || Photos sans parcours || Fotos sin ruta
+Kein Foto wird gelöscht. Unbenutzte Fotos räumst du auf der Seite „Fotos“ auf. || No photo is deleted. You tidy up unused photos on the “Photos” page. || Aucune photo n’est supprimée. Vous rangez les photos inutilisées sur la page « Photos ». || No se borra ninguna foto. Las fotos sin usar las ordenas en la página «Fotos».
+Fotos ohne Ort || Photos without a place || Photos sans lieu || Fotos sin lugar
+In diesen Aufnahmen steckt keine GPS-Position. || These shots contain no GPS position. || Ces prises de vue ne contiennent aucune position GPS. || Estas fotos no contienen posición GPS.
+Ansehen || View || Voir || Ver
+Zu den Fotos || To the photos || Vers les photos || A las fotos
+Zu Prüfen & Aufräumen || To Check & tidy up || Vers Vérifier et ranger || A Revisar y ordenar
+Alles Sinnvolle beheben … || Fix everything sensible … || Tout corriger de manière sensée … || Arreglar todo lo razonable …
+Nichts zu beheben || Nothing to fix || Rien à corriger || Nada que arreglar
+Wird geladen … || Loading … || Chargement … || Cargando …
+{} weitere nicht angezeigt || {} more not shown || {} autres non affichés || {} más sin mostrar
+Ansehen nicht möglich: {} || Cannot view: {} || Affichage impossible : {} || No se puede ver: {}
+Vorschau nicht möglich: {} || Preview not possible: {} || Aperçu impossible : {} || Vista previa no posible: {}
+Alles Sinnvolle beheben? || Fix everything sensible? || Tout corriger de manière sensée ? || ¿Arreglar todo lo razonable?
+Das passiert: || This will happen: || Voici ce qui va se passer : || Esto es lo que pasa:
+Ausreißer angleichen || Align outliers || Aligner les valeurs aberrantes || Alinear valores atípicos
+Original bleibt, Wiederherstellen möglich. || The original is kept; restoring is possible. || L’original est conservé ; la restauration est possible. || El original se conserva; se puede restaurar.
+Höhe aus dem Geländemodell berechnen || Calculate elevation from the terrain model || Calculer l’altitude à partir du modèle de terrain || Calcular la altitud con el modelo del terreno
+Braucht Internet. Original bleibt, Wiederherstellen möglich. || Needs internet. The original is kept; restoring is possible. || Nécessite Internet. L’original est conservé ; la restauration est possible. || Necesita internet. El original se conserva; se puede restaurar.
+Region ergänzen || Add region || Ajouter la région || Añadir región
+Braucht Internet. Fügt nur hinzu. || Needs internet. Only adds. || Nécessite Internet. Ajoute uniquement. || Necesita internet. Solo añade.
+{} weitere Tour folgt beim nächsten Lauf. || {} more tour follows in the next run. || {} autre parcours suivra lors de la prochaine exécution. || {} ruta más sigue en la próxima ejecución.
+{} weitere Touren folgen beim nächsten Lauf. || {} more tours follow in the next run. || {} autres parcours suivront lors de la prochaine exécution. || {} rutas más siguen en la próxima ejecución.
+Nichts wird gelöscht. Touren und Fotos bleiben, wie sie sind. Du kannst den Lauf abbrechen und danach jeden Schritt rückgängig machen. || Nothing is deleted. Tours and photos stay as they are. You can cancel the run and undo every step afterwards. || Rien n’est supprimé. Les parcours et les photos restent tels quels. Vous pouvez interrompre l’exécution et annuler chaque étape ensuite. || No se borra nada. Las rutas y las fotos se quedan como están. Puedes cancelar la ejecución y deshacer después cada paso.
+{} Tour noch nicht auf Ausreißer geprüft und hier nicht mitgezählt: erst „Neu prüfen“. || {} tour not yet checked for outliers and not counted here: first “Check again”. || {} parcours pas encore vérifié pour les valeurs aberrantes et non compté ici : d’abord « Vérifier à nouveau ». || {} ruta aún sin comprobar y no contada aquí: primero «Comprobar de nuevo».
+{} Touren noch nicht auf Ausreißer geprüft und hier nicht mitgezählt: erst „Neu prüfen“. || {} tours not yet checked for outliers and not counted here: first “Check again”. || {} parcours pas encore vérifiés pour les valeurs aberrantes et non comptés ici : d’abord « Vérifier à nouveau ». || {} rutas aún sin comprobar y no contadas aquí: primero «Comprobar de nuevo».
+Beheben || Fix || Corriger || Arreglar
+Es läuft bereits ein Job || A job is already running || Une tâche est déjà en cours || Ya hay una tarea en marcha
+Start nicht möglich: {} || Cannot start: {} || Démarrage impossible : {} || No se puede iniciar: {}
+Lauf abbrechen || Cancel run || Interrompre l’exécution || Cancelar ejecución
+Wird abgebrochen … || Cancelling … || Interruption … || Cancelando …
+Wird gestartet … || Starting … || Démarrage … || Iniciando …
+Strecken prüfen || Checking tracks || Vérification des tracés || Comprobando trazados
+Sinnvolles beheben || Fixing sensible things || Corrections sensées || Arreglando lo razonable
+{} von {} Touren geprüft || {} of {} tours checked || {} sur {} parcours vérifiés || {} de {} rutas comprobadas
+{} von {} Schritten erledigt || {} of {} steps done || {} sur {} étapes effectuées || {} de {} pasos hechos
+Regionen {}/{} || Regions {}/{} || Régions {}/{} || Regiones {}/{}
+Der Server antwortet nicht mehr. Der Lauf kann trotzdem weiterlaufen. || The server no longer responds. The run may still continue. || Le serveur ne répond plus. L’exécution peut quand même continuer. || El servidor ya no responde. La ejecución puede seguir de todos modos.
+Der Lauf ist fehlgeschlagen. Details stehen im Protokoll der Verwaltung. || The run failed. Details are in the log of the administration. || L’exécution a échoué. Les détails figurent dans le journal de l’administration. || La ejecución ha fallado. Los detalles están en el registro de la administración.
+Letzte Läufe || Recent runs || Dernières exécutions || Últimas ejecuciones
+{} Tour angepasst || {} tour adjusted || {} parcours ajusté || {} ruta ajustada
+{} Touren angepasst || {} tours adjusted || {} parcours ajustés || {} rutas ajustadas
+Ausreißer || Outliers || Valeurs aberrantes || Valores atípicos
+Höhe || Elevation || Altitude || Altitud
+Orte || Places || Lieux || Lugares
+abgebrochen || cancelled || interrompu || cancelado
+{} Ausreißer || {} outliers || {} valeurs aberrantes || {} valores atípicos
+{} Korrektur wiederhergestellt || {} correction restored || {} correction rétablie || {} corrección restaurada
+{} Korrekturen wiederhergestellt || {} corrections restored || {} corrections rétablies || {} correcciones restauradas
+{} Tour blieb unverändert, weil du sie inzwischen selbst geändert hast || {} tour was left unchanged because you have changed it yourself in the meantime || {} parcours est resté inchangé, car vous l’avez modifié entre-temps || {} ruta quedó sin cambios porque la has modificado tú mientras tanto
+{} Touren blieben unverändert, weil du sie inzwischen selbst geändert hast || {} tours were left unchanged because you have changed them yourselves in the meantime || {} parcours sont restés inchangés, car vous les avez modifiés entre-temps || {} rutas quedaron sin cambios porque las has modificado tú mientras tanto
+Rückgängig machen nicht möglich: {} || Undo not possible: {} || Annulation impossible : {} || No se puede deshacer: {}
+Gesamtüberblick und Sammelbehebung: Verwaltung → Allgemein → Zustand → Datenpflege. || Overview and bulk fixing: Admin → General → Status → Data care. || Vue d’ensemble et corrections groupées : Administration → Général → État → Entretien des données. || Resumen y arreglo conjunto: Administración → General → Estado → Mantenimiento de datos.
 `;

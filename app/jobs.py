@@ -15,7 +15,7 @@ def _s():
     u = ctx.uid()
     with _g:
         if u not in _S:
-            _S[u] = {"lock": threading.Lock(), "state": {"running": None, "started": None, "finished": None, "ok": None, "progress": "", "done": None, "total": None}, "log": deque(maxlen=800)}
+            _S[u] = {"lock": threading.Lock(), "state": {"running": None, "started": None, "finished": None, "ok": None, "progress": "", "done": None, "total": None, "cancel": False}, "log": deque(maxlen=800)}
         return _S[u]
 
 
@@ -36,6 +36,20 @@ def progress(msg, done=None, total=None):
         st["done"], st["total"] = done, total
 
 
+def request_cancel():
+    """Den laufenden Job (dieses Benutzers) bitten, nach dem aktuellen Schritt aufzuhören (3.87.0). Rückgabe: lief überhaupt einer."""
+    st = _s()["state"]
+    if not st.get("running"):
+        return False
+    st["cancel"] = True
+    return True
+
+
+def cancelled():
+    """Jobs, die das unterstützen, fragen das zwischen zwei Schritten ab und hören sauber auf (schon Erledigtes bleibt)."""
+    return bool(_s()["state"].get("cancel"))
+
+
 def start(name, fn, *args, **kw):
     s = _s()
     if not s["lock"].acquire(blocking=False):
@@ -43,7 +57,7 @@ def start(name, fn, *args, **kw):
     state = s["state"]
 
     def run():
-        state.update(running=name, started=time.time(), finished=None, ok=None, progress="", done=None, total=None)
+        state.update(running=name, started=time.time(), finished=None, ok=None, progress="", done=None, total=None, cancel=False)
         log(f"=== {name} gestartet ===")
         try:
             fn(*args, **kw)

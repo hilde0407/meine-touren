@@ -40,7 +40,7 @@ WALK = ("hike", "nordicwalking", "snowshoe", "mountaineering", "walk")
 SPORT_OK = set(gpxtools.LABEL)                       # 3.59.0: alle Aktivitäten des Katalogs (app/gpxtools.py), Schneeschuh ist wieder eigene Sportart
 
 
-def implausible(tours):
+def implausible(tours, diag=True):
     """Fehlaufzeichnungen (fast keine Strecke/Dauer) und Tempo, das nicht zur Sportart passt (z. B. „Wandern“ mit 20 km/h)."""
     out = []
     for t in tours:
@@ -59,7 +59,7 @@ def implausible(tours):
         if why:
             why = re.sub(r"(\d)\.(\d)", r"\1,\2", why)
             from . import trackfix
-            out.append({"diag": trackfix.diagnose(t["id"]), "id": t["id"], "name": t["name"], "sport": t["sport"], "start_ts": t["start_ts"], "km": round(d / 1000, 2),
+            out.append({"diag": trackfix.diagnose(t["id"]) if diag else None, "id": t["id"], "name": t["name"], "sport": t["sport"], "start_ts": t["start_ts"], "km": round(d / 1000, 2),
                         "kmh": round(v, 1), "why": why, "suggest": sug, "local": t.get("source") == "local",
                         "on_komoot": t.get("source") != "local" or bool(db.one("SELECT 1 x FROM tour_uploads WHERE tour_id=? AND portal='komoot' AND remote_id!=''", (t["id"],)))})
     return out

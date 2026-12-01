@@ -2,6 +2,15 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.87.0 – Datenpflege: eine Sammelansicht im Zustand
+
+- Verwaltung → Allgemein → Zustand → „Datenpflege“: je Kategorie Zahl, Erklärung, „Ansehen“ (Liste mit Link); keine neue Prüfung, die Zahlen kommen aus den vorhandenen (Prüfen & Aufräumen, Genauigkeit der Uhren, Höhenkorrektur, Regionen, Fotos)
+- „Alles Sinnvolle beheben …“ mit Vorschau („Das passiert:“): Ausreißer angleichen, Höhe aus dem Geländemodell, fehlende Regionen; Hintergrundauftrag mit Fortschritt, „Lauf abbrechen“, Protokoll „n Touren angepasst“ und „Rückgängig machen“ je Lauf; nie wird etwas gelöscht
+- Ausreißer werden im Hintergrund („Neu prüfen“) einmal je Strecke berechnet und gespeichert („Zuletzt geprüft“); die Zählungen lesen keine Strecke
+- Die Zeile „Fotos ohne Tour“ im Zustand entfällt (steht jetzt in der Datenpflege)
+- Nur mit künstlichen Daten geprüft
+- Details: [3.87.0](versionen/3.87.0.md)
+
 ## Version 3.86.0 – Gehärtete Wiederherstellung
 
 - Vorschau beim Zurückspielen: Sicherung und Heute nebeneinander (neu: Fotos, Notizen, Ziele, Wanderführer, neueste Tour); gelbe Warnung, wenn die Sicherung weniger oder älter ist („Aktuell sind 12 Touren neuer als diese Sicherung“)

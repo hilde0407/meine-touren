@@ -744,7 +744,7 @@ def region_of(lat, lng):
             "county": a.get("county") or a.get("state_district"), "place": place}
 
 
-def geo_fill(dry=False, limit=None, fetch=None):
+def geo_fill(dry=False, limit=None, fetch=None, step=None):
     """Tourstartpunkte einer Region zuordnen (1 Anfrage/s, nur für Touren ohne Eintrag)."""
     from . import jobs
     fetch = fetch or region_of
@@ -754,7 +754,11 @@ def geo_fill(dry=False, limit=None, fetch=None):
     jobs.log(f"Regionen: {len(todo)} Touren ohne Region")
     ok = 0
     for i, t in enumerate(todo, 1):
+        if jobs.cancelled():                              # 3.87.0: „Lauf abbrechen“ der Datenpflege
+            jobs.log("  Regionen: abgebrochen"); break
         jobs.progress(f"Regionen {i}/{len(todo)}")
+        if step:
+            step(i, len(todo))
         try:
             g = fetch(t["lat"], t["lng"])
         except Exception as e:  # noqa
