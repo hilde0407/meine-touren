@@ -577,13 +577,36 @@ Ob eine Maus oder ein Touchpad benutzt wird, erkennt die App an der Art der Bewe
 * **Umbenennen**, **Schlagwörter & Alben …**, **Sportart ändern** (alle Sportarten, Favoriten-Sportarten zuerst, dann „Mehr …“ nach Kategorien; gilt auch nach dem Komoot-Abgleich, auf Wunsch auch bei Komoot geändert – ab 3.59.0),
 * **Streckenfarbe** (Farbe und Breite auf der Karte),
 * **Höhe korrigieren …** (aus dem Geländemodell), **Höhe korrigieren (aus der Uhr) …** (Zepp),
-* **Track korrigieren** (Fehlpunkte und Pausen bereinigen; das Original bleibt erhalten),
+* **Track korrigieren** (Ausreißer angleichen, Fahrten herausrechnen; das Original bleibt erhalten, siehe „Ausreißer erkennen und angleichen“),
 * **Hochladen** (zu Strava, Komoot … – nur auf deinen Wunsch),
 * **Tour löschen** (rot, abgesetzt; entfernt die Tour nur aus Meine Touren).
 
 ![Menü „Tour bearbeiten“](handbuch/bilder/12-menue-bearbeiten.png)
 
 *Abbildung 25: Das Menü „Tour bearbeiten“.*
+
+### Ausreißer erkennen und angleichen (ab 3.84.0)
+
+GPS-Aufzeichnungen von Uhren und Handys enthalten manchmal **unmögliche Sprünge**: ein Punkt liegt plötzlich 2 km neben dem Weg und der nächste wieder auf ihm, oder die Höhe springt um Hunderte Meter und kehrt zurück. Solche **Ausreißer** machen die Strecke und den Aufstieg zu groß.
+
+**Auf der Tourseite.** Findet Meine Touren Ausreißer, steht über der Karte der Hinweis **„n Ausreißer erkannt“** mit der Aufteilung in **Lagesprünge** (rote Markierung auf der Karte) und **Höhensprünge** (orange Markierung). Der Knopf **Ausreißer angleichen …** öffnet den Dialog „GPS-Track korrigieren“; dort siehst du die Stellen auf einer Karte und wählst:
+
+* **Punkte entfernen** (Vorgabe): die Ausreißer-Punkte fallen aus der Strecke.
+* **Punkte auf die Verbindungslinie legen**: die Punkte bleiben, ihre Lage wird zwischen den guten Nachbarpunkten linear (nach der Zeit) angeglichen; die Anzahl der Punkte und ihre Zeiten bleiben.
+* **Höhensprünge** werden immer geglättet: die Höhe wird zwischen den Nachbarpunkten linear angeglichen, die Lage bleibt.
+
+Danach sind **Strecke** und **Aufstieg/Abstieg** neu berechnet (um die Wirkung der Ausreißer verringert). Hat die Tour schon eine **Höhenkorrektur** (aus dem Geländemodell oder der Uhr), bleibt der Aufstieg unverändert; die Höhenkorrektur hat Vorrang. Die **Originaldatei bleibt erhalten**: **Original wiederherstellen** (im Hinweis oder im Dialog) bringt Strecke, Aufstieg und alle Werte zurück.
+
+**Wann gilt etwas als Ausreißer?** Nur, wenn der Punkt (oder eine kurze Folge von höchstens 12 Punkten) **weit weg springt und die Spur danach wieder zur ursprünglichen Stelle zurückkehrt**. Bleibt der neue Ort (Pause, GPS-Verlust mit Weitergehen an anderer Stelle, Seilbahn), ist es **kein** Ausreißer und nichts wird angefasst. Die Grenzen je Sportart sind bewusst großzügig:
+
+| Art | Lagesprung ab | Höhensprung ab |
+| --- | --- | --- |
+| Zu Fuß (Wandern, Gehen, Klettern …) | mehr als 25 km/h | mehr als 5 m/s |
+| Laufen | mehr als 35 km/h | mehr als 6 m/s |
+| Rad | mehr als 90 km/h | mehr als 12 m/s |
+| Übrige (Ski …) | mehr als 150 km/h | mehr als 30 m/s |
+
+Zusätzlich muss ein Lagesprung mindestens 40 m weit sein (sonst ist es GPS-Rauschen), ein Höhensprung mindestens 30 m (ohne Zeitstempel 100 m; ohne Zeit ein Lagesprung mindestens 300 m). Die Werte stammen aus Alltagswissen über das, was körperlich möglich ist, **nicht aus Messungen an echten Aufzeichnungen**; die Begründung steht im Quelltext (`app/trackfix.py`). Dieselbe Tabelle gilt für „Auffällige Touren“ und die Genauigkeit der Uhren (Verwaltung → Quellen). Ein Ausreißer ganz am **Ende** der Aufzeichnung lässt sich nicht von einem echten Ende nach GPS-Verlust unterscheiden und wird nicht erkannt; ein einzelner Höhenausreißer ändert den Aufstieg kaum (er wird ohnehin geglättet), verzerrt aber das Höhenprofil und den höchsten Punkt.
 
 ### Plan und Ergebnis (Soll/Ist)
 

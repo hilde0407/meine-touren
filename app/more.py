@@ -107,11 +107,21 @@ def api_trackfix(tour_id: str):
         _fixerr(tour_id, e)
 
 
+@router.get("/api/tours/{tour_id}/ausreisser")
+def api_ausreisser(tour_id: str):
+    """Leicht: Stellen mit Ausreißern (Lage, Höhe) für die Tourseite; verändert nichts."""
+    from . import trackfix
+    try:
+        return trackfix.outliers(tour_id)
+    except Exception as e:  # noqa
+        _fixerr(tour_id, e)
+
+
 @router.post("/api/tours/{tour_id}/trackfix")
 def api_trackfix_apply(tour_id: str, body: dict):
     from . import trackfix
     try:
-        return trackfix.apply(tour_id, bool(body.get("spikes", True)), body.get("exclude") or [], bool(body.get("smooth", False)), body.get("dur_s"), body.get("start_ts"), bool(body.get("anchors")))
+        return trackfix.apply(tour_id, bool(body.get("spikes", True)), body.get("exclude") or [], bool(body.get("smooth", False)), body.get("dur_s"), body.get("start_ts"), bool(body.get("anchors")), str(body.get("mode") or "remove"))
     except Exception as e:  # noqa
         _fixerr(tour_id, e)
 

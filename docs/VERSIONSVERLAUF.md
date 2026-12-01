@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.84.0 – Uhr-Ausreißer erkennen und angleichen
+
+- Eine Grenzwerttabelle je Sportart-Art für Lage- und Höhensprünge (begründet in `app/trackfix.py`), gleich für „Track korrigieren“, Tourseite, „Auffällige Touren“ und Genauigkeit der Uhren; Wiederkehr-Logik: nur Sprünge, nach denen die Spur zurückkehrt
+- Neu: Höhenausreißer, Startpunkt-Ausreißer; Tourseite zeigt „n Ausreißer erkannt“ mit Markierung auf der Karte und „Ausreißer angleichen …“; Wahl „Punkte entfernen“ oder „auf die Verbindungslinie legen“; Aufstieg/Abstieg werden neu berechnet, Original wiederherstellbar
+- Nicht an echten Uhr-Aufzeichnungen geprüft
+- Details: [3.84.0](versionen/3.84.0.md)
+
 ## Version 3.83.0 – Fernseher: Streamen auch im Browser (Chrome/Edge)
 
 - Der Knopf „Auf Fernseher streamen“ erscheint auch im Browser (Chromium, HTTPS oder localhost) über das Google-Cast-Web-SDK; das Skript von Google wird erst beim Tippen geladen; nur die Diashow darf es per Content-Security-Policy laden

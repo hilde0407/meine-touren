@@ -11,8 +11,29 @@ import time
 from . import config, db, gpxtools, routes, tracks
 
 WALK = ("hike", "nordicwalking", "snowshoe", "mountaineering", "walk", "climbing")
+# ---- Grenzwerte der Ausreißer-Erkennung (3.84.0; eine Tabelle für Track korrigieren, Tourseite, Prüfen und Genauigkeit der Uhren) ----
+# Begründung: Die Grenzen sind bewusst großzügig („das ist physisch kaum möglich“), damit echte Tour-Spitzen nie als Ausreißer gelten.
+# Sie sind aus Alltagswissen gewählt, nicht an echten Aufzeichnungen gemessen oder gefittet.
+#   Lage  walk 25 km/h : schnellster Mensch kurz ca. 44 km/h, Dauerlauf-Weltklasse ca. 21 km/h; Gehen/Wandern/Klettern bleibt weit darunter;
+#                        über einen Messpunkt-Abstand (meist 1–10 s) gilt > 25 km/h daher als Sprung.
+#         run  35 km/h : Sprint über einen einzelnen Abstand möglich, 35 km/h ist über mehrere Sekunden kaum zu halten.
+#         bike 90 km/h : Abfahrt auf dem Rad (Straße) bis ca. 90 km/h realistisch, darüber nur mit Windschatten/Extremfällen.
+#         other 150 km/h: Ski, Auto-ähnliche Sportarten und alles ohne eigene Zeile; Abfahrtsski im Rennen ca. 140 km/h.
+#   Mindestabstand SPIKE_MIN_M = 40 m: bei 1-s-Aufzeichnung erzeugt normales GPS-Rauschen (±5–10 m) sonst scheinbare Sprünge.
+#   Höhe (m/s)  walk 5, run 6, bike 12, other 30 (zugleich mindestens ALT_MIN_M = 30 m Unterschied): schnellster Aufstieg zu Fuß ca. 0,5 m/s
+#   (Vertikalrekorde), Abstieg beim Laufen bis ca. 3–5 m/s, Rad bis ca. 8 m/s bei Steilabfahrt; Barometer/GPS-Höhe streuen um einige Meter, ein
+#   Unterschied unter 30 m wird nie als Sprung gewertet. Ohne Zeitstempel: Höhensprung erst ab ALT_NOTIME_M = 100 m.
+#   Wiederkehr: Ein Punkt (oder eine kurze Folge) ist nur dann ein Ausreißer, wenn die Spur innerhalb von LOOK = 12 Messpunkten wieder auf den
+#   letzten guten Punkt zurückkehrt (Lage: näher als die halbe Sprungweite; Höhe: näher als der halbe Höhenunterschied). Bleibt der neue Ort
+#   (Pause, GPS-Verlust mit Weiterlauf an anderer Stelle, Seilbahn, Barometer-Neueichung), ist es kein Ausreißer.
+SPIKE_KMH = {"walk": 25, "run": 35, "bike": 90, "other": 150}
+SPIKE_MIN_M = 40
+LOOK = 12
+ALT_MS = {"walk": 5.0, "run": 6.0, "bike": 12.0, "other": 30.0}
+ALT_MIN_M = 30.0
+ALT_NOTIME_M = 100.0
 # (Spitzentempo in km/h für Sprung-Erkennung, Dauertempo in km/h für „schneller Abschnitt“)
-LIMITS = {"walk": (22, 12), "run": (35, 22), "bike": (90, 50), "other": (150, 60)}
+LIMITS = {"walk": (SPIKE_KMH["walk"], 12), "run": (SPIKE_KMH["run"], 22), "bike": (SPIKE_KMH["bike"], 50), "other": (SPIKE_KMH["other"], 60)}
 
 
 def kind(sport):
@@ -55,16 +76,22 @@ def _load(tid, fixed=False):
     return routes.load(tid)
 
 
-def find_spikes(pts, vmax_kmh, look=12):
+def find_spikes(pts, vmax_kmh, look=LOOK):
     """Indizes von Punkten, die vom letzten guten Punkt mit unmöglichem Tempo wegspringen und innerhalb der nächsten Punkte wieder
-    auf die Strecke zurückkehren. Bleibt der neue Ort dauerhaft (Lücke, Fahrt), ist das kein Ausreißer."""
+    auf die Strecke zurückkehren. Bleibt der neue Ort dauerhaft (Lücke, Fahrt), ist das kein Ausreißer.
+    Ein ausreißender erster Punkt wird erkannt, wenn die folgenden Punkte zusammenpassen; ein ausreißender letzter Punkt nicht
+    (er lässt sich nicht von einem echten Ende nach GPS-Verlust unterscheiden)."""
     def jumps(a, b):
         d = hav(pts[a], pts[b])
         t0, t1 = pts[a][3], pts[b][3]
         if t0 is not None and t1 is not None:
-            return d > 40 and d / max(1.0, (t1 - t0) / 1000) * 3.6 > vmax_kmh
+            return d > SPIKE_MIN_M and d / max(1.0, (t1 - t0) / 1000) * 3.6 > vmax_kmh
         return d > 300                                     # ohne Zeit: nur große Sprünge
-    bad, last, i, n = [], 0, 1, len(pts)
+    n = len(pts)
+    bad, last, i = [], 0, 1
+    if n >= 4 and jumps(0, 1) and not jumps(1, 2) and not jumps(2, 3):        # Startpunkt ist der Ausreißer
+        bad.append(0)
+        last, i = 1, 2
     while i < n:
         if jumps(last, i):
             k = next((k for k in range(i + 1, min(n, i + look + 1)) if not jumps(last, k) and hav(pts[last], pts[k]) < 0.5 * hav(pts[last], pts[i])), None)
@@ -75,6 +102,71 @@ def find_spikes(pts, vmax_kmh, look=12):
         last = i
         i += 1
     return bad
+
+
+def find_alt_spikes(pts, kind_, skip=(), look=LOOK):
+    """Indizes von Punkten, deren Höhe vom letzten guten Punkt unmöglich schnell wegspringt (mehr als ALT_MIN_M und mehr als das Höhentempo der
+    Sportart) und innerhalb von `look` Punkten wieder zurückkehrt (näher als der halbe Unterschied). Dauerhafte Stufen sind keine Ausreißer.
+    skip = Indizes, die schon als Lageausreißer gelten (werden übergangen). Punkte ohne Höhe zählen nicht."""
+    vmax = ALT_MS[kind_]
+    skip = set(skip)
+    idx = [i for i, p in enumerate(pts) if i not in skip and p[2] is not None]
+    bad, a, q = [], 0, 1
+    def limit(x, y):
+        t0, t1 = pts[idx[x]][3], pts[idx[y]][3]
+        if t0 is None or t1 is None:
+            return ALT_NOTIME_M
+        return max(ALT_MIN_M, vmax * max(1.0, (t1 - t0) / 1000))
+    def dh(x, y):
+        return abs(pts[idx[y]][2] - pts[idx[x]][2])
+    while q < len(idx):
+        if dh(a, q) > limit(a, q):
+            k = next((k for k in range(q + 1, min(len(idx), q + look + 1)) if dh(a, k) <= limit(a, k) and dh(a, k) < 0.5 * dh(a, q)), None)
+            if k is not None:
+                bad.extend(idx[q:k])
+                q = k
+                continue
+        a = q
+        q += 1
+    return bad
+
+
+def interpolate(pts, bad, alt_only=False):
+    """Kopie der Punkte, in der die Punkte `bad` zwischen ihren guten Nachbarn linear angeglichen sind (nach Zeit, ohne Zeit nach Punktnummer).
+    alt_only=True ändert nur die Höhe (Lage bleibt). Zeitstempel bleiben unverändert. Am Rand (kein guter Nachbar auf einer Seite) wird der
+    nächste gute Nachbar übernommen."""
+    out = [list(p) for p in pts]
+    bset = set(bad)
+    n = len(pts)
+    i = 0
+    while i < n:
+        if i not in bset:
+            i += 1
+            continue
+        k = i
+        while k + 1 < n and k + 1 in bset:
+            k += 1
+        a, b = i - 1, k + 1
+        for x in range(i, k + 1):
+            if a < 0 and b >= n:
+                break
+            if a < 0 or b >= n:
+                src = pts[b] if a < 0 else pts[a]
+                f = 0.0
+                lo = hi = src
+            else:
+                lo, hi = pts[a], pts[b]
+                if lo[3] is not None and hi[3] is not None and pts[x][3] is not None and hi[3] > lo[3]:
+                    f = (pts[x][3] - lo[3]) / (hi[3] - lo[3])
+                else:
+                    f = (x - a) / (b - a)
+            if not alt_only:
+                out[x][0] = round(lo[0] + (hi[0] - lo[0]) * f, 6)
+                out[x][1] = round(lo[1] + (hi[1] - lo[1]) * f, 6)
+            if lo[2] is not None and hi[2] is not None:
+                out[x][2] = round(lo[2] + (hi[2] - lo[2]) * f, 1)
+        i = k + 1
+    return out
 
 
 def find_fast(pts, vmax_kmh, window_s=120, min_m=400):
@@ -177,6 +269,56 @@ def _line(pts, i0, i1, n=60):
     return [[round(p[0], 5), round(p[1], 5)] for p in seg[::step]] + [[round(seg[-1][0], 5), round(seg[-1][1], 5)]]
 
 
+def asc(pts):
+    """Auf-/Abstieg eines Tracks wie beim Import (tracks.adopt): Höhen mit Mittelwert/Median 3 geglättet, Schwelle 4 m. (0, 0) ohne Höhen."""
+    from . import elev
+    alts = [p[2] for p in pts if p[2] is not None]
+    return elev.ascent(elev.smooth(alts, 3, 3)) if len(alts) > 5 else (0.0, 0.0)
+
+
+def detect(pts, sport, mode="remove"):
+    """Einheitliche Erkennung für Dialog, Tourseite und Anwenden. mode: 'remove' (Lageausreißer entfernen) oder 'interpolate' (auf die
+    Verbindungslinie legen). Gibt zurück: pos (Indizes in pts), base (Punkte nach Lagekorrektur), alt (Indizes in base), fixed (base mit
+    angeglichener Höhe; Höhenausreißer werden immer interpoliert, die Lage bleibt)."""
+    k = kind(sport)
+    pos = find_spikes(pts, SPIKE_KMH[k])
+    ps = set(pos)
+    base = interpolate(pts, pos) if mode == "interpolate" else [p for i, p in enumerate(pts) if i not in ps]
+    alt = find_alt_spikes(base, k)
+    fixed = interpolate(base, alt, alt_only=True) if alt else base
+    return {"pos": pos, "base": base, "alt": alt, "fixed": fixed}
+
+
+def _runs(idx, pts):
+    """Aufeinanderfolgende Indizes zu Stellen zusammenfassen: [{i0,i1,n,at}]."""
+    runs, i = [], 0
+    while i < len(idx):
+        k = i
+        while k + 1 < len(idx) and idx[k + 1] == idx[k] + 1:
+            k += 1
+        runs.append({"i0": idx[i], "i1": idx[k], "n": k - i + 1, "at": [round(pts[idx[i]][0], 5), round(pts[idx[i]][1], 5)]})
+        i = k + 1
+    return runs
+
+
+def outliers(tid):
+    """Leichte Abfrage für die Tourseite: Stellen mit Ausreißern (Lage und Höhe), ob schon angeglichen. Nichts wird verändert."""
+    tid = str(tid)
+    t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
+    if not t:
+        raise KeyError(tid)
+    fx = db.one("SELECT * FROM track_fix WHERE id=?", (tid,))
+    pts = _load(tid, fixed=bool(fx))
+    if not pts or len(pts) < 5:
+        return {"n": 0, "pos": [], "alt": [], "fixed": bool(fx)}
+    d = detect(pts, t["sport"])
+    alt_runs = _runs(d["alt"], d["base"])
+    for r in alt_runs:
+        r["dh"] = round(max(abs((d["base"][x][2] or 0) - (d["fixed"][x][2] or 0)) for x in range(r["i0"], r["i1"] + 1)))
+    return {"n": len(d["pos"]) + len(d["alt"]), "n_pos": len(d["pos"]), "n_alt": len(d["alt"]), "pos": _runs(d["pos"], pts), "alt": alt_runs,
+            "fixed": bool(fx), "applied": {"spikes": fx["removed"], "alt": (fx["alt_n"] or 0)} if fx else None}
+
+
 def analyse(tid):
     tid = str(tid)
     t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
@@ -188,21 +330,18 @@ def analyse(tid):
         raise RuntimeError("Für diese Tour liegt keine Strecke vor (Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“).")
     peak, sustain = LIMITS[kind(t["sport"])]
     has_t = pts[0][3] is not None and pts[-1][3] is not None
-    bad = find_spikes(pts, peak)
-    badset = set(bad)
-    keep = [p for i, p in enumerate(pts) if i not in badset]
+    det = detect(pts, t["sport"])
+    bad = det["pos"]
+    keep = det["fixed"]                                    # ohne Lageausreißer, Höhenausreißer angeglichen
     tm = timing(pts, t["sport"])
     fast = find_fast(keep, sustain) if has_t and not tm["uniform"] else []      # bei erfundenen Zeitstempeln lässt sich Tempo nicht beurteilen
     for k, f in enumerate(fast):
         f["id"] = k
         f["line"] = _line(keep, f["i0"], f["i1"])
-    runs, i = [], 0
-    while i < len(bad):                                    # Ausreißer zu Gruppen zusammenfassen
-        k = i
-        while k + 1 < len(bad) and bad[k + 1] == bad[k] + 1:
-            k += 1
-        runs.append({"i0": bad[i], "i1": bad[k], "n": k - i + 1, "at": [round(pts[bad[i]][0], 5), round(pts[bad[i]][1], 5)]})
-        i = k + 1
+    runs = _runs(bad, pts)                                 # Ausreißer zu Gruppen zusammenfassen
+    alt_runs = _runs(det["alt"], det["base"])
+    up0, down0 = asc(pts)
+    up1, down1 = asc(keep)
     step = max(1, len(pts) // 800)
     jit, raw = jitter_m(keep)
     dur_now = (t["dur_s"] or 0)
@@ -218,10 +357,12 @@ def analyse(tid):
     return {"anchors": anchors, "photos": photos_info, "start_ts": t["start_ts"], "timing": tm, "jitter_m": round(jit), "raw_m": round(raw), "spike_m": round(sum(hav(pts[i], pts[i + 1]) for i in range(len(pts) - 1)) - raw),
             "dur_s": round(fx["orig_dur"] if fx else dur_now),"id": tid, "sport": t["sport"], "kind": kind(t["sport"]), "has_time": has_t, "n": len(pts),
             "limit_peak": peak, "limit_sustain": sustain, "spikes": runs, "n_spikes": len(bad), "fast": fast,
+            "alt_spikes": alt_runs, "n_alt": len(det["alt"]), "limit_alt_ms": ALT_MS[kind(t["sport"])], "up_m": (fx["orig_up"] if fx and fx["orig_up"] is not None else t["up_m"]), "up_delta": round(up0 - up1), "down_delta": round(down0 - down1),
+            "elev_fixed": bool(db.one("SELECT 1 x FROM elev_fix WHERE id=?", (tid,))),
             "line": [[round(p[0], 5), round(p[1], 5)] for p in pts[::step]],
             "dist_km": round((fx["orig_dist"] if fx else t["dist_m"] or 0) / 1000, 2),
             "now_km": round((t["dist_m"] or 0) / 1000, 2), "fixed": bool(fx),
-            "applied": {"spikes": fx["removed"], "excluded": fx["excluded"]} if fx else None}
+            "applied": {"spikes": fx["removed"], "excluded": fx["excluded"], "alt": fx["alt_n"] or 0, "mode": fx["mode"] or "remove"} if fx else None}
 
 
 def _photo_rows(t):
@@ -288,11 +429,14 @@ def diagnose(tid):
         tm = timing(pts, t["sport"])
         if tm["uniform"]:
             out.append("Zeitangaben nicht aufgezeichnet (überall gleiches Tempo) – Dauer korrigieren")
-        bad = find_spikes(pts, peak)
+        det = detect(pts, t["sport"])
+        bad = det["pos"]
         if bad:
             out.append(f"{len(bad)} GPS-Ausreißer")
+        if det["alt"]:
+            out.append(f"{len(det['alt'])} Höhen-Ausreißer")
         if pts[0][3] is not None and not tm["uniform"]:
-            keep = [p for i, p in enumerate(pts) if i not in set(bad)]
+            keep = det["base"]
             fast = find_fast(keep, sustain)
             if fast:
                 out.append(f"{len(fast)} Abschnitt{'e' if len(fast) > 1 else ''} mit Fahrt-Tempo (Seilbahn, Bus, Auto?)")
@@ -304,7 +448,7 @@ def diagnose(tid):
         return None
 
 
-def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set_start_ts=None, use_anchors=False):
+def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set_start_ts=None, use_anchors=False, mode="remove"):
     tid = str(tid)
     t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
     if not t:
@@ -331,12 +475,26 @@ def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set
             raise RuntimeError("Der Track hat keine Zeitstempel")
         f = new_dur * 1000 / pts[-1][3]
         pts = [[p[0], p[1], p[2], None if p[3] is None else int(p[3] * f)] for p in pts]
-    bad = set(find_spikes(pts, peak)) if remove_spikes else set()
-    keep = [p for i, p in enumerate(pts) if i not in bad]
+    if mode not in ("remove", "interpolate"):
+        raise ValueError("Unbekannte Art der Angleichung")
+    if remove_spikes:
+        det = detect(pts, t["sport"], mode)
+        bad, keep, n_alt = set(det["pos"]), det["fixed"], len(det["alt"])
+    else:
+        bad, keep, n_alt = set(), [list(p) for p in pts], 0
     fast = find_fast(keep, sustain) if keep[0][3] is not None else []
     exset = {int(x) for x in exclude}
     ex = [f for k, f in enumerate(fast) if k in exset]
     before = sum(hav(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+    elev_fixed = bool(db.one("SELECT 1 x FROM elev_fix WHERE id=?", (tid,)))      # eine Höhenkorrektur (Geländemodell/Uhr) hat Vorrang: Aufstieg bleibt dann unberührt
+    o_up = fx["orig_up"] if fx and fx["orig_up"] is not None else t["up_m"]
+    o_down = fx["orig_down"] if fx and fx["orig_down"] is not None else t["down_m"]
+    new_up, new_down = o_up, o_down
+    if (bad or n_alt) and not elev_fixed:                  # Aufstieg/Abstieg um die Wirkung der Ausreißer verringern (gleiche Rechnung vorher/nachher)
+        u0, d0 = asc(pts)
+        u1, d1 = asc(keep)
+        new_up = max(0.0, (o_up or 0) - (u0 - u1))
+        new_down = max(0.0, (o_down or 0) - (d0 - d1))
     after = sum(hav(keep[i], keep[i + 1]) for i in range(len(keep) - 1))
     ex_m = sum(sum(hav(keep[x], keep[x + 1]) for x in range(f["i0"], f["i1"])) for f in ex)
     ex_s = sum(f["s"] for f in ex)
@@ -365,9 +523,11 @@ def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set
     o_end = fx["orig_end"] if fx and fx["orig_end"] else cur_t["end_ts"]
     o_start = fx["orig_start"] if fx and fx["orig_start"] else cur_t["start_ts"]
     with db.cur() as c:
-        c.execute("INSERT OR REPLACE INTO track_fix(id,orig_dist,orig_dur,dist,dur,removed,excluded,ts,orig_end,orig_start) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                  (tid, o_dist, o_dur, dist, dur, len(bad), len(ex), int(time.time()), o_end, o_start))
+        c.execute("INSERT OR REPLACE INTO track_fix(id,orig_dist,orig_dur,dist,dur,removed,excluded,ts,orig_end,orig_start,orig_up,orig_down,mode,alt_n) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                  (tid, o_dist, o_dur, dist, dur, len(bad), len(ex), int(time.time()), o_end, o_start, o_up, o_down, mode, n_alt))
         c.execute("UPDATE tours SET dist_m=?,dur_s=? WHERE id=?", (dist, dur, tid))
+        if not elev_fixed and (bad or n_alt):
+            c.execute("UPDATE tours SET up_m=?,down_m=? WHERE id=?", (new_up, new_down, tid))
         if set_start_ts:
             c.execute("UPDATE tours SET start_ts=? WHERE id=?", (int(set_start_ts), tid))
         if new_dur:
@@ -378,7 +538,7 @@ def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set
             photos.assign_all()
         except Exception:  # noqa
             pass
-    return {"dist_m": dist, "orig_dist": o_dist, "dur_s": dur, "orig_dur": o_dur, "removed": len(bad), "excluded": len(ex), "jitter_m": jit}
+    return {"dist_m": dist, "orig_dist": o_dist, "dur_s": dur, "orig_dur": o_dur, "removed": len(bad), "alt_fixed": n_alt, "excluded": len(ex), "jitter_m": jit, "up_m": new_up, "orig_up": o_up, "mode": mode}
 
 
 def build_gpx(t, pts):
@@ -415,6 +575,8 @@ def restore(tid):
         routes.store(tid, pts)
     with db.cur() as c:
         c.execute("UPDATE tours SET dist_m=?,dur_s=? WHERE id=?", (fx["orig_dist"], fx["orig_dur"], tid))
+        if fx["orig_up"] is not None and not c.execute("SELECT 1 FROM elev_fix WHERE id=?", (tid,)).fetchone():
+            c.execute("UPDATE tours SET up_m=?,down_m=? WHERE id=?", (fx["orig_up"], fx["orig_down"], tid))
         if fx["orig_end"]:
             c.execute("UPDATE tours SET end_ts=? WHERE id=?", (fx["orig_end"], tid))
         if fx["orig_start"]:

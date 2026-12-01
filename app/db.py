@@ -91,6 +91,9 @@ def migrate(conn):
         conn.execute("ALTER TABLE track_fix ADD COLUMN orig_end INTEGER")        # ursprüngliches Tourende (Dauerkorrektur)
     if "orig_start" not in {r["name"] for r in conn.execute("PRAGMA table_info(track_fix)")}:
         conn.execute("ALTER TABLE track_fix ADD COLUMN orig_start INTEGER")
+    for col, typ in (("orig_up", "REAL"), ("orig_down", "REAL"), ("mode", "TEXT"), ("alt_n", "INTEGER")):      # 3.84.0: Aufstieg vor der Korrektur, Art der Angleichung, angeglichene Höhenausreißer
+        if col not in {r["name"] for r in conn.execute("PRAGMA table_info(track_fix)")}:
+            conn.execute(f"ALTER TABLE track_fix ADD COLUMN {col} {typ}")
     gcols = {r["name"] for r in conn.execute("PRAGMA table_info(guide_tours)")}
     if "km" not in gcols:
         conn.execute("ALTER TABLE guide_tours ADD COLUMN km REAL")

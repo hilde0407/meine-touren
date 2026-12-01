@@ -55,8 +55,8 @@ SUM_MAX_PER_KM = 300.0                 # mehr als 300 m Aufstieg je Kilometer (T
 # GPS: Anteil der Touren mit mindestens einem Sprung.
 G_GOOD, G_OK = 5.0, 15.0        # ≤5 % gut, 5–15 % mäßig, >15 % auffällig
 GPS_FLAG_JUMPS, GPS_FLAG_GAP = 3, 25.0   # einzelne Tour: mindestens 3 Sprünge bzw. über 25 % Lücken/Pausen
-JUMP_MS = {"walk": 12.0, "run": 12.0, "bike": 25.0, "other": 35.0}   # m/s: zu Fuß 43 km/h, Rad 90 km/h, sonst (Ski …) 126 km/h
-JUMP_MIN_M = 25.0               # ein Sprung ist mindestens 25 m weit (kurze Intervalle mit Zeitrauschen zählen nicht)
+JUMP_MS = {k: v / 3.6 for k, v in trackfix.SPIKE_KMH.items()}   # m/s; seit 3.84.0 dieselbe Tabelle wie „Track korrigieren“ und die Tourseite (Begründung: trackfix.py) – vorher eigene, höhere Werte
+JUMP_MIN_M = 25.0               # ein Sprung ist mindestens 25 m weit (kurze Intervalle mit Zeitrauschen zählen nicht); „Track korrigieren“ verlangt 40 m, weil es Punkte löscht
 GAP_MIN_S, GAP_FACTOR = 60.0, 6.0   # Lücke: Abstand über 60 s und über dem Sechsfachen des üblichen Punktabstands
 # Puls: Anteil der Touren mit mehr als 5 % unplausiblen Werten.
 HR_LO, HR_HI = 30, 220
