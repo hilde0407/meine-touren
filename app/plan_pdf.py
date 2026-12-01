@@ -6,7 +6,8 @@ Höhenprofil, Notiz, Herkunft, Links. Nichts wird erfunden und nichts im Netz ab
 * Karte: Kacheln aus dem Zwischenspeicher bzw. Server; sind keine erreichbar, zeigt das Blatt nur die Strecke und sagt das unter der Karte.
 * Höhenprofil: Geländemodell (wie „Tour planen“); ist es nicht erreichbar, fehlt das Profil und ein Satz sagt es. Auf-/Abstieg stammen immer aus der Planung.
 * Wetter und Lawinenlage: nur gespeicherte Links der Art „Wetter/Lawinenbericht“ (nie abgerufen) und eine Zeile „geprüft am“ zum Ausfüllen von Hand.
-* Notfall: europäische Notrufnummer 112 (im Projekt sind keine weiteren Nummern vorgesehen), Hinweis zum Mobilfunk, Zeile „Kontaktperson“ zum Ausfüllen von Hand.
+* Notfall: europäische Notrufnummer 112, Hinweis zum Mobilfunk, Zeile „Kontaktperson“ zum Ausfüllen von Hand. Seit 3.89.1 dazu die Nummern des Landes der Tour (nur wenn die verknüpfte gelaufene Tour ein gespeichertes Land hat; keine neue Abfrage)
+  und eine kleine Tabelle „Notruf in den Alpenländern“ (Daten und Quellen: `notruf.py`).
 Bewusst nicht enthalten: QR-Code (der Server erzeugt keine; es gibt keine öffentliche Adresse der Planung), Namen für Wegpunkte (die Planung speichert keine).
 Schwarzweiß: nur Schwarz, Grau und Weiß, nichts hängt an Farbe."""
 import io
@@ -20,7 +21,7 @@ from urllib.parse import quote
 from fastapi import HTTPException
 from fastapi.responses import Response
 
-from . import db, elev, extras, planhilfe
+from . import db, elev, extras, notruf, planhilfe
 from . import pdfgen as pg
 from .gpxtools import TZ
 
@@ -33,6 +34,16 @@ NOTRUF = "112"
 
 
 # ------------------------------------------------------------------------------------------------ Hilfen
+def land_der_planung(plan):
+    """ISO-Kürzel des Landes der Tour, nur wenn es sich sicher ergibt: Die Planung ist mit einer gelaufenen Tour verknüpft, für die `tour_geo` schon ein Land gespeichert hat
+    (vom Regionen-Lauf der Datenpflege). Keine neue Abfrage, keine Schätzung aus Koordinaten; sonst None."""
+    tid = plan.get("tour_id")
+    if not tid:
+        return None
+    g = db.one("SELECT country FROM tour_geo WHERE id=?", (tid,))
+    return notruf.iso_aus_name(g["country"]) if g and g["country"] else None
+
+
 def dateiname(name, datum):
     """„Plan_<Tourname>_<Datum>“ (ohne Endung): Buchstaben (auch Umlaute), Ziffern, „-“ und „_“; alles andere wird zu „_“, höchstens 60 Zeichen Tourname."""
     n = re.sub(r"[^\w\-]+", "_", str(name or "").strip()).strip("_")[:60].strip("_") or "Planung"
@@ -187,6 +198,36 @@ def _bloecke():
     return Titel, Zahlen, Rahmen, Paragraph
 
 
+def _nach_seite1():
+    from reportlab.platypus import Flowable
+
+    class NachSeite1(Flowable):
+        """Steht noch auf Seite 1: füllt den Rest der Seite, damit Seite-2-Inhalt auf Seite 2 beginnt. Steht schon auf Seite 2 (Tabelle passte nicht): tut nichts."""
+        def wrap(self, aw, ah):
+            self.height = 0 if self.canv.getPageNumber() > 1 else max(ah - 0.5, 0)
+            return aw, self.height
+
+        def draw(self):
+            pass
+    return NachSeite1()
+
+
+def _notruf_tabelle(S, Titel, iso):
+    """Titel, Tabelle (Land · Nummern · Hinweis; das Land der Tour fett), Satz zu Europa, Stand. Nur Schwarz und Grau."""
+    from reportlab.platypus import Table, TableStyle, Paragraph, Spacer
+    from reportlab.lib.styles import ParagraphStyle
+    z = ParagraphStyle("nz", parent=S["zelle"], fontSize=7.5, leading=9.2)
+    zb = ParagraphStyle("nzb", parent=z, fontName="Helvetica-Bold")
+    rows = [[Paragraph("Land", zb), Paragraph("Nummern", zb), Paragraph("Hinweis", zb)]]
+    for e in notruf.LAENDER:
+        st = zb if e["iso"] == iso else z
+        rows.append([Paragraph(pg._esc(e["name"]["de"] + (" und Südtirol" if e["iso"] == "IT" else "")), st), Paragraph(pg._esc(notruf.nummern_text(e)), st), Paragraph(pg._esc(e["hinweis"]), z)])
+    t = Table(rows, colWidths=[W * 0.17, W * 0.43, W * 0.40], repeatRows=1)
+    t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, 0), 0.8, pg._c(INK)), ("LINEBELOW", (0, 1), (-1, -1), 0.3, pg._c(LIGHT)), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                           ("TOPPADDING", (0, 0), (-1, -1), 1.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5), ("LEFTPADDING", (0, 0), (-1, -1), 2)]))
+    return [Titel(notruf.TABELLE_TITEL, W), t, Spacer(1, 2), Paragraph(pg._esc(notruf.EUROPA_SATZ + "  " + notruf.STAND_SATZ + "."), ParagraphStyle("nk", parent=S["klein"], fontSize=7, leading=9))]
+
+
 def _feld(label, breite, S):
     """Zeile zum Ausfüllen von Hand: „Beschriftung ______“."""
     from reportlab.platypus import Table, TableStyle, Paragraph
@@ -239,7 +280,7 @@ def _bauen(story, titel):
 def erzeugen(plan, jetzt=None):
     """PDF-Bytes und Dateiname (ohne Endung) für eine Zeile aus `plans`."""
     pg._rl()
-    from reportlab.platypus import Spacer, PageBreak, Paragraph, KeepTogether, Table, TableStyle
+    from reportlab.platypus import Spacer, Paragraph, KeepTogether, Table, TableStyle
     from reportlab.lib.utils import ImageReader
     Titel, Zahlen, Rahmen, _ = _bloecke()
     S = _stile()
@@ -337,12 +378,22 @@ def erzeugen(plan, jetzt=None):
     links_box = [Paragraph("WETTER UND LAWINENLAGE", fett), Paragraph("Vor dem Start prüfen; die App ruft nichts selbst ab.", S["klein"])]
     links_box += [Paragraph(pg._esc(f"{x['titel']}: {x['url']}"), S["klein"]) for x in wetter[:2]]
     links_box += [_feld("Wetter geprüft am", halb - 16, S), _feld("Lawinenlage geprüft am", halb - 16, S)]
-    notfall = [Paragraph("NOTFALL", fett), Paragraph(pg._esc(f"Europäischer Notruf {NOTRUF}"), gross),
-               Paragraph("Mobilfunk kann fehlen. Start, Rückkehrzeit und diese Planung vorher einer Person mitteilen.", S["klein"]),
-               _feld("Kontaktperson", halb - 16, S), _feld("Telefon", halb - 16, S)]
+    mittel = ParagraphStyle("mi", parent=gross, fontSize=12.5, leading=16)
+    notfall = [Paragraph("NOTFALL", fett), Paragraph(pg._esc(f"Europäischer Notruf {NOTRUF}"), gross)]
+    iso = land_der_planung(plan)
+    eintrag = notruf.land(iso)
+    if eintrag:
+        notfall.append(Paragraph(pg._esc(f"{eintrag['name']['de']}: {notruf.nummern_text(eintrag)}"), mittel))
+        if eintrag["hinweis"]:
+            notfall.append(Paragraph(pg._esc(eintrag["hinweis"]), S["klein"]))
+    notfall += [Paragraph("Mobilfunk kann fehlen. Start, Rückkehrzeit und diese Planung vorher einer Person mitteilen.", S["klein"]),
+                _feld("Kontaktperson", halb - 16, S), _feld("Telefon", halb - 16, S)]
     zwei = Table([[Rahmen(links_box, halb, dick=0.8), Rahmen(notfall, halb, dick=1.8)]], colWidths=[halb + 5, halb + 5])
     zwei.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 5), ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
     story += [KeepTogether([zwei])]
+
+    # --- „Notruf in den Alpenländern“: auf Seite 1, wenn Platz ist, sonst oben auf Seite 2 (Seite 2 entsteht dann nur dafür)
+    story += [Spacer(1, 6), KeepTogether(_notruf_tabelle(S, Titel, iso)), _nach_seite1()]
 
     # --- Seite 2: Notiz (lang), Wegpunkte, weitere Links
     wp = _wegpunkte(plan)
@@ -367,8 +418,7 @@ def erzeugen(plan, jetzt=None):
     rest = wetter[2:] + [x for x in links if x["art"] != "wetter"]
     if rest:
         seite2 += [Titel("Links", W)] + [Paragraph(pg._esc(f"{x['titel']}: {x['url']}"), S["klein"]) for x in rest] + [Spacer(1, 6)]
-    if seite2:
-        story += [PageBreak()] + seite2
+    story += seite2
     return _bauen(story, name), dateiname(name, ds or datetime.fromtimestamp(plan.get("ts") or jetzt, tz=TZ).strftime("%Y-%m-%d"))
 
 

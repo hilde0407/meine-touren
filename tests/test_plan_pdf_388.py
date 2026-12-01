@@ -61,12 +61,12 @@ def test_blatt_eine_seite_mit_zahlen_und_notfall(netz):
     assert r.body[:5] == b"%PDF-" and r.media_type == "application/pdf"
     n, seiten = _text(r.body)
     t = _flach(seiten[0])
-    assert n == 1
+    assert n == 2                                                       # seit 3.89.1: die Tabelle „Notruf in den Alpenländern“ passt hier nicht mehr auf Seite 1 und steht auf Seite 2
     for erwartet in ("Zwölferkogel-Runde", "Wandern", "Sa, 18.07.2026", "Start 08:30 Uhr", "12,3 km", "850 m", "840 m", "2.100 m", "5:15 Std.", "Höhenprofil", "Einkehr in der Hütte",
                      "Rückkehr ca. 14:48 Uhr", "Aufgang", "Untergang", "Europäischer Notruf 112", "Mobilfunk kann fehlen", "Kontaktperson", "Telefon", "Wetter geprüft am", "Lawinenlage geprüft am",
-                     "Lawinenbericht Tirol: https://lawine.example/x", "Seite 1 von 1"):
+                     "Lawinenbericht Tirol: https://lawine.example/x", "Seite 1 von 2"):
         assert erwartet in t, (erwartet, t)
-    assert "Bergrettung" not in t and "144" not in t                  # keine Nummern, die das Projekt nicht vorsieht
+    assert "Bergrettung" not in t and "144" not in t                  # Land der Tour unbekannt: Seite 1 zeigt nur 112 (Tabelle der Länder siehe test_plan_pdf_3891)
     assert plan_pdf.NOTRUF == "112"
 
 
@@ -171,7 +171,7 @@ def test_umlaute_und_lange_namen(netz):
     r = plan.api_plan_pdf(pid)
     n, seiten = _text(r.body)
     t = _flach(seiten[0])
-    assert n == 1 and "Überschreitung der Höchsten Spitze über Äcker, Öde Wände und Straße" in t
+    assert n == 2 and "Überschreitung der Höchsten Spitze über Äcker, Öde Wände und Straße" in t
     assert "Lódz Capek" in t                                          # nicht darstellbare Buchstaben: Grundbuchstabe statt „?“
     stamm = plan_pdf.dateiname(lang[:120], "2026-07-18")
     assert len(stamm) <= len("Plan__2026-07-18") + 60 and stamm.startswith("Plan_Überschreitung") and re.fullmatch(r"[\w\-]+", stamm)
@@ -193,19 +193,19 @@ def test_wegpunkte_tabelle_seite_zwei(netz):
     assert km == sorted(km) and km[0] == 0.0                          # Kilometer wachsen entlang der Strecke
     # nur Start und Ziel / importierte Strecke mit sehr vielen Punkten: keine Wegpunkt-Tabelle, Seite 1 bleibt
     n, seiten = _text(plan.api_plan_pdf(_speichern(wps={"wp": [p[0], p[-1]]})).body)
-    assert n == 1 and "Wegpunkte" not in "\n".join(seiten)
+    assert n == 2 and "Wegpunkte" not in "\n".join(seiten)
     n, seiten = _text(plan.api_plan_pdf(_speichern(pts=_pts(200), wps={"wp": _pts(200)})).body)
-    assert n == 1 and "Wegpunkte" not in "\n".join(seiten)
+    assert n == 2 and "Wegpunkte" not in "\n".join(seiten)
 
 
 def test_lange_notiz_steht_ganz_auf_seite_zwei(netz):
     from app import plan
     notiz = "Anfahrt mit dem Zug bis Mayrhofen, dann Bus. " * 40 + "ENDEMARKE"
     n, seiten = _text(plan.api_plan_pdf(_speichern(note=notiz[:4000])).body)
-    assert n == 2 and "steht vollständig auf Seite 2" in _flach(seiten[0]) and "Europäischer Notruf 112" in seiten[0]      # Notfall bleibt auf Seite 1
+    assert 2 <= n <= 3 and "steht vollständig auf Seite 2" in _flach(seiten[0]) and "Europäischer Notruf 112" in seiten[0]      # Notfall bleibt auf Seite 1
     assert "Anfahrt mit dem Zug" in seiten[1]
     n, seiten = _text(plan.api_plan_pdf(_speichern(note="Kurz\nund bündig")).body)
-    assert n == 1 and "Kurz" in seiten[0] and "und bündig" in seiten[0]
+    assert n == 2 and "Kurz" in seiten[0] and "und bündig" in seiten[0]
 
 
 def test_grosse_tour(netz):
@@ -218,7 +218,7 @@ def test_grosse_tour(netz):
     r = plan.api_plan_pdf(pid)
     assert time.time() - t0 < 30
     n, seiten = _text(r.body)
-    assert 2 <= n <= 4 and "950,5 km" in _flach(seiten[0]) and "61.234 m" in _flach(seiten[0]) and "300:30 Std." in _flach(seiten[0])
+    assert 2 <= n <= 5 and "950,5 km" in _flach(seiten[0]) and "61.234 m" in _flach(seiten[0]) and "300:30 Std." in _flach(seiten[0])
     assert "Europäischer Notruf 112" in seiten[0] and f"Seite 1 von {n}" in seiten[0]
     assert "Link 19: https://l19.example/x" in _flach("\n".join(seiten))              # auch weitere Links stehen auf Seite 2
     assert len(r.body) < 3_000_000
@@ -235,10 +235,10 @@ def test_gleiche_planung_gleicher_inhalt_keine_nebenwirkung(netz):
 
 def test_version_und_unterlagen():
     from app import config
-    assert config.VERSION.startswith("3.89.0 · Meine Touren")
+    assert config.VERSION.startswith("3.89.1 · Meine Touren")
     sw = (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v207"' in sw and "plans\\/[^/]+\\/pdf" in sw
-    assert 'SL_APPV = "3.89.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v208"' in sw and "plans\\/[^/]+\\/pdf" in sw
+    assert 'SL_APPV = "3.89.1"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
     note = (ROOT / "docs" / "versionen" / "3.88.0.md").read_text(encoding="utf-8")
     assert note.startswith("# 3.88.0") and "Nicht auf einem echten Gerät" in note and "Drucker" in note
     assert "3.88.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8").split("## Version 3.87.1")[0]

@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.89.1 – Plan-PDF: Notrufnummern der Alpenländer
+
+- Der Notfallkasten des Plan-PDF zeigt neben der 112 die Nummern des Landes der Tour, **nur** wenn die Planung mit einer gelaufenen Tour verknüpft ist, deren Land die App schon gespeichert hat (keine neue Abfrage, keine Schätzung)
+- Neu: Tabelle „Notruf in den Alpenländern“ (9 Länder, kleine Schrift, Schwarzweiß) mit Hinweis „Europaweit 112; Mobilfunk kann fehlen …“ und „Stand: Dezember 2026, vor der Tour prüfen“; auf Seite 1, wenn Platz ist, sonst Seite 2
+- Jede Nummer wurde gegen offizielle bzw. verlässliche Quellen geprüft; Abweichungen gegenüber der gelieferten Tabelle und nicht belegte Nummern (nicht aufgenommen) stehen in den Versionshinweisen
+- Neue Datei `app/notruf.py` (reine Daten, Quellen); keine neue Oberfläche, keine neue Abfrage; Nummern können sich ändern, nicht auf einem Drucker geprüft
+- Details: [3.89.1](versionen/3.89.1.md)
+
 ## Version 3.89.0 – Wanderführer-Fortschritt: dieses Jahr, Entfernung, Buchtouren je Jahr
 
 - Im Buchkopf steht unter „x von y gewandert“ jetzt „dieses Jahr gewandert: n“ (nur wenn n > 0); die vorhandene Kopfzeile und der Ring bleiben der einzige Gesamtzähler
