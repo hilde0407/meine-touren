@@ -2317,6 +2317,9 @@ html.mob .tr.trf .trp.trr svg.mini{width:70px;height:46px;margin:0}
 .gfld{display:block;width:16px;height:16px;border-radius:50%;box-sizing:border-box;flex:none}
 .gfld.on{background:var(--gf-done);border:3px solid #fff;box-shadow:0 0 0 1px var(--mut)}.gfld.off{background:#fff;border:3px solid var(--mut)}
 .gfmo,.gfmleer{margin:4px 0 8px}.gfmw{min-width:0}
+.gfj{font-size:14px;color:var(--mut)}.gfdist{display:block}
+.gfjy{margin:16px 0 0;border:1px solid var(--rule);border-radius:var(--r,6px);padding:0 14px}.gfjy summary{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-height:48px;padding:10px 0;cursor:pointer}.gfjy summary:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
+.gfjy .rows{margin:0}.gfjy p{margin:6px 0 12px}
 .gfrows .r{align-items:center}.gfrows .r>span:first-child{min-width:0}
 .gfst{display:inline-block;width:1.4em;color:var(--mut)}.gfr.done .gfst{color:var(--gf-done);font-weight:700}
 .gfmore{gap:10px;align-items:center;margin-top:8px}

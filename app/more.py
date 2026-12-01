@@ -239,13 +239,14 @@ def api_check():
 # ---------- Wanderführer-Fortschritt ----------
 @router.get("/api/guides/progress")
 def api_guides_progress_get():
-    """3.53.0: je Buch zusätzlich „key“ (gespeicherter Buchname, für das Titelbild), „cover“ (Bildversion oder null) und je Tour Länge, Aufstieg und
+    """3.89.0: je Buch zusätzlich „jahre“ ({Jahr: neu gewanderte Buchtouren}, wanderfuehrer.jahre_zaehlen).
+    3.53.0: je Buch zusätzlich „key“ (gespeicherter Buchname, für das Titelbild), „cover“ (Bildversion oder null) und je Tour Länge, Aufstieg und
     Startpunkt (für Sortierung und die Karte der offenen Touren). Die Titelbilder kommen außerhalb des Zwischenspeichers dazu (billige Abfrage)."""
     from . import wanderfuehrer
     cv = wanderfuehrer.cover_versions()
     fo = wanderfuehrer.book_folders()               # 3.74.0: Ordner je Buch (außerhalb des Zwischenspeichers, billige Abfrage)
     gp = wanderfuehrer.geplant_je_buchtour()          # 3.76.0: je Buchtour der Plan (Status „geplant“), nur lokal in Meine Touren (nicht in der Export-Datei)
-    return [{**b, "cover": cv.get(b["key"]), "folder": fo.get(b["key"]), "tours": [{**x, "plan": gp.get(x["id"])} for x in b["tours"]]} for b in api_guides_progress()]
+    return [{**b, "cover": cv.get(b["key"]), "folder": fo.get(b["key"]), "jahre": wanderfuehrer.jahre_zaehlen(b["tours"]), "tours": [{**x, "plan": gp.get(x["id"])} for x in b["tours"]]} for b in api_guides_progress()]
 
 
 def _match_sig():

@@ -3339,6 +3339,15 @@ gewandert || hiked || randonné || recorrida
 {} ohne Position || {} without position || {} sans position || {} sin posición
 Keine Buchtour mit Position. || No guide tour with a position. || Aucun parcours du livre avec position. || Ninguna ruta del libro con posición.
 Karte der Buchtouren von „{}“ || Map of the guide tours of “{}” || Carte des parcours de « {} » || Mapa de las rutas de «{}»
+dieses Jahr gewandert: {} || hiked this year: {} || randonné cette année : {} || recorridas este año: {}
+Buchtouren geschafft || Guide tours completed || Parcours du livre accomplis || Rutas del libro completadas
+Jede Buchtour zählt einmal, im Jahr ihrer jüngsten eigenen Tour (wie „Gewandert am …“). || Each guide tour counts once, in the year of your most recent own tour on it (like “Hiked on …”). || Chaque parcours du livre compte une fois, dans l’année de votre parcours le plus récent (comme « Randonné le … »). || Cada ruta del libro cuenta una vez, en el año de tu ruta propia más reciente (como «Recorrida el …»).
+Entfernung || Distance || Distance || Distancia
+{} entfernt || {} away || à {} || a {}
+Entfernung vom Standort deines Geräts (wird nicht gespeichert) || Distance from your device’s location (not saved) || Distance depuis la position de votre appareil (non enregistrée) || Distancia desde la ubicación de tu dispositivo (no se guarda)
+Entfernung vom Heimatort „{}“, der Standort des Geräts fehlt || Distance from your home place “{}”, the device location is missing || Distance depuis le lieu de résidence « {} », la position de l’appareil manque || Distancia desde el lugar de residencia «{}», falta la ubicación del dispositivo
+Entfernung nicht möglich: Der Standort ist nicht erlaubt. Trage unter Verwaltung → Allgemein → Heimatort und Puls einen Heimatort ein. || Distance not possible: location is not allowed. Enter a home place under Admin → General → Home location and heart rate. || Distance impossible : la position n’est pas autorisée. Indiquez un lieu de résidence sous Administration → Général → Lieu de résidence et pouls. || Distancia no posible: la ubicación no está permitida. Introduce un lugar de residencia en Administración → General → Lugar de residencia y pulso.
+Entfernung nicht möglich: Der Standort ist nicht verfügbar. Trage unter Verwaltung → Allgemein → Heimatort und Puls einen Heimatort ein. || Distance not possible: location is not available. Enter a home place under Admin → General → Home location and heart rate. || Distance impossible : la position n’est pas disponible. Indiquez un lieu de résidence sous Administration → Général → Lieu de résidence et pouls. || Distancia no posible: la ubicación no está disponible. Introduce un lugar de residencia en Administración → General → Lugar de residencia y pulso.
 Titelbild wählen || Choose cover || Choisir la couverture || Elegir portada
 Titelbild entfernen || Remove cover || Supprimer la couverture || Quitar portada
 Titelbild || Cover || Couverture || Portada

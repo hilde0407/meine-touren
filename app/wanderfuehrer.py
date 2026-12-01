@@ -15,7 +15,7 @@ from xml.etree import ElementTree as ET
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 
-from . import db
+from . import config, db
 
 router = APIRouter()
 
@@ -23,6 +23,30 @@ router = APIRouter()
 def _hav(a, b):
     from . import extras
     return extras._hav(a, b)
+
+
+def jahr_von_ts(ts, tz=None):
+    """3.89.0: Kalenderjahr eines Zeitstempels (Sekunden) in der Zeitzone der App (config.TZ_NAME, wie das Datum „gewandert am …“ der Tour); None ohne gültigen Wert."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    try:
+        return datetime.fromtimestamp(float(ts), tz=tz or ZoneInfo(config.TZ_NAME)).year
+    except (TypeError, ValueError, OverflowError, OSError):
+        return None
+
+
+def jahre_zaehlen(tours, tz=None):
+    """3.89.0: {Jahr (Text): Anzahl gewanderter Buchtouren}. Jede Buchtour zählt genau einmal, im Jahr ihrer jüngsten verknüpften eigenen Tour (Feld „ts“, so wählt
+    der Abgleich auch die Tour, die als „gewandert am …“ erscheint). Ohne Verknüpfung (ts leer) zählt die Buchtour nicht; eine Wiederholung in einem späteren Jahr
+    verschiebt sie in dieses Jahr. Neueste Jahre zuerst."""
+    from zoneinfo import ZoneInfo
+    tz = tz or ZoneInfo(config.TZ_NAME)                  # einmal je Aufruf, nicht je Buchtour (Bücher mit hunderten Buchtouren)
+    c = {}
+    for x in tours:
+        y = jahr_von_ts(x.get("ts"), tz) if x.get("tour") and x.get("ts") is not None else None
+        if y:
+            c[str(y)] = c.get(str(y), 0) + 1
+    return dict(sorted(c.items(), reverse=True))
 
 
 def _guide_parse(text, fallback):

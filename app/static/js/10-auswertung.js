@@ -570,7 +570,7 @@ VIEWS.admin = async (...a) => {
 const GF_BLOCK = 60;
 const GF = {f: "", o: "", q: "", lim: {}, books: [], covers: {}};
 const GF_FILTER = [["", "Alle"], ["offen", "Offen"], ["gewandert", "Gewandert"], ["geplant", "Geplant"]];
-const GF_ORDER = [["", "Buchreihenfolge"], ["laenge", "Nach Strecke"], ["zuletzt", "Zuletzt gewandert"]];
+const GF_ORDER = [["", "Buchreihenfolge"], ["laenge", "Nach Strecke"], ["zuletzt", "Zuletzt gewandert"], ["entfernung", "Entfernung"]];
 const GF_BOOK_ICON = `<svg viewBox="0 0 24 24" class="gfico" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7h6M9 10h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const gfSum = gp => {
   const d = gp.reduce((c, b) => c + b.done, 0),
@@ -594,11 +594,48 @@ function gfRing(done, total) {
 }
 /* Buchreihenfolge: tragen die meisten Titel eine Nummer vorn („3 Feldberg“, „Tour 12 …“), natürlich nach Titel („2“ vor „10“), sonst in der Reihenfolge der Dateien beim Hochladen */
 const GF_COLL = new Intl.Collator("de", {numeric: true, sensitivity: "base"});
+/* 3.89.0 Entfernung: Luftlinie vom Standort des Geräts (nur auf Tippen geholt, nur im Speicher dieser Seite, nie gespeichert oder gesendet) oder vom Heimatort aus
+   der Verwaltung zum Startpunkt der Buchtour; offene Buchtouren zuerst (die nächste offene steht oben), dann gewanderte, ohne Startpunkt zuletzt */
+const gfDist = x => (GF.pos && gfPosOk(x.s) ? gfHav(GF.pos.la, GF.pos.lo, x.s[0], x.s[1]) : null);
+function gfHav(a1, o1, a2, o2) {
+  const r = Math.PI / 180,
+    h = Math.sin(((a2 - a1) * r) / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin(((o2 - o1) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));                      // km
+}
+/* Ausgangspunkt für „Entfernung“, nur auf Tippen: Standort des Geräts (wird nicht gespeichert, nicht gesendet, nur im Speicher dieser Seite); ohne Standort der Heimatort
+   aus Verwaltung → Allgemein → Heimatort und Puls (home_lat/home_lng, schon vorhanden); sonst Meldung. → true, wenn es einen Ausgangspunkt gibt */
+async function gfOrt() {
+  const geo = () =>
+    new Promise(ok => {
+      if (!navigator.geolocation || !window.isSecureContext) return ok({e: 0});
+      navigator.geolocation.getCurrentPosition(p => ok({la: p.coords.latitude, lo: p.coords.longitude}), e => ok({e: e && e.code === 1 ? 1 : 0}), {enableHighAccuracy: false, maximumAge: 300000, timeout: 15000});
+    });
+  const g = await geo();
+  if (g.la != null && isFinite(g.la) && isFinite(g.lo)) {
+    GF.pos = {la: g.la, lo: g.lo};
+    gfMsg("Entfernung vom Standort deines Geräts (wird nicht gespeichert)");
+    return true;
+  }
+  const st = await api("/api/settings").catch(() => ({})),
+    la = parseFloat(st.home_lat),
+    lo = parseFloat(st.home_lng);
+  if (isFinite(la) && isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180 && (la || lo)) {
+    GF.pos = {la, lo};
+    gfMsg(`Entfernung vom Heimatort „${st.home_name || ""}“, der Standort des Geräts fehlt`);
+    return true;
+  }
+  gfMsg(g.e ? "Entfernung nicht möglich: Der Standort ist nicht erlaubt. Trage unter Verwaltung → Allgemein → Heimatort und Puls einen Heimatort ein." : "Entfernung nicht möglich: Der Standort ist nicht verfügbar. Trage unter Verwaltung → Allgemein → Heimatort und Puls einen Heimatort ein.", true);
+  return false;
+}
 function gfOrder(ts, o) {
   const num = ts.filter(x => /^\D{0,8}\d/.test(x.title || "")).length * 2 >= ts.length,
     base = ts.slice().sort((a, b) => (num ? GF_COLL.compare(a.title || "", b.title || "") : 0) || a.id - b.id);
   if (o === "laenge") return base.sort((a, b) => (a.km == null) - (b.km == null) || (a.km || 0) - (b.km || 0));
   if (o === "zuletzt") return base.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  if (o === "entfernung" && GF.pos) {
+    const d = new Map(base.map(x => [x, gfDist(x)]));
+    return base.sort((a, b) => (d.get(a) == null) - (d.get(b) == null) || !!a.tour - !!b.tour || (d.get(a) || 0) - (d.get(b) || 0));
+  }
   return base;
 }
 /* Treffer der Suche je Buch: null = Buch ausblenden; {all: true} = Buchname passt (alle Touren); {ids} = nur diese Touren (Karte klappt auf) */
@@ -610,6 +647,22 @@ function gfMatch(b) {
   return ids.size ? {ids} : null;
 }
 const gfVisible = (b, m) => b.tours.filter(x => (!GF.f || (GF.f === "offen" ? !x.tour : GF.f === "geplant" ? !!x.plan && !x.tour : !!x.tour)) && (!m || m.all || m.ids.has(x.id)));
+/* 3.89.0 Jahresübersicht „Buchtouren geschafft“ (eingeklappt unter der Liste): neu gewanderte Buchtouren je Jahr über alle Bücher; Summe der Server-Werte b.jahre */
+function gfJahreBox(gp) {
+  const j = {};
+  gp.forEach(b => Object.entries(b.jahre || {}).forEach(([y, n]) => (j[y] = (j[y] || 0) + n)));
+  const ys = Object.keys(j).sort((a, b) => b - a);
+  if (!ys.length) return "";
+  const sum = ys.reduce((c, y) => c + j[y], 0);
+  return `<details class="gfjy"><summary><b>Buchtouren geschafft</b><span class="mut gfjs">${fmtAnzahl(sum, "Buchtour", "Buchtouren")}</span></summary>
+    <div class="rows">${ys.map(y => `<div class="r"><span>${y}</span><span class="gfend"><b>${j[y]}</b></span></div>`).join("")}</div>
+    <p class="mut fs13">Jede Buchtour zählt einmal, im Jahr ihrer jüngsten eigenen Tour (wie „Gewandert am …“).</p></details>`;
+}
+/* 3.89.0: „dieses Jahr gewandert: n“ aus b.jahre (Server: jüngste verknüpfte Tour der Buchtour, Zeitzone der App); nur wenn n > 0 */
+const gfJetzt = b => {
+  const n = (b.jahre || {})[String(new Date().getFullYear())] || 0;
+  return n ? `<span class="gfj">dieses Jahr gewandert: ${n}</span>` : "";                   // eigene Zeile im Buchkopf (die Zeilen „x von y gewandert“ und „offen: n“ bleiben unverändert)
+};
 function gfCount(b, m) {
   const n = gfVisible(b, m).length;
   if (GF.q && m && !m.all) return n === 1 ? "1 Treffer" : `${n} Treffer`;
@@ -648,6 +701,7 @@ function gfMount(host, gp, q, folders) {
   GF.f = GF_FILTER.some(x => x[0] === q.get("wf")) ? q.get("wf") || "" : "";
   GF.o = GF_ORDER.some(x => x[0] === q.get("wo")) ? q.get("wo") || "" : "";
   GF.q = (q.get("wq") || "").slice(0, 80);
+  if (GF.o === "entfernung" && !GF.pos) GF.o = "";                           // ein geteilter Link holt nie den Standort: erst auf Tippen
   GF.lim = {};
   GF.covers = {};
   gp.forEach(b => b.cover && (GF.covers[b.key] = gfCover(b)));
@@ -661,7 +715,7 @@ function gfMount(host, gp, q, folders) {
         ? `<div class="gfbar"><div class="chips" role="group" aria-label="Touren zeigen">${GF_FILTER.map(([k, l]) => `<button type="button" class="chip${GF.f === k ? " on" : ""}" data-gff="${k}" aria-pressed="${GF.f === k}">${l}</button>`).join("")}</div>
     <input type="search" id="gfq" class="gfq" value="${esc(GF.q)}" placeholder="Buch oder Buchtour suchen" aria-label="Buch oder Buchtour suchen" autocomplete="off">
     <select id="gfo" class="gfo" aria-label="Reihenfolge der Buchtouren im Buch">${GF_ORDER.map(([k, l]) => `<option value="${k}"${GF.o === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
-    <div id="gfl" class="gfl"></div>`
+    <div id="gfl" class="gfl"></div>${gfJahreBox(gp)}`
         : `<p class="mut" id="gfempty">${GF.ro ? "Noch keine Wanderführer." : "Noch keine Wanderführer. Lege ein Buch an und wähle die GPX-Dateien dazu (bei Rother im Download-Bereich zum Buch)."}</p>`
     }
     <input type="file" id="gffile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
@@ -693,8 +747,11 @@ function gfMount(host, gp, q, folders) {
       gfDraw();
     }, 180);
   };
-  $("#gfo").onchange = e => {
-    GF.o = e.target.value;
+  $("#gfo").onchange = async e => {
+    const v = e.target.value;
+    if (v === "entfernung" && !(await gfOrt())) return void (e.target.value = GF.o);       // Standort nur auf diesen Tipp
+    GF.o = v;
+    if (v !== "entfernung") gfMsg("");
     gfHash();
     gfDraw();
   };
@@ -728,7 +785,7 @@ function gfCard(b, i) {
     cv = GF.covers[b.key];
   return `<details class="gfb" data-i="${i}" data-sy="${open ? 1 : 0}"${forced ? ' data-forced="1"' : ""}${open ? " open" : ""}>
        <summary class="gfh"><span class="gfc">${cv ? `<img src="${cv}" alt="" loading="lazy" decoding="async">` : GF_BOOK_ICON}</span>
-        <span class="gft"><span class="gfname" translate="no">${esc(b.book)}</span><span class="gfn">${b.done} von ${b.total} gewandert</span><span class="gfz">${gfCount(b, m)}</span></span>${gfRing(b.done, b.total)}</summary>
+        <span class="gft"><span class="gfname" translate="no">${esc(b.book)}</span><span class="gfn">${b.done} von ${b.total} gewandert</span><span class="gfz">${gfCount(b, m)}</span>${gfJetzt(b)}</span>${gfRing(b.done, b.total)}</summary>
        <div class="gfbody"></div></details>`;
 }
 function gfDraw() {
@@ -783,8 +840,9 @@ function gfDraw() {
 }
 function gfRow(x, b) {
   const t = x.tour && BY[x.tour],
+    dist = GF.o === "entfernung" ? gfDist(x) : null,
     meta = [x.km != null ? fmtKm(x.km) : "", x.up != null ? fmtAuf(x.up) : ""].filter(Boolean).join(" · ");
-  return `<div class="r gfr${x.tour ? " done" : ""}" data-t="${x.id}"><span><span class="gfst" aria-hidden="true">${x.tour ? "✓" : "○"}</span><span translate="no">${esc(x.title)}</span>${meta ? `<small>${meta}</small>` : ""}</span><span class="gfend">${
+  return `<div class="r gfr${x.tour ? " done" : ""}" data-t="${x.id}"><span><span class="gfst" aria-hidden="true">${x.tour ? "✓" : "○"}</span><span translate="no">${esc(x.title)}</span>${meta ? `<small>${meta}</small>` : ""}${dist != null ? `<small class="gfdist">${fmtKm(dist)} entfernt</small>` : ""}</span><span class="gfend">${
     x.tour
       ? `<a href="#/tour/${x.tour}" aria-label="Gewandert am ${t ? fmtDatumKurz(t.date) : ""}">${t ? fmtDatumKurz(t.date) : "Tour"}</a>`
       : x.plan

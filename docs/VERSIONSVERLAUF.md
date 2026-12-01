@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.89.0 – Wanderführer-Fortschritt: dieses Jahr, Entfernung, Buchtouren je Jahr
+
+- Im Buchkopf steht unter „x von y gewandert“ jetzt „dieses Jahr gewandert: n“ (nur wenn n > 0); die vorhandene Kopfzeile und der Ring bleiben der einzige Gesamtzähler
+- Neue Reihenfolge **Entfernung** in der bestehenden Auswahl: Standort des Geräts nur auf Tippen (nicht gespeichert, nicht gesendet), sonst Heimatort aus der Verwaltung; offene Buchtouren zuerst, die nächste oben
+- Eingeklappt unter der Liste: **Buchtouren geschafft**, eine Zeile je Jahr (Jahr der jüngsten verknüpften eigenen Tour, Zeitzone der App, jede Buchtour einmal)
+- Server: `wanderfuehrer.jahre_zaehlen` und Feld `jahre` je Buch in `/api/guides/progress`; Unit-Tests und Browser-Tests (390 px, hell/dunkel); nicht an echten Büchern und nicht auf einem echten Handy geprüft
+- Details: [3.89.0](versionen/3.89.0.md)
+
 ## Version 3.88.0 – Plan-PDF: geplante Tour als Blatt zum Mitnehmen
 
 - Neu: Auf „Tour planen“ der Knopf **Als PDF exportieren** (neben „Als GPX herunterladen“): A4-Blatt aus der gespeicherten geplanten Tour mit Kennzahlen, Karte, Höhenprofil, Notiz, Wetter-/Lawinenfeld (Zeilen „geprüft am“ zum Ausfüllen von Hand), Notfallkasten (Notruf 112, „Mobilfunk kann fehlen“, Kontaktperson von Hand) und bei Bedarf Seite 2 mit Wegpunkt-Tabelle; Datei `Plan_<Name>_<Datum>.pdf`
