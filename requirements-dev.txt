@@ -6,3 +6,4 @@ pytest-rerunfailures>=14     # --reruns 2 wie in der CI
 pytest-timeout==2.4.0        # ein hängender Test scheitert nach MT_TEST_TIMEOUT s (Standard 300) mit Namen und Stack statt den Lauf anzuhalten; Wächter in tests/conftest.py als zweite Grenze
 httpx
 playwright
+pypdf>=4.0              # Plan-PDF-Tests (tests/test_plan_pdf_388.py): Seitenzahl und Text aus dem erzeugten PDF lesen

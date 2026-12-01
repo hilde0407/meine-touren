@@ -4,6 +4,7 @@ import json
 import math
 import re
 import time
+import unicodedata
 from datetime import datetime
 
 import requests
@@ -23,10 +24,21 @@ def _rl():
     import reportlab  # noqa: F401  (Fehlermeldung, falls nicht installiert)
 
 
+_TR = {"ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "ı": "i", "ħ": "h", "ŋ": "n"}
+
+
 def _t(s):
-    """Text für die eingebaute Schrift (WinAnsi): nicht darstellbare Zeichen werden ersetzt."""
+    """Text für die eingebaute Schrift (WinAnsi): nicht darstellbare Zeichen werden (3.88.0) möglichst durch den Grundbuchstaben ersetzt (ł → l, č → c), sonst durch „?“."""
     s = "" if s is None else str(s)
-    return s.encode("cp1252", "replace").decode("cp1252")
+    out = []
+    for ch in s:
+        try:
+            ch.encode("cp1252")
+            out.append(ch)
+        except UnicodeEncodeError:
+            base = _TR.get(ch) or "".join(c for c in unicodedata.normalize("NFKD", ch) if ord(c) < 128)
+            out.append(base if base else "?")
+    return "".join(out)
 
 
 def _esc(s):
@@ -85,11 +97,14 @@ def _tile(z, x, y):
     return None
 
 
-def map_image(lines, w=1200, h=700):
-    """lines = [(Punkte, Farbe)]; liefert ein PIL-Bild (Karte + Strecke) oder eine schlichte Fläche, wenn keine Kacheln erreichbar sind."""
+def map_image(lines, w=1200, h=700, druck=False):
+    """lines = [(Punkte, Farbe)]; liefert ein PIL-Bild (Karte + Strecke) oder eine schlichte Fläche, wenn keine Kacheln erreichbar sind.
+    `img.info["tiles"]` = Zahl der gefundenen Kacheln (0 = nur die Strecke, ohne Hintergrund). Bleiben die ersten Kacheln aus, wird nicht weiter versucht (kein Warten auf jede einzelne).
+    druck=True (3.88.0, Plan-PDF): Hintergrund in Graustufen und aufgehellt, Strecke schwarz mit weißem Rand, Start als weißer, Ziel als schwarzer Punkt (lesbar im Schwarzweißdruck)."""
     from PIL import Image, ImageDraw
     allp = [p for ln, _ in lines for p in ln]
-    img = Image.new("RGB", (w, h), "#e9ede7")
+    img = Image.new("RGB", (w, h), "#ffffff" if druck else "#e9ede7")
+    img.info["tiles"] = 0
     if not allp:
         return img
     la0, la1 = min(p[0] for p in allp), max(p[0] for p in allp)
@@ -103,25 +118,32 @@ def map_image(lines, w=1200, h=700):
         z -= 1
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     ox, oy = cx - w / 2, cy - h / 2                      # Pixelposition der linken oberen Ecke
-    got = 0
+    got = tried = 0
     for tx in range(int(ox // 256), int((ox + w) // 256) + 1):
         for ty in range(int(oy // 256), int((oy + h) // 256) + 1):
             if 0 <= tx < 2 ** z and 0 <= ty < 2 ** z:
+                if got == 0 and tried >= 4:               # die ersten vier Kacheln fehlen: kein Netz und nichts im Zwischenspeicher, nicht jede weitere einzeln abwarten
+                    continue
                 t = _tile(z, tx, ty)
+                tried += 1
                 if t:
                     img.paste(t, (int(tx * 256 - ox), int(ty * 256 - oy)))
                     got += 1
+    if druck and got:
+        img = Image.blend(img.convert("L").convert("RGB"), Image.new("RGB", (w, h), "#ffffff"), 0.4)
     d = ImageDraw.Draw(img)
     proj = lambda p: tuple(v - o for v, o in zip(_merc(p[0], p[1], z), (ox, oy)))
     for ln, col in lines:
         xy = [proj(p) for p in ln]
         if len(xy) > 1:
-            d.line(xy, fill="#ffffff", width=9, joint="curve")
-            d.line(xy, fill=col, width=5, joint="curve")
+            d.line(xy, fill="#ffffff", width=13 if druck else 9, joint="curve")
+            d.line(xy, fill="#000000" if druck else col, width=7 if druck else 5, joint="curve")
     if lines and lines[0][0]:
-        for p, c in ((lines[0][0][0], "#2f8f5f"), (lines[-1][0][-1], "#c0504d")):
+        for p, c, o in ((lines[0][0][0], "#ffffff" if druck else "#2f8f5f", "#000000" if druck else "#ffffff"), (lines[-1][0][-1], "#000000" if druck else "#c0504d", "#ffffff")):
             x, y = proj(p)
-            d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=c, outline="#ffffff", width=3)
+            r = 11 if druck else 9
+            d.ellipse([x - r, y - r, x + r, y + r], fill=c, outline=o, width=4 if druck else 3)
+    img.info["tiles"] = got
     if got:
         d.rectangle([w - 330, h - 24, w, h], fill="#ffffffcc")
         d.text((w - 324, h - 19), "Karte: OpenStreetMap, OpenTopoMap (CC-BY-SA)", fill="#333333")
@@ -209,10 +231,10 @@ def _flowables():
 
     class Framed(Flowable):
         """Bild mit feinem Rahmen und abgerundeten Ecken."""
-        def __init__(self, reader, width, height):
+        def __init__(self, reader, width, height, rahmen=RULE):
             super().__init__()
             from reportlab.lib.utils import ImageReader
-            self.r, self.w, self.height = ImageReader(reader), width, height
+            self.r, self.w, self.height, self.rahmen = ImageReader(reader), width, height, rahmen
 
         def wrap(self, aw, ah):
             return self.w, self.height
@@ -224,7 +246,7 @@ def _flowables():
             c.clipPath(p, stroke=0, fill=0)
             c.drawImage(self.r, 0, 0, self.w, self.height)
             c.restoreState()
-            c.setStrokeColor(_c(RULE)); c.setLineWidth(0.8); c.roundRect(0, 0, self.w, self.height, 8, stroke=1, fill=0)
+            c.setStrokeColor(_c(self.rahmen)); c.setLineWidth(0.8); c.roundRect(0, 0, self.w, self.height, 8, stroke=1, fill=0)
 
     class Quote(Flowable):
         def __init__(self, text, width, style):
@@ -339,14 +361,15 @@ def _pdf_response(data, name):
     return Response(data, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{safe}.pdf"'})
 
 
-def _table(head, rows, widths, align_left=(0,), foot=None, group_rows=(), sport_col=None):
+def _table(head, rows, widths, align_left=(0,), foot=None, group_rows=(), sport_col=None, grau=False):
     from reportlab.platypus import Table, TableStyle, Paragraph
     from reportlab.lib.styles import ParagraphStyle
-    cell = ParagraphStyle("c", fontName="Helvetica", fontSize=8.5, leading=10.5, textColor=_c(FOREST))
+    ink, rule, zebra, kopf = ("#000000", "#999999", "#eeeeee", "#000000") if grau else (FOREST, RULE, "#f6f8f3", FOREST)      # grau (3.88.0): nur Schwarz und Grautöne
+    cell = ParagraphStyle("c", fontName="Helvetica", fontSize=8.5, leading=10.5, textColor=_c(ink))
     cellr = ParagraphStyle("cr", parent=cell, alignment=2)
     hd = ParagraphStyle("hd", fontName="Helvetica-Bold", fontSize=7.5, leading=9, textColor=_c("#ffffff"))
     hdr = ParagraphStyle("hdr", parent=hd, alignment=2)
-    day = ParagraphStyle("day", parent=cell, fontName="Helvetica-Bold", textColor=_c(FOREST))
+    day = ParagraphStyle("day", parent=cell, fontName="Helvetica-Bold", textColor=_c(ink))
     data = [[Paragraph(_esc(c), hd if i in align_left else hdr) for i, c in enumerate(head)]]
     for ri, r in enumerate(rows):
         st_l, st_r = (day, day) if ri in group_rows else (cell, cellr)
@@ -355,9 +378,9 @@ def _table(head, rows, widths, align_left=(0,), foot=None, group_rows=(), sport_
         b = ParagraphStyle("b", parent=cell, fontName="Helvetica-Bold")
         data.append([Paragraph(_esc(c), b if i in align_left else ParagraphStyle("br", parent=b, alignment=2)) for i, c in enumerate(foot)])
     t = Table(data, colWidths=widths, repeatRows=1)
-    st = [("BACKGROUND", (0, 0), (-1, 0), _c(FOREST)), ("TOPPADDING", (0, 0), (-1, -1), 4.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+    st = [("BACKGROUND", (0, 0), (-1, 0), _c(kopf)), ("TOPPADDING", (0, 0), (-1, -1), 4.5), ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
           ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 6), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-          ("LINEBELOW", (0, 1), (-1, -1), 0.3, _c(RULE)), ("ROUNDEDCORNERS", [5, 5, 0, 0])]
+          ("LINEBELOW", (0, 1), (-1, -1), 0.3, _c(rule)), ("ROUNDEDCORNERS", [5, 5, 0, 0])]
     body_i = 0
     for ri in range(len(rows)):
         if ri in group_rows:
@@ -365,16 +388,17 @@ def _table(head, rows, widths, align_left=(0,), foot=None, group_rows=(), sport_
             body_i = 0
         else:
             if body_i % 2:
-                st.append(("BACKGROUND", (0, ri + 1), (-1, ri + 1), _c("#f6f8f3")))
+                st.append(("BACKGROUND", (0, ri + 1), (-1, ri + 1), _c(zebra)))
             body_i += 1
     if foot:
-        st += [("BACKGROUND", (0, -1), (-1, -1), _c("#e7ede4")), ("LINEABOVE", (0, -1), (-1, -1), 0.8, _c(FOREST))]
+        st += [("BACKGROUND", (0, -1), (-1, -1), _c("#e7ede4")), ("LINEABOVE", (0, -1), (-1, -1), 0.8, _c(ink))]
     t.setStyle(TableStyle(st))
     return t
 
 
-def _profile(pts, width, height=120):
-    """Höhenprofil als Vektorgrafik; pts = Streckenpunkte mit Höhe an Index 2."""
+def _profile(pts, width, height=120, grau=False):
+    """Höhenprofil als Vektorgrafik; pts = Streckenpunkte mit Höhe an Index 2. grau=True (3.88.0, Plan-PDF): nur Schwarz und Grautöne für den Schwarzweißdruck."""
+    line, fill, grid, txt, mark = ("#000000", "#d9d9d9", "#dddddd", "#444444", "#999999") if grau else ("#2f8f5f", "#d6e8dc", "#e2e8e0", MUT, YELLOW)
     from reportlab.graphics.shapes import Drawing, Polygon, PolyLine, String, Line, Circle
     ps = [p for p in pts if len(p) > 2 and p[2] is not None]
     if len(ps) < 3:
@@ -393,16 +417,16 @@ def _profile(pts, width, height=120):
     sy = lambda e: B + (e - lo_a) / (hi_a - lo_a) * (H - B - T)
     dr = Drawing(W, H)
     for e in (lo, (lo + hi) / 2, hi):
-        dr.add(Line(L, sy(e), W - 6, sy(e), strokeColor=_c("#e2e8e0"), strokeWidth=0.5))
-        dr.add(String(L - 5, sy(e) - 2.5, f"{round(e)}\u00a0m", fontName="Helvetica", fontSize=7, fillColor=_c(MUT), textAnchor="end"))
+        dr.add(Line(L, sy(e), W - 6, sy(e), strokeColor=_c(grid), strokeWidth=0.5))
+        dr.add(String(L - 5, sy(e) - 2.5, f"{round(e)}\u00a0m", fontName="Helvetica", fontSize=7, fillColor=_c(txt), textAnchor="end"))
     pxy = [c for x, y in zip(xs, ys) for c in (sx(x), sy(y))]
-    dr.add(Polygon([sx(xs[0]), B] + pxy + [sx(xs[-1]), B], fillColor=_c("#d6e8dc"), strokeColor=None))
-    dr.add(PolyLine(pxy, strokeColor=_c("#2f8f5f"), strokeWidth=1.8, strokeLineJoin=1))
+    dr.add(Polygon([sx(xs[0]), B] + pxy + [sx(xs[-1]), B], fillColor=_c(fill), strokeColor=None))
+    dr.add(PolyLine(pxy, strokeColor=_c(line), strokeWidth=1.8, strokeLineJoin=1))
     i_hi = ys.index(hi)
-    dr.add(Circle(sx(xs[i_hi]), sy(hi), 3, fillColor=_c(YELLOW), strokeColor=_c(FOREST), strokeWidth=1))
+    dr.add(Circle(sx(xs[i_hi]), sy(hi), 3, fillColor=_c(mark), strokeColor=_c("#000000" if grau else FOREST), strokeWidth=1))
     km = xs[-1] / 1000
     for i in range(6):
-        dr.add(String(L + (W - L - 6) * i / 5, 4, f"{km * i / 5:.1f}".replace(".", ",") + (" km" if i == 5 else ""), fontName="Helvetica", fontSize=7, fillColor=_c(MUT), textAnchor="middle"))
+        dr.add(String(L + (W - L - 6) * i / 5, 4, f"{km * i / 5:.1f}".replace(".", ",") + (" km" if i == 5 else ""), fontName="Helvetica", fontSize=7, fillColor=_c(txt), textAnchor="middle"))
     return dr, (lo, hi)
 
 

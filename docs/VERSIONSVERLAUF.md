@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.88.0 – Plan-PDF: geplante Tour als Blatt zum Mitnehmen
+
+- Neu: Auf „Tour planen“ der Knopf **Als PDF exportieren** (neben „Als GPX herunterladen“): A4-Blatt aus der gespeicherten geplanten Tour mit Kennzahlen, Karte, Höhenprofil, Notiz, Wetter-/Lawinenfeld (Zeilen „geprüft am“ zum Ausfüllen von Hand), Notfallkasten (Notruf 112, „Mobilfunk kann fehlen“, Kontaktperson von Hand) und bei Bedarf Seite 2 mit Wegpunkt-Tabelle; Datei `Plan_<Name>_<Datum>.pdf`
+- Serverseitig mit reportlab (keine neue Programm-Abhängigkeit), nur Schwarz und Grautöne; ohne erreichbare Kartenkacheln nur die Strecke mit Hinweis, ohne Geländemodell kein Profil mit Hinweis; nichts erfunden, nichts abgerufen
+- Berechtigung wie die Planung; `pypdf` nur in `requirements-dev.txt` für die Tests; Buchstaben außerhalb Westeuropas erscheinen als Grundbuchstabe (auch in den anderen PDF-Berichten)
+- Nicht auf einem echten Gerät und nicht auf einem Drucker geprüft
+- Details: [3.88.0](versionen/3.88.0.md)
+
 ## Version 3.87.1 – Cast-Protokoll und härtere Zeitgrenzen beim Streamen im Browser
 
 - Neu: Cast-Protokoll (letzte 40 Schritte, Zeit seit Start): Cast-Knopf der Diashow lange drücken oder rechtsklicken; Schließen, Kopieren; nur im Speicher der Seite, ohne Foto-Adressen, Signaturen oder Server-Adressen

@@ -249,6 +249,13 @@ def api_plan_hilfe(pid: int, datum: str = None, start: str = None, puffer: str =
     return planhilfe.hilfe(r, **kw)
 
 
+@router.get("/api/plans/{pid}/pdf")
+def api_plan_pdf(pid: int):
+    """3.88.0: Plan-PDF (A4, Schwarzweiß) der gespeicherten geplanten Tour; gleiche Berechtigung wie die Planung selbst."""
+    from . import plan_pdf
+    return plan_pdf.api_plan_pdf(pid)
+
+
 @router.post("/api/plans")
 def api_plan_save(body: dict):
     pts = _pts(body.get("pts"))

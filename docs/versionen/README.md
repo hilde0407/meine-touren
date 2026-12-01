@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.88.0](3.88.0.md) – Plan-PDF: „Als PDF exportieren“ auf der Planungsseite (A4-Blatt mit Karte, Höhenprofil, Notfall, Schwarzweiß-tauglich)
 - [3.87.1](3.87.1.md) – Cast-Protokoll (langer Druck auf den Cast-Knopf) und härtere Zeitgrenzen beim Streamen im Browser
 - [3.87.0](3.87.0.md) – Datenpflege: Sammelansicht im Zustand (Zählungen, Ansehen, „Alles Sinnvolle beheben“ mit Vorschau, Abbruch, Protokoll, Rückgängig)
 - [3.86.0](3.86.0.md) – Gehärtete Wiederherstellung: Vorschau mit Warnung, Sicherheitskopie 30 Tage, „Wiederherstellung rückgängig machen“

@@ -366,7 +366,7 @@ VIEWS.plan = async (pid, q) => {
     <div class="m16-0-4"><b>Links</b></div><ul class="plk" id="plinks" aria-label="Links"></ul>
     <div class="row g8 m0"><button class="btn alt sm" id="pladd" type="button">Link hinzufügen</button></div>
     <p class="mut fs13 m6-0-0">Links werden mit „Plan speichern“ gesichert und nie automatisch aufgerufen oder als Vorschau geladen. Erlaubt sind nur Adressen mit http:// oder https://.</p></div></details>
-   <div class="row mt12"><button class="btn" id="psave">Plan speichern</button><button class="btn alt" id="pdl">⬇ Als GPX herunterladen</button><span id="pmsg" class="mut"></span></div>
+   <div class="row mt12"><button class="btn" id="psave">Plan speichern</button><button class="btn alt" id="pdl">⬇ Als GPX herunterladen</button><button class="btn alt" id="ppdf" title="Gespeicherte Planung als PDF-Blatt zum Mitnehmen: Karte, Höhenprofil, Notfall (A4, auch in Schwarzweiß lesbar)">⬇ Als PDF exportieren</button><span id="pmsg" class="mut"></span></div>
    <div class="sec"><h2>Gespeicherte geplante Touren</h2><span class="sub">${plans.length ? plans.length + " geplante Touren" : "noch keine"}</span></div>
    <div class="panel"><div class="rows" id="plist" aria-label="Gespeicherte geplante Touren">${plans.length ? plans.map(planRow).join("") : `<p class="mut">Gespeicherte geplante Touren erscheinen hier.</p>`}</div></div>`;
   map = mkMap("pm", {layers: true});
@@ -724,6 +724,35 @@ VIEWS.plan = async (pid, q) => {
     if (path().length < 2) return;
     const dense = P.dense || path();      // 3.75.3: über saveFile (auch in der Android-App), Meldung „<Datei> gespeichert“ bzw. „GPX speichern nicht möglich: <Grund>“
     saveFile("GPX speichern", (($("#pn").value || "planung").replace(/[^\wäöüÄÖÜß\- ]+/g, "").trim() || "planung") + ".gpx", planGpx($("#pn").value || "Planung", dense, P.ele), "application/gpx+xml").then(m => msg(m), e => msg(e.message, true));
+  };
+  /* 3.88.0: Plan-PDF. Grundlage ist die gespeicherte Planung (wie „Passt die Tour zu mir?“); Name und Meldung wie bei jeder erzeugten Datei (saveFile, „<Datei> gespeichert“). */
+  $("#ppdf").onclick = async () => {
+    if (!P.id) return msg("PDF exportieren nicht möglich: Bitte die geplante Tour zuerst speichern", true);
+    const b = $("#ppdf");
+    b.disabled = true;
+    try {
+      let r;
+      try {
+        r = await fetch(`/api/plans/${P.id}/pdf`);
+      } catch (x) {
+        throw new Error("Keine Verbindung zum Server. Bitte Verbindung prüfen und noch einmal versuchen.");
+      }
+      if (!r.ok) {
+        let m = await r.text();
+        try {
+          m = JSON.parse(m).detail || m;
+        } catch (x) {}
+        throw new Error(typeof m === "string" ? m : `Serverfehler ${r.status}`);
+      }
+      const cd = r.headers.get("content-disposition") || "",
+        n = /filename\*=UTF-8''([^;]+)/i.exec(cd),
+        name = n ? decodeURIComponent(n[1]) : (/filename="([^"]+)"/.exec(cd) || [])[1] || "Plan.pdf";
+      msg(await saveFile("PDF exportieren", name, await r.blob(), "application/pdf"));
+    } catch (e) {
+      msg(/^PDF exportieren nicht möglich/.test(e.message) ? e.message : `PDF exportieren nicht möglich: ${e.message}`, true);
+    } finally {
+      b.disabled = false;
+    }
   };
   $("#psave").onclick = async () => {
     const pth = path();
