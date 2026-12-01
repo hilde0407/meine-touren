@@ -1,4 +1,4 @@
-"""3.83.0 (3.85.1: klassische API mit VIDEO_OUT-Filter) – Streamen der Diashow im Browser (Google-Cast-Web-Sender) mit nachgebauter cast/chrome.cast-Umgebung (kein echtes Netz; gstatic wird abgefangen):
+"""3.83.0 (3.85.1: klassische API mit VIDEO_OUT-Filter, 3.85.2: mehrstufige Sicherung gegen Lautsprecher) – Streamen der Diashow im Browser (Google-Cast-Web-Sender) mit nachgebauter cast/chrome.cast-Umgebung (kein echtes Netz; gstatic wird abgefangen):
 Knopf nur in Chromium mit Presentation API (kein Knopf, kein Skript in Firefox/Safari), Skript erst nach dem Tippen, Foto-Senden beim Blättern, Fehlertexte wie in der App,
 nur Bildschirme, Beenden beim Verlassen und mit dem Knopf. NICHT mit dem echten Cast-SDK und nicht am Fernseher geprüft."""
 import re
@@ -31,8 +31,8 @@ FAKE_SDK = """
       const s = {receiver: F.gerat, addUpdateListener: f => upd.push(f),
         stop: (a, b) => { lg('stop'); ende(); lebt = false; upd.forEach(f => f(false)); a && a(); },
         loadMedia: (lr, a, b) => { lg('load', lr.media.contentId, lr.media.contentType, lr.media.streamType, lr.media.metadata && lr.media.metadata.title, lr.autoplay, lr.media.metadata && lr.media.metadata.metadataType);
-          setTimeout(() => { if (F.ladeFehler) b({code: F.ladeFehler}); else a(); }, F.ladeZeit || 0); }};
-      ok(s); }};
+          if (F.stumm) return; setTimeout(() => { if (F.ladeFehler) b({code: F.ladeFehler}); else a(); }, F.ladeZeit || 0); }};
+      if (F.keineSitzung) return; ok(s); }};
   setTimeout(() => window.__onGCastApiAvailable && window.__onGCastApiAvailable(true), 0);
 })();
 """
@@ -155,7 +155,7 @@ def test_nur_bildschirme_abbruch_und_fehler(pw, app):
     pg = seite(pw, app, fake="{filter: false, gerat: {friendlyName: 'Küche', capabilities: ['audio_out']}}")
     klick(pg, "#bcast")
     pg.wait_for_function("() => /keinen Bildschirm/.test(document.getElementById('fsh').textContent)", timeout=T)
-    assert pg.inner_text("#fsh") == "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher." and log(pg, "stop") == [("stop",)]
+    assert pg.inner_text("#fsh") == "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. (Küche (audio_out))" and log(pg, "stop") == [("stop",)]
     assert pg.locator("#bcast").get_attribute("aria-pressed") == "false" and log(pg, "load") == []
     close(pg)
     pg = seite(pw, app, lang="en", fake="{filter: false, gerat: {friendlyName: 'Kitchen', capabilities: ['audio_out']}}")
@@ -228,3 +228,72 @@ def test_texte_und_doku_3830():
     assert "Streamen im Browser (ab 3.83.0)" in h and "nicht über Tailscale" in h and "erst beim Tippen" in h and "Nur Chrome und Edge" in h
     n = (root / "docs" / "versionen" / "3.83.0.md").read_text(encoding="utf-8")
     assert n.startswith("# 3.83.0") and "Nicht auf Gerät" in n and "Testanleitung in 3 Schritten" in n
+
+
+ZEIT = "window.__castZeit = {gesamt: 1500, probe: 700};"      # Zeitgrenzen im Test verkürzt (echt: 25 s und 8 s)
+
+
+def aus(pg):
+    pg.wait_for_function("() => document.getElementById('bcast').getAttribute('aria-pressed') === 'false' && getComputedStyle(document.getElementById('castb')).display === 'none'", timeout=T)
+
+
+def test_3852_lautsprecher_mit_audio_out_und_mini_bezeichnung(pw, app):
+    # (a) capabilities ['audio_out'], Browser filtert nicht: beendet, Meldung mit Gerätebezeichnung und Fähigkeit in Klammern
+    pg = seite(pw, app, fake="{filter: false, gerat: {friendlyName: 'Google Home Mini', capabilities: ['audio_out']}}", init=ZEIT)
+    klick(pg, "#bcast")
+    pg.wait_for_function("() => /keinen Bildschirm/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert pg.inner_text("#fsh") == "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. (Google Home Mini (audio_out))"
+    assert log(pg, "stop") == [("stop",)] and log(pg, "load") == []
+    aus(pg)
+    close(pg)
+
+
+def test_3852_ohne_capabilities_ladefehler(pw, app):
+    # (b) keine Angabe: erstes Foto als Probe; Fehler -> beendet, „kann keine Fotos zeigen“ mit Code, nie „Läuft auf dem Fernseher“
+    pg = seite(pw, app, fake="{filter: false, ladeFehler: 'load_media_failed', gerat: {friendlyName: 'Mini'}}", init=ZEIT)
+    klick(pg, "#bcast")
+    pg.wait_for_function("() => /keine Fotos/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert pg.inner_text("#fsh") == "Dieses Gerät kann keine Fotos zeigen. Wähle einen Fernseher. (Mini, Code: load_media_failed)"
+    assert len(log(pg, "load")) == 1 and log(pg, "stop") == [("stop",)]
+    aus(pg)
+    close(pg)
+    pg = seite(pw, app, lang="en", fake="{filter: false, ladeFehler: 'load_media_failed', gerat: {friendlyName: 'Mini', capabilities: []}}", init=ZEIT)
+    klick(pg, "#bcast")
+    pg.wait_for_function("() => /cannot show photos/.test(document.getElementById('fsh').textContent)", timeout=T)
+    close(pg)
+
+
+def test_3852_ohne_capabilities_ohne_rueckmeldung(pw, app):
+    # (b) Probe-Foto: Gerät antwortet nie -> nach der Probezeit Abbruch
+    pg = seite(pw, app, fake="{filter: false, stumm: true, gerat: {friendlyName: 'Mini'}}", init=ZEIT)
+    klick(pg, "#bcast")
+    pg.wait_for_function("() => /keine Fotos/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert "Code: zeit" in pg.inner_text("#fsh") and log(pg, "stop") == [("stop",)]
+    aus(pg)
+    close(pg)
+    # (c) Gesamt-Zeitgrenze: requestSession meldet sich nie (wie am Google Home Mini) -> Meldung, Knopf aus, spätere Sitzung wird beendet
+    pg = seite(pw, app, fake="{keineSitzung: true}", init=ZEIT)
+    klick(pg, "#bcast")
+    assert pg.locator("#castb").is_visible() and pg.inner_text("#castb") == "Verbinde mit dem Fernseher …"
+    pg.wait_for_function("() => /nicht möglich/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert pg.inner_text("#fsh") == "Verbindung zum Gerät nicht möglich."
+    aus(pg)
+    assert log(pg, "load") == []
+    close(pg)
+
+
+def test_3852_fernseher_mit_video_out_bleibt_verbunden(pw, app):
+    pg = seite(pw, app, fake="{ladeZeit: 100, gerat: {friendlyName: 'Wohnzimmer', capabilities: ['video_out', 'audio_out']}}", init=ZEIT)
+    verbinden(pg)
+    warte(pg, "load", 1)
+    pg.wait_for_timeout(2000)                                                      # länger als beide verkürzten Zeitgrenzen
+    assert pg.locator("#bcast").get_attribute("aria-pressed") == "true" and pg.inner_text("#castb") == "Fernseher: Wohnzimmer"
+    assert log(pg, "stop") == [] and "Bildschirm" not in pg.inner_text("#fsh") and "nicht möglich" not in pg.inner_text("#fsh")
+    close(pg)
+    # Fernseher ohne Fähigkeitsangabe, Probe-Foto klappt: bleibt verbunden, Meldung „Läuft auf dem Fernseher“, Foto nur einmal geschickt
+    pg = seite(pw, app, fake="{filter: false, ladeZeit: 100, gerat: {friendlyName: 'Küche'}}", init=ZEIT)
+    verbinden(pg)
+    pg.wait_for_function("() => /Läuft auf dem Fernseher: Küche/.test(document.getElementById('fsh').textContent)", timeout=T)
+    pg.wait_for_timeout(2000)
+    assert pg.inner_text("#castb") == "Fernseher: Küche" and log(pg, "stop") == [] and len(log(pg, "load")) == 1
+    close(pg)

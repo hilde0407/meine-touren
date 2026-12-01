@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.85.2 – Fernseher im Browser: Lautsprecher zuverlässig abfangen
+
+- Befund am echten Gerät (Chrome am Mac): der Geräte-Dialog bietet trotz Bildschirm-Filter auch Lautsprecher an; beim Google Home Mini startete der Empfänger, die Anzeige blieb aber bei „Verbinde mit dem Fernseher …“ und die zweite Sicherung griff nicht
+- Sicherung jetzt mehrstufig: Fähigkeiten ohne `video_out` → beenden; keine Fähigkeitsangabe → erstes Foto als Probe (Fehler oder 8 s ohne Antwort → beenden, „Dieses Gerät kann keine Fotos zeigen. Wähle einen Fernseher.“); Gesamt-Zeitgrenze 25 s („Verbindung zum Gerät nicht möglich.“)
+- Meldungen nennen Gerätebezeichnung und Fähigkeiten in Klammern (Diagnose per Screenshot)
+- Nicht am echten Google Home Mini geprüft
+- Details: [3.85.2](versionen/3.85.2.md)
+
 ## Version 3.85.1 – Fernseher im Browser: Geräte ohne Bildschirm nicht mehr anbieten
 
 - Streamen der Diashow im Browser nutzt die klassische Cast-Schnittstelle mit der geforderten Fähigkeit „Bildschirm“ (`video_out`), damit der Geräte-Dialog Lautsprecher (Google Home Mini, Soundbar) nicht mehr listet; Nachprüfung nach dem Verbinden bleibt als zweite Sicherung (Sitzung beenden, „Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher.“)

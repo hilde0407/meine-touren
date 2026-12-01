@@ -104,25 +104,48 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       sreq = new c.SessionRequest(c.media.DEFAULT_MEDIA_RECEIVER_APP_ID, [c.Capability.VIDEO_OUT]);
       c.initialize(new c.ApiConfig(sreq, s => verbunden(s), () => {}, c.AutoJoinPolicy.ORIGIN_SCOPED), ok, fail);
     }).catch(err => { laden_init = null; throw err; }));
-    const verbunden = s => {
+    // 3.85.2: mehrstufige Sicherung gegen Geräte ohne Bildschirm (Chrome bietet im Dialog trotz VIDEO_OUT auch Lautsprecher an; beim Google Home Mini kam nie eine Rückmeldung, die Anzeige blieb bei „Verbinde …“).
+    // Nur belegte Felder der Cast-Referenz (chrome.cast.Receiver: label, friendlyName, capabilities, volume, displayStatus, receiverType). Zeiten sind für Tests über window.__castZeit verkürzbar.
+    let versuch = 0, tGesamt = null, tProbe = null, pruef = false;
+    const zeit = k => { const z = window.__castZeit; return (z && +z[k]) || (k === "gesamt" ? 25000 : 8000); };
+    const sauber = (t, n) => String(t == null ? "" : t).replace(/[^\p{L}\p{N} _.()'-]/gu, "").trim().slice(0, n || 40);
+    const bezeichnung = g => {   // „Google Home Mini (audio_out)“ für die Meldung (Diagnose per Screenshot)
+      g = g || {}; const n = sauber(g.friendlyName), c = Array.isArray(g.capabilities) ? g.capabilities.map(x => sauber(x, 20)).filter(Boolean).join(", ") : "";
+      return n + (c ? (n ? " (" + c + ")" : c) : "");
+    };
+    const timer = () => { clearTimeout(tGesamt); clearTimeout(tProbe); tGesamt = tProbe = null; };
+    const abbruch = (art, detail, s) => {   // Sitzung beenden (falls da), Knopf zurück auf „aus“, Meldung mit Gerätebezeichnung
+      timer(); const x = s || sess, info = bezeichnung(x && x.receiver);
+      sess = null; geraet = ""; wartend = null; pruef = false; versuch++;
+      try { x && x.stop(() => {}, () => {}); } catch (err) {}
+      ev({zustand: "fehler", fehler: art, geraet: info, detail: sauber(detail, 60)});
+    };
+    const verbunden = (s, tok) => {
       if (!s || s === sess) return;
+      if (tok !== undefined && tok !== versuch) { try { s.stop(() => {}, () => {}); } catch (err) {} return; }   // verspätete Rückmeldung nach Abbruch: Sitzung gleich wieder beenden
       const g = s.receiver || {}, caps = g.capabilities;
-      if (Array.isArray(caps) && caps.length && !caps.includes("video_out")) {   // zweite Sicherung: Lautsprecher/Audio-Gruppe sofort beenden (ohne Angabe wird nichts blockiert)
-        sess = null; try { s.stop(() => {}, () => {}); } catch (err) {} ev({zustand: "fehler", fehler: "kein-bildschirm"}); return;
-      }
-      sess = s; geraet = String(g.friendlyName || "");
-      try { s.addUpdateListener(lebt => { if (!lebt && sess === s) { sess = null; geraet = ""; wartend = null; ev({zustand: "aus"}); } }); } catch (err) {}
-      ev({zustand: "verbunden", geraet, fehler: ""});
+      try { console.info("Cast-Empfänger", {label: g.label, friendlyName: g.friendlyName, capabilities: g.capabilities, receiverType: g.receiverType, displayStatus: g.displayStatus, volume: g.volume, sitzungStatus: s.status}); } catch (err) {}
+      if (Array.isArray(caps) && caps.length && !caps.includes("video_out")) { abbruch("kein-bildschirm", "", s); return; }   // (a) Gerät meldet Fähigkeiten, aber keinen Bildschirm: Lautsprecher/Audio-Gruppe
+      sess = s; geraet = sauber(g.friendlyName);
+      try { s.addUpdateListener(lebt => { if (!lebt && sess === s) { timer(); sess = null; geraet = ""; wartend = null; pruef = false; ev({zustand: "aus"}); } }); } catch (err) {}
+      if (Array.isArray(caps) && caps.length) { timer(); ev({zustand: "verbunden", geraet, fehler: ""}); return; }
+      pruef = true; ev({zustand: "verbunden", geraet, pruefen: true});   // (b) keine Angabe: erst das erste Foto laden; nur wenn das klappt, gilt es als Fernseher
     };
     const lade = async j => {
-      laeuft = true; let code = "";
+      laeuft = true; let code = ""; const s = sess, probe = pruef;
+      if (probe && !tProbe) tProbe = setTimeout(() => { if (pruef && sess === s) abbruch("kein-foto", "zeit"); }, zeit("probe"));
       try {
         const mi = new chrome.cast.media.MediaInfo(j.url, "image/jpeg"); mi.streamType = chrome.cast.media.StreamType.NONE;
         const md = new chrome.cast.media.PhotoMediaMetadata(); if (j.titel) md.title = j.titel; mi.metadata = md;
         const lr = new chrome.cast.media.LoadRequest(mi); lr.autoplay = true;
-        code = await new Promise(ok => sess.loadMedia(lr, () => ok(""), e => ok(grund(e) || "laden")));
+        code = await new Promise(ok => s.loadMedia(lr, () => ok(""), e => ok(grund(e) || "laden")));
       } catch (err) { code = grund(err) || "laden"; }
       laeuft = false;
+      if (probe) {
+        if (sess !== s || !pruef) return;   // schon abgebrochen
+        if (code) { abbruch("kein-foto", code); return; }
+        clearTimeout(tProbe); tProbe = null; pruef = false; timer(); ev({zustand: "verbunden", geraet, fehler: ""});
+      }
       if (wartend) { const n = wartend; wartend = null; if (sess) lade(n); return; }   // schnelles Weiterschalten: nur das letzte Foto wird noch geschickt, ohne Fehler für das übersprungene
       if (code && sess) ev({zustand: "verbunden", geraet, fehler: "laden", detail: code});
     };
@@ -131,13 +154,17 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       status: () => JSON.stringify(sess ? {zustand: "verbunden", geraet} : {zustand: "aus"}),
       start() {
         ev({zustand: "verbinde"});
+        const tok = ++versuch; timer();
+        tGesamt = setTimeout(() => { if (tok === versuch && (!sess || pruef)) abbruch("zeitgrenze", ""); }, zeit("gesamt"));   // (c) Gesamt-Zeitgrenze für „verbinde“
         sdk().then(bereit).then(() => {
-          if (sess) { ev({zustand: "verbunden", geraet, fehler: ""}); return; }
-          chrome.cast.requestSession(s => verbunden(s), e => {
-            const code = grund(e);
+          if (tok !== versuch) return;
+          if (sess) { timer(); ev({zustand: "verbunden", geraet, fehler: ""}); return; }
+          chrome.cast.requestSession(s => verbunden(s, tok), e => {
+            if (tok !== versuch) return;
+            const code = grund(e); timer();
             if (code === "cancel") ev({zustand: "aus"}); else ev({zustand: "fehler", fehler: "verbinden", detail: code});
           }, sreq);
-        }).catch(err => ev({zustand: "fehler", fehler: "nicht-moeglich", detail: grund(err)}));
+        }).catch(err => { if (tok !== versuch) return; timer(); ev({zustand: "fehler", fehler: "nicht-moeglich", detail: grund(err)}); });
       },
       senden(url, titel) {
         if (!sess) return "nicht-verbunden";
@@ -146,13 +173,13 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
         if (laeuft) wartend = j; else lade(j);
         return "ok";
       },
-      stop() { const war = !!sess, s = sess; sess = null; geraet = ""; wartend = null; try { s && s.stop(() => {}, () => {}); } catch (err) {} if (war) ev({zustand: "aus"}); }
+      stop() { timer(); versuch++; pruef = false; const war = !!sess, s = sess; sess = null; geraet = ""; wartend = null; try { s && s.stop(() => {}, () => {}); } catch (err) {} if (war) ev({zustand: "aus"}); }
     };
   })();
   const cast = window.MTCast || castWeb, bcast = document.getElementById("bcast"), castb = document.getElementById("castb");
   let castOk = false; try { castOk = !!(cast && cast.verfuegbar()); } catch (err) {}
   if (castOk) {
-    let castGeraet = "", castBusy = false, castSeq = 0, castMsgT = 0; const castCache = {};
+    let castPruef = false, castGeraet = "", castBusy = false, castSeq = 0, castMsgT = 0; const castCache = {};
     const castUi = z => {
       const t = z === "verbunden" ? `Streamen beenden${castGeraet ? " (" + castGeraet + ")" : ""}` : z === "verbinde" ? "Verbinde mit dem Fernseher …" : "Auf Fernseher streamen";
       bcast.title = t; bcast.setAttribute("aria-label", t); bcast.setAttribute("aria-pressed", castAn ? "true" : "false");
@@ -196,17 +223,24 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     };
     const castStatus = d => {
       const z = d.zustand || "aus";
-      if (z === "verbunden") {
-        const neu = !castAn; castAn = true; castGeraet = d.geraet || ""; castUi("verbunden");
+      if (z === "verbunden" && d.pruefen) {   // 3.85.2: Gerät meldet keine Fähigkeiten: erstes Foto als Probe schicken, bis dahin weiter „Verbinde …“
+        castAn = true; castPruef = true; castGeraet = d.geraet || ""; castUi("verbinde"); castSend();
+      } else if (z === "verbunden") {
+        const neu = !castAn || castPruef, probe = castPruef; castPruef = false; castAn = true; castGeraet = d.geraet || ""; castUi("verbunden");
         if (d.fehler === "laden" || d.fehler === "adresse") castFehler(d.detail);
-        else if (neu) { castNote(castGeraet ? `Läuft auf dem Fernseher: ${castGeraet}` : "Läuft auf dem Fernseher", 4000); castSend(); }
+        else if (neu) { castNote(castGeraet ? `Läuft auf dem Fernseher: ${castGeraet}` : "Läuft auf dem Fernseher", 4000); if (!probe) castSend(); }
       } else if (z === "verbinde") castUi("verbinde");
       else if (z === "fehler") {
-        castAn = false; castUi("aus");
+        castAn = false; castPruef = false; castUi("aus");
         // 3.81.3: bei „nicht möglich“ der Grund aus der App (nur Klassenname der Ausnahme, keine Daten) als Zusatz – zum Weitersagen bei Problemen
         const grund = String(d.detail || "").replace(/[^A-Za-z0-9_$]/g, "").slice(0, 60);
-        castNote(d.fehler === "kein-bildschirm" ? "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher." : d.fehler === "verbinden" ? "Verbindung zum Fernseher fehlgeschlagen" : grund ? `Streamen auf den Fernseher ist auf diesem Gerät nicht möglich. (Grund: ${grund})` : "Streamen auf den Fernseher ist auf diesem Gerät nicht möglich.");
-      } else { const war = castAn; castAn = false; castSeq++; castGeraet = ""; castUi("aus"); if (war) castNote("Fernseher getrennt", 4000); }
+        // 3.85.2: Gerätebezeichnung und Fähigkeiten (und Code) in Klammern, damit per Screenshot sichtbar ist, was der Browser meldet
+        const zus = t => { const inf = [d.geraet || "", d.detail && d.fehler !== "nicht-moeglich" && d.fehler !== "verbinden" ? "Code: " + grund : ""].filter(Boolean).join(", "); return inf ? `${t} (${inf})` : t; };
+        if (d.fehler === "kein-bildschirm") castNote(zus("Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher."), 12000);
+        else if (d.fehler === "kein-foto") castNote(zus("Dieses Gerät kann keine Fotos zeigen. Wähle einen Fernseher."), 12000);
+        else if (d.fehler === "zeitgrenze") castNote(zus("Verbindung zum Gerät nicht möglich."), 12000);
+        else castNote(d.fehler === "verbinden" ? "Verbindung zum Fernseher fehlgeschlagen" : grund ? `Streamen auf den Fernseher ist auf diesem Gerät nicht möglich. (Grund: ${grund})` : "Streamen auf den Fernseher ist auf diesem Gerät nicht möglich.");
+      } else { const war = castAn; castAn = false; castPruef = false; castSeq++; castGeraet = ""; castUi("aus"); if (war) castNote("Fernseher getrennt", 4000); }
     };
     addEventListener("mtcast", e => castStatus((e && e.detail) || {}));
     bcast.style.display = "";

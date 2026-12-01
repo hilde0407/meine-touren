@@ -10,9 +10,9 @@ J = ROOT / "android/app/src/main/java/de/meinetouren/app"
 
 def test_version_3822():
     from app import config
-    assert config.VERSION.startswith("3.85.1 · Meine Touren")
-    assert 'SL_APPV = "3.85.1"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v200"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.85.2 · Meine Touren")
+    assert 'SL_APPV = "3.85.2"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v201"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.85.1.md").read_text(encoding="utf-8").startswith("# 3.85.1")
     assert "Version 3.85.1" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "3.85.1" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
@@ -65,7 +65,7 @@ def test_nur_bildschirme_3824():
     r = (J / "CastRegeln.java").read_text(encoding="utf8")
     assert "static boolean hatBildschirm(int faehigkeiten)" in r and "static boolean zeigeGeraet(boolean geraetBekannt, boolean bildschirm)" in r
     s = (ROOT / "app" / "static" / "js" / "seite-slideshow.js").read_text(encoding="utf-8")
-    assert 'd.fehler === "kein-bildschirm" ? "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher."' in s
+    assert 'd.fehler === "kein-bildschirm") castNote(zus("Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher.")' in s
     n = (ROOT / "app" / "static" / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
     assert ("Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. || This device has no screen. Choose a TV. || "
             "Cet appareil n’a pas d’écran. Choisissez un téléviseur. || Este dispositivo no tiene pantalla. Elige un televisor.") in n
