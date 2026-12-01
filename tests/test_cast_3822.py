@@ -10,12 +10,12 @@ J = ROOT / "android/app/src/main/java/de/meinetouren/app"
 
 def test_version_3822():
     from app import config
-    assert config.VERSION.startswith("3.82.3 · Meine Touren")
-    assert 'SL_APPV = "3.82.3"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v194"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert (ROOT / "docs" / "versionen" / "3.82.3.md").read_text(encoding="utf-8").startswith("# 3.82.3")
-    assert "Version 3.82.3" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "3.82.3" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.82.4 · Meine Touren")
+    assert 'SL_APPV = "3.82.4"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v195"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert (ROOT / "docs" / "versionen" / "3.82.4.md").read_text(encoding="utf-8").startswith("# 3.82.4")
+    assert "Version 3.82.4" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
+    assert "3.82.4" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
 
 
 def test_foto_adresse_head_preflight_range():
@@ -53,3 +53,19 @@ def test_seite_zeigt_code():
     assert "(Code: ${code})" in s and "castFehler(d.detail)" in s
     n = (ROOT / "app" / "static" / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
     assert "(Code: {}) || The TV cannot reach the server at {}. Check the home network address in Admin. (code: {}) || " in n
+
+
+def test_nur_bildschirme_3824():
+    """3.82.4: Geräte ohne Bildschirm (Lautsprecher, Audio-Gruppen): Filter im Auswahldialog, Prüfung nach dem Verbinden, Meldung in der Seite (4 Sprachen)."""
+    b = (J / "CastBridge.java").read_text(encoding="utf8")
+    assert "extends MediaRouteChooserDialog" in b and "public void onFilterRoutes(List<MediaRouter.RouteInfo> routes)" in b
+    assert "CastDevice.getFromBundle(routes.get(i).getExtras())" in b and "new NurBildschirme(ctx)" in b
+    assert "hasCapability(CastDevice.CAPABILITY_VIDEO_OUT)" in b and 'melde("fehler", "", "kein-bildschirm")' in b
+    assert b.index("if (keinBildschirm(s)) return;") > b.index("private void verbunden(CastSession s)")
+    r = (J / "CastRegeln.java").read_text(encoding="utf8")
+    assert "static boolean hatBildschirm(int faehigkeiten)" in r and "static boolean zeigeGeraet(boolean geraetBekannt, boolean bildschirm)" in r
+    s = (ROOT / "app" / "static" / "js" / "seite-slideshow.js").read_text(encoding="utf-8")
+    assert 'd.fehler === "kein-bildschirm" ? "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher."' in s
+    n = (ROOT / "app" / "static" / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
+    assert ("Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. || This device has no screen. Choose a TV. || "
+            "Cet appareil n’a pas d’écran. Choisissez un téléviseur. || Este dispositivo no tiene pantalla. Elige un televisor.") in n

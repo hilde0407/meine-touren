@@ -10,7 +10,9 @@ import android.webkit.WebView;
 import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.mediarouter.app.MediaRouteChooserDialog;
 import androidx.mediarouter.media.MediaRouteSelector;
+import androidx.mediarouter.media.MediaRouter;
 
+import com.google.android.gms.cast.CastDevice;
 import com.google.android.gms.cast.CastMediaControlIntent;
 import com.google.android.gms.cast.MediaInfo;
 import com.google.android.gms.cast.MediaLoadRequestData;
@@ -24,6 +26,7 @@ import com.google.android.gms.cast.framework.media.RemoteMediaClient;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 /**
@@ -38,6 +41,8 @@ import java.util.function.Supplier;
  *   basis(basis, quelle)  3.82.1: Heimnetz-Adresse des Servers für den Fernseher setzen (quelle "einstellung" = vom Benutzer eingestellt, sonst automatisch); "ok" | "adresse:<Grund>";
  *                         "" setzt zurück (dann gilt die Server-Adresse der App wie bis 3.82.0). Der Fernseher bekommt nur /cast/<Nr>.jpg?…-Adressen unter dieser Basis.
  *   senden(url, titel)    zeigt das Foto auf dem Fernseher: "ok" | "nicht-verbunden" | "nicht-verfuegbar" | "ungueltig" | "adresse:<localhost|vpn|linklokal|ungueltig|nicht-privat>"
+ *   3.82.4: Nur Geräte mit Bildschirm (CAPABILITY_VIDEO_OUT): Lautsprecher/Audio-Gruppen fehlen in der Geräteauswahl (onFilterRoutes); wird doch eines verbunden,
+ *                         endet die Sitzung sofort mit Fehler "kein-bildschirm".
  *   stop()                beendet die Sitzung (der Fernseher schließt den Empfänger)
  * Hinweis: Alles hier läuft nur auf einem Gerät mit Google Play Services und einem Chromecast im selben WLAN; es ist ohne Gerät nicht prüfbar.
  */
@@ -134,7 +139,31 @@ public class CastBridge {
         return CastRegeln.ladeDetail(code, text, ec, er, idle);
     }
 
+    /** 3.82.4: Hat dieses Cast-Gerät keinen Bildschirm? Nur bei sicherer Angabe „nein“ (Gerät bekannt, ohne VIDEO_OUT). */
+    private static boolean ohneBildschirm(CastDevice d) {
+        try {
+            return d != null && !CastRegeln.zeigeGeraet(true, d.hasCapability(CastDevice.CAPABILITY_VIDEO_OUT));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Zweite Sicherung (3.82.4): trotz Filter mit einem Gerät ohne Bildschirm verbunden → Sitzung beenden und der Seite „kein-bildschirm“ melden. */
+    private boolean keinBildschirm(CastSession s) {
+        CastDevice d = null;
+        try { d = s.getCastDevice(); } catch (Throwable t) { /* unbekannt = behalten */ }
+        if (!ohneBildschirm(d)) return false;
+        String n = "";
+        try { if (d.getFriendlyName() != null) n = d.getFriendlyName(); } catch (Throwable t) { /* nur Anzeige */ }
+        AppLog.log("Cast: Gerät ohne Bildschirm (" + DeviceInfo.clean(n, 60) + "), Sitzung beendet");
+        ohneVerbindung(s);
+        try { sm.endCurrentSession(true); } catch (Throwable t) { /* schon beendet */ }
+        melde("fehler", "", "kein-bildschirm");
+        return true;
+    }
+
     private void verbunden(CastSession s) {
+        if (keinBildschirm(s)) return;
         connected = true;
         String n = "";
         try { if (s.getCastDevice() != null && s.getCastDevice().getFriendlyName() != null) n = s.getCastDevice().getFriendlyName(); } catch (Throwable t) { /* Name ist nur Anzeige */ }
@@ -196,7 +225,7 @@ public class CastBridge {
      */
     private void auswahl(int themeRes) {
         final Context ctx = new ContextThemeWrapper(act, themeRes);
-        MediaRouteChooserDialog d = new MediaRouteChooserDialog(ctx);
+        MediaRouteChooserDialog d = new NurBildschirme(ctx);
         MediaRouteSelector sel = cast.getMergedSelector();
         if (sel == null) sel = new MediaRouteSelector.Builder().addControlCategory(CastMediaControlIntent.categoryForCast(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)).build();
         d.setRouteSelector(sel);
@@ -206,6 +235,25 @@ public class CastBridge {
             if (cur == null || !(cur.isConnected() || cur.isConnecting() || cur.isResuming())) melde("aus", "", "");
         }, 1500));
         d.show();
+    }
+
+    /**
+     * 3.82.4 Geräteauswahl nur mit Bildschirm: MediaRouteChooserDialog ruft beim Aufbauen der Liste onFilterRoutes(List) auf (öffentlich, überschreibbar);
+     * Routen, deren Cast-Gerät (CastDevice.getFromBundle(route.getExtras())) keinen Video-Ausgang hat, werden entfernt. Ohne Geräteangaben bleibt die Route.
+     * super.onFilterRoutes behält die Standardfilter (Geräte-Lautsprecher/Bluetooth, nicht passende Routen). Nicht auf dem Gerät und nicht mit dem SDK gebaut: greift der Filter nicht, bleibt die Prüfung nach dem Verbinden.
+     */
+    private static final class NurBildschirme extends MediaRouteChooserDialog {
+        NurBildschirme(Context c) { super(c); }
+
+        public void onFilterRoutes(List<MediaRouter.RouteInfo> routes) {
+            super.onFilterRoutes(routes);
+            try {
+                for (int i = routes.size() - 1; i >= 0; i--) {
+                    CastDevice cd = CastDevice.getFromBundle(routes.get(i).getExtras());
+                    if (ohneBildschirm(cd)) routes.remove(i);
+                }
+            } catch (Throwable t) { /* Filter ist nur Komfort: lieber alle zeigen */ }
+        }
     }
 
     @JavascriptInterface

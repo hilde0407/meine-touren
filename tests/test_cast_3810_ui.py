@@ -294,3 +294,14 @@ def test_fehler_laden_mit_code_3822(pw, app):
         t = pg.inner_text("#fsh")
         assert t.endswith(teil) and app in t and "<" not in t, (lang, t)
         close(pg)
+
+
+def test_kein_bildschirm_3824(pw, app):
+    """3.82.4: Meldet die App „kein-bildschirm“ (Gerät ohne Bildschirm verbunden und sofort beendet), zeigt die Diashow die Meldung in allen vier Sprachen; Streamen bleibt aus."""
+    for lang, text in (("de", "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher."), ("en", "This device has no screen. Choose a TV."),
+                       ("fr", "Cet appareil n’a pas d’écran. Choisissez un téléviseur."), ("es", "Este dispositivo no tiene pantalla. Elige un televisor.")):
+        pg = seite(pw, app, lang=lang)
+        pg.evaluate("() => window.dispatchEvent(new CustomEvent('mtcast', {detail: {zustand: 'fehler', geraet: '', fehler: 'kein-bildschirm', detail: ''}}))")
+        pg.wait_for_function("t => document.getElementById('fsh').textContent === t", arg=text, timeout=T)
+        assert not sendungen(pg) and not pg.errors
+        close(pg)

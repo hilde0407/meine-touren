@@ -65,6 +65,11 @@ public class CastRegelnCheck {
         check(CastRegeln.klassenname(new IllegalStateException("x")).equals("IllegalStateException") && CastRegeln.klassenname(null).isEmpty(), "Klassenname");
         check(CastRegeln.fehlerText(new IllegalStateException("You need\nTheme")).equals("IllegalStateException: You need Theme") && CastRegeln.fehlerText(new RuntimeException()).equals("RuntimeException"), "Fehlertext");
         check(CastRegeln.fehlerText(new RuntimeException("a".repeat(300))).length() == "RuntimeException: ".length() + 120, "Fehlertext gekürzt");
+        // 3.82.4 nur Geräte mit Bildschirm
+        check(CastRegeln.VIDEO_OUT == 1, "VIDEO_OUT = CastDevice.CAPABILITY_VIDEO_OUT");
+        check(CastRegeln.hatBildschirm(1) && CastRegeln.hatBildschirm(1 | 4 | 2) && CastRegeln.hatBildschirm(1 | 4 | 8), "Fernseher (Video+Audio)");
+        check(!CastRegeln.hatBildschirm(4) && !CastRegeln.hatBildschirm(4 | 8) && !CastRegeln.hatBildschirm(4 | 8 | 32) && !CastRegeln.hatBildschirm(0), "Lautsprecher/Audio-Gruppe");
+        check(CastRegeln.zeigeGeraet(true, true) && !CastRegeln.zeigeGeraet(true, false) && CastRegeln.zeigeGeraet(false, false), "Gerät zeigen: nur bekannt ohne Bildschirm ausblenden");
         System.out.println("OK CastRegeln");
     }
 }

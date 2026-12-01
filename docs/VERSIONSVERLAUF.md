@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.82.4 – Fernseher: nur Geräte mit Bildschirm
+
+- Die Geräteauswahl blendet Lautsprecher (Nest, Google Home) und Audio-Gruppen aus; wird doch eines verbunden, endet die Sitzung sofort mit der Meldung „Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher.“ (DE/EN/FR/ES)
+- Nicht auf Gerät geprüft
+- Details: [3.82.4](versionen/3.82.4.md)
+
 ## Version 3.82.3 – Sicherungsfehler: erneut sichern, Selbstheilung
 
 - Neu: Der Hinweis „Die Sicherung kann nicht geschrieben werden …“ in der Leiste und die rote Zeile unter Verwaltung → Sicherung & Zugang haben den Knopf **Erneut sichern**; nach Erfolg verschwindet der Fehler, sonst zeigt die Meldung den aktuellen Grund

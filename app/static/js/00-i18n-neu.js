@@ -4218,6 +4218,7 @@ Fernseher || TV || Téléviseur || Televisor
 Läuft auf dem Fernseher: {} || Playing on the TV: {} || Diffusion sur le téléviseur : {} || Reproduciendo en el televisor: {}
 Läuft auf dem Fernseher || Playing on the TV || Diffusion sur le téléviseur || Reproduciendo en el televisor
 Fernseher getrennt || TV disconnected || Téléviseur déconnecté || Televisor desconectado
+Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. || This device has no screen. Choose a TV. || Cet appareil n’a pas d’écran. Choisissez un téléviseur. || Este dispositivo no tiene pantalla. Elige un televisor.
 Verbindung zum Fernseher fehlgeschlagen || Could not connect to the TV || Connexion au téléviseur impossible || No se pudo conectar con el televisor
 Streamen auf den Fernseher ist auf diesem Gerät nicht möglich. || Casting to a TV is not possible on this device. || La diffusion sur un téléviseur n’est pas possible sur cet appareil. || No es posible enviar al televisor desde este dispositivo.
 Streamen auf den Fernseher ist auf diesem Gerät nicht möglich. (Grund: {}) || Casting to a TV is not possible on this device. (reason: {}) || La diffusion sur un téléviseur n’est pas possible sur cet appareil. (raison : {}) || No es posible enviar al televisor desde este dispositivo. (motivo: {})

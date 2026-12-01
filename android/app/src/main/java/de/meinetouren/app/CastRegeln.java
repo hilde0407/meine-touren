@@ -11,6 +11,22 @@ import java.util.Locale;
 final class CastRegeln {
     private CastRegeln() {}
 
+    /** 3.82.4: Bit „Bildschirm“ in den Fähigkeiten eines Cast-Geräts (CastDevice.CAPABILITY_VIDEO_OUT = 1; Audio-Ausgang 4, Audio-Gruppe 32). */
+    static final int VIDEO_OUT = 1;
+
+    /** 3.82.4: Hat ein Gerät mit diesen Fähigkeits-Bits einen Bildschirm (Video-Ausgang)? Lautsprecher (Nest, Google Home) und Audio-Gruppen nicht. */
+    static boolean hatBildschirm(int faehigkeiten) {
+        return (faehigkeiten & VIDEO_OUT) != 0;
+    }
+
+    /**
+     * 3.82.4: Soll ein Gerät für Fotos angeboten bzw. behalten werden? Nur wenn bekannt ist, dass es keinen Bildschirm hat, wird es ausgeblendet;
+     * ist das Gerät unbekannt (keine Geräteangaben in der Route), bleibt es sichtbar, damit nie ein echter Fernseher durch Unwissen fehlt.
+     */
+    static boolean zeigeGeraet(boolean geraetBekannt, boolean bildschirm) {
+        return !geraetBekannt || bildschirm;
+    }
+
     /** Rechnername aus einer Adresse (klein geschrieben, ohne Klammern bei IPv6); leer, wenn keine gültige http(s)-Adresse. */
     static String host(String url) {
         try {

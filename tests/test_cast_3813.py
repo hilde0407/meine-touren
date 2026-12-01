@@ -9,7 +9,7 @@ J = ROOT / "android/app/src/main/java/de/meinetouren/app"
 
 def test_dialog_mit_appcompat_kontext():
     s = (J / "CastBridge.java").read_text(encoding="utf8")
-    assert "new MediaRouteChooserDialog(ctx)" in s
+    assert "new NurBildschirme(ctx)" in s and "super(c)" in s
     assert not re.search(r"new MediaRouteChooserDialog\(\s*(act|this|MainActivity\.this)\s*\)", s)
     assert "new ContextThemeWrapper(act, themeRes)" in s and "import androidx.appcompat.view.ContextThemeWrapper;" in s
     assert "auswahl(R.style.MTCastTheme)" in s and "androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar" in s
