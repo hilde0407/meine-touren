@@ -3,7 +3,7 @@ Mehrfachauswahl „n Buchtouren planen“ mit Bestätigung, schon geplant, Rück
 import pytest
 from playwright.sync_api import expect
 
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import fetch_json, quiet  # noqa: E402
 from tests.test_wanderfuehrer_373_ui import app, pw, _page, _card, _dlg, _btn, _open_card, T  # noqa: F401
 
 
@@ -13,14 +13,15 @@ def _msg(pg, text):
 
 def _reset(pg):
     """Jeder Test beginnt ohne Planungen (der Server gilt für das ganze Modul)."""
-    pg.evaluate("api('/api/plans').then(l => Promise.all(l.map(p => api('/api/plans/' + p.id, {method: 'DELETE'}))))")
+    for p in fetch_json(pg, "/api/plans"):
+        fetch_json(pg, "/api/plans/" + str(p["id"]), "DELETE")
     pg.reload()
     pg.wait_for_selector("#gfl details.gfb", timeout=T)
     quiet(pg, 2000)
 
 
 def _plans(pg):
-    return pg.evaluate("api('/api/plans')")
+    return fetch_json(pg, "/api/plans")
 
 
 @pytest.mark.parametrize("width", [390, 1280])
@@ -80,8 +81,8 @@ def test_schon_geplant_meldung_mit_link_und_menue(pw, app):
     assert _dlg(pg).locator("[data-m=plan]").count() == 0
     _dlg(pg).locator("[data-m=pop]").click()
     pg.wait_for_function("() => location.hash.startsWith('#/plan/')", timeout=T)
-    gid = pg.evaluate("api('/api/guides/progress').then(l => l.find(b => b.key === 'Rother Eifel').tours[0].id)")
-    r = pg.evaluate("g => api('/api/guides/plan', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({ids: [g]})})", gid)
+    gid = next(b for b in fetch_json(pg, "/api/guides/progress") if b["key"] == "Rother Eifel")["tours"][0]["id"]
+    r = fetch_json(pg, "/api/guides/plan", "POST", {"ids": [gid]})
     assert r["schon"] and not r["angelegt"] and len(_plans(pg)) == n                       # nie doppelt
     pg.b_.close()
 

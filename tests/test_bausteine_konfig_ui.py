@@ -136,7 +136,7 @@ def test_dein_jahr_default_block_is_the_old_block(pw, app):
         assert pg.locator("#hyear .hyn span").all_inner_texts() == ["Touren", "Strecke", "Aufstieg", "Dauer"]
         wait_nums(pg, "#hyear", calc(rows, frm=f"{YEAR}-01-01"))
         assert pg.locator("#hyear .hym > div").count() == 12 and pg.locator("#hyear .hym .cur").count() == 1
-        assert pg.locator("#hyear .hym .cur span").inner_text() == "N"                                          # November: laufender Monat hervorgehoben
+        assert pg.locator("#hyear .hym .cur span").inner_text() == "JFMAMJJASOND"[date.today().month - 1]  # laufender Monat hervorgehoben (Anfangsbuchstabe; nicht fest „N“: der Test scheiterte am 1.12.)
         assert pg.locator("#hyear .hcmp").count() == 1 and "gegenüber" in pg.locator("#hyear .hcmp").inner_text()
         assert _api(app, "uebersicht")["layout"] is None                                                       # nichts gespeichert
         assert not pg.errors, pg.errors

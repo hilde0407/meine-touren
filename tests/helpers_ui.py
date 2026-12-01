@@ -35,6 +35,15 @@ QUIET_INIT_JS = """() => {
 _QUIET_FN = "(q) => { const s = window.__mtq; return !s || (s.pend === 0 && performance.now() - Math.max(s.last, s.start || 0) >= q); }"
 
 
+def fetch_json(pg, url, method="GET", body=None, timeout=T):
+    """Server-Antwort als JSON, ohne die App-Funktion `api()` und mit Zeitgrenze.
+    Grund (Hänger 3.82.x): `api()` beantwortet GET-Anfragen einer verlassenen Seite absichtlich nie (STALE, 01-grundlagen.js). Wer direkt nach einem Seitenwechsel
+    (`#/plan/...`) per `pg.evaluate("api(...)")` liest, kann in dieses Fenster geraten – `evaluate` hat keine Zeitgrenze und wartete dann endlos."""
+    return pg.evaluate(
+        "async ([u, m, b, t]) => { const r = await fetch(u, {method: m, headers: b === null ? {} : {'content-type': 'application/json'}, body: b === null ? undefined : JSON.stringify(b),"
+        " signal: AbortSignal.timeout(t)}); if (!r.ok) throw new Error(u + ' -> ' + r.status); return r.json(); }", [url, method, body, timeout])
+
+
 def quiet(pg, cap=2000, quiet_ms=300):
     """Wartet, bis seit `quiet_ms` keine Anfrage mehr läuft/endete und sich das DOM nicht mehr geändert hat – mindestens `quiet_ms` ab dem Aufruf (zwischen Klick und erster
     Änderung liegt oft eine Verzögerung), höchstens `cap` ms (nie länger als der alte feste Schlaf).
