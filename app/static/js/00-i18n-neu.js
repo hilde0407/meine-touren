@@ -4278,4 +4278,5 @@ Aufstieg: {} → || Ascent: {} → || Dénivelé positif : {} → || Desnivel po
 Höhensprung {} m || Elevation jump {} m || Saut d’altitude {} m || Salto de altitud {} m
 {} GPS-Ausreißer || {} GPS outlier(s) || {} valeur(s) aberrante(s) GPS || {} valor(es) atípico(s) GPS
 {} Höhen-Ausreißer || {} elevation outlier(s) || {} valeur(s) aberrante(s) d’altitude || {} valor(es) atípico(s) de altitud
+Wird automatisch zugeordnet bei Touren dieser Sportarten (sonst wählst du es in der Tour selbst) || Assigned automatically to tours of these sports (otherwise choose it in the tour itself) || Attribué automatiquement aux sorties de ces sports (sinon choisissez-le dans la sortie) || Se asigna automáticamente a rutas de estos deportes (si no, elígelo en la propia ruta)
 `;

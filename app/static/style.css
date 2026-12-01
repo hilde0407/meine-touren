@@ -2727,3 +2727,16 @@ html.mob .trgl{margin-left:8px}
 
 .updk{margin:-6px 0 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.updk .btn{margin:0}
 .atab .gbody>*:empty{display:none}
+
+/* 3.85.3 Dialog „Neue Ausrüstung“/„Ausrüstung bearbeiten“ (25-ausruestung.js): Felder untereinander mit Beschriftung darüber, Sportarten als gleichmäßiges .flchips-Raster (wie Statistik-Gruppen) */
+.gform label:not(.flchip){display:block;margin:0 0 12px;font:600 14px var(--b);color:var(--mut)}
+.gform label:not(.flchip) input,.gform select{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;font-size:16px;color:var(--ink)}
+.gform .kzrow{gap:0 12px;margin:0}
+.gsph{margin:2px 0 0;font:600 14px var(--b);color:var(--mut)}
+.gshint{margin:2px 0 8px;font-size:13px;line-height:1.35}
+.gform .flchips{margin:0 0 14px}
+.gform .flchip{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:break-word}
+.gform .flchip i{flex:none;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.gform .flchip:has(input:checked) i{box-shadow:0 0 0 1px var(--yellow-ink)}
+@media (max-width:700px){.gform .flchip{min-height:44px}}
+.uibox:has(.gform){width:min(600px,100%)}

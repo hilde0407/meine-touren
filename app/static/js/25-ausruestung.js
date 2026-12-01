@@ -14,19 +14,21 @@ function gearForm(g, done) {
   g = g || {sports: [], kind: "Rad"};
   const sp = Object.keys(SPORT);
   const m = uiModal(`<h2>${g.id ? "Ausrüstung bearbeiten" : "Neue Ausrüstung"}</h2>
+   <div class="gform">
    <label>Name<input id="gn" maxlength="80" value="${esc(g.name || "")}" placeholder="z. B. Rennrad Canyon, Wanderschuhe Lowa"></label>
    <label>Art<select id="gk">${GEAR_KINDS.map(k => `<option ${k === g.kind ? "selected" : ""}>${k}</option>`).join("")}</select></label>
-   <div class="m10-0-4">Wird automatisch zugeordnet bei Touren der Sportart <span class="mut">(sonst wählst du es in der Tour selbst)</span></div>
-   <div class="chips" id="gs">${sp.map(s => `<label class="chip ${g.sports.includes(s) ? "on" : ""} cp"><input type="checkbox" value="${s}" ${g.sports.includes(s) ? "checked" : ""} hidden><i style="background:${sCol(s)}"></i>${sName(s)}</label>`).join("")}</div>
-   <div class="row mt10"><label>Im Gebrauch ab<input type="date" id="gsince" value="${esc(g.since || "")}"></label><label>bis (leer = noch aktiv)<input type="date" id="guntil" value="${esc(g.until || "")}"></label></div>
+   <div class="gsph" id="gslbl">Sportarten</div>
+   <div class="gshint mut">Wird automatisch zugeordnet bei Touren dieser Sportarten (sonst wählst du es in der Tour selbst)</div>
+   <div class="flchips" id="gsp" role="group" aria-labelledby="gslbl">${sp.map(s => `<label class="flchip"><input type="checkbox" value="${s}" ${g.sports.includes(s) ? "checked" : ""}><i style="background:${sCol(s)}"></i><span>${sName(s)}</span></label>`).join("")}</div>
+   <div class="kzrow"><label>Im Gebrauch ab<input type="date" id="gsince" value="${esc(g.since || "")}"></label><label>bis (leer = noch aktiv)<input type="date" id="guntil" value="${esc(g.until || "")}"></label></div>
    <label>Wechsel-Hinweis ab Kilometern<input type="number" id="glim" min="0" step="50" value="${g.limit_km || ""}" placeholder="z. B. 800 für Schuhe, 3000 für eine Kette"></label>
    <label>Notiz<input id="gnote" maxlength="300" value="${esc(g.note || "")}"></label>
+   </div>
    <div id="gerr" class="bad"></div><div class="uifoot">${g.id ? `<button class="btn ghost" id="gdel" data-danger>Löschen</button><span class="sp"></span>` : ""}<button class="btn ghost" id="gcancel">Abbrechen</button><button class="btn" id="gsave">Speichern</button></div>`);
-  m.querySelectorAll("#gs input").forEach(i => (i.onchange = () => i.parentElement.classList.toggle("on", i.checked)));
   m.querySelector("#gcancel").onclick = () => m.remove();
   m.querySelector("#gsave").onclick = async () => {
     try {
-      await api("/api/gear", gJson({id: g.id, name: $("#gn").value, kind: $("#gk").value, sports: [...m.querySelectorAll("#gs input:checked")].map(i => i.value), since: $("#gsince").value, until: $("#guntil").value, limit_km: $("#glim").value, note: $("#gnote").value}));
+      await api("/api/gear", gJson({id: g.id, name: $("#gn").value, kind: $("#gk").value, sports: [...m.querySelectorAll("#gsp input:checked")].map(i => i.value), since: $("#gsince").value, until: $("#guntil").value, limit_km: $("#glim").value, note: $("#gnote").value}));
       m.remove();
       done();
     } catch (e) {

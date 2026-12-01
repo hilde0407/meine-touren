@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.85.3 – Dialog „Neue Ausrüstung“ aufgeräumt: Felder untereinander, Sportarten als Chip-Raster
+
+- Befund (Mac, dunkles Thema): Name, Eingabefeld und „Art“ standen in einer Zeile, die Sportarten als hohe, schmale Pillenspalte rechts mit leerer Fläche links. Ursache: Beschriftung und Feld waren nicht als Block gesetzt; die Chips hatten kein eigenes Raster; dazu doppelte Kennung `#gs` mit der Suche oben
+- Jetzt: Beschriftung über jedem Feld, alle Felder volle Breite, Sportarten unter der Überschrift „Sportarten“ mit Hinweis als gleich hohe, umbrechende Chips (vorhandener Baustein `.flchips` wie bei den Statistik-Gruppen: gelb + Haken = gewählt, Farbpunkt mittig, per Tastatur wählbar); Knopfleiste bleibt unten sichtbar, Dialog scrollt; „Bearbeiten“ nutzt denselben Dialog
+- Hinweistext jetzt im Plural („… bei Touren dieser Sportarten …“), DE/EN/FR/ES
+- Details: [3.85.3](versionen/3.85.3.md)
+
 ## Version 3.85.2 – Fernseher im Browser: Lautsprecher zuverlässig abfangen
 
 - Befund am echten Gerät (Chrome am Mac): der Geräte-Dialog bietet trotz Bildschirm-Filter auch Lautsprecher an; beim Google Home Mini startete der Empfänger, die Anzeige blieb aber bei „Verbinde mit dem Fernseher …“ und die zweite Sicherung griff nicht
