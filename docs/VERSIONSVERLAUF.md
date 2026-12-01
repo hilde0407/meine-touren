@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.90.0 – Plan-PDF: Land aus den Koordinaten, offline
+
+- Notfallkasten des Plan-PDF: das Land der Tour wird aus Start, Ende, Wegpunkten und Strecke bestimmt (eingebaute, vereinfachte Ländergrenzen, kein Dienst, kein Netz); ein neuer Plan ohne gelaufene Tour zeigt jetzt die Notrufnummern seines Landes
+- Mehrere Länder (höchstens 3) bei Touren über eine Grenze; näher als 2 km an einer Grenze beide Länder, „Grenznah“ vermerkt; Land aus der verknüpften Tour hat Vorrang
+- Neu: `app/laender.py` und `app/laender_europa.json` (Natural Earth 1:10m, Public Domain, rund 540 KB); Ortsbestimmung für Touren (OSM) unverändert
+- Nicht an einem echten Gerät oder Drucker geprüft; Grenzen vereinfacht
+- Details: [3.90.0](versionen/3.90.0.md)
+
 ## Version 3.89.2 – Streamen im Browser: Meldung bei abgebrochener Geräteauswahl
 
 - Beendet Chrome die Geräteauswahl selbst („cancel“, z. B. bei einem Lautsprecher), erscheint 6 Sekunden „Kein Fernseher verbunden. Wähle ein Gerät mit Bildschirm.“ (DE/EN/FR/ES); ob der Nutzer oder Chrome abgebrochen hat, ist nicht unterscheidbar

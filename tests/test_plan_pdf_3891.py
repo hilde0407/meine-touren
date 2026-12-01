@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import pytest  # noqa: E402
 from tests.test_core import fresh  # noqa: E402,F401
-from tests.test_plan_pdf_388 import _text, _flach, _speichern, netz  # noqa: E402,F401
+from tests.test_plan_pdf_388 import _text, _flach, _speichern, _pts_meer, netz  # noqa: E402,F401
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -60,7 +60,7 @@ def test_laendererkennung_nur_bekannte_namen():
 
 def test_ohne_land_nur_112_und_tabelle(netz):
     from app import plan
-    n, seiten = _text(plan.api_plan_pdf(_speichern()).body)
+    n, seiten = _text(plan.api_plan_pdf(_speichern(pts=_pts_meer())).body)
     s1, alle = _flach(seiten[0]), _flach("\n".join(seiten))
     assert "Europäischer Notruf 112" in s1 and "Österreich: 140" not in s1 and "Schweiz: 1414" not in s1       # Land unbekannt: keine geratenen Nummern auf dem Notfallkasten
     assert "Notruf in den Alpenländern" in alle and "Stand: Dezember 2026, vor der Tour prüfen" in alle
@@ -71,17 +71,17 @@ def test_land_der_tour_gross_im_notfallkasten(netz):
     from app import plan
     for land, erwartet in (("Österreich", "Österreich: 140 Bergrettung · 144 Rettung · 112 Notruf"), ("Schweiz", "Schweiz: 1414 Rega · 144 Rettung · 112 Notruf"),
                            ("Polen", "Polen: 985 Bergrettung · +48 601 100 300 Bergrettung · 999 Rettung · 112 Notruf"), ("Italia", "Italien: 112 Einheitlicher Notruf · 118 Rettung")):
-        pid = _speichern()
+        pid = _speichern(pts=_pts_meer())
         _land_verknuepfen(pid, land)
         n, seiten = _text(plan.api_plan_pdf(pid).body)
         s1 = _flach(seiten[0])
         assert erwartet in s1, (land, s1)
         assert "Europäischer Notruf 112" in s1 and "Kontaktperson" in s1
-    pid = _speichern()
+    pid = _speichern(pts=_pts_meer())
     _land_verknuepfen(pid, "Österreich")
     s1 = _flach(_text(plan.api_plan_pdf(pid).body)[1][0])
     assert "+43 512 für Innsbruck" in s1 and "Schweiz: 1414" not in s1
-    pid = _speichern()
+    pid = _speichern(pts=_pts_meer())
     _land_verknuepfen(pid, "Schweiz")
     s1 = _flach(_text(plan.api_plan_pdf(pid).body)[1][0])
     assert "Im Wallis 144 (KWRO)" in s1 and "+41 333 333 333" in s1 and "Schweizer SIM" in s1
@@ -90,7 +90,7 @@ def test_land_der_tour_gross_im_notfallkasten(netz):
 def test_unbekanntes_oder_fehlendes_land_keine_schaetzung(netz):
     from app import plan, plan_pdf
     for land in (None, "Spanien", ""):
-        pid = _speichern()
+        pid = _speichern(pts=_pts_meer())
         _land_verknuepfen(pid, land)
         s1 = _flach(_text(plan.api_plan_pdf(pid).body)[1][0])
         assert "Spanien" not in s1 and "Bergrettung" not in s1, land
@@ -100,7 +100,7 @@ def test_unbekanntes_oder_fehlendes_land_keine_schaetzung(netz):
 
 def test_tabelle_alle_laender_und_nur_belegte_nummern(netz):
     from app import plan, notruf
-    n, seiten = _text(plan.api_plan_pdf(_speichern()).body)
+    n, seiten = _text(plan.api_plan_pdf(_speichern(pts=_pts_meer())).body)
     t = _flach("\n".join(seiten))
     for x in notruf.LAENDER:
         assert x["name"]["de"] in t, x["iso"]
@@ -122,11 +122,11 @@ def test_tabelle_auf_seite_1_wenn_platz_sonst_seite_2(monkeypatch):
     def kaputt(*a, **k):
         raise RuntimeError("Geländedaten: HTTP 503")
     monkeypatch.setattr(elev, "terrain", kaputt)                      # ohne Höhenprofil bleibt Platz
-    n, seiten = _text(plan.api_plan_pdf(_speichern()).body)
+    n, seiten = _text(plan.api_plan_pdf(_speichern(pts=_pts_meer())).body)
     t = _flach(seiten[0])
     assert n == 1 and "Notruf in den Alpenländern" in t and "Seite 1 von 1" in t and "Polen" in t and "Stand: Dezember 2026, vor der Tour prüfen" in t
     monkeypatch.setattr(elev, "terrain", lambda pts, *a, **k: [1000 + 3 * i for i, _ in enumerate(pts)])
-    n, seiten = _text(plan.api_plan_pdf(_speichern()).body)
+    n, seiten = _text(plan.api_plan_pdf(_speichern(pts=_pts_meer())).body)
     assert n == 2 and "Notruf in den Alpenländern" not in _flach(seiten[0]) and "Notruf in den Alpenländern" in _flach(seiten[1]) and "Europäischer Notruf 112" in seiten[0]
     # lange Notiz und Wegpunkte: Tabelle und Seite-2-Inhalt teilen sich Seite 2 (kein leeres Blatt dazwischen)
     p = [[47.0 + 0.001 * i, 11.0 + 0.0012 * i] for i in range(120)]
@@ -138,7 +138,7 @@ def test_tabelle_auf_seite_1_wenn_platz_sonst_seite_2(monkeypatch):
 def test_tabelle_schwarzweiss(netz):
     import pypdf
     from app import plan
-    r = plan.api_plan_pdf(_speichern())
+    r = plan.api_plan_pdf(_speichern(pts=_pts_meer()))
     roh = b"".join(pg_.get_contents().get_data() for pg_ in pypdf.PdfReader(io.BytesIO(r.body)).pages)
     for m in re.finditer(rb"([\d.]+) ([\d.]+) ([\d.]+) (rg|RG)\b", roh):
         a, b, c = (float(x) for x in m.groups()[:3])
@@ -147,9 +147,9 @@ def test_tabelle_schwarzweiss(netz):
 
 def test_version_und_unterlagen():
     from app import config
-    assert config.VERSION.startswith("3.89.2 · Meine Touren")
-    assert 'const V = "mt-v209"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'SL_APPV = "3.89.2"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.90.0 · Meine Touren")
+    assert 'const V = "mt-v210"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'SL_APPV = "3.90.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
     note = (ROOT / "docs" / "versionen" / "3.89.1.md").read_text(encoding="utf-8")
     assert note.startswith("# 3.89.1") and "Drucker" in note and "Quellen" in note and "Nummern können sich ändern" in note and "Abweichungen" in note
     for u in ("rega.ch", "oesterreich.gv.at", "topr.pl", "krnap.cz", "gov.si", "cnsas.it", "landespolizei.li", "chamonix.net", "alpenverein.de"):

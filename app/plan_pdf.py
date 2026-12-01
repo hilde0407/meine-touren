@@ -6,8 +6,8 @@ Höhenprofil, Notiz, Herkunft, Links. Nichts wird erfunden und nichts im Netz ab
 * Karte: Kacheln aus dem Zwischenspeicher bzw. Server; sind keine erreichbar, zeigt das Blatt nur die Strecke und sagt das unter der Karte.
 * Höhenprofil: Geländemodell (wie „Tour planen“); ist es nicht erreichbar, fehlt das Profil und ein Satz sagt es. Auf-/Abstieg stammen immer aus der Planung.
 * Wetter und Lawinenlage: nur gespeicherte Links der Art „Wetter/Lawinenbericht“ (nie abgerufen) und eine Zeile „geprüft am“ zum Ausfüllen von Hand.
-* Notfall: europäische Notrufnummer 112, Hinweis zum Mobilfunk, Zeile „Kontaktperson“ zum Ausfüllen von Hand. Seit 3.89.1 dazu die Nummern des Landes der Tour (nur wenn die verknüpfte gelaufene Tour ein gespeichertes Land hat; keine neue Abfrage)
-  und eine kleine Tabelle „Notruf in den Alpenländern“ (Daten und Quellen: `notruf.py`).
+* Notfall: europäische Notrufnummer 112, Hinweis zum Mobilfunk, Zeile „Kontaktperson“ zum Ausfüllen von Hand. Seit 3.89.1 dazu die Nummern des Landes der Tour; seit 3.90.0 aus dem gespeicherten Land der verknüpften Tour (Vorrang) und aus den Koordinaten
+  (offline, `laender.py`: Start, Ende, Wegpunkte, Strecke; höchstens 3 Länder, nahe einer Grenze beide) und eine kleine Tabelle „Notruf in den Alpenländern“ (Daten und Quellen: `notruf.py`).
 Bewusst nicht enthalten: QR-Code (der Server erzeugt keine; es gibt keine öffentliche Adresse der Planung), Namen für Wegpunkte (die Planung speichert keine).
 Schwarzweiß: nur Schwarz, Grau und Weiß, nichts hängt an Farbe."""
 import io
@@ -21,7 +21,7 @@ from urllib.parse import quote
 from fastapi import HTTPException
 from fastapi.responses import Response
 
-from . import db, elev, extras, notruf, planhilfe
+from . import db, elev, extras, laender, notruf, planhilfe
 from . import pdfgen as pg
 from .gpxtools import TZ
 
@@ -42,6 +42,31 @@ def land_der_planung(plan):
         return None
     g = db.one("SELECT country FROM tour_geo WHERE id=?", (tid,))
     return notruf.iso_aus_name(g["country"]) if g and g["country"] else None
+
+
+def laender_der_planung(plan, hoechstens=3):
+    """(ISO-Kürzel, grenznah): die Länder der Tour für den Notfallkasten, höchstens 3, nur solche mit Eintrag in `notruf.LAENDER`.
+    Vorrang hat das gespeicherte Land der verknüpften gelaufenen Tour (`land_der_planung`); danach kommen die Länder aus den Koordinaten, offline (`laender.py`):
+    Start, Ende, Wegpunkte und höchstens 40 gleichmäßig gewählte Punkte der Strecke, in dieser Reihenfolge. Nahe einer Grenze (unter 2 km) zählen beide Länder; `grenznah` ist dann True."""
+    pfad = _pfad(plan)
+    punkte = ([pfad[0], pfad[-1]] if pfad else []) + _wegpunkte(plan)
+    if len(pfad) > 2:
+        n = min(len(pfad), 40)
+        punkte += [pfad[round(i * (len(pfad) - 1) / (n - 1))] for i in range(1, n - 1)]
+    out, grenznah = [], False
+    erst = land_der_planung(plan)
+    if erst:
+        out.append(erst)
+    for p in punkte:
+        r = laender.pruefen(p[0], p[1])
+        if not r["laender"]:
+            continue
+        if not r["sicher"] and len(r["laender"]) > 1:
+            grenznah = True
+        for c in r["laender"]:
+            if c not in out and notruf.land(c):
+                out.append(c)
+    return out[:hoechstens], grenznah and len(out) > 1
 
 
 def dateiname(name, datum):
@@ -212,7 +237,7 @@ def _nach_seite1():
     return NachSeite1()
 
 
-def _notruf_tabelle(S, Titel, iso):
+def _notruf_tabelle(S, Titel, isos):
     """Titel, Tabelle (Land · Nummern · Hinweis; das Land der Tour fett), Satz zu Europa, Stand. Nur Schwarz und Grau."""
     from reportlab.platypus import Table, TableStyle, Paragraph, Spacer
     from reportlab.lib.styles import ParagraphStyle
@@ -220,7 +245,7 @@ def _notruf_tabelle(S, Titel, iso):
     zb = ParagraphStyle("nzb", parent=z, fontName="Helvetica-Bold")
     rows = [[Paragraph("Land", zb), Paragraph("Nummern", zb), Paragraph("Hinweis", zb)]]
     for e in notruf.LAENDER:
-        st = zb if e["iso"] == iso else z
+        st = zb if e["iso"] in isos else z
         rows.append([Paragraph(pg._esc(e["name"]["de"] + (" und Südtirol" if e["iso"] == "IT" else "")), st), Paragraph(pg._esc(notruf.nummern_text(e)), st), Paragraph(pg._esc(e["hinweis"]), z)])
     t = Table(rows, colWidths=[W * 0.17, W * 0.43, W * 0.40], repeatRows=1)
     t.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, 0), 0.8, pg._c(INK)), ("LINEBELOW", (0, 1), (-1, -1), 0.3, pg._c(LIGHT)), ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -380,12 +405,14 @@ def erzeugen(plan, jetzt=None):
     links_box += [_feld("Wetter geprüft am", halb - 16, S), _feld("Lawinenlage geprüft am", halb - 16, S)]
     mittel = ParagraphStyle("mi", parent=gross, fontSize=12.5, leading=16)
     notfall = [Paragraph("NOTFALL", fett), Paragraph(pg._esc(f"Europäischer Notruf {NOTRUF}"), gross)]
-    iso = land_der_planung(plan)
-    eintrag = notruf.land(iso)
-    if eintrag:
+    isos, grenznah = laender_der_planung(plan)
+    for iso in isos:
+        eintrag = notruf.land(iso)
         notfall.append(Paragraph(pg._esc(f"{eintrag['name']['de']}: {notruf.nummern_text(eintrag)}"), mittel))
-        if eintrag["hinweis"]:
+        if eintrag["hinweis"] and len(isos) == 1:
             notfall.append(Paragraph(pg._esc(eintrag["hinweis"]), S["klein"]))
+    if len(isos) > 1:                       # mehrere Länder: Platz sparen, die Hinweise je Land stehen in der Tabelle (die Länder der Tour fett)
+        notfall.append(Paragraph("Grenznah, Land nicht sicher: mehrere Länder; Hinweise siehe Tabelle." if grenznah else "Mehrere Länder; Hinweise siehe Tabelle.", S["klein"]))
     notfall += [Paragraph("Mobilfunk kann fehlen. Start, Rückkehrzeit und diese Planung vorher einer Person mitteilen.", S["klein"]),
                 _feld("Kontaktperson", halb - 16, S), _feld("Telefon", halb - 16, S)]
     zwei = Table([[Rahmen(links_box, halb, dick=0.8), Rahmen(notfall, halb, dick=1.8)]], colWidths=[halb + 5, halb + 5])
@@ -393,7 +420,7 @@ def erzeugen(plan, jetzt=None):
     story += [KeepTogether([zwei])]
 
     # --- „Notruf in den Alpenländern“: auf Seite 1, wenn Platz ist, sonst oben auf Seite 2 (Seite 2 entsteht dann nur dafür)
-    story += [Spacer(1, 6), KeepTogether(_notruf_tabelle(S, Titel, iso)), _nach_seite1()]
+    story += [Spacer(1, 6), KeepTogether(_notruf_tabelle(S, Titel, isos)), _nach_seite1()]
 
     # --- Seite 2: Notiz (lang), Wegpunkte, weitere Links
     wp = _wegpunkte(plan)

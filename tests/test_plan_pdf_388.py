@@ -35,6 +35,11 @@ def _pts(n=60, d=0.001):
     return [[47.0 + d * i, 11.0 + 0.0012 * i] for i in range(n)]
 
 
+def _pts_meer(n=60):
+    """Mitten im Atlantik: kein Land (seit 3.90.0 bestimmt das Plan-PDF das Land aus den Koordinaten; der Standardpfad liegt in Österreich)."""
+    return [[40.0 + 0.001 * i, -20.0 + 0.0012 * i] for i in range(n)]
+
+
 def _plan(**kw):
     d = {"name": "Zwölferkogel-Runde", "sport": "hike", "pts": _pts(), "km": 12.3, "up": 850, "down": 840, "max_alt": 2100, "est_h": 5.25, "plan_datum": "2026-07-18", "plan_start": "08:30"}
     d.update(kw)
@@ -56,7 +61,7 @@ def _speichern(**kw):
 
 def test_blatt_eine_seite_mit_zahlen_und_notfall(netz):
     from app import plan_pdf, plan
-    pid = _speichern(note="Einkehr in der Hütte", links=[{"titel": "Lawinenbericht Tirol", "url": "https://lawine.example/x", "art": "wetter"}])
+    pid = _speichern(pts=_pts_meer(), note="Einkehr in der Hütte", links=[{"titel": "Lawinenbericht Tirol", "url": "https://lawine.example/x", "art": "wetter"}])
     r = plan.api_plan_pdf(pid)
     assert r.body[:5] == b"%PDF-" and r.media_type == "application/pdf"
     n, seiten = _text(r.body)
@@ -123,7 +128,7 @@ def test_ehrlicher_rueckfall_ohne_karte_und_gelaendemodell(monkeypatch):
     def kaputt(*a, **k):
         raise RuntimeError("Geländedaten: HTTP 503")
     monkeypatch.setattr(elev, "terrain", kaputt)
-    pid = _speichern()
+    pid = _speichern(pts=_pts_meer())
     from app import plan
     n, seiten = _text(plan.api_plan_pdf(pid).body)
     t = _flach(seiten[0])
@@ -210,7 +215,7 @@ def test_lange_notiz_steht_ganz_auf_seite_zwei(netz):
 
 def test_grosse_tour(netz):
     from app import plan
-    gross = [[47.0 + 0.0003 * i, 11.0 + 0.0004 * i + 0.01 * (i % 7 == 0)] for i in range(3000)]
+    gross = [[40.0 + 0.0003 * i, -20.0 + 0.0004 * i + 0.01 * (i % 7 == 0)] for i in range(3000)]
     links = [{"titel": f"Link {i}", "url": f"https://l{i}.example/x", "art": "wetter" if i < 4 else "sonstiges"} for i in range(20)]
     pid = _speichern(name="Große Runde " + "x" * 100, pts=gross, km=950.5, up=61234, down=61000, max_alt=3798, est_h=300.5, note="n" * 4000, links=links,
                      wps={"wp": [gross[i * 49] for i in range(60)]})
@@ -235,10 +240,10 @@ def test_gleiche_planung_gleicher_inhalt_keine_nebenwirkung(netz):
 
 def test_version_und_unterlagen():
     from app import config
-    assert config.VERSION.startswith("3.89.2 · Meine Touren")
+    assert config.VERSION.startswith("3.90.0 · Meine Touren")
     sw = (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v209"' in sw and "plans\\/[^/]+\\/pdf" in sw
-    assert 'SL_APPV = "3.89.2"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v210"' in sw and "plans\\/[^/]+\\/pdf" in sw
+    assert 'SL_APPV = "3.90.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
     note = (ROOT / "docs" / "versionen" / "3.88.0.md").read_text(encoding="utf-8")
     assert note.startswith("# 3.88.0") and "Nicht auf einem echten Gerät" in note and "Drucker" in note
     assert "3.88.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8").split("## Version 3.87.1")[0]
