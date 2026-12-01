@@ -10,12 +10,12 @@ J = ROOT / "android/app/src/main/java/de/meinetouren/app"
 
 def test_version_3822():
     from app import config
-    assert config.VERSION.startswith("3.82.4 · Meine Touren")
-    assert 'SL_APPV = "3.82.4"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v195"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert (ROOT / "docs" / "versionen" / "3.82.4.md").read_text(encoding="utf-8").startswith("# 3.82.4")
-    assert "Version 3.82.4" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "3.82.4" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.82.5 · Meine Touren")
+    assert 'SL_APPV = "3.82.5"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v196"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert (ROOT / "docs" / "versionen" / "3.82.5.md").read_text(encoding="utf-8").startswith("# 3.82.5")
+    assert "Version 3.82.5" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
+    assert "3.82.5" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
 
 
 def test_foto_adresse_head_preflight_range():
@@ -59,7 +59,7 @@ def test_nur_bildschirme_3824():
     """3.82.4: Geräte ohne Bildschirm (Lautsprecher, Audio-Gruppen): Filter im Auswahldialog, Prüfung nach dem Verbinden, Meldung in der Seite (4 Sprachen)."""
     b = (J / "CastBridge.java").read_text(encoding="utf8")
     assert "extends MediaRouteChooserDialog" in b and "public void onFilterRoutes(List<MediaRouter.RouteInfo> routes)" in b
-    assert "CastDevice.getFromBundle(routes.get(i).getExtras())" in b and "new NurBildschirme(ctx)" in b
+    assert "CastDevice.getFromBundle(ri.getExtras())" in b and "new NurBildschirme(ctx)" in b
     assert "hasCapability(CastDevice.CAPABILITY_VIDEO_OUT)" in b and 'melde("fehler", "", "kein-bildschirm")' in b
     assert b.index("if (keinBildschirm(s)) return;") > b.index("private void verbunden(CastSession s)")
     r = (J / "CastRegeln.java").read_text(encoding="utf8")
@@ -69,3 +69,17 @@ def test_nur_bildschirme_3824():
     n = (ROOT / "app" / "static" / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
     assert ("Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. || This device has no screen. Choose a TV. || "
             "Cet appareil n’a pas d’écran. Choisissez un téléviseur. || Este dispositivo no tiene pantalla. Elige un televisor.") in n
+
+
+def test_ohne_telefon_3825():
+    """3.82.5: Geräteauswahl ohne „Telefon“ (isDefault), unbekannte ausgeblendet, Rückfall bei leerer Liste (reine Regel in CastRegeln)."""
+    b = (J / "CastBridge.java").read_text(encoding="utf8")
+    assert "ri.isDefault()" in b and "CastRegeln.zeigeListe(standard, bekannt, schirm)" in b and "routes.remove(i)" in b
+    assert "isDeviceSpeaker" not in b and "isBluetooth" not in b
+    r = (J / "CastRegeln.java").read_text(encoding="utf8")
+    assert "static boolean zeigeRoute(boolean standard, boolean geraetBekannt, boolean bildschirm)" in r and "static boolean[] zeigeListe(" in r
+    assert "static boolean zeigeRouteRueckfall(" in r
+    t = (ROOT / "tests" / "android" / "CastRegelnCheck.java").read_text(encoding="utf8")
+    assert "zeigeRoute" in t and "zeigeListe" in t
+    d = (ROOT / "docs" / "versionen" / "3.82.5.md").read_text(encoding="utf-8")
+    assert "Nicht auf Ger" in d and "Küche" in d

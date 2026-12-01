@@ -41,6 +41,7 @@ import java.util.function.Supplier;
  *   basis(basis, quelle)  3.82.1: Heimnetz-Adresse des Servers für den Fernseher setzen (quelle "einstellung" = vom Benutzer eingestellt, sonst automatisch); "ok" | "adresse:<Grund>";
  *                         "" setzt zurück (dann gilt die Server-Adresse der App wie bis 3.82.0). Der Fernseher bekommt nur /cast/<Nr>.jpg?…-Adressen unter dieser Basis.
  *   senden(url, titel)    zeigt das Foto auf dem Fernseher: "ok" | "nicht-verbunden" | "nicht-verfuegbar" | "ungueltig" | "adresse:<localhost|vpn|linklokal|ungueltig|nicht-privat>"
+ *   3.82.5: Geräteauswahl strenger: ohne „Telefon“ (eingebaute Route) und ohne Einträge ohne Geräteangaben; Rückfall auf die alte Regel, wenn sonst nichts übrig bliebe.
  *   3.82.4: Nur Geräte mit Bildschirm (CAPABILITY_VIDEO_OUT): Lautsprecher/Audio-Gruppen fehlen in der Geräteauswahl (onFilterRoutes); wird doch eines verbunden,
  *                         endet die Sitzung sofort mit Fehler "kein-bildschirm".
  *   stop()                beendet die Sitzung (der Fernseher schließt den Empfänger)
@@ -239,7 +240,8 @@ public class CastBridge {
 
     /**
      * 3.82.4 Geräteauswahl nur mit Bildschirm: MediaRouteChooserDialog ruft beim Aufbauen der Liste onFilterRoutes(List) auf (öffentlich, überschreibbar);
-     * Routen, deren Cast-Gerät (CastDevice.getFromBundle(route.getExtras())) keinen Video-Ausgang hat, werden entfernt. Ohne Geräteangaben bleibt die Route.
+     * 3.82.5: Es bleiben nur echte Cast-Geräte mit Bildschirm (CastRegeln.zeigeRoute): die eingebaute Route (RouteInfo.isDefault(), das Telefon selbst), Routen ohne Geräteangaben (CastDevice.getFromBundle(route.getExtras()) = null) und Geräte ohne CAPABILITY_VIDEO_OUT werden entfernt.
+     * Sicherheitsnetz: bliebe die Liste dadurch leer, gilt die alte Regel (unbekannte zeigen), nur isDefault() bleibt verborgen (CastRegeln.zeigeListe).
      * super.onFilterRoutes behält die Standardfilter (Geräte-Lautsprecher/Bluetooth, nicht passende Routen). Nicht auf dem Gerät und nicht mit dem SDK gebaut: greift der Filter nicht, bleibt die Prüfung nach dem Verbinden.
      */
     private static final class NurBildschirme extends MediaRouteChooserDialog {
@@ -248,10 +250,18 @@ public class CastBridge {
         public void onFilterRoutes(List<MediaRouter.RouteInfo> routes) {
             super.onFilterRoutes(routes);
             try {
-                for (int i = routes.size() - 1; i >= 0; i--) {
-                    CastDevice cd = CastDevice.getFromBundle(routes.get(i).getExtras());
-                    if (ohneBildschirm(cd)) routes.remove(i);
+                int n = routes.size();
+                boolean[] standard = new boolean[n], bekannt = new boolean[n], schirm = new boolean[n];
+                for (int i = 0; i < n; i++) {
+                    MediaRouter.RouteInfo ri = routes.get(i);
+                    try { standard[i] = ri.isDefault(); } catch (Throwable t) { /* unbekannt = keine eingebaute Route */ }
+                    try {
+                        CastDevice cd = CastDevice.getFromBundle(ri.getExtras());
+                        if (cd != null) { bekannt[i] = true; schirm[i] = cd.hasCapability(CastDevice.CAPABILITY_VIDEO_OUT); }
+                    } catch (Throwable t) { /* ohne Geräteangaben */ }
                 }
+                boolean[] zeige = CastRegeln.zeigeListe(standard, bekannt, schirm);
+                for (int i = n - 1; i >= 0; i--) if (!zeige[i]) routes.remove(i);
             } catch (Throwable t) { /* Filter ist nur Komfort: lieber alle zeigen */ }
         }
     }

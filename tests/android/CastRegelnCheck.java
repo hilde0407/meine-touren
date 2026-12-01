@@ -70,6 +70,26 @@ public class CastRegelnCheck {
         check(CastRegeln.hatBildschirm(1) && CastRegeln.hatBildschirm(1 | 4 | 2) && CastRegeln.hatBildschirm(1 | 4 | 8), "Fernseher (Video+Audio)");
         check(!CastRegeln.hatBildschirm(4) && !CastRegeln.hatBildschirm(4 | 8) && !CastRegeln.hatBildschirm(4 | 8 | 32) && !CastRegeln.hatBildschirm(0), "Lautsprecher/Audio-Gruppe");
         check(CastRegeln.zeigeGeraet(true, true) && !CastRegeln.zeigeGeraet(true, false) && CastRegeln.zeigeGeraet(false, false), "Gerät zeigen: nur bekannt ohne Bildschirm ausblenden");
+        // 3.82.5 strenge Regel: alle 8 Kombinationen (standard, bekannt, Bildschirm); nur "nicht standard, bekannt, Bildschirm" bleibt
+        boolean ok = true;
+        for (int m = 0; m < 8; m++) {
+            boolean st = (m & 1) != 0, bk = (m & 2) != 0, bs = (m & 4) != 0;
+            ok &= CastRegeln.zeigeRoute(st, bk, bs) == (!st && bk && bs);
+            ok &= CastRegeln.zeigeRouteRueckfall(st, bk, bs) == (!st && (!bk || bs));
+        }
+        check(ok, "zeigeRoute/zeigeRouteRueckfall: alle Kombinationen");
+        check(!CastRegeln.zeigeRoute(true, true, true) && CastRegeln.zeigeRoute(false, true, true) && !CastRegeln.zeigeRoute(false, false, false) && !CastRegeln.zeigeRoute(false, true, false), "Telefon (standard), unbekannt, ohne Bildschirm: ausgeblendet");
+        // Liste: Telefon + zwei Fernseher + Lautsprecher + Bluetooth(unbekannt) -> nur die Fernseher
+        boolean[] l1 = CastRegeln.zeigeListe(new boolean[]{true, false, false, false, false}, new boolean[]{false, true, true, true, false}, new boolean[]{false, true, true, false, false});
+        check(java.util.Arrays.equals(l1, new boolean[]{false, true, true, false, false}), "Liste streng: nur Fernseher");
+        // Rückfall: nichts bekannt -> unbekannte zeigen, Telefon (standard) bleibt verborgen
+        boolean[] l2 = CastRegeln.zeigeListe(new boolean[]{true, false, false}, new boolean[]{false, false, false}, new boolean[]{false, false, false});
+        check(java.util.Arrays.equals(l2, new boolean[]{false, true, true}), "Liste Rückfall: unbekannte zeigen, Telefon nie");
+        // Rückfall: nur bekannte ohne Bildschirm + Telefon -> alles weg (kein Gerät wählbar ist dann richtig, nichts Unbekanntes da)
+        boolean[] l3 = CastRegeln.zeigeListe(new boolean[]{true, false}, new boolean[]{false, true}, new boolean[]{false, false});
+        check(java.util.Arrays.equals(l3, new boolean[]{false, false}), "Liste: nur Telefon und Lautsprecher bleibt leer");
+        check(CastRegeln.zeigeListe(new boolean[0], new boolean[0], new boolean[0]).length == 0, "Leere Liste");
+        check(java.util.Arrays.equals(CastRegeln.zeigeListe(new boolean[]{true, false}, new boolean[]{true}, new boolean[]{true, true}), new boolean[]{true, true}), "Ungleiche Längen: alles behalten");
         System.out.println("OK CastRegeln");
     }
 }

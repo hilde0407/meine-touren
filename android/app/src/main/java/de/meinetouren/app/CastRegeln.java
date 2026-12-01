@@ -20,11 +20,42 @@ final class CastRegeln {
     }
 
     /**
-     * 3.82.4: Soll ein Gerät für Fotos angeboten bzw. behalten werden? Nur wenn bekannt ist, dass es keinen Bildschirm hat, wird es ausgeblendet;
-     * ist das Gerät unbekannt (keine Geräteangaben in der Route), bleibt es sichtbar, damit nie ein echter Fernseher durch Unwissen fehlt.
+     * 3.82.4: Milde Regel (seit 3.82.5 nur noch Rückfall der Geräteauswahl und Prüfung nach dem Verbinden): Nur wenn bekannt ist, dass ein Gerät keinen Bildschirm hat, wird es ausgeblendet;
+     * ist das Gerät unbekannt (keine Geräteangaben in der Route), bleibt es sichtbar, damit nie ein echter Fernseher durch Unwissen fehlt. Die Geräteauswahl benutzt zuerst die strenge Regel zeigeRoute.
      */
     static boolean zeigeGeraet(boolean geraetBekannt, boolean bildschirm) {
         return !geraetBekannt || bildschirm;
+    }
+
+    /**
+     * 3.82.5: Strenge Regel für einen Eintrag der Geräteauswahl: nur ein echtes Cast-Gerät mit Bildschirm. Nicht die eingebaute Route (Telefon selbst, standard = RouteInfo.isDefault()),
+     * nicht ein Eintrag ohne Geräteangaben (unbekannt = ausblenden, z. B. Bluetooth), nicht ein Gerät ohne Bildschirm.
+     */
+    static boolean zeigeRoute(boolean standard, boolean geraetBekannt, boolean bildschirm) {
+        return !standard && geraetBekannt && bildschirm;
+    }
+
+    /** 3.82.5: Rückfall-Regel (alte Regel von 3.82.4): unbekannte Einträge zeigen, die eingebaute Route (Telefon selbst) bleibt aber immer verborgen. */
+    static boolean zeigeRouteRueckfall(boolean standard, boolean geraetBekannt, boolean bildschirm) {
+        return !standard && zeigeGeraet(geraetBekannt, bildschirm);
+    }
+
+    /**
+     * 3.82.5: Welche Einträge der Liste bleiben? Strenge Regel je Eintrag; bliebe dadurch keiner übrig (z. B. weil CastDevice.getFromBundle auf diesem Gerät nie etwas liefert),
+     * gilt für die ganze Liste die Rückfall-Regel, damit nie versehentlich kein Gerät wählbar ist. Die Arrays müssen gleich lang sein (sonst: alle Einträge behalten).
+     */
+    static boolean[] zeigeListe(boolean[] standard, boolean[] geraetBekannt, boolean[] bildschirm) {
+        int n = standard == null ? 0 : standard.length;
+        boolean[] r = new boolean[n];
+        if (geraetBekannt == null || bildschirm == null || geraetBekannt.length != n || bildschirm.length != n) {
+            java.util.Arrays.fill(r, true);
+            return r;
+        }
+        boolean any = false;
+        for (int i = 0; i < n; i++) { r[i] = zeigeRoute(standard[i], geraetBekannt[i], bildschirm[i]); any |= r[i]; }
+        if (any) return r;
+        for (int i = 0; i < n; i++) r[i] = zeigeRouteRueckfall(standard[i], geraetBekannt[i], bildschirm[i]);
+        return r;
     }
 
     /** Rechnername aus einer Adresse (klein geschrieben, ohne Klammern bei IPv6); leer, wenn keine gültige http(s)-Adresse. */

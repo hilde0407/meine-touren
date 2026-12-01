@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.82.5](3.82.5.md) – Fernseher: kein „Telefon“ in der Geräteauswahl (nur echte Cast-Geräte mit Bildschirm)
 - [3.82.4](3.82.4.md) – Fernseher: nur Geräte mit Bildschirm (Lautsprecher und Audio-Gruppen werden nicht angeboten)
 - [3.82.3](3.82.3.md) – Sicherungsfehler: Knopf „Erneut sichern“, Selbstheilung, verständlicherer Fehlertext
 - [3.82.2](3.82.2.md) – Fernseher: Fehlerursache sichtbar (Code in der Meldung und in der App-Diagnose)
