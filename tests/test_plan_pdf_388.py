@@ -22,7 +22,8 @@ def _text(data):
 
 
 def _flach(t):
-    return re.sub(r"\s+", " ", t)
+    t = re.sub(r"\s+", " ", t)
+    return re.sub(r"(\d)(km|m|Std\.)(?![A-Za-zäöüÄÖÜ])", r"\1 \2", t)      # je nach pypdf-Version fehlt das Leerzeichen vor der Einheit ("12,3km")
 
 
 def _farben(img):
