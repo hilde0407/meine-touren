@@ -973,11 +973,11 @@ def test_record_live_values_and_photos(page):
 
 
 def test_admin_tabs_uniform(page):
-    """Verwaltung: acht Reiter (3.60.0/3.60.1: „Sportarten“), jeder Bereich liegt in genau einem Reiter und ist eine gleich gestaltete Karte."""
+    """Verwaltung: neun Reiter (3.60.0/3.60.1: „Sportarten“, 3.90.1: „Daten & Pflege“), jeder Bereich liegt in genau einem Reiter und ist eine gleich gestaltete Karte."""
     base = page.url.split("#")[0]
     page.goto(base + "#/admin?tab=uebersicht"); page.reload(); page.wait_for_selector("#atabs button", timeout=15000); quiet(page, 1800)
     tabs = page.evaluate("[...document.querySelectorAll('#atabs button')].map(b=>b.textContent)")
-    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Hochladen & Planen", "Fotos", "Automatik & Meldungen", "Handy & App", "Sicherung & Zugang"]
+    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Hochladen & Planen", "Fotos", "Automatik & Meldungen", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"]
     where = page.evaluate("Object.fromEntries([...document.querySelectorAll('.atab')].map(s=>[s.dataset.t,[...s.querySelectorAll(':scope > .gbody > *')].map(c=>(c.querySelector('h2')||{}).textContent||'').map(t=>t.trim().split(' ')[0])]))")
     assert "Zustand" in where["allgemein"] and "Updates" in where["allgemein"] and "Komoot" in where["quellen"]
     assert "Portale" in where["weitergabe"] and "Tourplanung" in where["weitergabe"] and "Standort" in where["handy"]
