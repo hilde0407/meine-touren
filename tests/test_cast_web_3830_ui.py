@@ -1,4 +1,4 @@
-"""3.83.0 (3.85.1: klassische API mit VIDEO_OUT-Filter, 3.85.2: mehrstufige Sicherung gegen Lautsprecher) – Streamen der Diashow im Browser (Google-Cast-Web-Sender) mit nachgebauter cast/chrome.cast-Umgebung (kein echtes Netz; gstatic wird abgefangen):
+"""3.83.0 (3.87.1: Cast-Protokoll, Zeitgrenzen; 3.85.1: klassische API mit VIDEO_OUT-Filter, 3.85.2: mehrstufige Sicherung gegen Lautsprecher) – Streamen der Diashow im Browser (Google-Cast-Web-Sender) mit nachgebauter cast/chrome.cast-Umgebung (kein echtes Netz; gstatic wird abgefangen):
 Knopf nur in Chromium mit Presentation API (kein Knopf, kein Skript in Firefox/Safari), Skript erst nach dem Tippen, Foto-Senden beim Blättern, Fehlertexte wie in der App,
 nur Bildschirme, Beenden beim Verlassen und mit dem Knopf. NICHT mit dem echten Cast-SDK und nicht am Fernseher geprüft."""
 import re
@@ -297,3 +297,140 @@ def test_3852_fernseher_mit_video_out_bleibt_verbunden(pw, app):
     pg.wait_for_timeout(2000)
     assert pg.inner_text("#castb") == "Fernseher: Küche" and log(pg, "stop") == [] and len(log(pg, "load")) == 1
     close(pg)
+
+
+# ---------------------------------------------------------------- 3.87.1: Zeitgrenzen unabhängig von castSend/castUrl/lade, Cast-Protokoll
+
+def zeit_init(**k):
+    return "window.__castZeit = %s;" % str(k).replace("'", '"')
+
+
+def meldung(pg, muster):
+    pg.wait_for_function("m => new RegExp(m).test(document.getElementById('fsh').textContent)", arg=muster, timeout=T)
+
+
+def test_3871_probe_laeuft_ab_verbindung_auch_wenn_urls_haengt(pw, app):
+    # Gerät ohne capabilities, /api/cast/urls antwortet nie: die Probe-Zeitgrenze (700 ms) greift trotzdem, lange vor der Gesamt-Grenze (20 s); loadMedia wird nie erreicht
+    pg = seite(pw, app, fake="{filter: false, gerat: {friendlyName: 'Mini'}}", init=zeit_init(gesamt=20000, probe=700, urls=30000))
+    pg.route("**/api/cast/urls", lambda r: None)
+    klick(pg, "#bcast")
+    meldung(pg, "keine Fotos")
+    assert pg.inner_text("#fsh") == "Dieses Gerät kann keine Fotos zeigen. Wähle einen Fernseher. (Mini, Code: zeit)"
+    assert log(pg, "load") == [] and log(pg, "stop") == [("stop",)]
+    aus(pg)
+    close(pg)
+
+
+def test_3871_probe_urls_fehlt_und_loadmedia_ruft_nie_zurueck(pw, app):
+    pg = seite(pw, app, fake="{filter: false, stumm: true, gerat: {friendlyName: 'Mini', capabilities: []}}", init=zeit_init(gesamt=20000, probe=700))
+    pg.route("**/api/cast/urls", lambda r: r.fulfill(status=404, body="nein"))
+    klick(pg, "#bcast")
+    meldung(pg, "keine Fotos")
+    assert log(pg, "load") == [] and log(pg, "stop") == [("stop",)]
+    aus(pg)
+    close(pg)
+    # URLs da, loadMedia ruft nie zurück: Probe-Grenze
+    pg = seite(pw, app, fake="{filter: false, stumm: true, gerat: {friendlyName: 'Mini'}}", init=zeit_init(gesamt=20000, probe=700))
+    klick(pg, "#bcast")
+    meldung(pg, "keine Fotos")
+    assert len(log(pg, "load")) == 1 and "Code: zeit" in pg.inner_text("#fsh")
+    aus(pg)
+    close(pg)
+
+
+def test_3871_gesamtgrenze_im_pruefzustand_immer_sichtbar(pw, app):
+    # Probe-Grenze und URLs absichtlich „unendlich“: die Gesamt-Grenze beendet auch den Zustand „pruef“ mit Meldung und „aus“
+    pg = seite(pw, app, fake="{filter: false, stumm: true, gerat: {friendlyName: 'Mini'}}", init=zeit_init(gesamt=1200, probe=60000, urls=60000))
+    pg.route("**/api/cast/urls", lambda r: None)
+    klick(pg, "#bcast")
+    assert pg.inner_text("#castb") == "Verbinde mit dem Fernseher …"
+    meldung(pg, "nicht möglich")
+    assert pg.inner_text("#fsh") == "Verbindung zum Gerät nicht möglich. (Mini)" and log(pg, "stop") == [("stop",)]
+    aus(pg)
+    assert pg.locator("#bcast").get_attribute("title") == "Auf Fernseher streamen"
+    close(pg)
+
+
+def test_3871_notbremse_der_anzeige(pw, app):
+    # selbst wenn die Zeitgrenzen des Web-Senders nie greifen (hier 60 s), beendet die Notbremse der Anzeige „Verbinde …“
+    pg = seite(pw, app, fake="{keineSitzung: true}", init=zeit_init(gesamt=60000, probe=60000, wach=900))
+    klick(pg, "#bcast")
+    assert pg.locator("#castb").is_visible()
+    meldung(pg, "nicht möglich")
+    assert pg.inner_text("#fsh") == "Verbindung zum Gerät nicht möglich."
+    aus(pg)
+    pg.evaluate("() => document.getElementById('bcast').dispatchEvent(new MouseEvent('contextmenu', {bubbles: true, cancelable: true}))")
+    assert "Notbremse" in pg.inner_text("#castlog pre")
+    close(pg)
+
+
+def test_3871_protokoll_langer_druck_rechtsklick_und_datenschutz(pw, app):
+    pg = seite(pw, app, fake="{ladeZeit: 100, gerat: {friendlyName: 'Wohnzimmer', capabilities: ['video_out', 'audio_out'], receiverType: 'cast', displayStatus: null}}", init=zeit_init(gesamt=5000, probe=2000))
+    pg.mouse.move(60, 60)
+    assert pg.locator("#castlog").count() == 0
+    verbinden(pg)
+    warte(pg, "load", 1)
+    # langer Druck (>= 800 ms) öffnet das Protokoll und schaltet den Cast NICHT um
+    box = pg.locator("#bcast").bounding_box()
+    pg.mouse.move(box["x"] + 20, box["y"] + 20)
+    pg.mouse.down()
+    pg.wait_for_timeout(1000)
+    pg.mouse.up()
+    assert pg.locator("#castlog").is_visible()
+    assert pg.locator("#bcast").get_attribute("aria-pressed") == "true" and log(pg, "stop") == []
+    t = pg.inner_text("#castlog pre")
+    for z in ("Knopf getippt", "Skript geladen", "initialize ok", "requestSession gestartet", "Name=Wohnzimmer", "Fähigkeiten=video_out,audio_out", "Typ=cast", "loadMedia ok", "Heimnetz-IP"):
+        assert z in t, (z, t)
+    assert "192.168" not in t and "http://" not in t and "https://" not in t and "&s=" not in t and "?u=" not in t and "z=1920" not in t and not re.search(r"[0-9a-f]{40}", t) and "gstatic" not in t
+    assert len(t.splitlines()) <= 3 + 40
+    assert pg.locator("#castlog button", has_text="Schließen").is_visible() and pg.locator("#castlog button", has_text="Kopieren").count() == 1
+    # Klick ins Protokoll blättert nicht weiter
+    cap = pg.inner_text("#cap")
+    pg.locator("#castlog pre").click()
+    pg.wait_for_timeout(200)
+    assert pg.inner_text("#cap") == cap
+    pg.locator("#castlog button", has_text="Schließen").click()
+    assert pg.locator("#castlog").count() == 0
+    # Rechtsklick
+    pg.mouse.move(60, 60)
+    pg.locator("#bcast").click(button="right")
+    assert pg.locator("#castlog").is_visible()
+    pg.locator("#castlog button", has_text="Schließen").click()
+    # Beenden kommt ins Protokoll (kurz nach dem Rechtsklick wird ein Tippen absichtlich ignoriert)
+    pg.wait_for_timeout(1100)
+    klick(pg, "#bcast")
+    pg.wait_for_function("() => document.getElementById('bcast').getAttribute('aria-pressed') === 'false'", timeout=T)
+    pg.locator("#bcast").click(button="right")
+    assert "Beenden (stop)" in pg.inner_text("#castlog pre")
+    assert not pg.errors
+    close(pg)
+
+
+def test_3871_protokoll_ringpuffer_390_hell_dunkel(pw, app):
+    for scheme in ("dark", "light"):
+        setze_basis(app, BASIS)
+        pg = browser(pw, app, width=390, height=800, wait=False, scheme=scheme)
+        pg.route("https://www.gstatic.com/**", lambda r: r.fulfill(status=200, content_type="text/javascript", body=FAKE_SDK))
+        pg.goto(f"{app}/slideshow.html?sec=15")
+        pg.wait_for_function("() => !!document.querySelector('.s.on')", timeout=T)
+        pg.mouse.move(60, 60)
+        for _ in range(30):                                   # viele Ereignisse: Ringpuffer hält 40 Zeilen
+            pg.evaluate("() => window.dispatchEvent(new CustomEvent('mtcast', {detail: {zustand: 'verbinde'}}))")
+        pg.locator("#bcast").click(button="right")
+        pg.evaluate("() => { for (let k = 0; k < 30; k++) window.dispatchEvent(new CustomEvent('mtcast', {detail: {zustand: 'aus'}})); }")
+        t = pg.inner_text("#castlog pre")
+        assert len(t.splitlines()) == 3 + 40 and "Ereignis: aus" in t
+        r = pg.evaluate("() => { const r = document.getElementById('castlog').getBoundingClientRect(); const c = getComputedStyle(document.getElementById('castlog')); return [r.left >= 0, r.right <= innerWidth, r.bottom <= innerHeight, document.documentElement.scrollWidth <= innerWidth, c.backgroundColor, c.color]; }")
+        assert r[:4] == [True, True, True, True]
+        assert (r[4], r[5]) == (("rgb(27, 27, 31)", "rgb(242, 242, 242)") if scheme == "dark" else ("rgb(255, 255, 255)", "rgb(17, 17, 17)"))
+        assert pg.evaluate("() => { const e = document.querySelector('#castlog pre'); return getComputedStyle(e).overflowY; }") == "auto"
+        close(pg)
+
+
+def test_3871_doku():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    h = (root / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
+    assert "Cast-Protokoll (ab 3.87.1)" in h and "Wie schicke ich Volker oder Claude das Protokoll" in h
+    n = (root / "docs" / "versionen" / "3.87.1.md").read_text(encoding="utf-8")
+    assert n.startswith("# 3.87.1") and "Nicht am Google Home Mini" in n

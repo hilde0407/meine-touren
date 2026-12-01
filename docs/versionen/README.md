@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.87.1](3.87.1.md) – Cast-Protokoll (langer Druck auf den Cast-Knopf) und härtere Zeitgrenzen beim Streamen im Browser
 - [3.87.0](3.87.0.md) – Datenpflege: Sammelansicht im Zustand (Zählungen, Ansehen, „Alles Sinnvolle beheben“ mit Vorschau, Abbruch, Protokoll, Rückgängig)
 - [3.86.0](3.86.0.md) – Gehärtete Wiederherstellung: Vorschau mit Warnung, Sicherheitskopie 30 Tage, „Wiederherstellung rückgängig machen“
 - [3.85.3](3.85.3.md) – Dialog „Neue Ausrüstung“ aufgeräumt: Felder untereinander, Sportarten als Chip-Raster

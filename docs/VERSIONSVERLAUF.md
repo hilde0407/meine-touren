@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.87.1 – Cast-Protokoll und härtere Zeitgrenzen beim Streamen im Browser
+
+- Neu: Cast-Protokoll (letzte 40 Schritte, Zeit seit Start): Cast-Knopf der Diashow lange drücken oder rechtsklicken; Schließen, Kopieren; nur im Speicher der Seite, ohne Foto-Adressen, Signaturen oder Server-Adressen
+- Die Zeitgrenze der Foto-Probe läuft ab der Verbindung (vorher erst ab dem Senden des ersten Fotos); Abfrage der Foto-Adressen bricht nach 10 s ab; zusätzliche Notbremse der Anzeige („Verbinde …“ endet immer mit Meldung und „aus“)
+- Nicht am Google Home Mini geprüft: Ursache des Hängens am echten Gerät unbekannt, das Protokoll soll sie sichtbar machen
+- Details: [3.87.1](versionen/3.87.1.md)
+
 ## Version 3.87.0 – Datenpflege: eine Sammelansicht im Zustand
 
 - Verwaltung → Allgemein → Zustand → „Datenpflege“: je Kategorie Zahl, Erklärung, „Ansehen“ (Liste mit Link); keine neue Prüfung, die Zahlen kommen aus den vorhandenen (Prüfen & Aufräumen, Genauigkeit der Uhren, Höhenkorrektur, Regionen, Fotos)

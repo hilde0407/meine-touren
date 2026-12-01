@@ -88,13 +88,20 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     if (!h || h === "localhost" || h === "[::1]" || h.endsWith(".ts.net") || /^127\./.test(h) || /^169\.254\./.test(h)) return false;
     const m = /^100\.(\d+)\./.exec(h); return !(m && +m[1] >= 64 && +m[1] <= 127);
   };
+  // 3.87.1 Cast-Protokoll (Diagnose): Ringpuffer der letzten 40 Schritte, nur im Speicher dieser Seite (nichts wird gesendet oder gespeichert). Keine Foto-Adressen, keine Signaturen, keine Server-Adressen: Adressen erscheinen nur als Art („Heimnetz-IP“ / „fremd“).
+  const clogZ = [], clogT0 = performance.now(); let clogUpdate = null;
+  const clogTxt = t => String(t == null ? "" : t).replace(/[^\p{L}\p{N} _.:,()'\/-]/gu, "").trim().slice(0, 80);
+  const clog = t => { clogZ.push(String(Math.round(performance.now() - clogT0)).padStart(6) + " ms  " + t); if (clogZ.length > 40) clogZ.shift(); if (clogUpdate) try { clogUpdate(); } catch (err) {} };
+  const hostTyp = url => { let h = ""; try { h = new URL(url, location.href).hostname; } catch (err) { return "unbekannt"; }
+    const m = /^(\d+)\.(\d+)\.\d+\.\d+$/.exec(h); return m && (+m[1] === 10 || (+m[1] === 192 && +m[2] === 168) || (+m[1] === 172 && +m[2] >= 16 && +m[2] <= 31)) ? "Heimnetz-IP" : "fremd"; };
   const castWeb = (() => {
     let laden = null, laden_init = null, sreq = null, sess = null, geraet = "", laeuft = false, wartend = null;
     const ev = d => dispatchEvent(new CustomEvent("mtcast", {detail: d}));
     const sdk = () => laden || (laden = new Promise((ok, fail) => {
-      const t = setTimeout(() => fail(new Error("zeit")), 20000);
-      window.__onGCastApiAvailable = av => { clearTimeout(t); av ? ok() : fail(new Error("sdk")); };
-      const sc = document.createElement("script"); sc.src = CAST_SDK; sc.onerror = () => { clearTimeout(t); fail(new Error("laden")); }; document.head.appendChild(sc);
+      clog("Skript von Google wird geladen");
+      const t = setTimeout(() => { clog("Skript: keine Rückmeldung nach 20 s"); fail(new Error("zeit")); }, 20000);
+      window.__onGCastApiAvailable = av => { clearTimeout(t); clog("Skript geladen, Cast verfügbar: " + (av ? "ja" : "nein")); av ? ok() : fail(new Error("sdk")); };
+      const sc = document.createElement("script"); sc.src = CAST_SDK; sc.onerror = () => { clearTimeout(t); clog("Skript nicht ladbar"); fail(new Error("laden")); }; document.head.appendChild(sc);
     }).catch(err => { laden = null; throw err; }));
     const grund = e => String((e && (e.code || e.message)) || e || "").replace(/[^A-Za-z0-9_$]/g, "").slice(0, 60);
     // 3.85.1: klassische Cast-API (chrome.cast.initialize/requestSession) statt CAF-CastContext: Nur dort kann die Geräteauswahl nach Fähigkeiten filtern
@@ -102,7 +109,9 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     const bereit = () => laden_init || (laden_init = new Promise((ok, fail) => {
       const c = chrome.cast;
       sreq = new c.SessionRequest(c.media.DEFAULT_MEDIA_RECEIVER_APP_ID, [c.Capability.VIDEO_OUT]);
-      c.initialize(new c.ApiConfig(sreq, s => verbunden(s), () => {}, c.AutoJoinPolicy.ORIGIN_SCOPED), ok, fail);
+      clog("initialize gestartet");
+      c.initialize(new c.ApiConfig(sreq, s => { clog("Sitzung automatisch beigetreten (sessionListener)"); verbunden(s); }, a => clog("Empfänger-Verfügbarkeit: " + clogTxt(a)), c.AutoJoinPolicy.ORIGIN_SCOPED),
+        () => { clog("initialize ok"); ok(); }, e => { clog("initialize Fehler: " + clogTxt(grund(e))); fail(e); });
     }).catch(err => { laden_init = null; throw err; }));
     // 3.85.2: mehrstufige Sicherung gegen Geräte ohne Bildschirm (Chrome bietet im Dialog trotz VIDEO_OUT auch Lautsprecher an; beim Google Home Mini kam nie eine Rückmeldung, die Anzeige blieb bei „Verbinde …“).
     // Nur belegte Felder der Cast-Referenz (chrome.cast.Receiver: label, friendlyName, capabilities, volume, displayStatus, receiverType). Zeiten sind für Tests über window.__castZeit verkürzbar.
@@ -113,9 +122,14 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       g = g || {}; const n = sauber(g.friendlyName), c = Array.isArray(g.capabilities) ? g.capabilities.map(x => sauber(x, 20)).filter(Boolean).join(", ") : "";
       return n + (c ? (n ? " (" + c + ")" : c) : "");
     };
+    const empfaenger = g => {   // Empfängerdaten fürs Protokoll (nur belegte Felder, nur harmlose Zeichen)
+      g = g || {}; const l = [["Name", g.friendlyName], ["Fähigkeiten", Array.isArray(g.capabilities) ? "[" + g.capabilities.map(x => clogTxt(x)).join(",") + "]" : g.capabilities], ["Typ", g.receiverType], ["Bildschirm", g.displayStatus]];
+      return l.map(([k, v]) => k + "=" + (v === undefined || v === null ? "-" : clogTxt(v))).join(", ");
+    };
     const timer = () => { clearTimeout(tGesamt); clearTimeout(tProbe); tGesamt = tProbe = null; };
     const abbruch = (art, detail, s) => {   // Sitzung beenden (falls da), Knopf zurück auf „aus“, Meldung mit Gerätebezeichnung
       timer(); const x = s || sess, info = bezeichnung(x && x.receiver);
+      clog("Abbruch: " + clogTxt(art) + (detail ? " (" + clogTxt(detail) + ")" : "") + (x ? ", Sitzung wird beendet" : ", keine Sitzung"));
       sess = null; geraet = ""; wartend = null; pruef = false; versuch++;
       try { x && x.stop(() => {}, () => {}); } catch (err) {}
       ev({zustand: "fehler", fehler: art, geraet: info, detail: sauber(detail, 60)});
@@ -124,23 +138,28 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       if (!s || s === sess) return;
       if (tok !== undefined && tok !== versuch) { try { s.stop(() => {}, () => {}); } catch (err) {} return; }   // verspätete Rückmeldung nach Abbruch: Sitzung gleich wieder beenden
       const g = s.receiver || {}, caps = g.capabilities;
+      clog("Sitzung da: " + empfaenger(g) + ", Status=" + clogTxt(s.status));
       try { console.info("Cast-Empfänger", {label: g.label, friendlyName: g.friendlyName, capabilities: g.capabilities, receiverType: g.receiverType, displayStatus: g.displayStatus, volume: g.volume, sitzungStatus: s.status}); } catch (err) {}
       if (Array.isArray(caps) && caps.length && !caps.includes("video_out")) { abbruch("kein-bildschirm", "", s); return; }   // (a) Gerät meldet Fähigkeiten, aber keinen Bildschirm: Lautsprecher/Audio-Gruppe
       sess = s; geraet = sauber(g.friendlyName);
       try { s.addUpdateListener(lebt => { if (!lebt && sess === s) { timer(); sess = null; geraet = ""; wartend = null; pruef = false; ev({zustand: "aus"}); } }); } catch (err) {}
-      if (Array.isArray(caps) && caps.length) { timer(); ev({zustand: "verbunden", geraet, fehler: ""}); return; }
-      pruef = true; ev({zustand: "verbunden", geraet, pruefen: true});   // (b) keine Angabe: erst das erste Foto laden; nur wenn das klappt, gilt es als Fernseher
+      if (Array.isArray(caps) && caps.length) { timer(); clog("Fähigkeiten melden Bildschirm: verbunden"); ev({zustand: "verbunden", geraet, fehler: ""}); return; }
+      // 3.87.1: Die Probe-Zeitgrenze läuft ab der Verbindung, nicht erst ab loadMedia (vorher hing sie an castSend → /api/cast/urls → lade und startete nie, wenn davor etwas hing)
+      pruef = true; clearTimeout(tProbe); tProbe = setTimeout(() => { if (pruef && sess === s) { clog("Zeitgrenze Foto-Probe (" + zeit("probe") + " ms) ausgelöst"); abbruch("kein-foto", "zeit"); } }, zeit("probe"));
+      clog("Keine Fähigkeiten gemeldet: Foto-Probe, Zeitgrenze " + zeit("probe") + " ms");
+      ev({zustand: "verbunden", geraet, pruefen: true});   // (b) keine Angabe: erst das erste Foto laden; nur wenn das klappt, gilt es als Fernseher
     };
     const lade = async j => {
       laeuft = true; let code = ""; const s = sess, probe = pruef;
-      if (probe && !tProbe) tProbe = setTimeout(() => { if (pruef && sess === s) abbruch("kein-foto", "zeit"); }, zeit("probe"));
+      if (probe && !tProbe) tProbe = setTimeout(() => { if (pruef && sess === s) { clog("Zeitgrenze Foto-Probe ausgelöst"); abbruch("kein-foto", "zeit"); } }, zeit("probe"));
       try {
         const mi = new chrome.cast.media.MediaInfo(j.url, "image/jpeg"); mi.streamType = chrome.cast.media.StreamType.NONE;
         const md = new chrome.cast.media.PhotoMediaMetadata(); if (j.titel) md.title = j.titel; mi.metadata = md;
         const lr = new chrome.cast.media.LoadRequest(mi); lr.autoplay = true;
+        clog("loadMedia gesendet" + (probe ? " (Probe)" : "") + " an Adresse (" + hostTyp(j.url) + ", /cast/<Nr>.jpg)");
         code = await new Promise(ok => s.loadMedia(lr, () => ok(""), e => ok(grund(e) || "laden")));
       } catch (err) { code = grund(err) || "laden"; }
-      laeuft = false;
+      clog(code ? "loadMedia Fehler: " + clogTxt(code) : "loadMedia ok"); laeuft = false;
       if (probe) {
         if (sess !== s || !pruef) return;   // schon abgebrochen
         if (code) { abbruch("kein-foto", code); return; }
@@ -155,32 +174,43 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       start() {
         ev({zustand: "verbinde"});
         const tok = ++versuch; timer();
-        tGesamt = setTimeout(() => { if (tok === versuch && (!sess || pruef)) abbruch("zeitgrenze", ""); }, zeit("gesamt"));   // (c) Gesamt-Zeitgrenze für „verbinde“
+        clog("Verbinden gestartet (Versuch " + tok + "), Gesamt-Zeitgrenze " + zeit("gesamt") + " ms");
+        tGesamt = setTimeout(() => { if (tok === versuch && (!sess || pruef)) { clog("Gesamt-Zeitgrenze ausgelöst"); abbruch("zeitgrenze", ""); } else clog("Gesamt-Zeitgrenze ignoriert (Versuch " + tok + "/" + versuch + ", Sitzung " + (sess ? "da" : "fehlt") + ")"); }, zeit("gesamt"));   // (c) Gesamt-Zeitgrenze für „verbinde“
         sdk().then(bereit).then(() => {
-          if (tok !== versuch) return;
+          if (tok !== versuch) { clog("Versuch " + tok + " überholt, kein requestSession"); return; }
           if (sess) { timer(); ev({zustand: "verbunden", geraet, fehler: ""}); return; }
-          chrome.cast.requestSession(s => verbunden(s, tok), e => {
+          clog("requestSession gestartet (Geräteauswahl von Chrome)");
+          chrome.cast.requestSession(s => { clog("requestSession Rückmeldung: Sitzung" + (tok !== versuch ? " (verspätet, wird beendet)" : "")); verbunden(s, tok); }, e => {
+            clog("requestSession Fehler: " + clogTxt(grund(e)) + (tok !== versuch ? " (verspätet, ignoriert)" : ""));
             if (tok !== versuch) return;
             const code = grund(e); timer();
             if (code === "cancel") ev({zustand: "aus"}); else ev({zustand: "fehler", fehler: "verbinden", detail: code});
           }, sreq);
-        }).catch(err => { if (tok !== versuch) return; timer(); ev({zustand: "fehler", fehler: "nicht-moeglich", detail: grund(err)}); });
+        }).catch(err => { clog("Fehler vor der Geräteauswahl: " + clogTxt(grund(err))); if (tok !== versuch) return; timer(); ev({zustand: "fehler", fehler: "nicht-moeglich", detail: grund(err)}); });
       },
       senden(url, titel) {
         if (!sess) return "nicht-verbunden";
-        if (!castWebHostOk(url)) return "adresse:";
+        if (!castWebHostOk(url)) { clog("Foto nicht gesendet: Adresse nicht erlaubt (" + hostTyp(url) + ")"); return "adresse:"; }
         const j = {url, titel};
         if (laeuft) wartend = j; else lade(j);
         return "ok";
       },
-      stop() { timer(); versuch++; pruef = false; const war = !!sess, s = sess; sess = null; geraet = ""; wartend = null; try { s && s.stop(() => {}, () => {}); } catch (err) {} if (war) ev({zustand: "aus"}); }
+      zeitGesamt: () => zeit("gesamt"), zeitProbe: () => zeit("probe"), zeitWach: () => { const z = window.__castZeit; return (z && +z.wach) || zeit("gesamt") + 5000; },
+      stop() { clog("Beenden (stop)" + (sess ? "" : ", keine Sitzung")); timer(); versuch++; pruef = false; const war = !!sess, s = sess; sess = null; geraet = ""; wartend = null; try { s && s.stop(() => {}, () => {}); } catch (err) {} if (war) ev({zustand: "aus"}); }
     };
   })();
   const cast = window.MTCast || castWeb, bcast = document.getElementById("bcast"), castb = document.getElementById("castb");
   let castOk = false; try { castOk = !!(cast && cast.verfuegbar()); } catch (err) {}
   if (castOk) {
     let castPruef = false, castGeraet = "", castBusy = false, castSeq = 0, castMsgT = 0; const castCache = {};
+    // 3.87.1: Notbremse unabhängig vom Web-Sender: Steht die Anzeige länger als Gesamt-Zeitgrenze + 5 s auf „Verbinde …“ (egal warum), wird sie beendet, Meldung und Zustand „aus“. Nur im Browser (der App-Weg hat eigene Abläufe).
+    let castWach = null;
     const castUi = z => {
+      clearTimeout(castWach); castWach = null;
+      if (z === "verbinde" && cast === castWeb) castWach = setTimeout(() => {
+        castWach = null; clog("Notbremse: Anzeige stand zu lange auf „Verbinde“");
+        castStatus({zustand: "fehler", fehler: "zeitgrenze", geraet: ""}); try { cast.stop(); } catch (err) {}
+      }, castWeb.zeitWach());
       const t = z === "verbunden" ? `Streamen beenden${castGeraet ? " (" + castGeraet + ")" : ""}` : z === "verbinde" ? "Verbinde mit dem Fernseher …" : "Auf Fernseher streamen";
       bcast.title = t; bcast.setAttribute("aria-label", t); bcast.setAttribute("aria-pressed", castAn ? "true" : "false");
       castb.textContent = z === "verbunden" ? (castGeraet ? `Fernseher: ${castGeraet}` : "Fernseher") : z === "verbinde" ? "Verbinde mit dem Fernseher …" : ""; castb.style.display = z === "verbunden" || z === "verbinde" ? "" : "none";
@@ -201,9 +231,14 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       const jetzt = Date.now() / 1000, id = list[idx].id, c = castCache[id];
       if (c && c.exp - jetzt > 600) return c.url;
       const ids = []; for (let k = 0; k < 10; k++) { const x = list[(idx + k) % list.length].id; if (!ids.includes(x)) ids.push(x); }
-      const r = await fetch("/api/cast/urls", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({ids})});
-      if (!r.ok) throw new Error(r.status);
-      const j = await r.json();
+      const ac = typeof AbortController === "function" ? new AbortController() : null, tz = setTimeout(() => { clog("Foto-Adressen (/api/cast/urls): keine Antwort nach 10 s"); if (ac) ac.abort(); }, (window.__castZeit && +window.__castZeit.urls) || 10000);
+      let j; clog("Foto-Adressen werden beim Server geholt");
+      try {
+        const r = await fetch("/api/cast/urls", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({ids}), signal: ac ? ac.signal : undefined});
+        if (!r.ok) throw new Error(r.status);
+        j = await r.json();
+      } catch (err) { clog("Foto-Adressen Fehler: " + clogTxt(err && (err.name || err.message))); throw err; } finally { clearTimeout(tz); }
+      clog("Foto-Adressen erhalten, Heimnetz-Adresse: " + (j.basis ? hostTyp(j.basis) : "keine"));
       castBasis = String(j.basis || ""); castOhneBasis = !castBasis;
       // der App die Heimnetz-Adresse nennen (sie nimmt nur private Adressen bzw. die in der Verwaltung eingestellte an); ältere Apps kennen basis() nicht und nehmen die Server-Adresse
       if (typeof cast.basis === "function") { try { cast.basis(castBasis, String(j.basis_quelle || "")); } catch (err) {} }
@@ -218,11 +253,13 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       try { url = await castUrl(idx); } catch (err) { castNote("Foto für den Fernseher konnte nicht vorbereitet werden: " + err.message, 4000); return; }
       if (mein !== castSeq || !castAn || !url) return;
       let r = ""; try { r = String(cast.senden(url, p.tour_name || "")); } catch (err) { r = "nicht-verfuegbar"; }
+      if (r !== "ok") clog("senden: " + clogTxt(r));
       if (r.startsWith("adresse:")) castFehler();
       else if (r === "nicht-verbunden") { castAn = false; castUi("aus"); }
     };
     const castStatus = d => {
       const z = d.zustand || "aus";
+      clog("Ereignis: " + clogTxt(z) + (d.pruefen ? " (Probe)" : "") + (d.fehler ? ", " + clogTxt(d.fehler) : "") + (d.detail ? ", " + clogTxt(d.detail) : "") + (d.geraet ? ", Gerät " + clogTxt(d.geraet) : ""));
       if (z === "verbunden" && d.pruefen) {   // 3.85.2: Gerät meldet keine Fähigkeiten: erstes Foto als Probe schicken, bis dahin weiter „Verbinde …“
         castAn = true; castPruef = true; castGeraet = d.geraet || ""; castUi("verbinde"); castSend();
       } else if (z === "verbunden") {
@@ -244,7 +281,31 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     };
     addEventListener("mtcast", e => castStatus((e && e.detail) || {}));
     bcast.style.display = "";
-    bcast.onclick = e => { e.stopPropagation(); poke(); try { if (castAn) cast.stop(); else cast.start(); } catch (err) { castNote("Streamen auf den Fernseher ist auf diesem Gerät nicht möglich."); } };
+    // 3.87.1 Cast-Protokoll: langer Druck (800 ms) oder Rechtsklick auf den Cast-Knopf blendet unten das Protokoll ein (nur im Speicher, wird nirgends hingeschickt)
+    let castLang = 0, castLangT = null;
+    const castLogZu = () => { const p = document.getElementById("castlog"); if (p) p.remove(); clogUpdate = null; };
+    const castLogAuf = () => {
+      if (document.getElementById("castlog")) { castLogZu(); return; }
+      const p = document.createElement("div"); p.id = "castlog"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Cast-Protokoll");
+      const kopf = document.createElement("div"), h = document.createElement("b"), pre = document.createElement("pre"); h.textContent = "Cast-Protokoll (Diagnose)"; kopf.appendChild(h);
+      const knopf = (t, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = e => { e.stopPropagation(); f(b); }; kopf.appendChild(b); return b; };
+      const text = () => {
+        let app = "nein"; try { app = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches ? "ja" : "nein"; } catch (err) {}
+        const ch = /(Chrome|Edg)\/(\d+)/.exec(navigator.userAgent), kopfz = [`Meine Touren 3.87.1 · ${ch ? ch[1] + " " + ch[2] : "Browser unbekannt"} · installierte App: ${app} · Seite: ${location.protocol.replace(":", "")}, Adresse ${hostTyp(location.href)}`,
+          `Cast: ${cast === castWeb ? "Browser" : "Android-App"} · sicherer Kontext: ${window.isSecureContext ? "ja" : "nein"} · Zeitgrenzen ${castWeb.zeitGesamt()} ms / Probe ${castWeb.zeitProbe()} ms`, "-----"];
+        return kopfz.concat(clogZ.length ? clogZ : ["(noch nichts aufgezeichnet – Cast-Knopf antippen)"]).join("\n");
+      };
+      clogUpdate = () => { pre.textContent = text(); pre.scrollTop = pre.scrollHeight; };
+      if (navigator.clipboard && navigator.clipboard.writeText) knopf("Kopieren", b => { navigator.clipboard.writeText(text()).then(() => { b.textContent = "Kopiert"; setTimeout(() => { b.textContent = "Kopieren"; }, 1500); }, () => { b.textContent = "Nicht möglich"; setTimeout(() => { b.textContent = "Kopieren"; }, 1500); }); });
+      knopf("Schließen", castLogZu);
+      p.appendChild(kopf); p.appendChild(pre); document.body.appendChild(p);
+      ["click", "touchstart", "touchend", "pointerdown"].forEach(n => p.addEventListener(n, e => e.stopPropagation(), n.startsWith("touch") ? {passive: true} : false));
+      clogUpdate(); poke();
+    };
+    bcast.addEventListener("pointerdown", () => { clearTimeout(castLangT); castLangT = setTimeout(() => { castLang = Date.now(); castLangT = null; if (!document.getElementById("castlog")) castLogAuf(); }, 800); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(n => bcast.addEventListener(n, () => { clearTimeout(castLangT); castLangT = null; }));
+    bcast.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); castLang = Date.now(); if (!document.getElementById("castlog")) castLogAuf(); });
+    bcast.onclick = e => { e.stopPropagation(); poke(); if (Date.now() - castLang < 1000) return; clog("Knopf getippt (" + (castAn ? "beenden" : "verbinden") + ")"); try { if (castAn) cast.stop(); else cast.start(); } catch (err) { castNote("Streamen auf den Fernseher ist auf diesem Gerät nicht möglich."); } };
     // Diashow verlassen (Schließen, Zurück, Seite neu laden): Sitzung beenden – sonst bliebe das letzte Foto auf dem Fernseher stehen und der Chromecast für andere belegt
     addEventListener("pagehide", () => { if (castAn) try { cast.stop(); } catch (err) {} });
     try { const st = JSON.parse(cast.status()); if (st.zustand === "verbunden") castStatus(st); } catch (err) {}
