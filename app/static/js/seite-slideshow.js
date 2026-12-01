@@ -27,7 +27,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     document.getElementById("cap").innerHTML = (p.tour_name ? `<b>${p.tour_id ? `<a href="/#/tour/${encodeURIComponent(p.tour_id)}" target="_blank" rel="noopener" title="Tour öffnen">` : ""}${p.tour_name.replace(/</g, "&lt;")}${p.tour_id ? "</a>" : ""}</b>` : "") + fmtDatum(p.taken_ts, {zeit: true}) + `  (${i + 1}/${list.length})`;
     const nx = new Image(); nx.src = pic(list[(i + 1) % list.length]);
     if (castAn) castSend(); };
-  const setPP = () => { const b = document.getElementById("bpp"), t = paused ? "Abspielen" : "Pause"; b.innerHTML = ico(paused ? "play" : "pause"); b.title = t; b.setAttribute("aria-label", t); };
+  const setPP = () => { const b = document.getElementById("bpp"), t = paused ? "Abspielen" : "Pause"; b.innerHTML = ico(paused ? "play" : "pause"); if (b.title !== t) { b.removeAttribute("title"); b.title = t; } b.setAttribute("aria-label", t); };
   const loop = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => { show(i + 1); loop(); }, sec); };
   addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); paused = !paused; setPP(); loop(); } else if (e.key === "ArrowRight") { show(i + 1); loop(); } else if (e.key === "ArrowLeft") { show(i - 1); loop(); } else if (e.key.toLowerCase() === "f") toggleFs(); });
   // Bedienelemente (auch für Touchgeräte): Vollbild, Pause, Schließen; blenden sich nach 3 s aus
@@ -36,7 +36,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
   const poke = () => { ctl.classList.remove("off"); clearTimeout(hideT); hideT = setTimeout(() => ctl.classList.add("off"), 3000); };
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const canFs = !!(de.requestFullscreen || de.webkitRequestFullscreen);
-  const setFs = () => { const b = document.getElementById("bfs"), t = fsEl() ? "Vollbild beenden" : "Vollbild"; b.innerHTML = ico(fsEl() ? "fsx" : "fs"); b.title = t; b.setAttribute("aria-label", t); };
+  const setFs = () => { const b = document.getElementById("bfs"), t = fsEl() ? "Vollbild beenden" : "Vollbild"; b.innerHTML = ico(fsEl() ? "fsx" : "fs"); if (b.title !== t) { b.removeAttribute("title"); b.title = t; } b.setAttribute("aria-label", t); };
   const toggleFs = async () => {
     try {
       if (fsEl()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -213,7 +213,10 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
         castStatus({zustand: "fehler", fehler: "zeitgrenze", geraet: ""}); try { cast.stop(); } catch (err) {}
       }, castWeb.zeitWach());
       const t = z === "verbunden" ? `Streamen beenden${castGeraet ? " (" + castGeraet + ")" : ""}` : z === "verbinde" ? "Verbinde mit dem Fernseher …" : "Auf Fernseher streamen";
-      bcast.title = t; bcast.setAttribute("aria-label", t); bcast.setAttribute("aria-pressed", castAn ? "true" : "false");
+      // 3.90.2: Im Zustand „verbinde“ bleibt der Tooltip (title) unverändert: Ein schon geöffneter Tooltip zieht Titeländerungen nicht nach und blieb nach abgebrochener Verbindung mitten im Fenster stehen. Der Zustand steht in aria-label und in #castb. Wechselt der Tooltip, wird title kurz entfernt und neu gesetzt.
+      const tt = z === "verbunden" ? t : "Auf Fernseher streamen";
+      if (bcast.title !== tt) { bcast.removeAttribute("title"); bcast.title = tt; }
+      bcast.setAttribute("aria-label", t); bcast.setAttribute("aria-pressed", castAn ? "true" : "false");
       castb.textContent = z === "verbunden" ? (castGeraet ? `Fernseher: ${castGeraet}` : "Fernseher") : z === "verbinde" ? "Verbinde mit dem Fernseher …" : ""; castb.style.display = z === "verbunden" || z === "verbinde" ? "" : "none";
     };
     let castVer = ""; try { fetch("/api/version").then(r => r.json()).then(j => { castVer = String(j.version || "").split(" ")[0].replace(/[^0-9.]/g, ""); }).catch(() => {}); } catch (err) {}   // 3.89.2: Version fürs Cast-Protokoll aus der App (nicht fest verdrahtet)

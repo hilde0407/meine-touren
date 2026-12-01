@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.90.2 – Cast-Tooltip bleibt nicht stehen
+
+- Diashow: Der Tooltip „Verbinde mit dem Fernseher …“ blieb nach abgebrochener Verbindung mitten im Fenster stehen; der Tooltip (`title`) des Knopfes bleibt jetzt „Auf Fernseher streamen“, der Zustand steht in `aria-label` und in der sichtbaren Beschriftung; bei Wechsel wird `title` neu gesetzt (auch Pause/Vollbild)
+- Nur im Chromium-Test geprüft, nicht in der Chrome-App am Mac
+- Details: [3.90.2](versionen/3.90.2.md)
+
 ## Version 3.90.1 – Reiter „Daten & Pflege“
 
 - Die „Datenpflege“ (3.87.0) steht jetzt in einem eigenen Reiter „Daten & Pflege“ der Verwaltung, vor „Sicherung & Zugang“ (Adresse `#/admin?tab=pflege`, auch `?tab=datenpflege`); im Zustand unter „Allgemein“ bleibt eine Zeile „Datenpflege: n Vorschläge“ mit Link „Zur Datenpflege“

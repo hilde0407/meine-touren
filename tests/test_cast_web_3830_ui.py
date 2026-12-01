@@ -276,6 +276,7 @@ def test_3852_ohne_capabilities_ohne_rueckmeldung(pw, app):
     pg = seite(pw, app, fake="{keineSitzung: true}", init=ZEIT)
     klick(pg, "#bcast")
     assert pg.locator("#castb").is_visible() and pg.inner_text("#castb") == "Verbinde mit dem Fernseher …"
+    assert pg.locator("#bcast").get_attribute("title") == "Auf Fernseher streamen" and pg.locator("#bcast").get_attribute("aria-label") == "Verbinde mit dem Fernseher …"   # 3.90.2: Tooltip bleibt, Zustand im aria-label
     pg.wait_for_function("() => /nicht möglich/.test(document.getElementById('fsh').textContent)", timeout=T)
     assert pg.inner_text("#fsh") == "Verbindung zum Gerät nicht möglich."
     aus(pg)
@@ -465,7 +466,7 @@ def test_3892_protokoll_version_aus_config(pw, app):
     pg = seite(pw, app)
     pg.wait_for_timeout(500)
     src = (__import__("pathlib").Path(__file__).resolve().parent.parent / "app" / "static" / "js" / "seite-slideshow.js").read_text(encoding="utf-8")
-    assert "Meine Touren 3.87.1" not in src and "castVer" in src and config.VERSION.startswith("3.90.1")
+    assert "Meine Touren 3.87.1" not in src and "castVer" in src and config.VERSION.startswith("3.90.2")
     close(pg)
 
 
