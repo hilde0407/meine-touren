@@ -73,6 +73,7 @@ def shot(pg, name, width):
 def test_diashow_seite(pw, app, width):
     pg = browser(pw, app, width=width, height=800, wait=False, touch=(width == 390))
     try:
+        pg.add_init_script("try { Object.defineProperty(window, 'PresentationRequest', {value: undefined, configurable: true}); } catch (e) {}")      # ohne Cast-Web-Sender: Knopfreihe wie bisher (3.83.0 zeigt in Chromium zusätzlich #bcast)
         pg.goto(f"{app}/slideshow.html?sec=15")
         pg.wait_for_function("() => /\\(1\\//.test(document.querySelector('#cap').textContent)", timeout=T)
         pg.mouse.move(width / 2, 300)
