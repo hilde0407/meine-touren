@@ -67,7 +67,7 @@ def api_selftest():
     chk("Höhendaten für 3D (Internet)", lambda: (requests.get("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/0/0/0.png", headers=UA, timeout=8).raise_for_status() or "erreichbar"))
 
     def bk():
-        d = config.backup_dirs(ctx.uid())[0]; fs = sorted(list(d.glob("meine-touren-*.zip")) + list(d.glob("komoot-hub-*.zip")), key=lambda f: f.stat().st_mtime) if d.exists() else []
+        d = config.backup_dirs(ctx.uid())[0]; fs = sorted([f for f in list(d.glob("meine-touren-*.zip")) + list(d.glob("komoot-hub-*.zip")) if "vor-wiederherstellung" not in f.name], key=lambda f: f.stat().st_mtime) if d.exists() else []
         if not fs:
             raise RuntimeError("noch keine automatische Sicherung vorhanden (läuft nachts um 03:40)")
         age = (time.time() - fs[-1].stat().st_mtime) / 3600

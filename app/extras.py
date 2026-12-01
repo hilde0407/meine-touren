@@ -26,6 +26,7 @@ router = APIRouter()
 BACKUP_RESERVE = 50_000_000          # Mindestreserve (Byte), die nach dem Schreiben noch frei sein muss
 BACKUP_LOCK = threading.RLock()      # 3.40.0: Sicherungen und Wiederherstellungen laufen in diesem Prozess nie gleichzeitig (wiederherstellung.py nimmt dieselbe Sperre)
 BACKUP_LOCK_WAIT_S = 120
+SICHERHEITSKOPIE_TAGE = 30              # 3.86.0: so lange bleibt die Sicherheitskopie „Vor Wiederherstellung“ (und damit „Rückgängig“) erhalten; die Rotation der Sicherungen zählt sie nicht mit
 VOR_RESTORE = "vor-wiederherstellung"    # Kennung im Dateinamen der Sicherheitskopie, die vor einer Wiederherstellung angelegt wird
 
 
@@ -147,8 +148,15 @@ def _make_backup(dest_dir, strip_secrets, keep, kennung):
         part.unlink(missing_ok=True)
         raise BackupError(f"{e.__class__.__name__}: {str(e)[:200]}") from e
     if keep:
-        for old in sorted(list(d.glob("meine-touren-*.zip")) + list(d.glob("komoot-hub-*.zip")), key=lambda f: f.stat().st_mtime)[:-keep]:
+        alle = list(d.glob("meine-touren-*.zip")) + list(d.glob("komoot-hub-*.zip"))
+        for old in sorted([f for f in alle if VOR_RESTORE not in f.name], key=lambda f: f.stat().st_mtime)[:-keep]:
             old.unlink()
+        for f in alle:                                                  # Sicherheitskopien vor einer Wiederherstellung: nicht mit der Rotation, sondern erst nach 30 Tagen
+            try:
+                if VOR_RESTORE in f.name and time.time() - f.stat().st_mtime > SICHERHEITSKOPIE_TAGE * 86400:
+                    f.unlink()
+            except OSError:
+                pass
     return p
 
 
@@ -785,7 +793,7 @@ def backup_fehler():
 
 
 def newest_backup():
-    fs = [p for d in config.backup_dirs(ctx.uid()) if d.exists() for p in d.glob("*.zip")]
+    fs = [p for d in config.backup_dirs(ctx.uid()) if d.exists() for p in d.glob("*.zip") if VOR_RESTORE not in p.name]      # 3.86.0: eine Sicherheitskopie vor dem Zurückspielen ersetzt keine regelmäßige Sicherung
     return max(fs, key=lambda p: p.stat().st_mtime) if fs else None
 
 

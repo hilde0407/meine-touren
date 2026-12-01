@@ -37,6 +37,11 @@ def _tour(tid, name=None, tage=10):
                (tid, name or f"Tour {tid}", "hike", int(time.time() - tage * 86400), int(time.time() - tage * 86400 + 100), 10000, 3600, 300, 300, 48.0, 8.0, "tour_recorded"))
 
 
+def _ohne_neueste(z):
+    """Die alten Zähler (3.40.0); fotos, notizen, ziele, fuehrer, neueste (3.86.0) prüft test_wiederherstellung_386.py."""
+    return {k: v for k, v in z.items() if k in ("touren", "strecken", "reisen", "plaene", "layouts")}
+
+
 def _plan(name):
     db.execute("INSERT INTO plans(name,sport,pts,km,ts) VALUES(?,?,?,?,?)", (name, "hike", "[]", 5.0, int(time.time())))
 
@@ -160,8 +165,8 @@ def test_vorpruefung_zeigt_zahlen_und_aendert_nichts(bak):
         vor_db, vor_baum = _stand(), _baum(config.DATA_DIR, bak)
         v = _check(c, _sid(p))
         assert v["ok"] and v["name"] == p.name and v["token"] and v["gueltig_s"] == wh.TOKEN_TTL
-        assert v["zahlen"]["sicherung"] == {"touren": 2, "strecken": 1, "reisen": 0, "plaene": 1, "layouts": 0}
-        assert v["zahlen"]["jetzt"] == {"touren": 3, "strecken": 2, "reisen": 0, "plaene": 0, "layouts": 0}
+        assert _ohne_neueste(v["zahlen"]["sicherung"]) == {"touren": 2, "strecken": 1, "reisen": 0, "plaene": 1, "layouts": 0}
+        assert _ohne_neueste(v["zahlen"]["jetzt"]) == {"touren": 3, "strecken": 2, "reisen": 0, "plaene": 0, "layouts": 0}
         assert v["alter_h"] is not None and v["alter_h"] < 1 and abs(v["erstellt_ts"] - time.time()) < 120
         assert v["benutzer"] == {"uid": "", "name": "", "ohne_angabe": False} and v["sicherheitskopie"] is False and "db" not in v
         assert v["version_jetzt"] == config.VERSION.split(" ")[0]
@@ -268,7 +273,7 @@ def test_alte_sicherung_wird_auf_das_heutige_schema_umgestellt_auch_mit_anderer_
     assert db.one("PRAGMA page_size")["page_size"] != 1024
     with _client() as c:
         v = _check(c, "s:0:alt.zip")
-        assert v["version"] == "3.10.0" and v["zahlen"]["sicherung"] == {"touren": 1, "strecken": 0, "reisen": 0, "plaene": 1, "layouts": 0}
+        assert v["version"] == "3.10.0" and _ohne_neueste(v["zahlen"]["sicherung"]) == {"touren": 1, "strecken": 0, "reisen": 0, "plaene": 1, "layouts": 0}
         _run(c, v)
         assert c.get("/api/plans").status_code == 200
     assert db.one("SELECT name, status, tour_id FROM plans") == {"name": "Alter Plan", "status": "geplant", "tour_id": None}
@@ -716,7 +721,7 @@ def test_temporaerer_bereich_ist_nicht_im_umzugspaket(bak, tmp_path):
 # ------------------------------------------------------------------------------------------------ Buchhaltung
 def test_version_und_skript_bleiben():
     root = Path(__file__).resolve().parent.parent
-    assert config.VERSION.startswith("3.85.3")
+    assert config.VERSION.startswith("3.86.0")
     assert "komoot_hub.sqlite.vor-restore" in (root / "deploy" / "restore.sh").read_text(encoding="utf-8")      # das Skript gibt es weiterhin
     html = (root / "app/static/index.html").read_text(encoding="utf-8")
     assert html.index("js/68-wiederherstellen.js") < html.index("js/69-start.js")

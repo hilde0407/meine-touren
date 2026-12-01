@@ -144,7 +144,7 @@ def _shot(pg, name):
 
 
 def _zeile(pg, kopf_zeile):
-    """Zahlen einer Tabellenzeile im Dialog: [linke Spalte, rechte Spalte] der Zeile mit dem Index (0 = Touren … 3 = geplante Touren)."""
+    """Zahlen einer Tabellenzeile im Dialog: [linke Spalte, rechte Spalte] der Zeile mit dem Index (0 = Touren … 7 = geplante Touren)."""
     return pg.evaluate("(i) => [...document.querySelectorAll('.rsbox .rstab')].filter(t => t.offsetParent !== null)[0].querySelectorAll('tbody tr')[i].innerText.trim().split(/\\s+/).slice(-2)", kopf_zeile)
 
 
@@ -184,7 +184,7 @@ def test_kompletter_ablauf_mit_rueckweg_ueber_die_sicherheitskopie(pw, app, clea
         expect(box).to_contain_text("Geprüft: Die Sicherung ist lesbar und vollständig.")
         expect(box).to_contain_text(clean.name)
         expect(box).to_contain_text("(weniger als eine Stunde alt)")
-        assert _zeile(pg, 0) == ["5", "5"] and _zeile(pg, 3) == ["0", "2"]             # Touren gleich; geplante Touren: Sicherung 0, heute 2
+        assert _zeile(pg, 0) == ["5", "5"] and _zeile(pg, 7) == ["0", "2"]             # Touren gleich; geplante Touren: Sicherung 0, heute 2
         for t in ("Das wird ersetzt", "geht verloren", "Fotodateien – sie sind nicht in der Sicherung.", "Zwischenspeicher", "secret.key", "Vorher wird der heutige Stand automatisch gesichert."):
             expect(box).to_contain_text(t)
         expect(pg.locator("#rsyes")).to_be_disabled()                                 # destruktiver Knopf erst nach dem Häkchen
@@ -212,7 +212,7 @@ def test_kompletter_ablauf_mit_rueckweg_ueber_die_sicherheitskopie(pw, app, clea
         pg.click("#rsyes")
         expect(pg.locator("#rsdone")).to_be_visible(timeout=TL)
         expect(pg.locator("#rsdone")).to_contain_text("Fertig: Die Sicherung wurde zurückgespielt.")
-        assert _zeile(pg, 3) == ["2", "0"]                                            # vorher 2, jetzt 0
+        assert _zeile(pg, 7) == ["2", "0"]                                            # vorher 2, jetzt 0
         kopie = [f.name for f in app["bak"].glob("*vor-wiederherstellung*.zip")]
         assert len(kopie) == 1
         expect(pg.locator("#rsr")).to_contain_text(kopie[0])
@@ -234,7 +234,7 @@ def test_kompletter_ablauf_mit_rueckweg_ueber_die_sicherheitskopie(pw, app, clea
         zeilen.first.locator("input").check()
         _pruefen(pg)
         expect(pg.locator(".rsbox")).to_contain_text("Das ist eine Sicherheitskopie, die vor einem früheren Zurückspielen angelegt wurde.")
-        assert _zeile(pg, 3) == ["2", "0"]
+        assert _zeile(pg, 7) == ["2", "0"]
         pg.locator("#rsok").check()
         pg.click("#rsyes")
         expect(pg.locator("#rsdone")).to_be_visible(timeout=TL)
@@ -278,7 +278,7 @@ def test_upload_ablauf_mobil_dunkel_und_englisch(pw, app, clean, width, scheme, 
         expect(pg.locator("#rsyes")).to_have_text("Restore now" if en else "Jetzt zurückspielen")
         expect(pg.locator("#rsno")).to_have_text("Cancel" if en else "Abbrechen")
         expect(pg.locator("#rsyes")).to_be_disabled()
-        assert _zeile(pg, 3) == ["0", "2"]
+        assert _zeile(pg, 7) == ["0", "2"]
         if en:
             assert pg.evaluate(SCAN, [".rsbox, #rsd", DE]) == []
         settled(pg)
@@ -299,7 +299,7 @@ def test_upload_ablauf_mobil_dunkel_und_englisch(pw, app, clean, width, scheme, 
         pg.click("#rsyes")
         expect(pg.locator("#rsdone")).to_contain_text("Done: the backup has been restored." if en else "Fertig: Die Sicherung wurde zurückgespielt.", timeout=TL)
         expect(pg.locator("#rsno")).to_have_text("Reload page" if en else "Seite neu laden")
-        assert _zeile(pg, 3) == ["2", "0"]
+        assert _zeile(pg, 7) == ["2", "0"]
         if en:
             assert pg.evaluate(SCAN, [".rsbox", DE]) == []
         settled(pg)

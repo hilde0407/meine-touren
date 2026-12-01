@@ -17,6 +17,7 @@ NETZ = re.compile(r"HTTPS?ConnectionPool|Max retries exceeded|NewConnectionError
                   r"ConnectionError|ConnectTimeout|ReadTimeout|Read timed out|timed out|SSLError|CERTIFICATE_VERIFY|urlopen error|RemoteDisconnected|Connection (?:refused|reset|aborted)|"
                   r"Network is unreachable|getaddrinfo failed|\[Errno -?\d+\]", re.I)
 TECHNISCH = re.compile(r"Traceback \(most recent call last\)|<[A-Za-z_.]+ object at 0x|^\s*[A-Za-z_.]+(?:Error|Exception)\b\s*[:(]|^\s*[A-Za-z_.]+(?:Error|Exception)\s*$")     # nur, wenn die Meldung selbst eine Ausnahme ist (nicht, wenn sie einen verständlichen Satz mit „Grund: …Error“ enthält)
+DATEI = re.compile(r"\[Errno (?:1|13|28|30)\]|Permission denied|Read-only file system|No space left on device", re.I)
 HOST = re.compile(r"host=['\"]?([\w.\-]+)|https?://([\w.\-]+)|//([\w.\-]+)")
 
 
@@ -33,6 +34,8 @@ def dienst(text):
 def lesbar(text):
     """Technische Meldung → Grund in einfachen Worten. Meldungen ohne technische Anteile bleiben unverändert."""
     t = str(text or "")
+    if DATEI.search(t):                                         # 3.86.0: „[Errno 13] Permission denied“ u. ä. sind Dateifehler, kein Netzfehler (sonst ginge der Hinweis auf die Ordnerrechte verloren)
+        return t
     if NETZ.search(t):
         d = dienst(t)
         pre = re.match(r"^(.{3,80}?): ", t)                     # „Wetterdienst nicht erreichbar: …“ – Anfang behalten, wenn er nicht selbst technisch ist

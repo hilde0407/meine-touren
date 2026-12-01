@@ -23,6 +23,7 @@ import shutil
 import sqlite3
 import time
 import zipfile
+import zlib
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
@@ -133,6 +134,14 @@ def liste():
     return sorted(out, key=lambda x: (x["ts"], x["name"]), reverse=True)
 
 
+def rueckgaengig():
+    """Jüngste Sicherheitskopie „Vor Wiederherstellung“ des Benutzers, höchstens extras.SICHERHEITSKOPIE_TAGE alt – oder None. Daraus bietet die Oberfläche „Wiederherstellung rückgängig machen“ an."""
+    neu = next((x for x in liste() if x["sicherheitskopie"]), None)
+    if not neu or time.time() - neu["ts"] > extras.SICHERHEITSKOPIE_TAGE * 86400:
+        return None
+    return {"id": neu["id"], "name": neu["name"], "ts": neu["ts"], "bis_ts": neu["ts"] + extras.SICHERHEITSKOPIE_TAGE * 86400}
+
+
 def _quelle(sid):
     """Kennung aus der Liste bzw. vom Upload -> (Pfad, Anzeigename, ist_upload). Nur Dateien aus den Sicherungsordnern dieses Benutzers oder seinem temporären Bereich."""
     sid = str(sid or "")
@@ -187,7 +196,25 @@ def zahlen(strecken=None):
         reisen = None
     if strecken is None:
         strecken = sum(1 for _ in config.TRACK_DIR.glob("*.gpx")) if config.TRACK_DIR.is_dir() else 0
-    return {"touren": n("tours"), "strecken": strecken, "reisen": reisen, "plaene": n("plans"), "layouts": n("user_layout")}
+    nz = db.one("SELECT COUNT(*) n FROM tour_notes WHERE COALESCE(note,'')<>''")["n"]
+    fh = db.one("SELECT COUNT(DISTINCT book) n FROM guide_tours")["n"]
+    neu = db.one("SELECT name, start_ts FROM tours WHERE start_ts IS NOT NULL ORDER BY start_ts DESC LIMIT 1")
+    return {"touren": n("tours"), "fotos": n("photos"), "notizen": nz, "ziele": n("goals"), "fuehrer": fh, "strecken": strecken, "reisen": reisen, "plaene": n("plans"),
+            "layouts": n("user_layout"), "neueste": {"ts": neu["start_ts"], "name": neu["name"] or ""} if neu else None}
+
+
+# Angezeigte Zähler, die in der Sicherung nicht größer sein sollten als heute (sonst geht beim Zurückspielen etwas verloren)
+VERGLEICH = ("touren", "fotos", "notizen", "ziele", "fuehrer", "plaene")
+
+
+def vergleich(z_sicherung, z_jetzt):
+    """Gegenüberstellung Sicherung / heute für die Warnung (nur Zahlen, nichts Technisches):
+    neuer = Touren von heute, die nach der neuesten Tour der Sicherung beginnen (gehen verloren); weniger = Zähler, die in der Sicherung kleiner sind als heute; leer = Sicherung ohne Touren, heute aber welche."""
+    ns = (z_sicherung.get("neueste") or {}).get("ts")
+    neuer = db.one("SELECT COUNT(*) n FROM tours WHERE COALESCE(start_ts,0) > ?", (ns or 0,))["n"]
+    weniger = {k: [z_sicherung[k], z_jetzt[k]] for k in VERGLEICH if z_sicherung.get(k) is not None and z_jetzt.get(k) is not None and z_sicherung[k] < z_jetzt[k]}
+    leer = z_sicherung["touren"] == 0 and z_jetzt["touren"] > 0
+    return {"neuer": neuer, "weniger": weniger, "leer": leer, "warnen": bool(neuer or weniger or leer)}
 
 
 def _erstellt(z, pfad, upload):
@@ -268,7 +295,7 @@ def vorbereiten(pfad, name, upload, work):
             strecken = sum(1 for _, sub, f in dateien if sub == "tracks" and f.lower().endswith(".gpx"))
     except zipfile.BadZipFile:
         raise Abgelehnt("Die Datei ist kein lesbares ZIP (abgeschnitten oder beschädigt).")
-    except (OSError, EOFError, RuntimeError, NotImplementedError) as e:
+    except (OSError, EOFError, RuntimeError, NotImplementedError, zlib.error) as e:
         raise Abgelehnt(f"Die Sicherung konnte nicht gelesen werden: {e.__class__.__name__}")
 
     # Wem gehört die Sicherung? Administratoren verwalten Benutzer, sehen aber deren Daten nicht – also nur die eigene Datenbank.
@@ -301,17 +328,18 @@ def vorbereiten(pfad, name, upload, work):
     try:
         with db.andere_datei(kopie):
             db.init()
-            qc = "; ".join(str(list(r.values())[0]) for r in db.query("PRAGMA quick_check")[:3])
+            qc = "; ".join(str(list(r.values())[0]) for r in db.query("PRAGMA integrity_check")[:3])      # an der Kopie (nicht an den Live-Daten): vollständige Prüfung auch nach der Umstellung
             if qc != "ok":
                 raise Abgelehnt(f"Die Datenbank in der Sicherung ist beschädigt: {qc[:200]}")
             z_sich = zahlen(strecken)
     except sqlite3.Error as e:
         raise Abgelehnt(f"Die Sicherung passt nicht zu dieser Programmversion (die Umstellung der Datenbank ist fehlgeschlagen): {str(e)[:160]}")
     jetzt_zugang = db.one("SELECT COUNT(*) n FROM settings WHERE v<>'' AND k IN (%s)" % ",".join("?" * len(config.ENCRYPTED_KEYS)), tuple(config.ENCRYPTED_KEYS))["n"]
+    z_jetzt = zahlen()
     return {"ok": True, "name": name, "groesse": groesse, "erstellt_ts": erstellt, "alter_h": round((time.time() - erstellt) / 3600, 1) if erstellt else None,
             "version": ".".join(map(str, vb)) if vb else None, "version_jetzt": ".".join(map(str, vj)) if vj else None,
             "benutzer": {"uid": uid_txt, "name": (eigner or {}).get("name") or "", "ohne_angabe": not uid_txt and bool(ich)},
-            "zahlen": {"sicherung": z_sich, "jetzt": zahlen()},
+            "zahlen": {"sicherung": z_sich, "jetzt": z_jetzt}, "warnung": vergleich(z_sich, z_jetzt),
             "zugangsdaten": "enthalten" if mit_zugang else ("bleiben" if jetzt_zugang else "keine"),
             "sicherheitskopie": ist_sicherheitskopie(name), "upload": upload, "db": kopie}
 
@@ -364,8 +392,8 @@ def _sicherheitskopie():
             d.mkdir(parents=True, exist_ok=True)
             return Path(extras.make_backup(str(d), keep=0, kennung=extras.VOR_RESTORE))      # keep=0: dabei keine ältere Sicherung löschen (auch nicht die gewählte)
         except Exception as e:  # noqa
-            err = f"{d}: {e}"
-    raise Abgelehnt(f"Die Sicherheitskopie des heutigen Stands konnte nicht angelegt werden. Es wurde nichts verändert. Grund: {err[:200]}", 500)
+            err = extras.backup_fehler_text(e, str(d))            # bei „Permission denied“ mit dem Hinweis auf die Ordnerrechte (3.82.3)
+    raise Abgelehnt(f"Die Sicherheitskopie des heutigen Stands konnte nicht angelegt werden. Es wurde nichts verändert. Grund: {err[:400]}", 500)
 
 
 def _zurueck(kopie, work):
@@ -499,7 +527,7 @@ def api_list(request: Request):
     extras._admin_only(request)
     aufraeumen()
     u = getattr(request.state, "user", None)
-    return {"sicherungen": liste(), "max_mb": MAX_UPLOAD // 1_000_000, "benutzer": u["name"] if u else "", "gueltig_s": TOKEN_TTL}
+    return {"sicherungen": liste(), "rueckgaengig": rueckgaengig(), "max_mb": MAX_UPLOAD // 1_000_000, "benutzer": u["name"] if u else "", "gueltig_s": TOKEN_TTL}
 
 
 @router.post("/api/restore/upload")

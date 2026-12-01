@@ -2872,6 +2872,19 @@ Die Sicherung enthält keine Zugangsdaten. Die heute gespeicherten bleiben erhal
 Vorher wird der heutige Stand automatisch gesichert. Damit kannst du diesen Schritt hier wieder rückgängig machen. || Today’s state is saved automatically first. With it you can undo this step right here. || L’état actuel est d’abord enregistré automatiquement. Vous pourrez ainsi annuler cette étape ici même. || Antes se guarda automáticamente el estado actual. Con él puedes deshacer este paso aquí mismo.
 Ich habe verstanden, dass der heutige Stand ersetzt wird || I understand that today’s state will be replaced || J’ai compris que l’état actuel sera remplacé || Entiendo que el estado actual será sustituido
 Jetzt zurückspielen || Restore now || Restaurer maintenant || Restaurar ahora
+Wiederherstellung rückgängig machen || Undo the restore || Annuler la restauration || Deshacer la restauración
+Jetzt rückgängig machen || Undo now || Annuler maintenant || Deshacer ahora
+Das stellt den Stand wieder her, der vor dem Zurückspielen galt. || This brings back the state from before the restore. || Cela rétablit l’état d’avant la restauration. || Esto recupera el estado de antes de la restauración.
+Fertig: Der vorherige Stand ist wieder da. || Done: the previous state is back. || Terminé : l’état précédent est rétabli. || Listo: el estado anterior ha vuelto.
+Zuletzt wurde der Stand gesichert, bevor zurückgespielt wurde: || The state was last saved before a restore: || Dernière copie de l’état avant une restauration : || Última copia del estado antes de una restauración:
+Rückgängig möglich bis {} || Undo possible until {} || Annulation possible jusqu’au {} || Se puede deshacer hasta el {}
+Achtung: Diese Sicherung ist nicht auf dem neuesten Stand. || Attention: this backup is not up to date. || Attention : cette sauvegarde n’est pas à jour. || Atención: esta copia de seguridad no está actualizada.
+Aktuell ist 1 Tour neuer als diese Sicherung und geht verloren. || Currently 1 tour is newer than this backup and will be lost. || Actuellement, 1 parcours est plus récent que cette sauvegarde et sera perdue. || Actualmente 1 ruta es más reciente que esta copia y se perderá.
+Aktuell sind {} Touren neuer als diese Sicherung und gehen verloren. || Currently {} tours are newer than this backup and will be lost. || Actuellement, {} parcours sont plus récents que cette sauvegarde et seront perdues. || Actualmente {} rutas son más recientes que esta copia y se perderán.
+Die Sicherung enthält keine Touren, heute sind es {}. || The backup contains no tours; today there are {}. || La sauvegarde ne contient aucun parcours ; aujourd’hui il y en a {}. || La copia no contiene rutas; hoy hay {}.
+{} statt {} || {} instead of {} || {} au lieu de {} || {} en lugar de {}
+Neueste Tour || Newest tour || Parcours le plus récent || Ruta más reciente
+Fotos || Photos || Photos || Fotos
 Wird zurückgespielt … Bitte die Seite nicht schließen. || Restoring … Please keep this page open. || Restauration en cours … Veuillez garder cette page ouverte. || Restaurando … Mantén esta página abierta.
 Fertig: Die Sicherung wurde zurückgespielt. || Done: the backup has been restored. || Terminé : la sauvegarde a été restaurée. || Listo: la copia de seguridad se ha restaurado.
 Ergänzte Strecken-Dateien || Track files added || Fichiers de tracés ajoutés || Archivos de trazados añadidos

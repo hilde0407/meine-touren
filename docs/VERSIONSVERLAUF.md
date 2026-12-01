@@ -2,6 +2,16 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.86.0 – Gehärtete Wiederherstellung
+
+- Vorschau beim Zurückspielen: Sicherung und Heute nebeneinander (neu: Fotos, Notizen, Ziele, Wanderführer, neueste Tour); gelbe Warnung, wenn die Sicherung weniger oder älter ist („Aktuell sind 12 Touren neuer als diese Sicherung“)
+- Vollständige Integritätsprüfung (`integrity_check`) an der umgestellten Kopie; beschädigte ZIP-Daten (zlib) werden verständlich abgelehnt
+- Sicherheitskopie „vor Wiederherstellung“ zählt nicht zur Rotation (30 Tage) und ersetzt keine reguläre Sicherung im Zustand/Selbsttest
+- Neu: „Wiederherstellung rückgängig machen“ (gleiche Prüfung und Vorschau)
+- Fehlerhinweis „Permission denied“ (Ordnerrechte) geht nicht mehr in „kein Internet?“ unter
+- Nur mit künstlichen Daten geprüft
+- Details: [3.86.0](versionen/3.86.0.md)
+
 ## Version 3.85.3 – Dialog „Neue Ausrüstung“ aufgeräumt: Felder untereinander, Sportarten als Chip-Raster
 
 - Befund (Mac, dunkles Thema): Name, Eingabefeld und „Art“ standen in einer Zeile, die Sportarten als hohe, schmale Pillenspalte rechts mit leerer Fläche links. Ursache: Beschriftung und Feld waren nicht als Block gesetzt; die Chips hatten kein eigenes Raster; dazu doppelte Kennung `#gs` mit der Suche oben

@@ -2039,6 +2039,8 @@ html.mob .flight{height:calc(100vh - 102px - var(--wbh,0px) - env(safe-area-inse
 .rschk{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--dv-bad);border-radius:var(--r);margin-top:14px;font-weight:600;cursor:pointer;min-height:44px}.rschk input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--dv-bad)}
 .rschk:focus-within{outline:3px solid var(--ink);outline-offset:2px}
 .rsbox .uidanger:disabled{opacity:.45}
+.rswarn{border:2px solid var(--dv-warn);background:var(--dv-warn-bg);color:var(--ink);border-radius:var(--r);padding:10px 14px;margin:0 0 12px}.rswarn p{margin:0 0 4px}.rswarn .rsul{margin:4px 0 0}
+.rsund{display:grid;gap:6px;justify-items:start;padding:10px 14px;border:1px solid var(--rule);border-radius:var(--r);margin:10px 0}.rsund p{margin:0}.rsund .btn{min-height:44px}
 
 /* 3.41.0 Kontrast: --bad (Löschen) im Dunkelmodus heller, mit dunkler Schrift; Rotton auch für Hell definiert */
 :root{--bad:#b3261e}

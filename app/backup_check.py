@@ -4,6 +4,7 @@ import sqlite3
 import tempfile
 import time
 import zipfile
+import zlib
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
@@ -61,7 +62,7 @@ def pruefe_zip(path, tief=True):
         out["ok"] = True
     except zipfile.BadZipFile:
         out["fehler"] = "Die Datei ist kein lesbares ZIP (abgeschnitten oder beschädigt)."
-    except (OSError, sqlite3.Error, EOFError, RuntimeError, ValueError) as e:
+    except (OSError, sqlite3.Error, EOFError, RuntimeError, ValueError, zlib.error) as e:
         out["fehler"] = f"{e.__class__.__name__}: {str(e)[:160]}"
     return out
 

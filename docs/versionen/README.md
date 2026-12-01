@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.86.0](3.86.0.md) – Gehärtete Wiederherstellung: Vorschau mit Warnung, Sicherheitskopie 30 Tage, „Wiederherstellung rückgängig machen“
 - [3.85.3](3.85.3.md) – Dialog „Neue Ausrüstung“ aufgeräumt: Felder untereinander, Sportarten als Chip-Raster
 - [3.85.2](3.85.2.md) – Fernseher im Browser: Lautsprecher zuverlässig abfangen (mehrstufige Sicherung, Zeitgrenze, Diagnose)
 - [3.85.1](3.85.1.md) – Fernseher im Browser: nur Geräte mit Bildschirm anbieten (Cast-Fähigkeitsfilter)
