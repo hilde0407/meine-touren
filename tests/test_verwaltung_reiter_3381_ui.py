@@ -26,6 +26,7 @@ ERWARTET = {
     "fotos": ["Fotos", "Foto-Eingang"],
     "auto": ["Automatik", "Benachrichtigung (optional)"],
     "handy": ["#livebox", "#castbox", "#rescue", "#handy"],
+    "pflege": ["#dpfp"],                                                           # 3.90.1: Reiter „Daten & Pflege“ (Karte „Datenpflege“)
     "sicher": ["Sicherung", "#uipw", "#offprep"],
 }
 # Deutscher Originaltitel -> Überschrift in der Sprache (nur Stichproben für die Übersetzung selbst)
@@ -35,7 +36,7 @@ TITEL = {
     "es": {"Sicherung": "Copia de seguridad", "Fotos": "Fotos", "Automatik": "Automatización", "Selbsttest": "Autodiagnóstico", "Protokoll": "Registro"},
 }
 KARTEN = """() => [...document.querySelectorAll('.atab')].map(s => [s.dataset.t, [...s.querySelectorAll(':scope > .gbody > *')].map(e => e.id ? '#' + e.id : (() => { const h = e.querySelector(':scope > h2'); return h ? (h.dataset.de || h.textContent).trim() : '?'; })())])"""
-VOLL = """(erw) => { const t = document.querySelectorAll('.atab'); if (t.length !== 8) return false; const have = new Set([...document.querySelectorAll('.atab > .gbody > *')].map(e => e.id ? '#' + e.id : (((e.querySelector(':scope > h2') || {}).dataset || {}).de || ((e.querySelector(':scope > h2') || {}).textContent || '')).trim())); return erw.every(k => have.has(k)); }"""
+VOLL = """(erw) => { const t = document.querySelectorAll('.atab'); if (t.length !== 9) return false; const have = new Set([...document.querySelectorAll('.atab > .gbody > *')].map(e => e.id ? '#' + e.id : (((e.querySelector(':scope > h2') || {}).dataset || {}).de || ((e.querySelector(':scope > h2') || {}).textContent || '')).trim())); return erw.every(k => have.has(k)); }"""
 
 
 @pytest.fixture(scope="module")
@@ -92,7 +93,7 @@ def test_jede_karte_im_erwarteten_reiter(pw, app, lang):
     try:
         ist = {t: sorted(k) for t, k in pg.evaluate(KARTEN)}
         assert ist == {t: sorted(k) for t, k in ERWARTET.items()}, (lang, ist)
-        assert pg.locator("#atabs button").count() == 8 and pg.locator("#atabs button.on").count() == 1
+        assert pg.locator("#atabs button").count() == 9 and pg.locator("#atabs button.on").count() == 1
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -107,7 +108,7 @@ def test_ueberschriften_uebersetzt_und_reiter_beschriftet(pw, app, lang):
             expect(h).to_have_text(fremd, timeout=TL)
         # Reiternamen sind übersetzt (nicht mehr deutsch), und Karten sind nicht unübersetzt deutsch
         namen = pg.locator("#atabs button").all_inner_texts()
-        assert "Übersicht" not in namen and "Fotos" not in namen[:1] and len(set(namen)) == 8, namen
+        assert "Übersicht" not in namen and "Fotos" not in namen[:1] and len(set(namen)) == 9, namen
         assert pg.locator('.atab[data-t="weitergabe"] h2[data-de="Portale (Upload)"]').inner_text().startswith(("Portals", "Portails", "Portales")), lang
     finally:
         pg.browser_.close()

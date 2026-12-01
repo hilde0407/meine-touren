@@ -370,10 +370,10 @@ def test_admin_tabs(page):
     page.evaluate("localStorage.removeItem('admtab')")
     page.goto(base + "#/admin"); quiet(page, 2500)
     tabs = page.evaluate("[...document.querySelectorAll('#atabs button')].map(b => b.textContent)")
-    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Hochladen & Planen", "Fotos", "Automatik & Meldungen", "Handy & App", "Sicherung & Zugang"], tabs
+    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Hochladen & Planen", "Fotos", "Automatik & Meldungen", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"], tabs
     vis = lambda: page.evaluate("[...document.querySelectorAll('.atab')].filter(s => s.style.display !== 'none').map(s => s.dataset.t)")
     assert vis() == ["allgemein"]
-    for t, word in (("sportarten", "Sportarten-Katalog"), ("quellen", "Komoot"), ("weitergabe", "Portale"), ("fotos", "Fotos importieren"), ("auto", "Automatik"), ("handy", "Auf dem Handy"), ("sicher", "Sicherung")):
+    for t, word in (("sportarten", "Sportarten-Katalog"), ("quellen", "Komoot"), ("weitergabe", "Portale"), ("fotos", "Fotos importieren"), ("auto", "Automatik"), ("handy", "Auf dem Handy"), ("pflege", "Datenpflege"), ("sicher", "Sicherung")):
         page.click(f"#atabs [data-t={t}]")
         assert vis() == [t] and word in page.inner_text(f".atab[data-t={t}]"), (t, word)
     assert "tab=sicher" in page.url

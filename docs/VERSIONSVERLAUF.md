@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.90.1 – Reiter „Daten & Pflege“
+
+- Die „Datenpflege“ (3.87.0) steht jetzt in einem eigenen Reiter „Daten & Pflege“ der Verwaltung, vor „Sicherung & Zugang“ (Adresse `#/admin?tab=pflege`, auch `?tab=datenpflege`); im Zustand unter „Allgemein“ bleibt eine Zeile „Datenpflege: n Vorschläge“ mit Link „Zur Datenpflege“
+- Inhalt und Technik der Datenpflege unverändert; „Prüfen & Aufräumen“ bleibt eigene Seite (Link in der Reiterleiste), „Sicherung“/„Wiederherstellung“ bleiben in „Sicherung & Zugang“
+- Reiterleiste am Computer: 5 statt 9 px Innenabstand, damit alle 9 Reiter und der Link ab 1280 px in einer Zeile stehen
+- Nicht an einem echten Handy geprüft
+- Details: [3.90.1](versionen/3.90.1.md)
+
 ## Version 3.90.0 – Plan-PDF: Land aus den Koordinaten, offline
 
 - Notfallkasten des Plan-PDF: das Land der Tour wird aus Start, Ende, Wegpunkten und Strecke bestimmt (eingebaute, vereinfachte Ländergrenzen, kein Dienst, kein Netz); ein neuer Plan ohne gelaufene Tour zeigt jetzt die Notrufnummern seines Landes

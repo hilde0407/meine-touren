@@ -29,7 +29,7 @@ async function boot() {
 /* ---- Verwaltung: nach Aufgaben geordnet in Reitern (statt einer langen Seite) ----
    3.60.0 Gliederung: Allgemein (3.61.0, vorher „Übersicht“; Zustand und Grundeinstellungen) · Sportarten (Katalog, Favoriten, Statistik-Gruppen; 3.60.1: Begriff „Sportart“, Schlüssel „sportarten“,
    die Adresse ?tab=aktivitaeten aus 3.60.0 bleibt als Alias) · Touren holen · Hochladen & Planen · Fotos ·
-   Automatik & Meldungen · Handy & App · Sicherung & Zugang. Jeder Bereich ist eine gleich gestaltete Karte (Titel h2, Erklärung, Inhalt; Unterabschnitte h3). */
+   Automatik & Meldungen · Handy & App · Daten & Pflege (3.90.1) · Sicherung & Zugang. Jeder Bereich ist eine gleich gestaltete Karte (Titel h2, Erklärung, Inhalt; Unterabschnitte h3). */
 const ADM_TABS = [
   ["allgemein", "Allgemein", "Zustand der App, Updates, Heimatort und Puls sowie Protokoll und Fehlersuche.", ["#hlt", "#upd", "#homep", "Protokoll", "Selbsttest"]],
   ["sportarten", "Sportarten", "Welche Sportarten es gibt, welche beim Aufzeichnen einer Tour zuerst erscheinen und wie die Statistik sie zusammenfasst.", ["#katp", "#favp", "#sgp"]],
@@ -38,9 +38,10 @@ const ADM_TABS = [
   ["fotos", "Fotos", "Fotobibliothek, Import und Eingangsordner.", ["Fotos", "Foto-Eingang"]],
   ["auto", "Automatik & Meldungen", "Tägliche Aktualisierung und Benachrichtigungen.", ["Automatik", "Benachrichtigung", "E-Mail-Versand"]],
   ["handy", "Handy & App", "Android-App, Standort teilen und die App auf dem Startbildschirm.", ["Android-App", "Standort teilen", "Fernseher", "Verlorene", "Auf dem Handy"]],
+  ["pflege", "Daten & Pflege", "Wo deine Daten Pflege brauchen, und was sich sicher beheben lässt.", ["#dpfp"]],
   ["sicher", "Sicherung & Zugang", "Sicherungen, Zugriffsschutz und Offline-Nutzung.", ["Sicherung", "Zugriffsschutz", "Offline-Nutzung"]],
 ];
-const ADM_TAB_ALIAS = {aktivitaeten: "sportarten", uebersicht: "allgemein"};   // ältere Links und gemerkter Reiter (3.60.0 „aktivitaeten“; bis 3.60.1 hieß „Allgemein“ „Übersicht“)
+const ADM_TAB_ALIAS = {aktivitaeten: "sportarten", uebersicht: "allgemein", datenpflege: "pflege", daten: "pflege"};   // ältere Links und gemerkter Reiter (3.60.0 „aktivitaeten“; bis 3.60.1 hieß „Allgemein“ „Übersicht“)
 const _admG = VIEWS.admin;
 VIEWS.admin = async (...a) => {
   await _admG(...a);
@@ -99,7 +100,7 @@ VIEWS.admin = async (...a) => {
     });
     secs.forEach(sec => (sec.style.display = sec.dataset.t === id ? "" : "none"));
     admTabsView(nav);
-    anchor.style.display = id === "sportarten" ? "none" : "";            // 3.60.0: die Abschnitte „Sportarten“ speichern mit eigenen Knöpfen – keine zweite Speichern-Leiste
+    anchor.style.display = id === "sportarten" || id === "pflege" ? "none" : "";            // 3.60.0: die Abschnitte „Sportarten“ speichern mit eigenen Knöpfen – keine zweite Speichern-Leiste
     try {
       localStorage.setItem("admtab", id);
     } catch (e) {}

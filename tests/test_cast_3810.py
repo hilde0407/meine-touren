@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_version_3810():
-    assert config.VERSION.startswith("3.90.0 · Meine Touren")
-    assert 'SL_APPV = "3.90.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v210"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.90.1 · Meine Touren")
+    assert 'SL_APPV = "3.90.1"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v211"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.81.0.md").read_text(encoding="utf-8").startswith("# 3.81.0")
     assert "3.81.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "Version 3.81.0" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")

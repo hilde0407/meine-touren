@@ -66,10 +66,11 @@ def test_datenpflege_ablauf(pw, app, width, scheme, lang, tag):
         for t in _req(app, "/api/datenpflege")["protokoll"]:
             if t["kann_zurueck"]:
                 _req(app, "/api/datenpflege/rueckgaengig", "POST", {"batch": t["batch"]})
-        pg.goto(app["url"] + "#/admin")
+        pg.goto(app["url"] + "#/admin?tab=pflege")
         expect(pg.locator("#dpf .dpfr")).to_have_count(9, timeout=TL)
-        expect(pg.locator("#dpf h3")).to_have_text("Data care" if en else "Datenpflege")
-        assert pg.locator("#dpf").evaluate("e => !!e.closest('#hlt')")                     # im Zustand, kein eigener Menüpunkt
+        expect(pg.locator("#dpfp h2")).to_have_text("Data care" if en else "Datenpflege")
+        assert pg.locator("#dpf").evaluate("e => !!e.closest('.atab[data-t=pflege]')")      # seit 3.90.1 im Reiter „Daten & Pflege“, nicht mehr im Zustand
+        assert pg.locator("#hlt #dpf").count() == 0
         assert _n(pg, "namen").inner_text() == "1"
         settled(pg)
         assert _no_hscroll(pg) and _im_fenster(pg, "#dpf")

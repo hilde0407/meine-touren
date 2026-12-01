@@ -2464,7 +2464,7 @@ html.mob .spsheet .chip{min-height:44px;padding:4px 14px;font-size:16px;white-sp
    gleichmäßig um (gleiche Höhe und Abstände in jeder Zeile, auch beim Link „Prüfen & Aufräumen“). Am Handy bleibt es beim Wischen. */
 html:not(.mob) .atabs{gap:2px;align-items:stretch}
 @media (min-width:701px){
-  html:not(.mob) .atabs button,html:not(.mob) .atabs .atlink{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 9px;margin:0;font:600 15px/1.2 var(--b);border-bottom:4px solid transparent}
+  html:not(.mob) .atabs button,html:not(.mob) .atabs .atlink{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 5px;margin:0;font:600 15px/1.2 var(--b);border-bottom:4px solid transparent}/* 3.90.1: 9 Reiter + Link, daher 5 px statt 9 px */
   html:not(.mob) .atabs button.on{border-bottom-color:var(--acc,#2f8f5f)}
   html:not(.mob) .atabs .atlink{border-left:0;font-family:var(--b);color:var(--mut)}
   html:not(.mob) .atabs .atlink:hover{color:var(--ink);background:var(--soft)}
@@ -2762,4 +2762,5 @@ html.mob .trgl{margin-left:8px}
 .dpfvl{margin:6px 0 12px;padding-left:20px}.dpfvl li{margin:8px 0}
 .dpfpr{margin-top:14px}.dpfpr>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .dpfpl{max-height:none}
-.dpf .row .btn,.dpfst .btn{min-height:44px}
+.dpf .row .btn,.dpfst .btn,.dpfkurz .btn{min-height:44px}
+.dpfkurz{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:10px}/* 3.90.1: Zeile im Zustand */

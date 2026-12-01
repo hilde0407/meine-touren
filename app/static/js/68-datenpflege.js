@@ -1,4 +1,4 @@
-/* 3.87.0 Verwaltung → Allgemein → Zustand → „Datenpflege“: eine Zeile je Kategorie (Zahl, Erklärung, „Ansehen“), dazu „Alles Sinnvolle beheben …“ mit Vorschau.
+/* 3.87.0 (ab 3.90.1: Verwaltung → Daten & Pflege → „Datenpflege“; im Zustand unter Allgemein steht nur noch eine Zeile mit Link, dpfKurz): eine Zeile je Kategorie (Zahl, Erklärung, „Ansehen“), dazu „Alles Sinnvolle beheben …“ mit Vorschau.
    Keine zweite Prüfwelt: Die Zahlen kommen vom Server (app/datenpflege.py) aus den vorhandenen Prüfungen; behoben wird nur, was sicher und rückgängig machbar ist
    (Ausreißer angleichen, Höhe korrigieren, Region ergänzen). Gelöscht wird nie etwas. Der Auftrag läuft im Hintergrund (Fortschritt wie bei der Genauigkeit der Uhren: dvJobBar/dvWatch
    aus 44-geraete.js), lässt sich abbrechen und schreibt ein Protokoll mit „Rückgängig machen“. Texte stehen deutsch im Markup (Übersetzungsschicht 00-i18n.js, Zeilen in 00-i18n-neu.js). */
@@ -49,16 +49,46 @@ function dpfProtokoll(p) {
     ${x.kann_zurueck ? `<button class="btn alt sm" type="button" data-dpf-undo="${esc(x.batch)}">Rückgängig machen</button>` : ""}</li>`).join("")}</ul></details>`;
 }
 
-async function dpfInit(host) {
-  if (!host || !isAdmin()) return;
-  let box = host.querySelector("#dpf");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "dpf"; box.className = "dpf";
-    const rows = host.querySelector(".rows");
-    if (rows) rows.after(box); else host.appendChild(box);
+/* 3.90.1 Reiter „Daten & Pflege“: die Karte „Datenpflege“ kommt in den Reiter (Platzhalter im Reiter, Reihenfolge siehe ADM_TABS in 13-start.js). Nur Administratoren. */
+{
+  const v0 = VIEWS.admin;
+  VIEWS.admin = async (...a) => {
+    await v0(...a);
+    const tab = document.querySelector('.atab[data-t="pflege"]');
+    if (!tab || $("#dpfp")) return;
+    if (!isAdmin()) {
+      tab.remove();
+      document.querySelector('#atabs [data-t="pflege"]')?.remove();
+      return;
+    }
+    const card = document.createElement("div");
+    card.className = "panel acard";
+    card.id = "dpfp";
+    card.style.setProperty("margin-top", "0", "important");
+    card.innerHTML = `<h2>Datenpflege</h2><div id="dpf" class="dpf"></div>`;
+    tab.querySelector(".gbody").appendChild(card);
+    await dpfLoad(card.querySelector("#dpf"));
+  };
+}
+
+/* 3.90.1 Allgemein → Zustand: nur eine Zeile „Datenpflege: n Vorschläge“ mit Link; die Zahl kommt aus den vorhandenen Zählungen (liest keine Strecken, Regel aus 3.87.0) */
+async function dpfKurz(host) {
+  if (!host || !isAdmin() || host.querySelector(".dpfkurz")) return;
+  let j;
+  try {
+    j = await api("/api/datenpflege");
+  } catch (e) {
+    return;
   }
-  await dpfLoad(box);
+  if (host.querySelector(".dpfkurz")) return;
+  const n = j.kategorien.reduce((c, k) => c + (k.n || 0), 0);
+  const offen = !j.zuletzt && j.ungeprueft > 0;
+  const text = n ? fmtAnzahl(n, "Vorschlag", "Vorschläge") : offen ? "noch nicht geprüft" : "nichts zu tun";
+  const el = document.createElement("div");
+  el.className = "dpfkurz";
+  el.innerHTML = `<span>Datenpflege:</span> <b class="${n ? "bad" : offen ? "mut" : "ok"}">${text}</b> <a class="btn alt sm" href="#/admin?tab=pflege">Zur Datenpflege</a>`;
+  const rows = host.querySelector(".rows");
+  if (rows) rows.after(el); else host.appendChild(el);
 }
 
 async function dpfLoad(box, keep) {
@@ -72,8 +102,7 @@ async function dpfLoad(box, keep) {
   box.dataset.batch = (j.protokoll[0] || {}).batch || "";
   const open = keep || [...box.querySelectorAll("[data-dpf-ans][aria-expanded=true]")].map(b => b.dataset.dpfAns);
   const fix = j.kategorien.filter(k => k.fix && k.n).length;
-  box.innerHTML = `<h3 class="mt16">Datenpflege</h3>
-    <p class="mut fs13">Hier steht, wo deine Daten Pflege brauchen. „Ansehen“ zeigt die betroffenen Touren. „Alles Sinnvolle beheben“ erledigt nur, was sicher ist und sich rückgängig machen lässt; gelöscht wird nie etwas.</p>
+  box.innerHTML = `<p class="mut fs13">Hier steht, wo deine Daten Pflege brauchen. „Ansehen“ zeigt die betroffenen Touren. „Alles Sinnvolle beheben“ erledigt nur, was sicher ist und sich rückgängig machen lässt; gelöscht wird nie etwas.</p>
     <div class="dpfst"><span class="mut">${j.zuletzt ? `<span>Zuletzt geprüft:</span> <b>${fmtDatumKurz(j.zuletzt, {zeit: true})}</b>` : `<span>Noch nicht geprüft</span>`}${j.ungeprueft && j.zuletzt ? ` · <span>${fmtAnzahl(j.ungeprueft, "Tour", "Touren")} noch nicht geprüft</span>` : ""}</span>
      <button class="btn alt sm" type="button" id="dpfnew">Neu prüfen</button></div>
     <div id="dpfjob" class="dvjob" hidden></div><p id="dpfmsg" class="fs13" role="status" aria-live="polite"></p>

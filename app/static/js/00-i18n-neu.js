@@ -4376,9 +4376,16 @@ abgebrochen || cancelled || interrompu || cancelado
 {} Tour blieb unverändert, weil du sie inzwischen selbst geändert hast || {} tour was left unchanged because you have changed it yourself in the meantime || {} parcours est resté inchangé, car vous l’avez modifié entre-temps || {} ruta quedó sin cambios porque la has modificado tú mientras tanto
 {} Touren blieben unverändert, weil du sie inzwischen selbst geändert hast || {} tours were left unchanged because you have changed them yourselves in the meantime || {} parcours sont restés inchangés, car vous les avez modifiés entre-temps || {} rutas quedaron sin cambios porque las has modificado tú mientras tanto
 Rückgängig machen nicht möglich: {} || Undo not possible: {} || Annulation impossible : {} || No se puede deshacer: {}
-Gesamtüberblick und Sammelbehebung: Verwaltung → Allgemein → Zustand → Datenpflege. || Overview and bulk fixing: Admin → General → Status → Data care. || Vue d’ensemble et corrections groupées : Administration → Général → État → Entretien des données. || Resumen y arreglo conjunto: Administración → General → Estado → Mantenimiento de datos.
+Gesamtüberblick und Sammelbehebung: Verwaltung → Daten & Pflege → Datenpflege. || Overview and bulk fixing: Admin → Data & care → Data care. || Vue d’ensemble et corrections groupées : Administration → Données et entretien → Entretien des données. || Resumen y arreglo conjunto: Administración → Datos y mantenimiento → Mantenimiento de datos.
 ⬇ Als PDF exportieren || ⬇ Export as PDF || ⬇ Exporter en PDF || ⬇ Exportar como PDF
 Gespeicherte Planung als PDF-Blatt zum Mitnehmen: Karte, Höhenprofil, Notfall (A4, auch in Schwarzweiß lesbar) || Saved plan as a PDF sheet to take along: map, elevation profile, emergency box (A4, readable in black and white too) || Planification enregistrée en feuille PDF à emporter : carte, profil d’altitude, urgences (A4, lisible aussi en noir et blanc) || Planificación guardada como hoja PDF para llevar: mapa, perfil de altitud, emergencias (A4, legible también en blanco y negro)
 PDF exportieren nicht möglich: Bitte die geplante Tour zuerst speichern || PDF export not possible: please save the planned tour first || Export PDF impossible : veuillez d’abord enregistrer le parcours planifié || No se puede exportar el PDF: guarda primero la ruta planificada
 PDF exportieren nicht möglich: {} || PDF export not possible: {} || Export PDF impossible : {} || No se puede exportar el PDF: {}
+Daten & Pflege || Data & care || Données et entretien || Datos y mantenimiento
+Wo deine Daten Pflege brauchen, und was sich sicher beheben lässt. || Where your data needs care, and what can be fixed safely. || Où vos données ont besoin d’entretien, et ce qui peut être corrigé sans risque. || Dónde necesitan mantenimiento tus datos y qué se puede arreglar sin riesgo.
+Datenpflege: || Data care: || Entretien des données : || Mantenimiento de datos:
+{} Vorschlag || {} suggestion || {} suggestion || {} sugerencia
+{} Vorschläge || {} suggestions || {} suggestions || {} sugerencias
+nichts zu tun || nothing to do || rien à faire || nada que hacer
+Zur Datenpflege || To data care || Vers l’entretien des données || Al mantenimiento de datos
 `;
