@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.89.2 – Streamen im Browser: Meldung bei abgebrochener Geräteauswahl
+
+- Beendet Chrome die Geräteauswahl selbst („cancel“, z. B. bei einem Lautsprecher), erscheint 6 Sekunden „Kein Fernseher verbunden. Wähle ein Gerät mit Bildschirm.“ (DE/EN/FR/ES); ob der Nutzer oder Chrome abgebrochen hat, ist nicht unterscheidbar
+- Cast-Protokoll: Versionsnummer in der Kopfzeile aus der App statt fest eingetragen
+- Nur Browser-Weg, mit nachgebauter chrome.cast getestet, nicht auf einem echten Gerät
+- Details: [3.89.2](versionen/3.89.2.md)
+
 ## Version 3.89.1 – Plan-PDF: Notrufnummern der Alpenländer
 
 - Der Notfallkasten des Plan-PDF zeigt neben der 112 die Nummern des Landes der Tour, **nur** wenn die Planung mit einer gelaufenen Tour verknüpft ist, deren Land die App schon gespeichert hat (keine neue Abfrage, keine Schätzung)

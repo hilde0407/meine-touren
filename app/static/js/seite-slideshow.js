@@ -184,7 +184,8 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
             clog("requestSession Fehler: " + clogTxt(grund(e)) + (tok !== versuch ? " (verspätet, ignoriert)" : ""));
             if (tok !== versuch) return;
             const code = grund(e); timer();
-            if (code === "cancel") ev({zustand: "aus"}); else ev({zustand: "fehler", fehler: "verbinden", detail: code});
+            // 3.89.2: Chrome beendet die Auswahl bei einem Lautsprecher selbst („cancel“ nach 7–10 s); ob der Nutzer schloss, ist nicht unterscheidbar -> neutraler Hinweis
+            if (code === "cancel") ev({zustand: "aus", hinweis: "abbruch"}); else ev({zustand: "fehler", fehler: "verbinden", detail: code});
           }, sreq);
         }).catch(err => { clog("Fehler vor der Geräteauswahl: " + clogTxt(grund(err))); if (tok !== versuch) return; timer(); ev({zustand: "fehler", fehler: "nicht-moeglich", detail: grund(err)}); });
       },
@@ -215,6 +216,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       bcast.title = t; bcast.setAttribute("aria-label", t); bcast.setAttribute("aria-pressed", castAn ? "true" : "false");
       castb.textContent = z === "verbunden" ? (castGeraet ? `Fernseher: ${castGeraet}` : "Fernseher") : z === "verbinde" ? "Verbinde mit dem Fernseher …" : ""; castb.style.display = z === "verbunden" || z === "verbinde" ? "" : "none";
     };
+    let castVer = ""; try { fetch("/api/version").then(r => r.json()).then(j => { castVer = String(j.version || "").split(" ")[0].replace(/[^0-9.]/g, ""); }).catch(() => {}); } catch (err) {}   // 3.89.2: Version fürs Cast-Protokoll aus der App (nicht fest verdrahtet)
     const castNote = (txt, ms) => { fsh.textContent = txt; fsh.style.display = "block"; setTimeout(() => { if (fsh.textContent === txt) fsh.style.display = "none"; }, ms || 7000); };
     // Der Fernseher lädt die Fotos selbst vom Server, und zwar unter der Heimnetz-Adresse, die der Server liefert (3.82.1; unabhängig von der Adresse, mit der die App verbunden ist).
     // Nicht erreichbar -> verständliche Meldung mit dieser Adresse, höchstens alle 20 s
@@ -277,7 +279,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
         else if (d.fehler === "kein-foto") castNote(zus("Dieses Gerät kann keine Fotos zeigen. Wähle einen Fernseher."), 12000);
         else if (d.fehler === "zeitgrenze") castNote(zus("Verbindung zum Gerät nicht möglich."), 12000);
         else castNote(d.fehler === "verbinden" ? "Verbindung zum Fernseher fehlgeschlagen" : grund ? `Streamen auf den Fernseher ist auf diesem Gerät nicht möglich. (Grund: ${grund})` : "Streamen auf den Fernseher ist auf diesem Gerät nicht möglich.");
-      } else { const war = castAn; castAn = false; castPruef = false; castSeq++; castGeraet = ""; castUi("aus"); if (war) castNote("Fernseher getrennt", 4000); }
+      } else { const war = castAn; castAn = false; castPruef = false; castSeq++; castGeraet = ""; castUi("aus"); if (war) castNote("Fernseher getrennt", 4000); else if (d.hinweis === "abbruch") castNote("Kein Fernseher verbunden. Wähle ein Gerät mit Bildschirm.", 6000); }
     };
     addEventListener("mtcast", e => castStatus((e && e.detail) || {}));
     bcast.style.display = "";
@@ -291,7 +293,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       const knopf = (t, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = e => { e.stopPropagation(); f(b); }; kopf.appendChild(b); return b; };
       const text = () => {
         let app = "nein"; try { app = matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches ? "ja" : "nein"; } catch (err) {}
-        const ch = /(Chrome|Edg)\/(\d+)/.exec(navigator.userAgent), kopfz = [`Meine Touren 3.87.1 · ${ch ? ch[1] + " " + ch[2] : "Browser unbekannt"} · installierte App: ${app} · Seite: ${location.protocol.replace(":", "")}, Adresse ${hostTyp(location.href)}`,
+        const ch = /(Chrome|Edg)\/(\d+)/.exec(navigator.userAgent), kopfz = [`Meine Touren ${castVer || "?"} · ${ch ? ch[1] + " " + ch[2] : "Browser unbekannt"} · installierte App: ${app} · Seite: ${location.protocol.replace(":", "")}, Adresse ${hostTyp(location.href)}`,
           `Cast: ${cast === castWeb ? "Browser" : "Android-App"} · sicherer Kontext: ${window.isSecureContext ? "ja" : "nein"} · Zeitgrenzen ${castWeb.zeitGesamt()} ms / Probe ${castWeb.zeitProbe()} ms`, "-----"];
         return kopfz.concat(clogZ.length ? clogZ : ["(noch nichts aufgezeichnet – Cast-Knopf antippen)"]).join("\n");
       };

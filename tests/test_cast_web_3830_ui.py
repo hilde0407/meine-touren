@@ -162,12 +162,13 @@ def test_nur_bildschirme_abbruch_und_fehler(pw, app):
     klick(pg, "#bcast")
     pg.wait_for_function("() => /no screen/.test(document.getElementById('fsh').textContent)", timeout=T)
     close(pg)
-    # Auswahl abgebrochen: keine Meldung, Knopf wieder aus
+    # Auswahl abgebrochen (seit 3.89.2: neutrale Meldung, Knopf wieder aus)
     pg = seite(pw, app, fake="{anfrage: 'cancel'}")
     klick(pg, "#bcast")
     pg.wait_for_function("() => document.getElementById('bcast').getAttribute('aria-pressed') === 'false' && getComputedStyle(document.getElementById('castb')).display === 'none'", timeout=T)
     pg.wait_for_timeout(300)
-    assert not pg.locator("#fsh").is_visible() and len(log(pg, "request")) == 1
+    assert pg.locator("#fsh").is_visible() and pg.inner_text("#fsh") == "Kein Fernseher verbunden. Wähle ein Gerät mit Bildschirm." and len(log(pg, "request")) == 1
+    assert pg.locator("#bcast").get_attribute("title") == "Auf Fernseher streamen"
     close(pg)
     # anderer Fehler der Geräteauswahl und Fehler beim Laden (Code sichtbar)
     pg = seite(pw, app, fake="{anfrage: 'receiver_unavailable'}")
@@ -434,3 +435,48 @@ def test_3871_doku():
     assert "Cast-Protokoll (ab 3.87.1)" in h and "Wie schicke ich Volker oder Claude das Protokoll" in h
     n = (root / "docs" / "versionen" / "3.87.1.md").read_text(encoding="utf-8")
     assert n.startswith("# 3.87.1") and "Nicht am Google Home Mini" in n
+
+
+def test_3892_abbruch_meldung_einmal_und_sprachen(pw, app):
+    # Chrome beendet die Geräteauswahl (Lautsprecher) mit „cancel“: genau eine Meldung, Zustand aus, Knopf wieder „Auf Fernseher streamen“
+    pg = seite(pw, app, fake="{anfrage: 'cancel'}")
+    klick(pg, "#bcast")
+    pg.wait_for_function("() => /Kein Fernseher verbunden/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert pg.inner_text("#fsh") == "Kein Fernseher verbunden. Wähle ein Gerät mit Bildschirm."
+    assert pg.locator("#bcast").get_attribute("aria-pressed") == "false" and "Auf Fernseher streamen" in (pg.locator("#bcast").get_attribute("title") or "")
+    assert pg.evaluate("() => document.getElementById('fsh').textContent.split('Kein Fernseher verbunden').length - 1") == 1
+    assert len(log(pg, "request")) == 1 and log(pg, "stop") == [] and log(pg, "load") == []
+    close(pg)
+    pg = seite(pw, app, lang="en", fake="{anfrage: 'cancel'}")
+    klick(pg, "#bcast")
+    pg.wait_for_function("() => /No TV connected/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert pg.inner_text("#fsh") == "No TV connected. Choose a device with a screen."
+    close(pg)
+    # andere Fehler zeigen die Meldung nicht
+    pg = seite(pw, app, fake="{anfrage: 'receiver_unavailable'}")
+    klick(pg, "#bcast")
+    pg.wait_for_function("() => /Verbindung zum Fernseher fehlgeschlagen/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert "Kein Fernseher verbunden" not in pg.inner_text("#fsh")
+    close(pg)
+
+
+def test_3892_protokoll_version_aus_config(pw, app):
+    from app import config
+    pg = seite(pw, app)
+    pg.wait_for_timeout(500)
+    src = (__import__("pathlib").Path(__file__).resolve().parent.parent / "app" / "static" / "js" / "seite-slideshow.js").read_text(encoding="utf-8")
+    assert "Meine Touren 3.87.1" not in src and "castVer" in src and config.VERSION.startswith("3.89.2")
+    close(pg)
+
+
+def test_3892_doku():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    n = (root / "docs" / "versionen" / "3.89.2.md").read_text(encoding="utf-8")
+    assert n.startswith("# 3.89.2") and "Kein Fernseher verbunden" in n and "nicht auf einem echten gerät" in n.lower()
+    assert "(3.89.2.md)" in (root / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
+    assert "## Version 3.89.2" in (root / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
+    assert "Kein Fernseher verbunden" in (root / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
+    i = (root / "app" / "static" / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
+    z = [l for l in i.splitlines() if l.startswith("Kein Fernseher verbunden.")]
+    assert len(z) == 1 and len(z[0].split(" || ")) == 4

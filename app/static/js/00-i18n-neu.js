@@ -4244,6 +4244,7 @@ Fernseher: {} || TV: {} || Téléviseur : {} || Televisor: {}
 Fernseher || TV || Téléviseur || Televisor
 Läuft auf dem Fernseher: {} || Playing on the TV: {} || Diffusion sur le téléviseur : {} || Reproduciendo en el televisor: {}
 Läuft auf dem Fernseher || Playing on the TV || Diffusion sur le téléviseur || Reproduciendo en el televisor
+Kein Fernseher verbunden. Wähle ein Gerät mit Bildschirm. || No TV connected. Choose a device with a screen. || Aucun téléviseur connecté. Choisissez un appareil avec écran. || Ningún televisor conectado. Elige un dispositivo con pantalla.
 Fernseher getrennt || TV disconnected || Téléviseur déconnecté || Televisor desconectado
 Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. || This device has no screen. Choose a TV. || Cet appareil n’a pas d’écran. Choisissez un téléviseur. || Este dispositivo no tiene pantalla. Elige un televisor.
 Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. ({}) || This device has no screen. Choose a TV. ({}) || Cet appareil n’a pas d’écran. Choisissez un téléviseur. ({}) || Este dispositivo no tiene pantalla. Elige un televisor. ({})
