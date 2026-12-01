@@ -52,6 +52,7 @@ Interne Bezeichner (Dateinamen, Funktionen, Einstellungsschlüssel, API-Pfade, E
 | Mehrfach gegangene Strecken in der Tourenliste als eine Zeile (3.77.0) | „Wiederholungen bündeln“ (Schalter), „gebündelt“, die Zeile ist aufklappbar; Zähler „4×“ | „gruppieren“, „Gruppe“, „Duplikate“, „doppelte Touren“ |
 | Touren einer Strecke, die Filter oder Suche ausblenden (3.77.1) | „(n weitere nicht in der Liste)“, am Handy „+n ausgeblendet“ | „versteckt“, „gefiltert“, „fehlen“ |
 | Anteil einer Buchtour, dem eine eigene Tour folgt (3.76.6) | „Abdeckung“ in Prozent („deckt 78 % der Buchtour ab“); unter 85 %: „nur teilweise“ | „Übereinstimmung“, „Treffer“, „Ähnlichkeit“ |
+| Karte der Buchtouren eines Buchs (3.85.0, gleich im Tagebuch 2.38.0) | Knopf „Buchtouren auf der Karte“; Legende „gewandert“ (grün gefüllt) und „offen“ (hell, grauer Umriss); Zähler „x von y gewandert“; „n ohne Position“; „Keine Buchtour mit Position.“ | „Offene Touren auf der Karte“ (zeigt jetzt alle), „erledigt“, „besucht“, „Pins“, „Marker“ |
 | Auswahlliste am Handy mit Suchfeld (3.76.1) | „Auswahlblatt“ | „Dropdown“, „Picker“, „Auswahldialog“ |
 | Datei erzeugen und auf dem Gerät ablegen (3.75.3) | „<Datei> gespeichert“ (in der App zusätzlich „Ordner „Downloads““); Fehler „<Vorgang> nicht möglich: <Grund>“ | „heruntergeladen“, „Download fehlgeschlagen“ (Systemhinweis) |
 | Zeitraum ohne Grenze | „Gesamte Zeit“ | „Alle Jahre“, „Gesamt“ |

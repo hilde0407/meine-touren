@@ -1,6 +1,6 @@
 """3.53.0 – Wanderführer übersichtlich (Browser, Chromium): 5 Bücher × 80 Touren (synthetisch), Fantasie-Titelbilder (Pillow, keine Verlagscover).
 Eingeklappte Karten mit Ring (Werte), Titelbild oder Platzhalter, Liste erst beim Aufklappen und in Blöcken zu 60, Zustand je Buch gemerkt, Filter
-Alle/Offen/Gewandert (Adresse), Suche über Bücher und Touren, Reihenfolge, Titelbild wählen/entfernen, Karte der offenen Touren nur auf Wunsch,
+Alle/Offen/Gewandert (Adresse), Suche über Bücher und Touren, Reihenfolge, Titelbild wählen/entfernen, Karte der Buchtouren (3.85.0: gewandert/offen) nur auf Wunsch,
 390 px hell/dunkel, Desktop, Englisch/Französisch/Spanisch. Screenshots mit MT_SHOTS=<Ordner>."""
 import os
 import re
@@ -305,7 +305,7 @@ def test_titelbild_waehlen_und_entfernen(pw, app):
     ctx.browser_.close()
 
 
-def test_karte_der_offenen_touren_nur_auf_wunsch(pw, app):
+def test_karte_der_buchtouren_nur_auf_wunsch(pw, app):
     ctx = _ctx(pw)
     pg = _page(ctx)
     _open(pg, app)
@@ -315,11 +315,116 @@ def test_karte_der_offenen_touren_nur_auf_wunsch(pw, app):
     assert pg.locator("#gfl .leaflet-container").count() == 0                                                 # Aufklappen baut keine Karte
     c4.locator(".gfmapb").click()
     expect(c4.locator(".gfmap.leaflet-container")).to_be_visible(timeout=T)
-    expect(c4.locator(".gfmap path.leaflet-interactive")).to_have_count(75, timeout=T)                         # 80 − 5 gewanderte: Startpunkte
+    expect(c4.locator(".gfmap path.leaflet-interactive")).to_have_count(80, timeout=T)                         # 3.85.0: alle Buchtouren (5 gewandert + 75 offen)
     assert c4.locator(".gfmapb").get_attribute("aria-expanded") == "true"
     c4.locator(".gfmapb").click()
     expect(c4.locator(".gfmap")).to_be_hidden()
     assert pg.locator("#gfl .leaflet-container").count() == 0
+    assert not pg.errors, pg.errors
+    ctx.browser_.close()
+
+
+def _buchkarte_offnen(pg, app, book=B4):
+    _open(pg, app)
+    c = _card(pg, book)
+    c.locator("summary").click()
+    c.locator(".gfmapb").click()
+    return c
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_buchkarte_gewandert_offen_legende_zaehler_390(pw, app, scheme):
+    ctx = _ctx(pw, 390, scheme)
+    pg = _page(ctx)
+    c = _buchkarte_offnen(pg, app)
+    expect(c.locator(".gfmap.leaflet-container")).to_be_visible(timeout=T)
+    expect(c.locator(".gfmapb")).to_have_text("Buchtouren auf der Karte")
+    expect(c.locator(".gfkz")).to_have_text("5 von 80 gewandert")                                   # Zähler wie in der Kopfzeile
+    assert c.locator(".gfkz").inner_text() == c.locator(".gfn").inner_text()
+    assert c.locator(".gfleg li").all_inner_texts() == ["gewandert", "offen"]
+    assert c.locator(".gfleg").get_attribute("aria-label") == "Legende"
+    expect(c.locator(".gfmo")).to_be_hidden()                                                      # alle haben eine Position
+    fills = pg.evaluate("() => [...document.querySelectorAll('.gfmap path.leaflet-interactive')].map(p => getComputedStyle(p).fill)")
+    green = pg.evaluate("() => { const e = document.createElement('i'); e.style.color = getComputedStyle(document.documentElement).getPropertyValue('--gf-done'); document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; }")
+    assert len(fills) == 80 and fills.count(green) == 5 and fills.count("rgb(255, 255, 255)") == 75
+    strokes = pg.evaluate("() => [...new Set([...document.querySelectorAll('.gfmap path.leaflet-interactive')].map(p => getComputedStyle(p).stroke))]")
+    assert len(strokes) == 2 and "rgb(255, 255, 255)" in strokes                                    # grün: weißer Rand, offen: grauer Rand
+    dots = pg.evaluate("() => [...document.querySelectorAll('.gfld')].map(d => getComputedStyle(d).backgroundColor)")
+    assert dots[0] == green and dots[1] == "rgb(255, 255, 255)"                                    # Legende = Karte, aus den Designvariablen
+    assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
+    r = c.locator(".gfmw").evaluate("e => { const b = e.getBoundingClientRect(); return [b.left, b.right, innerWidth]; }")
+    assert r[0] >= 0 and r[1] <= r[2] + 1
+    _shots(pg, f"wf-buchkarte-390-{scheme}.png", c.locator(".gfacts"))
+    c.locator(".gfmapb").click()
+    assert pg.locator("#gfl .leaflet-container").count() == 0 and pg.locator("#gfl .gfmw:not([hidden])").count() == 0
+    assert not pg.errors, pg.errors
+    ctx.browser_.close()
+
+
+def test_buchkarte_popups_gewandert_mit_link_offen_ohne(pw, app):
+    ctx = _ctx(pw)
+    pg = _page(ctx)
+    c = _buchkarte_offnen(pg, app)
+    expect(c.locator(".gfmap path.leaflet-interactive")).to_have_count(80, timeout=T)
+    pg.wait_for_timeout(600)
+    green = pg.evaluate("() => [...document.querySelectorAll('.gfmap path.leaflet-interactive')].findIndex(p => getComputedStyle(p).fill !== 'rgb(255, 255, 255)')")
+    opened = pg.evaluate("() => [...document.querySelectorAll('.gfmap path.leaflet-interactive')].findIndex(p => getComputedStyle(p).fill === 'rgb(255, 255, 255)')")
+    assert green >= 0 and opened >= 0
+    c.locator(".gfmap path.leaflet-interactive").nth(green).dispatch_event("click")
+    pop = pg.locator(".leaflet-popup-content")
+    expect(pop).to_contain_text("Gewandert am", timeout=T)
+    assert pop.locator("a").get_attribute("href").startswith("#/tour/m")
+    c.locator(".gfmap path.leaflet-interactive").nth(opened).dispatch_event("click")
+    expect(pop).to_have_count(2, timeout=T)                                      # Leaflet lässt das erste Popup offen (mkMap, wie bisher)
+    p2 = pop.last
+    assert "Gewandert am" not in p2.inner_text() and p2.locator("a").count() == 0 and p2.locator("b").count() == 1 and " km" in p2.inner_text()
+    assert not pg.errors, pg.errors
+    ctx.browser_.close()
+
+
+def test_buchkarte_ohne_position_und_keine_position(pw, app):
+    ctx = _ctx(pw)
+    pg = _page(ctx)
+
+    def umbauen(route):                                  # Antwort ändern: Buch 4 – 7 Touren ohne Startpunkt; Buch 5 – gar keine Position
+        r = route.fetch()
+        d = r.json()
+        for b in d:
+            if b["book"] == B4:
+                for x in b["tours"][:7]:
+                    x["s"] = None
+            if b["book"] == B5:
+                for x in b["tours"]:
+                    x["s"] = None
+        route.fulfill(response=r, json=d)
+    pg.route("**/api/guides/progress", umbauen)
+    c = _buchkarte_offnen(pg, app)
+    expect(c.locator(".gfmo")).to_have_text("7 ohne Position", timeout=T)
+    expect(c.locator(".gfmap path.leaflet-interactive")).to_have_count(73, timeout=T)
+    expect(c.locator(".gfkz")).to_have_text("5 von 80 gewandert")                                  # gezählt werden alle, auch ohne Position
+    c.locator(".gfmapb").click()
+    c5 = _card(pg, B5)
+    c5.locator("summary").click()
+    c5.locator(".gfmapb").click()
+    expect(c5.locator(".gfmleer")).to_have_text("Keine Buchtour mit Position.", timeout=T)
+    expect(c5.locator(".gfmo")).to_have_text("80 ohne Position")
+    assert c5.locator(".leaflet-container").count() == 0 and c5.locator(".gfkz").inner_text() == "2 von 80 gewandert"
+    assert not pg.errors, pg.errors
+    ctx.browser_.close()
+
+
+@pytest.mark.parametrize("lang,txt", [("en", ["5 of 80 hiked", "hiked", "open", "Guide tours on the map"]), ("fr", ["5 sur 80 randonnés", "randonné", "à faire", "Parcours du livre sur la carte"]),
+                                      ("es", ["5 de 80 recorridas", "recorrida", "pendiente", "Rutas del libro en el mapa"])])
+def test_buchkarte_sprachen(pw, app, lang, txt):
+    ctx = _ctx(pw, 390, "light", lang)
+    pg = _page(ctx)
+    c = _buchkarte_offnen(pg, app)
+    expect(c.locator(".gfmap.leaflet-container")).to_be_visible(timeout=T)
+    pg.wait_for_timeout(400)
+    assert c.locator(".gfkz").inner_text() == txt[0]
+    assert c.locator(".gfleg li").all_inner_texts() == txt[1:3]
+    assert c.locator(".gfmapb").inner_text() == txt[3]
+    assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
     assert not pg.errors, pg.errors
     ctx.browser_.close()
 
@@ -411,7 +516,7 @@ def test_sprachen(pw, app, lang, done, chips, search, ring):
     c1.locator("summary").click()
     expect(c1.locator(".gfrows .r")).to_have_count(60, timeout=T)
     assert c1.locator(".gfrows .r span[translate=no]").first.inner_text() == "1 Rundweg bei Moosbach"         # Tourtitel bleibt
-    expect(c1.locator(".gfmapb")).not_to_have_text("Offene Touren auf der Karte")
+    expect(c1.locator(".gfmapb")).not_to_have_text("Buchtouren auf der Karte")
     _shots(pg, f"wf-390-{lang}.png", c1)
     c1.locator("summary").click()
     assert not pg.errors, pg.errors

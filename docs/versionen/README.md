@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.85.0](3.85.0.md) – Buchtouren auf der Karte: gewandert und offen (wie im Tagebuch)
 - [3.84.0](3.84.0.md) – Uhr-Ausreißer erkennen und angleichen (Lage und Höhe, einheitliche Grenzen)
 - [3.83.0](3.83.0.md) – Fernseher: Streamen der Diashow auch im Browser (Chrome/Edge)
 - [3.82.5](3.82.5.md) – Fernseher: kein „Telefon“ in der Geräteauswahl (nur echte Cast-Geräte mit Bildschirm)

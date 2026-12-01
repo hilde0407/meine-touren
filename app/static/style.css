@@ -2310,6 +2310,11 @@ html.mob .tr.trf .trp.trr svg.mini{width:70px;height:46px;margin:0}
 .gfbody{padding:0 16px 12px;border-top:1px solid var(--rule)}
 .gfacts{gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .gfmap{height:300px;border-radius:var(--r,6px);margin:8px 0;overflow:hidden}
+.gfmh{margin-top:8px}.gfkz{font-weight:700;margin:0 0 2px}
+.gfleg{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;margin:0;padding:0;font-size:14px}.gfleg li{display:flex;align-items:center;gap:6px}
+.gfld{display:block;width:16px;height:16px;border-radius:50%;box-sizing:border-box;flex:none}
+.gfld.on{background:var(--gf-done);border:3px solid #fff;box-shadow:0 0 0 1px var(--mut)}.gfld.off{background:#fff;border:3px solid var(--mut)}
+.gfmo,.gfmleer{margin:4px 0 8px}.gfmw{min-width:0}
 .gfrows .r{align-items:center}.gfrows .r>span:first-child{min-width:0}
 .gfst{display:inline-block;width:1.4em;color:var(--mut)}.gfr.done .gfst{color:var(--gf-done);font-weight:700}
 .gfmore{gap:10px;align-items:center;margin-top:8px}

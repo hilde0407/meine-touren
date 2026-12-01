@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.85.0 – Buchtouren auf der Karte: gewandert und offen
+
+- Die Karte je Wanderführer-Buch zeigt jetzt **alle** Buchtouren (gewandert = grün gefüllt mit Link zur eigenen Tour, offen = hell mit grauem Umriss), dazu Zähler „x von y gewandert“, Legende und „n ohne Position“; wie im Tagebuch 2.38.0
+- Der Knopf heißt „Buchtouren auf der Karte“ (vorher „Offene Touren auf der Karte“); Verhalten (erst auf Wunsch aufgebaut, zweiter Tipp baut ab) unverändert
+- Keine Server- und Datenänderung; im Browser geprüft, nicht an echten Büchern
+- Details: [3.85.0](versionen/3.85.0.md)
+
 ## Version 3.84.0 – Uhr-Ausreißer erkennen und angleichen
 
 - Eine Grenzwerttabelle je Sportart-Art für Lage- und Höhensprünge (begründet in `app/trackfix.py`), gleich für „Track korrigieren“, Tourseite, „Auffällige Touren“ und Genauigkeit der Uhren; Wiederkehr-Logik: nur Sprünge, nach denen die Spur zurückkehrt

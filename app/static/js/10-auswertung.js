@@ -801,12 +801,12 @@ function gfBody(d) {
     ls = gfOrder(gfVisible(b, m), GF.o),
     lim = GF.lim[b.key] || GF_BLOCK,
     ro = typeof isViewer === "function" && isViewer(),
-    nOpen = b.tours.filter(x => !x.tour && x.s).length;
+    nTours = b.tours.length;
   d.dataset.r = "1";
   const empty = GF.f === "offen" ? "Alle Buchtouren dieses Buchs sind gewandert." : GF.f === "geplant" ? "Aus diesem Buch ist noch keine Buchtour geplant." : GF.f === "gewandert" ? "Aus diesem Buch ist noch keine Buchtour gewandert." : "Keine Buchtouren.";
-  body.innerHTML = `<div class="row gfacts">${nOpen ? `<button type="button" class="btn alt sm gfmapb" aria-expanded="false">Offene Touren auf der Karte</button>` : ""}${
+  body.innerHTML = `<div class="row gfacts">${nTours ? `<button type="button" class="btn alt sm gfmapb" aria-expanded="false">Buchtouren auf der Karte</button>` : ""}${
     ro ? "" : `${GF.plan && b.tours.some(x => !x.tour && !x.plan) ? '<button type="button" class="btn alt sm gfplm">Mehrere planen …</button>' : ""}<button type="button" class="btn ghost sm gfcov">Titelbild wählen</button>${b.cover ? '<button type="button" class="btn ghost sm gfcovx">Titelbild entfernen</button>' : ""}<button type="button" class="btn ghost sm gfact" aria-haspopup="dialog">Aktionen …</button>`
-  }</div><div class="gfmap" hidden></div>
+  }</div>${gfMapBox()}
    ${ls.length ? `<div class="rows gfrows">${ls.slice(0, lim).map(x => gfRow(x, b)).join("")}</div>` : `<p class="mut">${empty}</p>`}
    ${ls.length > lim ? `<div class="row jcc gfmore"><button type="button" class="btn ghost sm gfmoreb">Mehr anzeigen</button><span class="mut fs13">${lim} von ${ls.length}</span></div>` : ""}`;
   const ab = body.querySelector(".gfact");
@@ -845,25 +845,53 @@ function gfBody(d) {
   const mp = body.querySelector(".gfmapb");
   if (mp) mp.onclick = () => gfMap(d, b, mp);
 }
-/* Karte der offenen Touren: erst auf Wunsch aufgebaut (Startpunkte), beim Schließen wieder abgebaut */
+/* Karte der Buchtouren (3.85.0, wie im Tagebuch 2.38.0): alle Buchtouren mit Startpunkt, gewandert = grün gefüllt (Popup mit Link zur eigenen Tour),
+   offen = hell mit grauem Umriss; Zähler „x von y gewandert“, Legende, „n ohne Position“. Erst auf Wunsch aufgebaut, beim Schließen wieder abgebaut. */
+const gfMapBox = () => '<div class="gfmw" hidden><div class="gfmh"></div><div class="gfmap"></div><p class="mut fs13 gfmo" hidden></p></div>';
+const gfPosOk = s => Array.isArray(s) && s.length >= 2 && s.every(v => typeof v === "number" && isFinite(v)) && Math.abs(s[0]) <= 90 && Math.abs(s[1]) <= 180 && !(s[0] === 0 && s[1] === 0);
+/* → {punkte: Buchtouren mit gültigem Startpunkt, ohne: Anzahl ohne Position, fertig: gewanderte (alle), gesamt: alle} */
+function gfKarte(b) {
+  const punkte = b.tours.filter(x => gfPosOk(x.s));
+  return {punkte, ohne: b.tours.length - punkte.length, fertig: b.tours.filter(x => x.tour).length, gesamt: b.tours.length};
+}
 function gfMap(d, b, btn) {
-  const el = d.querySelector(".gfmap");
-  if (!el.hidden) {
-    if (el._m) el._m.remove();
-    el.replaceWith(Object.assign(document.createElement("div"), {className: "gfmap", hidden: true}));     // Karte ganz abbauen
+  let w = d.querySelector(".gfmw");
+  if (!w.hidden) {
+    const m0 = w.querySelector(".gfmap");
+    if (m0 && m0._m) m0._m.remove();
+    w.replaceWith(Object.assign(document.createElement("div"), {innerHTML: gfMapBox()}).firstChild);      // Karte ganz abbauen
     btn.setAttribute("aria-expanded", "false");
     return;
   }
-  el.hidden = false;
+  const k = gfKarte(b),
+    el = w.querySelector(".gfmap"),
+    css = getComputedStyle(document.documentElement),
+    cv = n => css.getPropertyValue(n).trim();
+  w.hidden = false;
   btn.setAttribute("aria-expanded", "true");
-  const pts = b.tours.filter(x => !x.tour && x.s);
+  w.querySelector(".gfmh").innerHTML = `<p class="gfkz">${k.fertig} von ${k.gesamt} gewandert</p><ul class="gfleg" aria-label="Legende"><li><span class="gfld on" aria-hidden="true"></span>gewandert</li><li><span class="gfld off" aria-hidden="true"></span>offen</li></ul>`;
+  if (k.ohne) {
+    const o = w.querySelector(".gfmo");
+    o.textContent = `${k.ohne} ohne Position`;
+    o.hidden = false;
+  }
+  if (!k.punkte.length) {
+    el.replaceWith(Object.assign(document.createElement("p"), {className: "mut fs13 gfmleer", textContent: "Keine Buchtour mit Position."}));
+    return;
+  }
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", `Karte der Buchtouren von „${b.book}“`);
   const m = (el._m = mkMap(el, {layers: true}));
   const grp = L.featureGroup(
-    pts.map(x =>
-      L.circleMarker(x.s, {radius: 7, weight: 2, color: "#fff", fillColor: "#d0652a", fillOpacity: 0.95}).bindPopup(
-        `<b translate="no">${esc(x.title)}</b>${x.km != null ? "<br>" + fmtKm(x.km) + (x.up != null ? " · " + fmtAuf(x.up) : "") : ""}`
-      )
-    )
+    k.punkte.map(x => {
+      const t = x.tour && BY[x.tour],
+        meta = x.km != null ? "<br>" + fmtKm(x.km) + (x.up != null ? " · " + fmtAuf(x.up) : "") : "",
+        pop = `<b translate="no">${esc(x.title)}</b>${meta}` + (x.tour ? `<br><a href="#/tour/${esc(String(x.tour))}">${t ? "Gewandert am " + fmtDatumKurz(t.date) : "Tour ansehen"}</a>` : "");
+      return L.circleMarker(x.s, x.tour
+        ? {radius: 8, weight: 3, color: "#fff", fillColor: cv("--gf-done") || "#2f8f5f", fillOpacity: 1}
+        : {radius: 8, weight: 3, color: cv("--mut") || "#6b7a74", fillColor: "#fff", fillOpacity: 0.9}
+      ).bindPopup(pop);
+    })
   ).addTo(m);
   m.fitBounds(grp.getBounds(), {padding: [24, 24], maxZoom: 13});
 }

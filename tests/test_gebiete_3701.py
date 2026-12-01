@@ -44,6 +44,6 @@ def test_json_aktuell():
 
 def test_version_3701():
     from app import config
-    assert config.VERSION.startswith("3.84.0 · Meine Touren")
-    assert 'SL_APPV = "3.84.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v198"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.85.0 · Meine Touren")
+    assert 'SL_APPV = "3.85.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v199"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")

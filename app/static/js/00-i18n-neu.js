@@ -3321,6 +3321,11 @@ Alle Buchtouren dieses Buchs sind gewandert. || All guide tours in this guide ha
 Aus diesem Buch ist noch keine Buchtour gewandert. || No guide tour from this guide hiked yet. || Aucun parcours de ce guide n’a encore été randonné. || Aún no has recorrido ninguna ruta de esta guía.
 Keine Touren. || No tours. || Aucun parcours. || No hay rutas.
 Offene Touren auf der Karte || Open tours on the map || Parcours à faire sur la carte || Rutas pendientes en el mapa
+Buchtouren auf der Karte || Guide tours on the map || Parcours du livre sur la carte || Rutas del libro en el mapa
+gewandert || hiked || randonné || recorrida
+{} ohne Position || {} without position || {} sans position || {} sin posición
+Keine Buchtour mit Position. || No guide tour with a position. || Aucun parcours du livre avec position. || Ninguna ruta del libro con posición.
+Karte der Buchtouren von „{}“ || Map of the guide tours of “{}” || Carte des parcours de « {} » || Mapa de las rutas de «{}»
 Titelbild wählen || Choose cover || Choisir la couverture || Elegir portada
 Titelbild entfernen || Remove cover || Supprimer la couverture || Quitar portada
 Titelbild || Cover || Couverture || Portada
