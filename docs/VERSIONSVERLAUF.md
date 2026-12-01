@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.85.1 – Fernseher im Browser: Geräte ohne Bildschirm nicht mehr anbieten
+
+- Streamen der Diashow im Browser nutzt die klassische Cast-Schnittstelle mit der geforderten Fähigkeit „Bildschirm“ (`video_out`), damit der Geräte-Dialog Lautsprecher (Google Home Mini, Soundbar) nicht mehr listet; Nachprüfung nach dem Verbinden bleibt als zweite Sicherung (Sitzung beenden, „Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher.“)
+- Nicht am echten Fernseher und nicht an Google Home geprüft; ob Chrome den Filter am echten Gerät anwendet, zeigt erst der Test
+- Details: [3.85.1](versionen/3.85.1.md)
+
 ## Version 3.85.0 – Buchtouren auf der Karte: gewandert und offen
 
 - Die Karte je Wanderführer-Buch zeigt jetzt **alle** Buchtouren (gewandert = grün gefüllt mit Link zur eigenen Tour, offen = hell mit grauem Umriss), dazu Zähler „x von y gewandert“, Legende und „n ohne Position“; wie im Tagebuch 2.38.0

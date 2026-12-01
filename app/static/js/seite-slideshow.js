@@ -82,14 +82,14 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
   // 3.83.0: dieselbe Schnittstelle (verfuegbar/start/senden/stop/status/basis, Zustände als Ereignis „mtcast“) für die Android-Brücke und für den Web-Sender im Browser (Chrome/Edge); der Rest des Codes weiß nicht, welcher es ist.
   // Web-Sender: Das Skript von Google (Google-Cast-Sender-SDK) wird erst beim Tippen auf den Knopf geladen, nie beim Seitenaufbau (Datenschutz). Nur auf Chromium-Browsern in einem sicheren Kontext (HTTPS oder localhost):
   // Google verlangt HTTPS für Web-Sender (Presentation API gibt es nur dort); Firefox und Safari bekommen weder Knopf noch Skript.
-  const CAST_SDK = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
+  const CAST_SDK = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js";
   const castWebHostOk = url => {   // gleiche Regel wie in der App: nie localhost, Tailscale (100.64–127.x, .ts.net) oder 169.254.x
     let h = ""; try { h = new URL(url).hostname.toLowerCase(); } catch (err) { return false; }
     if (!h || h === "localhost" || h === "[::1]" || h.endsWith(".ts.net") || /^127\./.test(h) || /^169\.254\./.test(h)) return false;
     const m = /^100\.(\d+)\./.exec(h); return !(m && +m[1] >= 64 && +m[1] <= 127);
   };
   const castWeb = (() => {
-    let laden = null, ctx = null, sess = null, geraet = "", laeuft = false, wartend = null;
+    let laden = null, laden_init = null, sreq = null, sess = null, geraet = "", laeuft = false, wartend = null;
     const ev = d => dispatchEvent(new CustomEvent("mtcast", {detail: d}));
     const sdk = () => laden || (laden = new Promise((ok, fail) => {
       const t = setTimeout(() => fail(new Error("zeit")), 20000);
@@ -97,24 +97,22 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       const sc = document.createElement("script"); sc.src = CAST_SDK; sc.onerror = () => { clearTimeout(t); fail(new Error("laden")); }; document.head.appendChild(sc);
     }).catch(err => { laden = null; throw err; }));
     const grund = e => String((e && (e.code || e.message)) || e || "").replace(/[^A-Za-z0-9_$]/g, "").slice(0, 60);
-    const bereit = () => {
-      if (ctx) return;
-      ctx = window.cast.framework.CastContext.getInstance();
-      ctx.setOptions({receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID, autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
-      const T = window.cast.framework.SessionState;
-      ctx.addEventListener(window.cast.framework.CastContextEventType.SESSION_STATE_CHANGED, e => {
-        if (e.sessionState === T.SESSION_STARTED || e.sessionState === T.SESSION_RESUMED) verbunden(e.session || ctx.getCurrentSession());
-        else if (e.sessionState === T.SESSION_START_FAILED) { sess = null; ev({zustand: "fehler", fehler: "verbinden", detail: grund(e.errorCode)}); }
-        else if (e.sessionState === T.SESSION_ENDED && sess) { sess = null; geraet = ""; ev({zustand: "aus"}); }
-      });
-    };
+    // 3.85.1: klassische Cast-API (chrome.cast.initialize/requestSession) statt CAF-CastContext: Nur dort kann die Geräteauswahl nach Fähigkeiten filtern
+    // (SessionRequest(appId, [Capability.VIDEO_OUT]) = „Fähigkeiten, die das Gerät haben muss“); cast.framework.CastOptions hat kein capabilities-Feld. Deshalb auch ohne ?loadCastFramework=1.
+    const bereit = () => laden_init || (laden_init = new Promise((ok, fail) => {
+      const c = chrome.cast;
+      sreq = new c.SessionRequest(c.media.DEFAULT_MEDIA_RECEIVER_APP_ID, [c.Capability.VIDEO_OUT]);
+      c.initialize(new c.ApiConfig(sreq, s => verbunden(s), () => {}, c.AutoJoinPolicy.ORIGIN_SCOPED), ok, fail);
+    }).catch(err => { laden_init = null; throw err; }));
     const verbunden = s => {
       if (!s || s === sess) return;
-      const g = (s.getCastDevice && s.getCastDevice()) || (s.getSessionObj && (s.getSessionObj() || {}).receiver) || {}, caps = g.capabilities;
-      if (Array.isArray(caps) && caps.length && !caps.includes("video_out")) {   // Lautsprecher/Audio-Gruppe: nur Geräte mit Bildschirm (ohne Angabe wird nichts blockiert)
-        sess = null; try { ctx.endCurrentSession(true); } catch (err) {} ev({zustand: "fehler", fehler: "kein-bildschirm"}); return;
+      const g = s.receiver || {}, caps = g.capabilities;
+      if (Array.isArray(caps) && caps.length && !caps.includes("video_out")) {   // zweite Sicherung: Lautsprecher/Audio-Gruppe sofort beenden (ohne Angabe wird nichts blockiert)
+        sess = null; try { s.stop(() => {}, () => {}); } catch (err) {} ev({zustand: "fehler", fehler: "kein-bildschirm"}); return;
       }
-      sess = s; geraet = String(g.friendlyName || ""); ev({zustand: "verbunden", geraet, fehler: ""});
+      sess = s; geraet = String(g.friendlyName || "");
+      try { s.addUpdateListener(lebt => { if (!lebt && sess === s) { sess = null; geraet = ""; wartend = null; ev({zustand: "aus"}); } }); } catch (err) {}
+      ev({zustand: "verbunden", geraet, fehler: ""});
     };
     const lade = async j => {
       laeuft = true; let code = "";
@@ -122,7 +120,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
         const mi = new chrome.cast.media.MediaInfo(j.url, "image/jpeg"); mi.streamType = chrome.cast.media.StreamType.NONE;
         const md = new chrome.cast.media.PhotoMediaMetadata(); if (j.titel) md.title = j.titel; mi.metadata = md;
         const lr = new chrome.cast.media.LoadRequest(mi); lr.autoplay = true;
-        code = (await sess.loadMedia(lr)) || "";
+        code = await new Promise(ok => sess.loadMedia(lr, () => ok(""), e => ok(grund(e) || "laden")));
       } catch (err) { code = grund(err) || "laden"; }
       laeuft = false;
       if (wartend) { const n = wartend; wartend = null; if (sess) lade(n); return; }   // schnelles Weiterschalten: nur das letzte Foto wird noch geschickt, ohne Fehler für das übersprungene
@@ -133,13 +131,12 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       status: () => JSON.stringify(sess ? {zustand: "verbunden", geraet} : {zustand: "aus"}),
       start() {
         ev({zustand: "verbinde"});
-        sdk().then(async () => {
-          bereit();
-          const cur = ctx.getCurrentSession(); if (cur) { verbunden(cur); return; }
-          const code = await ctx.requestSession();
-          if (code === "cancel") { ev({zustand: "aus"}); return; }
-          if (code) { ev({zustand: "fehler", fehler: "verbinden", detail: grund(code)}); return; }
-          verbunden(ctx.getCurrentSession());
+        sdk().then(bereit).then(() => {
+          if (sess) { ev({zustand: "verbunden", geraet, fehler: ""}); return; }
+          chrome.cast.requestSession(s => verbunden(s), e => {
+            const code = grund(e);
+            if (code === "cancel") ev({zustand: "aus"}); else ev({zustand: "fehler", fehler: "verbinden", detail: code});
+          }, sreq);
         }).catch(err => ev({zustand: "fehler", fehler: "nicht-moeglich", detail: grund(err)}));
       },
       senden(url, titel) {
@@ -149,7 +146,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
         if (laeuft) wartend = j; else lade(j);
         return "ok";
       },
-      stop() { const war = !!sess; sess = null; geraet = ""; wartend = null; try { ctx && ctx.endCurrentSession(true); } catch (err) {} if (war) ev({zustand: "aus"}); }
+      stop() { const war = !!sess, s = sess; sess = null; geraet = ""; wartend = null; try { s && s.stop(() => {}, () => {}); } catch (err) {} if (war) ev({zustand: "aus"}); }
     };
   })();
   const cast = window.MTCast || castWeb, bcast = document.getElementById("bcast"), castb = document.getElementById("castb");

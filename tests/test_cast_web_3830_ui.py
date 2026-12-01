@@ -1,4 +1,4 @@
-"""3.83.0 – Streamen der Diashow im Browser (Google-Cast-Web-Sender) mit nachgebauter cast/chrome.cast-Umgebung (kein echtes Netz; gstatic wird abgefangen):
+"""3.83.0 (3.85.1: klassische API mit VIDEO_OUT-Filter) – Streamen der Diashow im Browser (Google-Cast-Web-Sender) mit nachgebauter cast/chrome.cast-Umgebung (kein echtes Netz; gstatic wird abgefangen):
 Knopf nur in Chromium mit Presentation API (kein Knopf, kein Skript in Firefox/Safari), Skript erst nach dem Tippen, Foto-Senden beim Blättern, Fehlertexte wie in der App,
 nur Bildschirme, Beenden beim Verlassen und mit dem Knopf. NICHT mit dem echten Cast-SDK und nicht am Fernseher geprüft."""
 import re
@@ -9,7 +9,7 @@ from tests.test_cast_3810_ui import ON_ID, klick, setze_basis
 
 BASIS = "http://192.168.178.230:8000"
 URLRE = re.compile(r"^http://192\.168\.178\.230:8000/cast/(\d+)\.jpg\?u=&z=1920&e=\d+&s=[0-9a-f]{40}$")
-SDK_URL = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"
+SDK_URL = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js"
 # Nachbau des Cast-Sender-SDK: window.__fake steuert Gerät und Ergebnisse, window.__fake.log protokolliert (bleibt für „Beenden beim Verlassen“ in sessionStorage)
 FAKE_SDK = """
 (function () {
@@ -18,16 +18,21 @@ FAKE_SDK = """
   const lg = (...a) => { F.log.push(a); };
   const ende = () => { try { sessionStorage.setItem('endCurrent', '1'); } catch (e) {} };
   window.chrome = window.chrome || {};
-  chrome.cast = {AutoJoinPolicy: {ORIGIN_SCOPED: 'origin_scoped'}, media: {DEFAULT_MEDIA_RECEIVER_APP_ID: 'CC1AD845', StreamType: {NONE: 'NONE'},
-    MediaInfo: function (u, c) { this.contentId = u; this.contentType = c; }, PhotoMediaMetadata: function () { this.metadataType = 4; }, LoadRequest: function (m) { this.media = m; this.autoplay = true; }}};
-  let cur = null; const ls = [];
-  const T = {SESSION_STARTED: 'SESSION_STARTED', SESSION_RESUMED: 'SESSION_RESUMED', SESSION_ENDED: 'SESSION_ENDED', SESSION_START_FAILED: 'SESSION_START_FAILED'};
-  const sess = {getCastDevice: () => F.gerat, loadMedia: async lr => { lg('load', lr.media.contentId, lr.media.contentType, lr.media.streamType, lr.media.metadata && lr.media.metadata.title, lr.autoplay, lr.media.metadata && lr.media.metadata.metadataType);
-      if (F.ladeZeit) await new Promise(r => setTimeout(r, F.ladeZeit)); return F.ladeFehler || undefined; }};
-  const ctx = {setOptions: o => lg('options', o.receiverApplicationId, o.autoJoinPolicy), addEventListener: (t, f) => ls.push(f), getCurrentSession: () => cur,
-    requestSession: async () => { lg('request'); if (F.anfrage) return F.anfrage; cur = sess; ls.forEach(f => f({sessionState: T.SESSION_STARTED, session: sess})); return undefined; },
-    endCurrentSession: stop => { lg('end', stop); ende(); const c = cur; cur = null; if (c) ls.forEach(f => f({sessionState: T.SESSION_ENDED, session: c})); }};
-  window.cast = {framework: {SessionState: T, CastContextEventType: {SESSION_STATE_CHANGED: 'sessionstatechanged'}, CastContext: {getInstance: () => ctx}}};
+  const ls = [];
+  chrome.cast = {AutoJoinPolicy: {ORIGIN_SCOPED: 'origin_scoped'}, Capability: {VIDEO_OUT: 'video_out', AUDIO_OUT: 'audio_out'},
+    SessionRequest: function (id, caps) { this.appId = id; this.capabilities = caps; }, ApiConfig: function (sr, sl, rl, ajp) { this.sessionRequest = sr; this.sessionListener = sl; this.receiverListener = rl; this.autoJoinPolicy = ajp; },
+    media: {DEFAULT_MEDIA_RECEIVER_APP_ID: 'CC1AD845', StreamType: {NONE: 'NONE'},
+      MediaInfo: function (u, c) { this.contentId = u; this.contentType = c; }, PhotoMediaMetadata: function () { this.metadataType = 4; }, LoadRequest: function (m) { this.media = m; this.autoplay = true; }},
+    initialize: (cfg, ok) => { F.cfg = cfg; lg('init', cfg.sessionRequest.appId, JSON.stringify(cfg.sessionRequest.capabilities), cfg.autoJoinPolicy); setTimeout(ok, 0); },
+    requestSession: (ok, err, sr) => { lg('request', JSON.stringify(sr && sr.capabilities)); if (F.anfrage) { err({code: F.anfrage}); return; }
+      // wie das echte SDK: Geräte ohne geforderte Fähigkeit werden (im Dialog) gar nicht angeboten, F.filter = false simuliert einen Browser, der das nicht tut
+      if (F.filter !== false && (sr.capabilities || []).some(c => !(F.gerat.capabilities || []).includes(c))) { lg('keinGeraet'); err({code: 'receiver_unavailable'}); return; }
+      const upd = []; let lebt = true;
+      const s = {receiver: F.gerat, addUpdateListener: f => upd.push(f),
+        stop: (a, b) => { lg('stop'); ende(); lebt = false; upd.forEach(f => f(false)); a && a(); },
+        loadMedia: (lr, a, b) => { lg('load', lr.media.contentId, lr.media.contentType, lr.media.streamType, lr.media.metadata && lr.media.metadata.title, lr.autoplay, lr.media.metadata && lr.media.metadata.metadataType);
+          setTimeout(() => { if (F.ladeFehler) b({code: F.ladeFehler}); else a(); }, F.ladeZeit || 0); }};
+      ok(s); }};
   setTimeout(() => window.__onGCastApiAvailable && window.__onGCastApiAvailable(true), 0);
 })();
 """
@@ -80,7 +85,7 @@ def test_knopf_nur_in_chromium_skript_erst_nach_tippen(pw, app):
     verbinden(pg)
     assert pg.sdk == [SDK_URL]                                                                                # erst nach dem Tippen, genau diese Adresse (CSP der Diashow erlaubt gstatic)
     assert not [e for e in pg.errors]
-    assert log(pg, "options") == [("options", "CC1AD845", "origin_scoped")] and len(log(pg, "request")) == 1
+    assert log(pg, "init") == [("init", "CC1AD845", '["video_out"]', "origin_scoped")] and log(pg, "request") == [("request", '["video_out"]')]   # 3.85.1: nur Geräte mit Bildschirm anbieten
     close(pg)
     # Firefox/Safari (keine Presentation API) und Nicht-Chromium: kein Knopf, kein Skript, keine Anfrage
     for init in ("Object.defineProperty(window, 'PresentationRequest', {value: undefined, configurable: true});",
@@ -114,9 +119,9 @@ def test_foto_senden_blaettern_ersetzen_beenden(pw, app):
     assert [int(URLRE.match(x[1]).group(1)) for x in l].count(letzt) == 1
     assert len(l) <= 3 and letzt != erst
     assert not pg.locator("#fsh").is_visible() or "erreicht" not in pg.inner_text("#fsh")
-    # Tippen bei Verbindung beendet die Sitzung (endCurrentSession(true))
+    # Tippen bei Verbindung beendet die Sitzung (session.stop)
     klick(pg, "#bcast")
-    assert log(pg, "end") == [("end", True)]
+    assert log(pg, "stop") == [("stop",)]
     pg.wait_for_function("() => document.getElementById('bcast').getAttribute('aria-pressed') === 'false'", timeout=T)
     assert not pg.locator("#castb").is_visible()
     n = len(log(pg, "load"))
@@ -140,14 +145,20 @@ def test_verlassen_beendet_sitzung(pw, app):
 
 
 def test_nur_bildschirme_abbruch_und_fehler(pw, app):
-    # Lautsprecher: Sitzung wird sofort beendet, Meldung wie in der App (DE und EN)
+    # 3.85.1: Lautsprecher wird gar nicht angeboten (Filter VIDEO_OUT): keine Sitzung, nichts gesendet
     pg = seite(pw, app, fake="{gerat: {friendlyName: 'Küche', capabilities: ['audio_out']}}")
     klick(pg, "#bcast")
+    pg.wait_for_function("() => /fehlgeschlagen/.test(document.getElementById('fsh').textContent)", timeout=T)
+    assert log(pg, "keinGeraet") and log(pg, "load") == [] and log(pg, "stop") == []
+    close(pg)
+    # zweite Sicherung (Browser wendet den Filter nicht an): Sitzung wird sofort beendet, Meldung wie in der App (DE und EN)
+    pg = seite(pw, app, fake="{filter: false, gerat: {friendlyName: 'Küche', capabilities: ['audio_out']}}")
+    klick(pg, "#bcast")
     pg.wait_for_function("() => /keinen Bildschirm/.test(document.getElementById('fsh').textContent)", timeout=T)
-    assert pg.inner_text("#fsh") == "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher." and log(pg, "end") == [("end", True)]
+    assert pg.inner_text("#fsh") == "Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher." and log(pg, "stop") == [("stop",)]
     assert pg.locator("#bcast").get_attribute("aria-pressed") == "false" and log(pg, "load") == []
     close(pg)
-    pg = seite(pw, app, lang="en", fake="{gerat: {friendlyName: 'Kitchen', capabilities: ['audio_out']}}")
+    pg = seite(pw, app, lang="en", fake="{filter: false, gerat: {friendlyName: 'Kitchen', capabilities: ['audio_out']}}")
     klick(pg, "#bcast")
     pg.wait_for_function("() => /no screen/.test(document.getElementById('fsh').textContent)", timeout=T)
     close(pg)
