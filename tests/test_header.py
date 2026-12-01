@@ -39,5 +39,23 @@ def test_nebenseiten_csp_und_kein_inline_script():
         assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html), n
         assert not re.search(r'\son(click|change|input|error|load|submit)="', html), n
         assert (ST / "js" / f"seite-{n}.js").exists()
-    for p in ("/slideshow.html", "/share.html", "/s/gibtsnicht", "/reset/gibtsnicht"):
+    for p in ("/share.html", "/s/gibtsnicht", "/reset/gibtsnicht"):
         assert "script-src 'self' blob:;" in c.get(p).headers.get("content-security-policy", ""), p
+    assert "script-src 'self' blob: https://www.gstatic.com;" in c.get("/slideshow.html").headers.get("content-security-policy", "")   # 3.83.0: nur die Diashow (Cast-Sender)
+
+
+def test_csp_diashow_nur_gstatic_mehr_3830():
+    """3.83.0: Die Diashow darf zusätzlich nur das Cast-Skript von https://www.gstatic.com laden; sonst ist ihre CSP identisch zur strengen Hauptoberfläche, und alle anderen Seiten bleiben unverändert."""
+    from fastapi.testclient import TestClient
+    from app import main
+    c = TestClient(main.app)
+    sl = c.get("/slideshow.html").headers["content-security-policy"]
+    assert sl.replace(" https://www.gstatic.com", "") == main.CSP_APP and sl != main.CSP_APP
+    assert sl.count("gstatic") == 1 and "'unsafe-inline'" not in sl.split("script-src")[1].split(";")[0] and "unsafe-eval" not in sl
+    assert "object-src 'none'" in sl and "connect-src 'self' https://tile" in sl and "gstatic" not in sl.split("connect-src")[1]
+    for p in ("/", "/index.html", "/share.html", "/show.html", "/rueckblick.html", "/reset.html", "/s/gibtsnicht", "/reset/gibtsnicht"):
+        assert c.get(p).headers.get("content-security-policy") == main.CSP_APP, p
+        assert "gstatic" not in c.get(p).headers.get("content-security-policy", ""), p
+    # kein Verweis auf Google im Seitenaufbau (das Skript wird erst beim Tippen eingefügt)
+    for n in ("slideshow.html", "index.html"):
+        assert "gstatic" not in (ST / n).read_text(encoding="utf-8"), n

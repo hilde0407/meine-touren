@@ -6,6 +6,7 @@ VIEWS.admin = async (...a) => {
     // 3.82.1: Heimnetz-Adresse für den Fernseher (Diashow → Auf Fernseher streamen): Einstellung „cast_basis“ und Prüfung
     $("#save").closest(".row").insertAdjacentHTML("beforebegin", `<div class="panel" id="castbox"><h2>Fernseher (Diashow)</h2>
       <p class="mut fs13">Adresse, unter der dein Fernseher den Server erreicht, z. B. http://192.168.178.230:8000. Leer = automatisch</p>
+      <p class="mut fs13">Die Adresse gilt auch für das Streamen im Browser. Im Browser nur Chrome oder Edge (mit HTTPS-Adresse), im selben WLAN wie der Fernseher.</p>
       <div class="field"><label for="castb-in">Heimnetz-Adresse für den Fernseher</label><input id="castb-in" type="url" inputmode="url" autocomplete="off" placeholder="http://192.168.178.230:8000"></div>
       <div class="row g8"><button class="btn" id="castb-save" type="button">Speichern</button><button class="btn alt" id="castb-test" type="button">Adresse für den Fernseher prüfen</button></div>
       <p class="mut fs13" id="castb-msg" role="status" aria-live="polite"></p></div>`);

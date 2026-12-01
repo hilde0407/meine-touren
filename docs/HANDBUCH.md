@@ -788,11 +788,19 @@ Die Diashow läuft im Vollbild: automatischer Wechsel (3, 5 oder 8 Sekunden), un
 
 **Diashow teilen:** In einer Tour über **Teilen & Export → Diashow senden** bzw. **Diashow-Link**; für ein ganzes Jahr, alle Fotos oder den Zeitraum einer Reise über den Teilen-Knopf in der Diashow (bei Reisen auch über **Diashow teilen** im Baustein „Fotos der Reise“). Der Link braucht beim Empfänger **kein Konto**. Beim Tour-Link wählst du vorher, welche Fotos (alle oder nur die besten) und die Gültigkeit (7 Tage, 30 Tage, unbegrenzt). Der **Diashow-Link für ein Jahr oder alle Fotos gilt 24 Stunden** und enthält bis zu 300 der besten Fotos; abgelehnte und ausgeblendete Fotos fehlen. Der Link zeigt nur Fotos, ihre Aufnahmezeit und den Tournamen – keine Karte, keine Orte, keine Notizen, keine Strecken, keine Kommentare.
 
-**Diashow auf den Fernseher (ab 3.81.0, nur in der Android-App).** In der Diashow gibt es in der Knopfleiste den Knopf **Auf Fernseher streamen** (Symbol: Bildschirm mit Funkbögen). Er erscheint nur in der **Android-App** auf einem Handy mit Google Play Services – im Browser und am Computer gibt es ihn nicht. So geht es:
+**Diashow auf den Fernseher (ab 3.81.0 in der Android-App, ab 3.83.0 auch im Browser).** In der Diashow gibt es in der Knopfleiste den Knopf **Auf Fernseher streamen** (Symbol: Bildschirm mit Funkbögen). Er erscheint nur in der **Android-App** auf einem Handy mit Google Play Services – im Browser und am Computer gibt es ihn nicht. So geht es:
 
 1. Handy und **Chromecast** (oder ein Fernseher mit Chromecast eingebaut) sind **im selben WLAN**.
 2. Diashow öffnen, Knopf **Auf Fernseher streamen** tippen und den Fernseher aus der Liste wählen. Der Knopf leuchtet hell, oben links steht „Fernseher: <Name>“.
 3. Die Fotos erscheinen auf dem Fernseher. **Weiter**, **Zurück**, **Wischen**, **Pause** und **Tempo** am Handy steuern auch den Fernseher; das Handy zeigt dasselbe Foto und bleibt bedienbar. Zum Beenden den leuchtenden Knopf noch einmal tippen. **Verlässt du die Diashow** (Schließen, Zurück) oder schließt du die App, **endet das Streamen** – der Fernseher kehrt zum Startbild zurück.
+
+**Streamen im Browser (ab 3.83.0).** Der Knopf **Auf Fernseher streamen** erscheint auch, wenn du Meine Touren im **Browser** benutzt, nämlich in **Chrome oder Edge** am PC oder in Chrome auf Android. Das Streamen läuft dort über das Google-Cast-Programm des Browsers; die Geräteauswahl ist der Standarddialog des Browsers. Es gelten dieselbe **Heimnetz-Adresse** und dieselben Meldungen wie in der App. Einschränkungen:
+
+* **Nur Chrome und Edge** (Chromium). In Firefox und Safari gibt es keinen Knopf.
+* **Nur über HTTPS (oder `localhost`).** Google verlangt das für Cast im Browser. Öffnest du Meine Touren über eine reine `http://192.168.…`-Adresse, erscheint der Knopf nicht; über die Tailscale-Adresse (`https://…ts.net`) geht es. Die Fotos für den Fernseher laufen trotzdem über die **Heimnetz-Adresse des Servers**, **nicht über Tailscale**; Browser und Fernseher sollten im **selben WLAN** sein.
+* **Das Skript von Google wird erst beim Tippen auf den Knopf geladen** (von `www.gstatic.com`), nie beim Öffnen der Seite; ohne Tippen verbindet sich der Browser nicht mit Google. Nur die Diashow darf es laden (Content-Security-Policy).
+* Nur Geräte mit Bildschirm: ein Lautsprecher wird nach dem Verbinden wieder getrennt („Dieses Gerät hat keinen Bildschirm“). Das Streamen endet, wenn du die Diashow verlässt oder **Streamen beenden** tippst.
+* Nicht auf einem echten Fernseher mit dem echten Cast-SDK geprüft (Stand 3.83.0). Bei Problemen die Meldung samt „Grund“ weitergeben.
 
 **Voraussetzung: Der Server muss im Heimnetz erreichbar sein.** Der Chromecast lädt die Fotos **selbst vom Server** (er ist nicht angemeldet und nicht im VPN). Dafür bekommt jedes Foto eine eigene Adresse, die **6 Stunden gültig** ist, nur dieses eine Foto (1920 Pixel an der langen Kante) zeigt und nichts anderes freigibt; ausgeblendete oder abgelehnte Fotos werden nie gesendet.
 

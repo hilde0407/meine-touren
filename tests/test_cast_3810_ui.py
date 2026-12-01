@@ -21,6 +21,8 @@ window.MTCast = {
   stop: () => { window.mtlog && window.mtlog('stop'); try { sessionStorage.setItem('stop', '1'); } catch (e) {} }
 };
 """
+# 3.83.0: Browser ohne Presentation API (wie Firefox/Safari) – sonst bietet die Diashow in Chromium seit 3.83.0 den Web-Sender an (test_cast_web_3830_ui.py)
+KEIN_WEBCAST = "try { Object.defineProperty(window, 'PresentationRequest', {value: undefined, configurable: true}); } catch (e) {}"
 URLRE = re.compile(r"^http://127\.0\.0\.1:\d+/cast/(\d+)\.jpg\?u=&z=1920&e=\d+&s=[0-9a-f]{40}$")
 
 
@@ -37,6 +39,8 @@ def seite(pw, app, mock=True, width=1280, height=800, lang="de", query="sec=15",
     pg.expose_function("mtlog", lambda *a: pg.log.append(a))
     if mock:
         pg.add_init_script(MOCK)
+    else:
+        pg.add_init_script(KEIN_WEBCAST)
     pg.goto(f"{app}/slideshow.html?{query}")
     pg.wait_for_function("() => /\\(1\\//.test(document.querySelector('#cap').textContent) && !!document.querySelector('.s.on')", timeout=T)
     return pg
@@ -72,6 +76,7 @@ def test_ohne_bruecke_kein_knopf_keine_anfrage(pw, app):
     close(pg)
                                                                                       # Brücke vorhanden, aber nicht verfügbar (kein Google Play): ebenfalls kein Knopf
     pg = browser(pw, app, wait=False)
+    pg.add_init_script(KEIN_WEBCAST)
     pg.add_init_script("window.MTCast = {verfuegbar: () => false, status: () => '{}', start() {}, senden: () => 'nicht-verfuegbar', stop() {}};")
     pg.goto(f"{app}/slideshow.html?sec=15")
     pg.wait_for_function("() => !!document.querySelector('.s.on')", timeout=T)

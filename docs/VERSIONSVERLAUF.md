@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.83.0 – Fernseher: Streamen auch im Browser (Chrome/Edge)
+
+- Der Knopf „Auf Fernseher streamen“ erscheint auch im Browser (Chromium, HTTPS oder localhost) über das Google-Cast-Web-SDK; das Skript von Google wird erst beim Tippen geladen; nur die Diashow darf es per Content-Security-Policy laden
+- Gleiche Fotoadressen, Heimnetz-Adresse, Meldungen und Gerätefilter (nur Bildschirme) wie in der App; Verwaltung und Handbuch ergänzt
+- Nicht auf Gerät und nicht mit dem echten Cast-SDK geprüft
+- Details: [3.83.0](versionen/3.83.0.md)
+
 ## Version 3.82.5 – Fernseher: kein „Telefon“ in der Geräteauswahl
 
 - Die Geräteauswahl zeigt nur noch echte Cast-Geräte mit Bildschirm; der Eintrag „Telefon“ (eingebaute Route) und Einträge ohne Geräteangaben entfallen; Rückfall auf die alte Regel, wenn sonst nichts übrig bliebe

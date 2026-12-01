@@ -77,9 +77,82 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     } catch (err) { note("Link erstellen nicht möglich: " + err.message); }
     bshr.disabled = false;
   };
-  // 3.81.0 Auf Fernseher streamen (Chromecast), nur in der Android-App (window.MTCast, siehe CastBridge.java): Die Seite gibt den Takt vor – jedes angezeigte Foto (Weiter, Zurück, Pause, Tempo, Wischen) geht
-  // mit einer vom Server signierten, 6 Stunden gültigen Adresse (POST /api/cast/urls, ohne Anmeldung ladbar, 1920 px) an den Fernseher. Im Browser gibt es weder Knopf noch Aufruf.
-  const cast = window.MTCast, bcast = document.getElementById("bcast"), castb = document.getElementById("castb");
+  // 3.81.0 Auf Fernseher streamen (Chromecast), in der Android-App (window.MTCast, siehe CastBridge.java) und seit 3.83.0 im Browser (Web-Sender, s. u.): Die Seite gibt den Takt vor – jedes angezeigte Foto (Weiter, Zurück, Pause, Tempo, Wischen) geht
+  // mit einer vom Server signierten, 6 Stunden gültigen Adresse (POST /api/cast/urls, ohne Anmeldung ladbar, 1920 px) an den Fernseher. Ohne Brücke und ohne Chromium-Browser mit HTTPS gibt es weder Knopf noch Aufruf.
+  // 3.83.0: dieselbe Schnittstelle (verfuegbar/start/senden/stop/status/basis, Zustände als Ereignis „mtcast“) für die Android-Brücke und für den Web-Sender im Browser (Chrome/Edge); der Rest des Codes weiß nicht, welcher es ist.
+  // Web-Sender: Das Skript von Google (Google-Cast-Sender-SDK) wird erst beim Tippen auf den Knopf geladen, nie beim Seitenaufbau (Datenschutz). Nur auf Chromium-Browsern in einem sicheren Kontext (HTTPS oder localhost):
+  // Google verlangt HTTPS für Web-Sender (Presentation API gibt es nur dort); Firefox und Safari bekommen weder Knopf noch Skript.
+  const CAST_SDK = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
+  const castWebHostOk = url => {   // gleiche Regel wie in der App: nie localhost, Tailscale (100.64–127.x, .ts.net) oder 169.254.x
+    let h = ""; try { h = new URL(url).hostname.toLowerCase(); } catch (err) { return false; }
+    if (!h || h === "localhost" || h === "[::1]" || h.endsWith(".ts.net") || /^127\./.test(h) || /^169\.254\./.test(h)) return false;
+    const m = /^100\.(\d+)\./.exec(h); return !(m && +m[1] >= 64 && +m[1] <= 127);
+  };
+  const castWeb = (() => {
+    let laden = null, ctx = null, sess = null, geraet = "", laeuft = false, wartend = null;
+    const ev = d => dispatchEvent(new CustomEvent("mtcast", {detail: d}));
+    const sdk = () => laden || (laden = new Promise((ok, fail) => {
+      const t = setTimeout(() => fail(new Error("zeit")), 20000);
+      window.__onGCastApiAvailable = av => { clearTimeout(t); av ? ok() : fail(new Error("sdk")); };
+      const sc = document.createElement("script"); sc.src = CAST_SDK; sc.onerror = () => { clearTimeout(t); fail(new Error("laden")); }; document.head.appendChild(sc);
+    }).catch(err => { laden = null; throw err; }));
+    const grund = e => String((e && (e.code || e.message)) || e || "").replace(/[^A-Za-z0-9_$]/g, "").slice(0, 60);
+    const bereit = () => {
+      if (ctx) return;
+      ctx = window.cast.framework.CastContext.getInstance();
+      ctx.setOptions({receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID, autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
+      const T = window.cast.framework.SessionState;
+      ctx.addEventListener(window.cast.framework.CastContextEventType.SESSION_STATE_CHANGED, e => {
+        if (e.sessionState === T.SESSION_STARTED || e.sessionState === T.SESSION_RESUMED) verbunden(e.session || ctx.getCurrentSession());
+        else if (e.sessionState === T.SESSION_START_FAILED) { sess = null; ev({zustand: "fehler", fehler: "verbinden", detail: grund(e.errorCode)}); }
+        else if (e.sessionState === T.SESSION_ENDED && sess) { sess = null; geraet = ""; ev({zustand: "aus"}); }
+      });
+    };
+    const verbunden = s => {
+      if (!s || s === sess) return;
+      const g = (s.getCastDevice && s.getCastDevice()) || (s.getSessionObj && (s.getSessionObj() || {}).receiver) || {}, caps = g.capabilities;
+      if (Array.isArray(caps) && caps.length && !caps.includes("video_out")) {   // Lautsprecher/Audio-Gruppe: nur Geräte mit Bildschirm (ohne Angabe wird nichts blockiert)
+        sess = null; try { ctx.endCurrentSession(true); } catch (err) {} ev({zustand: "fehler", fehler: "kein-bildschirm"}); return;
+      }
+      sess = s; geraet = String(g.friendlyName || ""); ev({zustand: "verbunden", geraet, fehler: ""});
+    };
+    const lade = async j => {
+      laeuft = true; let code = "";
+      try {
+        const mi = new chrome.cast.media.MediaInfo(j.url, "image/jpeg"); mi.streamType = chrome.cast.media.StreamType.NONE;
+        const md = new chrome.cast.media.PhotoMediaMetadata(); if (j.titel) md.title = j.titel; mi.metadata = md;
+        const lr = new chrome.cast.media.LoadRequest(mi); lr.autoplay = true;
+        code = (await sess.loadMedia(lr)) || "";
+      } catch (err) { code = grund(err) || "laden"; }
+      laeuft = false;
+      if (wartend) { const n = wartend; wartend = null; if (sess) lade(n); return; }   // schnelles Weiterschalten: nur das letzte Foto wird noch geschickt, ohne Fehler für das übersprungene
+      if (code && sess) ev({zustand: "verbunden", geraet, fehler: "laden", detail: code});
+    };
+    return {
+      verfuegbar: () => !!(window.isSecureContext && typeof PresentationRequest !== "undefined" && /(Chrome|Chromium|Edg)\//.test(navigator.userAgent) && !/CriOS/.test(navigator.userAgent)),
+      status: () => JSON.stringify(sess ? {zustand: "verbunden", geraet} : {zustand: "aus"}),
+      start() {
+        ev({zustand: "verbinde"});
+        sdk().then(async () => {
+          bereit();
+          const cur = ctx.getCurrentSession(); if (cur) { verbunden(cur); return; }
+          const code = await ctx.requestSession();
+          if (code === "cancel") { ev({zustand: "aus"}); return; }
+          if (code) { ev({zustand: "fehler", fehler: "verbinden", detail: grund(code)}); return; }
+          verbunden(ctx.getCurrentSession());
+        }).catch(err => ev({zustand: "fehler", fehler: "nicht-moeglich", detail: grund(err)}));
+      },
+      senden(url, titel) {
+        if (!sess) return "nicht-verbunden";
+        if (!castWebHostOk(url)) return "adresse:";
+        const j = {url, titel};
+        if (laeuft) wartend = j; else lade(j);
+        return "ok";
+      },
+      stop() { const war = !!sess; sess = null; geraet = ""; wartend = null; try { ctx && ctx.endCurrentSession(true); } catch (err) {} if (war) ev({zustand: "aus"}); }
+    };
+  })();
+  const cast = window.MTCast || castWeb, bcast = document.getElementById("bcast"), castb = document.getElementById("castb");
   let castOk = false; try { castOk = !!(cast && cast.verfuegbar()); } catch (err) {}
   if (castOk) {
     let castGeraet = "", castBusy = false, castSeq = 0, castMsgT = 0; const castCache = {};

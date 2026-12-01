@@ -59,6 +59,9 @@ _EXT = "https://tile.openstreetmap.org https://tile.opentopomap.org https://serv
 CSP_APP = ("default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
            f"img-src 'self' data: blob: {_EXT}; connect-src 'self' {_EXT}; font-src 'self' data:; media-src 'self' blob:; "
            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+# 3.83.0: NUR die Diashow darf das Google-Cast-Sender-Skript laden (Streamen im Browser; wird erst beim Tippen auf den Cast-Knopf eingefügt). Sonst nichts erweitert.
+CAST_SDK_QUELLE = "https://www.gstatic.com"
+CSP_SLIDESHOW = CSP_APP.replace("script-src 'self' blob:;", f"script-src 'self' blob: {CAST_SDK_QUELLE};", 1)
 
 
 @app.middleware("http")
@@ -69,7 +72,7 @@ async def no_stale_static(request: Request, call_next):
     r.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     r.headers.setdefault("Referrer-Policy", "same-origin")
     if p in ("/", "/index.html", "/share.html", "/rueckblick.html", "/show.html", "/slideshow.html", "/reset.html") or p.startswith(("/s/", "/reset/")):
-        r.headers.setdefault("Content-Security-Policy", CSP_APP)
+        r.headers.setdefault("Content-Security-Policy", CSP_SLIDESHOW if p == "/slideshow.html" else CSP_APP)
     if "cache-control" not in r.headers and _VER_Q.match(request.url.query or "") and (p.startswith(("/js/", "/vendor/")) or p == "/style.css"):
         r.headers["Cache-Control"] = "public, max-age=31536000, immutable"     # 3.27.0: Dateien mit Versionsstempel (?v=…) ändern ihre Adresse, sobald sich etwas ändert – kein Nachfragen bei jedem Aufruf
     if not p.startswith(("/photo/", "/pic/", "/api/")) and "cache-control" not in r.headers:
