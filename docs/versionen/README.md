@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.90.2](3.90.2.md) – Cast-Tooltip „Verbinde mit dem Fernseher …“ bleibt nicht mehr stehen
 - [3.90.1](3.90.1.md) – Eigener Reiter „Daten & Pflege“ für die Datenpflege; im Zustand nur eine Zeile mit Link
 - [3.90.0](3.90.0.md) – Plan-PDF: Land aus den Koordinaten (offline, vereinfachte Ländergrenzen aus Natural Earth), mehrere Länder bei Grenzüberschreitung, bei Grenznähe beide
 - [3.89.2](3.89.2.md) – Streamen im Browser: Meldung „Kein Fernseher verbunden …“, wenn Chrome die Geräteauswahl abbricht; Cast-Protokoll mit App-Version
