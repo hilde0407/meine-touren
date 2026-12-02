@@ -8,7 +8,8 @@ const SB_ICONS = {
   cast: "M3 7V5h18v14h-6M3 18a3 3 0 0 1 3 3M3 14a7 7 0 0 1 7 7M3 10a11 11 0 0 1 11 11",
   untertitel: "M3.5 5.5h17v13h-17zM7 13.5h10M7 16h6",     // 3.91.0: Untertitel (Balken mit Ort, Datum und Kommentar auf dem Fernseher)
   handy: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 17.5h2",     // 3.92.0: Mit Handy steuern (Fernbedienung)
-  stop: "M7 7h10v10H7z"
+  stop: "M7 7h10v10H7z",
+  check: "M5 12.5l4.5 4.5L19 7.5", trash: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"     // 3.93.0: Kommentar speichern / löschen im Foto-Viewer
 };
 const SB_FILL = {play: 1}, SB_W = {pause: 2.6};   // gefülltes Dreieck, kräftigerer Strich beim Pause-Symbol (wie im Tagebuch)
 const sbIcon = k => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="${SB_ICONS[k]}"${SB_FILL[k] ? ' fill="currentColor" stroke="none"' : ""}${SB_W[k] ? ` stroke-width="${SB_W[k]}"` : ""}/></svg>`;

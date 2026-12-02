@@ -778,7 +778,7 @@ Die Bilder werden **im Browser verkleinert**, nur die kleinen Dateien gehen übe
 
 ### 10.2 Die Fotos-Seite
 
-Menü **Fotos** (ab 3.68.0 mit dem Filter **Alle Gebiete**: dasselbe Auswahlfeld wie in der Tourenliste, Adresse `#/photos?g=<Kennung>`; gefiltert wird nach dem Gebiet der Tour des Fotos, **Fotos ohne Tour haben kein Gebiet** und erscheinen nur ohne Filter; Jahre ohne Fotos im Gebiet sind blass): oben **Fotos zuordnen**, **Fotos importieren …**, **Diashow 2025** (für das gewählte Jahr) und **Zufall**. Darunter Reiter je Jahr. Die Fotos sind nach Tour gruppiert; jede Gruppe hat einen eigenen Knopf **Diashow**. Ein Klick auf ein Foto öffnet die Großansicht.
+Menü **Fotos** (ab 3.68.0 mit dem Filter **Alle Gebiete**: dasselbe Auswahlfeld wie in der Tourenliste, Adresse `#/photos?g=<Kennung>`; gefiltert wird nach dem Gebiet der Tour des Fotos, **Fotos ohne Tour haben kein Gebiet** und erscheinen nur ohne Filter; Jahre ohne Fotos im Gebiet sind blass): oben **Fotos zuordnen**, **Fotos importieren …**, **Diashow 2025** (für das gewählte Jahr) und **Zufall**. Darunter Reiter je Jahr. Die Fotos sind nach Tour gruppiert; jede Gruppe hat einen eigenen Knopf **Diashow**. Ein Klick auf ein Foto öffnet die Großansicht. Unter dem Foto steht (ab 3.93.0) das Feld **Kommentar**: Text eingeben (höchstens 500 Zeichen), **Speichern**, später ändern oder **Löschen** (mit Rückfrage). Blätterst du weiter oder schließt du die Großansicht, wird ein getippter Text gespeichert. Es gibt mehrere Kommentare je Foto (auch von Gästen einer geteilten Diashow); das Feld bearbeitet deinen neuesten – er erscheint als Untertitel auf dem Fernseher (Diashow → **Untertitel**), solange kein Gast einen neueren schreibt. **Betrachter** sehen den neuesten Kommentar nur.
 
 Auch die Fotos-Seite lässt sich anpassen ([Kapitel 13](#k13)): Der **Kopf** (Titel, Zahlen, Aktionen) bleibt immer sichtbar, die **Jahresleiste** und die **Fotos des Jahres** sind Bausteine, die du verschieben, entfernen oder in der Breite ändern kannst. Neue Bausteine sind **Foto-Kennzahlen** (Fotos, einer Tour zugeordnet, Touren mit Fotos, Jahre, Länder – Länder nur, wenn sie bekannt sind) und **Fotos je Jahr** (Säulen je Jahr). Vorlagen: „Mit Kennzahlen“, „Nur Fotos“ und „Jahresverlauf“.
 
@@ -801,7 +801,7 @@ Stimmt die Position eines Fotos nicht: Im Tourdetail auf **Fotos ausrichten** kl
 
 ### 10.4 Diashow
 
-Die Diashow läuft im Vollbild: automatischer Wechsel (3, 5 oder 8 Sekunden), unten Tourname, Datum und Uhrzeit, Position („1/30“).
+Die Diashow läuft im Vollbild: automatischer Wechsel (3, 5 oder 8 Sekunden), unten Tourname, Datum und Uhrzeit, Position („1/30“). Darunter steht (ab 3.93.0) in einer festen Zeile der neueste Kommentar zum Foto.
 
 * **Leertaste:** Pause · **← →:** blättern · **F:** Vollbild.
 * Oben rechts steht (ab 3.79.1 am Handy und am Computer gleich) eine ruhige Leiste runder Knöpfe: **Vorheriges Foto**, **Pause** (danach **Abspielen**), **Nächstes Foto**, **Tempo**, **Teilen**, **Vollbild**, **Schließen**. Sie blendet sich nach 3 Sekunden aus und kommt per Tippen oder Mausbewegung zurück. Wischen blättert. Dieselben Knöpfe gelten im Foto-Viewer, in der Einzelbild-Show eines Links und im Baustein „Erinnerungen“.

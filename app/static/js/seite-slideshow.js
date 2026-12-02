@@ -21,10 +21,15 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
   let more = null;
   const prefetch = () => { if (rnd && !more && list.length >= 1500) fetch("/api/photos?" + u).then(r => r.json()).then(l => { const seen = new Set(list.map(p => p.id)); more = l.filter(p => !seen.has(p.id)); if (more.length < 3) more = null; }).catch(() => {}); };
   const wrap = () => { const last = list[list.length - 1]; if (more) { list = more; more = null; } else mix(list); if (list.length > 1 && list[0].id === last.id) list.push(list.shift()); };
+  const cmtC = new Map();      // Foto-Nr. → neuester Kommentar (Text) – nur Anzeige, per textContent (nie als HTML)
+  const capCmt = p => { if (!p || !p.id) return; const put = t => { const e = document.getElementById("capc"); if (e && list[i] && list[i].id === p.id) e.textContent = t; };
+    if (cmtC.has(p.id)) return put(cmtC.get(p.id));
+    fetch(`/api/photos/${p.id}/comments`).then(r => r.ok ? r.json() : []).then(l => { const c = (Array.isArray(l) && l.length ? l[l.length - 1].text : "") || ""; cmtC.set(p.id, c); put(c); }).catch(() => {}); };
   const show = n => { if (rnd && n >= list.length && list.length > 1) { wrap(); n = 0; } if (rnd && n === list.length - 4) prefetch(); i = (n + list.length) % list.length; document.getElementById("prog").firstChild.style.width = ((i + 1) / list.length * 100) + "%"; const p = list[i], el = document.getElementById(cur === "a" ? "b" : "a"), old = document.getElementById(cur);
     const img = new Image(); img.onload = () => { el.style.backgroundImage = `url(${img.src})`; el.classList.add("on"); old.classList.remove("on"); cur = cur === "a" ? "b" : "a"; };
     img.src = pic(p);
-    document.getElementById("cap").innerHTML = (p.tour_name ? `<b>${p.tour_id ? `<a href="/#/tour/${encodeURIComponent(p.tour_id)}" target="_blank" rel="noopener" title="Tour öffnen">` : ""}${p.tour_name.replace(/</g, "&lt;")}${p.tour_id ? "</a>" : ""}</b>` : "") + fmtDatum(p.taken_ts, {zeit: true}) + `  (${i + 1}/${list.length})`;
+    document.getElementById("cap").innerHTML = (p.tour_name ? `<b>${p.tour_id ? `<a href="/#/tour/${encodeURIComponent(p.tour_id)}" target="_blank" rel="noopener" title="Tour öffnen">` : ""}${p.tour_name.replace(/</g, "&lt;")}${p.tour_id ? "</a>" : ""}</b>` : "") + fmtDatum(p.taken_ts, {zeit: true}) + `  (${i + 1}/${list.length})` + '<span id="capc"></span>';
+    capCmt(p);   // 3.93.0: neuester Kommentar als Unterzeile (feste Zeile, kein Springen)
     const nx = new Image(); nx.src = pic(list[(i + 1) % list.length]);
     if (castAn) castSend(); fbSync(); };
   const setPP = () => { const b = document.getElementById("bpp"), t = paused ? "Abspielen" : "Pause"; b.innerHTML = ico(paused ? "play" : "pause"); if (b.title !== t) { b.removeAttribute("title"); b.title = t; } b.setAttribute("aria-label", t); fbSync(); };

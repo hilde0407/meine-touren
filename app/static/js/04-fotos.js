@@ -12,9 +12,75 @@ const picSrc = (p, size) => `/pic/${p.id}?size=${size}${p.v ? `&v=${p.v}` : ""}`
 function showLb() {
   const p = PH_LIST[LB_I];
   if (!p) return;
+  lbkFlush();
+  lbkShow(p);
   $("#lbi").src = p.src || picSrc(p, 2000);
   $("#lbc").textContent =
     `${p.tour_name ? p.tour_name + " · " : ""}${fmtDatum(p.taken_ts, {zeit: true})} · ${LB_I + 1}/${PH_LIST.length}`;
+}
+/* 3.93.0 Kommentar im Foto-Viewer. Datenmodell: mehrere Kommentare je Foto (Tabelle photo_comments; Gäste einer geteilten Diashow und die Erzählung legen weitere an).
+   Der Viewer bearbeitet EINEN: den neuesten eigenen (nicht von einem Gast) – das ist der, der als Untertitel auf dem Fernseher erscheint, solange kein Gast einen neueren schreibt.
+   Betrachter sehen den neuesten Kommentar nur. Tippt jemand und blättert weiter oder schließt, wird der Text gespeichert (leer löscht nie: dafür gibt es „Löschen“). */
+const lbT = s => (typeof window.TL === "function" ? window.TL(s) : s);
+const LBK = {id: 0, own: null, newest: null, seq: 0, busy: false, max: 500};
+const lbkGast = c => / \(Gast\)$/.test((c && c.author) || "");
+const lbkHint = t => { const h = $("#lbkh"); if (h) { h.textContent = t; h.title = t; } };
+function lbkRender() {
+  const ta = $("#lbkt"), v = ta.value.trim(), own = LBK.own;
+  $("#lbkn").textContent = `${ta.value.length}/${LBK.max}`;
+  $("#lbks").disabled = LBK.busy || !v || (!!own && own.text === v);
+  $("#lbkd").disabled = LBK.busy || !own;
+}
+function lbkShow(p) {
+  const lb = $("#lb"), box = $("#lbk"), ok = !!(p && p.id && !p.src);
+  lb.classList.toggle("mk", ok);
+  box.hidden = !ok;
+  LBK.id = ok ? +p.id : 0; LBK.own = LBK.newest = null;
+  if (!ok) return;
+  const ro = isViewer(), ta = $("#lbkt"), seq = ++LBK.seq;
+  box.classList.toggle("ro", ro);
+  ta.placeholder = lbT("Kommentar schreiben …"); ta.value = ""; ta.disabled = true; $("#lbkv").textContent = ""; $("#lbkv").dataset.leer = lbT("Kein Kommentar");
+  lbkHint(""); lbkRender();
+  api(`/api/photos/${p.id}/comments`).then(l => {
+    if (seq !== LBK.seq) return;                                    // inzwischen anderes Foto
+    l = Array.isArray(l) ? l : [];
+    LBK.newest = l[l.length - 1] || null;
+    LBK.own = l.filter(c => !lbkGast(c)).pop() || null;
+    if (ro) { $("#lbkv").textContent = LBK.newest ? LBK.newest.text : ""; return; }
+    ta.value = LBK.own ? LBK.own.text : ""; ta.disabled = false;
+    lbkHint(LBK.newest && lbkGast(LBK.newest) ? "Auf dem Fernseher steht der neuere Kommentar eines Gastes." : "Der neueste Kommentar erscheint als Untertitel auf dem Fernseher.");
+    lbkRender();
+  }).catch(() => { if (seq === LBK.seq && !ro) { ta.disabled = false; lbkRender(); } });
+}
+async function lbkSave(manuell) {
+  const id = LBK.id, ta = $("#lbkt");
+  if (!id || isViewer() || ta.disabled) return;
+  const v = ta.value.trim(), own = LBK.own;
+  if (!v || (own && own.text === v)) return;
+  LBK.busy = true; lbkRender();
+  try {
+    const r = own ? await api(`/api/comments/${own.id}`, {method: "PUT", body: JSON.stringify({text: v})}) : await api(`/api/photos/${id}/comments`, {method: "POST", body: JSON.stringify({text: v})});
+    if (LBK.id === id) { LBK.own = r; if (!LBK.newest || LBK.newest.id === r.id || !lbkGast(LBK.newest)) LBK.newest = r; ta.value = r.text; lbkHint(lbT("Kommentar gespeichert")); }
+  } catch (e) { if (manuell) uiAlert({title: lbT("Kommentar nicht gespeichert"), text: e.message || "Fehler"}); }
+  LBK.busy = false;
+  if (LBK.id === id) lbkRender();
+}
+function lbkFlush() { if (LBK.id && !LBK.busy) lbkSave(false); }
+async function lbkDel() {
+  const id = LBK.id, own = LBK.own;
+  if (!id || !own) return;
+  if (!(await uiConfirm({title: "Kommentar löschen?", text: "Der Kommentar zu diesem Foto wird gelöscht. Das lässt sich nicht rückgängig machen.", ok: "Löschen", danger: true}))) return;
+  try { await api(`/api/comments/${own.id}`, {method: "DELETE"}); } catch (e) { uiAlert({title: lbT("Kommentar nicht gelöscht"), text: e.message || "Fehler"}); return; }
+  if (LBK.id !== id) return;
+  LBK.own = null; $("#lbkt").value = ""; if (LBK.newest && LBK.newest.id === own.id) LBK.newest = null;
+  lbkHint(lbT("Kommentar gelöscht")); lbkRender();
+}
+function closeLb() { lbkFlush(); LBK.id = 0; LBK.seq++; $("#lb").classList.remove("on"); }
+{
+  const ta = $("#lbkt");
+  ta.oninput = lbkRender;
+  $("#lbks").onclick = () => lbkSave(true);
+  $("#lbkd").onclick = lbkDel;
 }
 function bindThumbs(box, list) {
   box.querySelectorAll("img[data-i]").forEach(im => (im.onclick = () => openLb(list, +im.dataset.i)));
@@ -27,11 +93,12 @@ $("#lb").onclick = e => {
   } else if (a === "prev") {
     LB_I = (LB_I - 1 + PH_LIST.length) % PH_LIST.length;
     showLb();
-  } else if (a === "close" || e.target.id === "lb") $("#lb").classList.remove("on");
+  } else if (a === "close" || e.target.id === "lb") closeLb();
 };
 addEventListener("keydown", e => {
   if (!$("#lb").classList.contains("on")) return;
-  if (e.key === "Escape") $("#lb").classList.remove("on");
+  if (e.key === "Escape") { if (document.querySelector(".uidlg")) return; closeLb(); }
+  if (e.target && e.target.id === "lbkt") return;                  // im Kommentarfeld bewegen die Pfeiltasten den Cursor
   if (e.key === "ArrowRight") {
     LB_I = (LB_I + 1) % PH_LIST.length;
     showLb();

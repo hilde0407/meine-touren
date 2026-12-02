@@ -104,6 +104,21 @@ def api_photo_comments(pid: int):
     return db.query("SELECT id,ts,author,text FROM photo_comments WHERE photo_id=? ORDER BY ts,id", (pid,))
 
 
+KOMMENTAR_MAX = 500          # Zeichen je Kommentar (3.93.0; gilt für neue und geänderte Kommentare, ältere, längere bleiben unverändert)
+
+
+def _komm_text(d):
+    """Kommentartext aus der Anfrage: ohne Steuerzeichen (außer Zeilenumbruch), zusammengefasste Leerzeilen, getrimmt, höchstens KOMMENTAR_MAX Zeichen. Maskiert wird erst bei der Anzeige."""
+    t = "".join(ch for ch in str((d or {}).get("text") or "") if ch in "\n\t" or ch >= " " and ch != "\x7f").replace("\t", " ")
+    t = "\n".join(z.rstrip() for z in t.replace("\r\n", "\n").replace("\r", "\n").split("\n"))
+    while "\n\n\n" in t:
+        t = t.replace("\n\n\n", "\n\n")
+    t = t.strip()[:KOMMENTAR_MAX].strip()
+    if not t:
+        raise HTTPException(400, "Bitte einen Kommentar eingeben")
+    return t
+
+
 @router.post("/api/photos/{pid}/comments")
 async def api_photo_comment_add(pid: int, request: Request):
     import time
@@ -111,9 +126,7 @@ async def api_photo_comment_add(pid: int, request: Request):
         d = await request.json()
     except Exception:  # noqa
         raise HTTPException(400, "Ungültige Daten")
-    text = str(d.get("text") or "").strip()[:1000]
-    if not text:
-        raise HTTPException(400, "Bitte einen Kommentar eingeben")
+    text = _komm_text(d)
     if not db.one("SELECT 1 FROM photos WHERE id=?", (pid,)):
         raise HTTPException(404, "Tour oder Foto nicht gefunden")
     n = db.one("SELECT COUNT(*) n FROM photo_comments WHERE photo_id=?", (pid,))["n"]
@@ -123,6 +136,20 @@ async def api_photo_comment_add(pid: int, request: Request):
     db.execute("INSERT INTO photo_comments(photo_id,ts,author,text) VALUES(?,?,?,?)", (pid, ts, _author(request), text))
     row = db.one("SELECT id,ts,author,text FROM photo_comments WHERE photo_id=? ORDER BY id DESC LIMIT 1", (pid,))
     return row
+
+
+@router.put("/api/comments/{cid}")
+async def api_comment_set(cid: int, request: Request):
+    """Kommentar ändern (3.93.0): nur der Text; Zeit und Verfasser bleiben, damit „der neueste Kommentar“ (Untertitel auf dem Fernseher) nicht von selbst wechselt."""
+    try:
+        d = await request.json()
+    except Exception:  # noqa
+        raise HTTPException(400, "Ungültige Daten")
+    text = _komm_text(d)
+    if not db.one("SELECT 1 FROM photo_comments WHERE id=?", (cid,)):
+        raise HTTPException(404, "Kommentar nicht gefunden")
+    db.execute("UPDATE photo_comments SET text=? WHERE id=?", (text, cid))
+    return db.one("SELECT id,ts,author,text FROM photo_comments WHERE id=?", (cid,))
 
 
 @router.delete("/api/comments/{cid}")

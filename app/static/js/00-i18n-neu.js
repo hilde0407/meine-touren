@@ -4412,4 +4412,15 @@ Datenpflege: || Data care: || Entretien des données : || Mantenimiento de datos
 {} Vorschläge || {} suggestions || {} suggestions || {} sugerencias
 nichts zu tun || nothing to do || rien à faire || nada que hacer
 Zur Datenpflege || To data care || Vers l’entretien des données || Al mantenimiento de datos
+Kommentar || Comment || Commentaire || Comentario
+Speichern || Save || Enregistrer || Guardar
+Der neueste Kommentar erscheint als Untertitel auf dem Fernseher. || The newest comment appears as the subtitle on the TV. || Le commentaire le plus récent apparaît comme sous-titre sur le téléviseur. || El comentario más reciente aparece como subtítulo en el televisor.
+Auf dem Fernseher steht der neuere Kommentar eines Gastes. || The TV shows the newer comment from a guest. || Le téléviseur affiche le commentaire plus récent d’un invité. || El televisor muestra el comentario más reciente de un invitado.
+Kommentar gespeichert || Comment saved || Commentaire enregistré || Comentario guardado
+Kommentar gelöscht || Comment deleted || Commentaire supprimé || Comentario eliminado
+Kommentar nicht gespeichert || Comment not saved || Commentaire non enregistré || Comentario no guardado
+Kommentar nicht gelöscht || Comment not deleted || Commentaire non supprimé || Comentario no eliminado
+Kommentar löschen? || Delete comment? || Supprimer le commentaire ? || ¿Eliminar el comentario?
+Der Kommentar zu diesem Foto wird gelöscht. Das lässt sich nicht rückgängig machen. || The comment on this photo will be deleted. This cannot be undone. || Le commentaire de cette photo sera supprimé. Cette action est irréversible. || Se eliminará el comentario de esta foto. No se puede deshacer.
+Kein Kommentar || No comment || Aucun commentaire || Sin comentario
 `;

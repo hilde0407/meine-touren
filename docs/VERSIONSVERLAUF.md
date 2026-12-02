@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.93.0 – Kommentar zu Fotos
+
+- Foto-Viewer: Feld **Kommentar** (eingeben, ändern, **Löschen** mit Rückfrage, höchstens 500 Zeichen); Betrachter sehen nur; Diashow zeigt den neuesten Kommentar in einer festen Unterzeile
+- Neu `PUT /api/comments/<Nr>`; Kommentare gelöschter Fotos werden aufgeräumt; Sicherung/Wiederherstellung nehmen sie mit (Test)
+
 ## Version 3.92.1 – Fehlerbehebung „Neu mischen“
 
 - Der Knopf **Neu mischen** zeigte auf *Reisen* und *Gebiete* rohen Code (`${sbIcon("reload")}…`); jetzt wieder Symbol und Text

@@ -190,6 +190,7 @@ def dedupe():
     for i in range(0, len(drop), 500):
         db.executemany("DELETE FROM photos WHERE id=?", [(x,) for x in list(drop)[i:i + 500]])
     if drop:
+        comments_aufraeumen()
         log(f"Fotos: {len(drop)} doppelte (gleiche Zeit und gleicher Bildinhalt) entfernt")
     return len(drop)
 
@@ -245,6 +246,8 @@ def scan(root=None):
     gone = [p for p in known if p not in seen]
     for i in range(0, len(gone), 500):
         db.executemany("DELETE FROM photos WHERE path=?", [(p,) for p in gone[i:i + 500]])
+    if gone:
+        comments_aufraeumen()
     log(f"Fotos: {len(seen)} im Ordner, {n_new} neu/geändert, {len(gone)} entfernt")
     dedupe()
     assign_all()
@@ -515,6 +518,11 @@ def delete_photos(ids):
             n += 1
     log(f"Fotos: {n} gelöscht")
     return n
+
+
+def comments_aufraeumen():
+    """Kommentare zu Fotos, die es nicht mehr gibt (3.93.0: beim Entfernen doppelter oder verschwundener Fotos blieben sie sonst übrig)."""
+    db.execute("DELETE FROM photo_comments WHERE photo_id NOT IN (SELECT id FROM photos)")
 
 
 def assign_manual(ids, tour_id, shift=False, minutes_after_start=0, scope="selected"):
