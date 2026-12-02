@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.94.0](3.94.0.md) – Kommentare zu Fotos mit „Mein Tourentagebuch“ abgleichen (neue Schnittstelle, Konfliktregel, Gast-Kommentare bleiben hier)
 - [3.93.1](3.93.1.md) – Fehlerbehebung: Komoot-Hinweise auf der Tourseite am Handy brechen nicht mehr buchstabenweise um
 - [3.93.0](3.93.0.md) – Kommentar zu Fotos im Foto-Viewer (eingeben, ändern, löschen), Unterzeile in der Diashow, Betrachter nur lesen
 - [3.92.1](3.92.1.md) – Fehlerbehebung: Knopf „Neu mischen“ zeigt wieder Symbol und Text (Reisen, Gebiete)

@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.94.0 – Kommentare zu Fotos mit dem Tagebuch abgleichen
+
+- Neu `POST /api/tours/<id>/kommentare` (Abgleich mit „Mein Tourentagebuch“ ab 2.42.0); `GET /api/tours/<id>/tagebuch` liefert je Foto `kommentar` und das Merkmal `kommentare: 1`, der „stand“ der Übersicht enthält den eigenen Kommentar der Fotos
+- Ein Kommentar je Foto im Tagebuch ↔ der neueste eigene Kommentar hier; **Gast-Kommentare bleiben in Meine Touren**
+- Konflikt: nie überschreiben – beide Texte bleiben untereinander (ohne Dopplung); Löschen wird nur bei eindeutiger Löschung übertragen; über 500 Zeichen ändert sich nichts
+- Alte Tagebuch-Versionen und alte Server bleiben verträglich (Felder optional)
+
 ## Version 3.93.1 – Fehlerbehebung Komoot-Hinweise am Handy
 
 - Tourseite (Handy): „Bei Komoot: …“ bricht nicht mehr buchstabenweise um, der Nachbar-Chip wird nicht mehr zum riesigen Oval

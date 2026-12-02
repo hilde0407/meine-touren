@@ -7,10 +7,13 @@ Lesen (auch für Betrachter, wie /api/tours/<id>, /api/photos und /pic/<id>, die
   GET  /api/tours/{id}/tagebuch/photo/{pid}?w=…    ein Foto verkleinert (JPEG, längste Seite höchstens w, 120…2400), Cache wie bei Titelbildern (&v=…)
   GET  /api/tours/{id}/tagebuch/video/{vid}?video=1  ein Video (nur mit video=1, mit Range), höchstens VIDEO_MAX groß
   GET  /api/tagebuch/uebersicht?ids=a,b,…          je Tour nur Zahlen und Stempel (für die Vorschau „was ist neu“ über viele Touren)
+  (3.94.0) Jedes Foto in GET …/tagebuch trägt zusätzlich „kommentar“ (Text des eigenen Kommentars, "" wenn keiner), die Antwort „kommentare“: 1 (Merkmal: der Server kennt den
+  Kommentar-Abgleich; fehlt es, darf das Tagebuch aus einem fehlenden „kommentar“ nie auf „gelöscht“ schließen). Gast-Kommentare erscheinen dort nie.
 Schreiben (nur Konten mit Schreibrechten; ein Betrachter bekommt 403 von der Anmeldeprüfung in main.py, weil POST nie in VIEWER_GET steht):
   POST /api/tours/{id}/notiz   JSON {text, basis}: zusammenführen statt überschreiben (siehe notiz_merge)
   POST /api/tours/{id}/photo   multipart: Foto (JPEG/PNG/WebP, HEIC nur mit pillow-heif), verkleinert wie die vorhandene Foto-Pipeline, Doppelte werden erkannt
   POST /api/tours/{id}/video   multipart, nur mit bestaetigt=1: Video (MP4/MOV/3GP/WebM) bis VIDEO_MAX, je Tour höchstens VIDEO_TOUR_MAX
+  POST /api/tours/{id}/kommentare   (3.94.0) JSON {fotos: [{id, text, basis}]}: Kommentare zu Fotos abgleichen (Regel: komm_regel; ein Kommentar je Foto – der neueste eigene)
 
 Tabellen (nur ergänzend, db.migrate): tour_notes.ts (geändert am, ms), photo_src (Herkunft hochgeladener Fotos), tour_videos.
 Alles betrifft nur die Datenbank und den Datenordner des angemeldeten Kontos (ctx.uid(), bei Betrachtern der Besitzer).
@@ -131,14 +134,120 @@ def api_notiz(tour_id: str, body: dict):
     return {"status": status, "konflikt": status == "zusammengefuehrt", "notiz": out}
 
 
+# ---------------------------------------------------------------- Kommentare zu Fotos (3.94.0) ----------------------------------------------------------------
+KOMM_MAX = 500                   # Zeichen; wie wps.KOMMENTAR_MAX und die Grenze des Tagebuchs. Was größer würde, wird nie geschrieben (nichts abgeschnitten).
+KOMM_BATCH = 200                 # Fotos je Aufruf von POST …/kommentare
+_GAST = " (Gast)"
+
+
+def komm_norm(s):
+    """Kommentartext wie wps._komm_text (ohne Kürzen): keine Steuerzeichen außer Zeilenumbruch, Tabulator → Leerzeichen, Leerraum am Zeilenende weg, höchstens eine Leerzeile, getrimmt.
+    Das Tagebuch rechnet gleich (calc-abgleich-medien.js, kNorm); beide Seiten vergleichen nur so geglättete Texte."""
+    t = "".join(ch for ch in str(s or "") if ch in "\n\t" or ch >= " " and ch != "\x7f").replace("\t", " ")
+    t = "\n".join(z.rstrip() for z in t.split("\n"))
+    while "\n\n\n" in t:
+        t = t.replace("\n\n\n", "\n\n")
+    return t.strip()
+
+
+def komm_regel(tagebuch, server, basis):
+    """Regel für den Kommentar eines Fotos. Gibt (status, text_tagebuch, text_server) zurück: was nach dem Abgleich an beiden Stellen steht ('' = kein Kommentar).
+    basis = Text, über den sich beide beim letzten Abgleich einig waren (vom Tagebuch gemerkt), None = noch nie abgeglichen.
+    gleich: nichts zu tun.  zum_server / zum_tagebuch: nur eine Seite hat etwas Neues (oder ist leer), die andere übernimmt es.
+    zusammengefuehrt: beide haben Verschiedenes (unabhängig geändert) – nichts wird überschrieben: erst der Text des Servers, dann Leerzeile, dann der des Tagebuchs
+    (ohne Dopplung: enthält ein Text den anderen, gilt der längere); an beiden Stellen derselbe Text.
+    server_geloescht / tagebuch_geloescht: ein leerer Text löscht NUR, wenn die andere Seite genau den gemeinsamen Stand (basis) hat – dann ist die Löschung eindeutig;
+    sonst gewinnt der vorhandene Text (er wird zur anderen Seite übertragen).  zu_lang: der Text, der geschrieben werden müsste, hätte über KOMM_MAX Zeichen – nichts ändert sich."""
+    a, s = komm_norm(tagebuch), komm_norm(server)
+    b = None if basis is None else komm_norm(basis)
+
+    def zu(st, text):
+        return (st, text, text) if len(text) <= KOMM_MAX else ("zu_lang", a, s)
+    if a == s:
+        return "gleich", a, s
+    if not s:
+        if b and a == b:
+            return "server_geloescht", "", ""
+        return zu("zum_server", a)
+    if not a:
+        if b and s == b:
+            return "tagebuch_geloescht", "", ""
+        return zu("zum_tagebuch", s)
+    if b is not None:
+        if a == b:
+            return zu("zum_tagebuch", s)
+        if s == b:
+            return zu("zum_server", a)
+    if s in a:
+        return zu("zum_server", a)
+    if a in s:
+        return zu("zum_tagebuch", s)
+    return zu("zusammengefuehrt", f"{s}\n\n{a}")
+
+
+def _eigener_kommentar(pid):
+    """Der Kommentar, den das Tagebuch abgleicht: der neueste nicht von einem Gast (wie der Foto-Viewer, siehe 04-fotos.js lbk…)."""
+    rows = db.query("SELECT id,ts,author,text FROM photo_comments WHERE photo_id=? ORDER BY ts,id", (pid,))
+    own = [r for r in rows if not str(r["author"] or "").endswith(_GAST)]
+    return own[-1] if own else None
+
+
+def _eigene_kommentare(tid):
+    """{Foto-ID: Text des neuesten eigenen Kommentars} für alle Fotos einer Tour (eine Abfrage)."""
+    out = {}
+    for r in db.query("SELECT c.photo_id,c.author,c.text FROM photo_comments c JOIN photos p ON p.id=c.photo_id WHERE p.tour_id=? ORDER BY c.ts,c.id", (str(tid),)):
+        if not str(r["author"] or "").endswith(_GAST):
+            out[r["photo_id"]] = r["text"] or ""
+    return out
+
+
+@router.post("/api/tours/{tour_id}/kommentare")
+def api_kommentare(tour_id: str, body: dict, request: Request):
+    """Kommentare zu Fotos abgleichen. Body: {fotos: [{id (Foto in Meine Touren), text (Kommentar im Tagebuch, "" = keiner), basis (gemeinsamer Stand oder null)}]}, höchstens KOMM_BATCH.
+    Der Server wendet komm_regel auf den aktuellen Stand an (nicht auf den, den das Tagebuch zuletzt gelesen hat) und antwortet je Foto mit {id, status, text} – text = was im Tagebuch danach stehen soll.
+    Geschrieben wird nur der neueste eigene Kommentar (ändern: Text, Zeit und Verfasser bleiben; neu: Verfasser = angemeldeter Name; löschen nur bei eindeutiger Löschung). Gast-Kommentare bleiben unberührt."""
+    _tour(tour_id)
+    lst = body.get("fotos") if isinstance(body, dict) else None
+    if not isinstance(lst, list):
+        raise HTTPException(400, "Feld „fotos“ fehlt")
+    if len(lst) > KOMM_BATCH:
+        raise HTTPException(413, f"Höchstens {KOMM_BATCH} Fotos je Aufruf")
+    u = getattr(request.state, "user", None) or {}
+    out = []
+    for e in lst:
+        try:
+            pid = int(e["id"])
+            text = e.get("text", "")
+            basis = e.get("basis")
+            if not isinstance(text, str) or not (basis is None or isinstance(basis, str)):
+                raise ValueError
+        except (TypeError, ValueError, KeyError, AttributeError):
+            raise HTTPException(400, "Jeder Eintrag braucht „id“ (Zahl), „text“ (Text) und „basis“ (Text oder null)")
+        if not db.one("SELECT 1 x FROM photos WHERE id=? AND tour_id=? AND COALESCE(manual,0)!=2", (pid, str(tour_id))):
+            out.append({"id": pid, "status": "unbekannt", "text": ""})
+            continue
+        own = _eigener_kommentar(pid)
+        st, a_neu, s_neu = komm_regel(text, own["text"] if own else "", basis)
+        if st in ("zum_server", "zusammengefuehrt"):
+            if own:
+                db.execute("UPDATE photo_comments SET text=? WHERE id=?", (s_neu, own["id"]))
+            else:
+                db.execute("INSERT INTO photo_comments(photo_id,ts,author,text) VALUES(?,?,?,?)", (pid, int(time.time()), u.get("name") or "", s_neu))
+        elif st == "tagebuch_geloescht" and own:
+            db.execute("DELETE FROM photo_comments WHERE id=?", (own["id"],))
+        out.append({"id": pid, "status": st, "text": a_neu})
+    return {"ergebnis": out}
+
+
 # ---------------------------------------------------------------- Lesen ----------------------------------------------------------------
 def _fotos(tid):
+    komm = _eigene_kommentare(tid)
     rows = db.query("SELECT p.id,p.taken_ts,p.lat,p.lng,p.size,p.path,p.mtime,p.fp,s.ref,s.name,s.sha1 FROM photos p LEFT JOIN photo_src s ON s.photo_id=p.id "
                     "WHERE p.tour_id=? AND COALESCE(p.manual,0)!=2 ORDER BY p.taken_ts,p.id", (str(tid),))
     out = []
     for r in rows:
         out.append({"id": r["id"], "taken_ts": r["taken_ts"], "lat": r["lat"], "lng": r["lng"], "size": r["size"], "v": photos.ver(r["path"], r["mtime"], r["size"]),
-                    "video": False, "fp": r["fp"] or None, "sha1": r["sha1"], "ref": r["ref"], "name": r["name"]})
+                    "video": False, "fp": r["fp"] or None, "sha1": r["sha1"], "ref": r["ref"], "name": r["name"], "kommentar": komm_norm(komm.get(r["id"], ""))})
     return out
 
 
@@ -150,14 +259,14 @@ def _videos(tid):
 
 def grenzen():
     return {"foto_mb": FOTO_MAX // 1048576, "video_mb": VIDEO_MAX // 1048576, "video_tour_mb": VIDEO_TOUR_MAX // 1048576, "breite_max": BREITE_MAX,
-            "notiz_zeichen": NOTIZ_MAX, "heic": photos.heic_supported()}
+            "notiz_zeichen": NOTIZ_MAX, "heic": photos.heic_supported(), "kommentar_zeichen": KOMM_MAX}
 
 
 @router.get("/api/tours/{tour_id}/tagebuch")
 def api_tagebuch(tour_id: str, request: Request):
     t = _tour(tour_id)
     return {"tour": {"id": t["id"], "name": t["name"], "start_ts": t["start_ts"]}, "notiz": notiz_get(tour_id),
-            "fotos": _fotos(tour_id), "videos": _videos(tour_id), "grenzen": grenzen(), "darf_schreiben": _darf_schreiben(request)}
+            "fotos": _fotos(tour_id), "videos": _videos(tour_id), "grenzen": grenzen(), "darf_schreiben": _darf_schreiben(request), "kommentare": 1}
 
 
 @router.get("/api/tagebuch/uebersicht")
@@ -179,6 +288,10 @@ def api_uebersicht(ids: str = ""):
             o = out.get(r["tour_id"])
             if o is not None:
                 o["videos"] += 1; o["_h"].append(f"v{r['id']}:{r['sha1']}")
+        for r in db.query(f"SELECT p.tour_id,c.photo_id,c.author,c.text FROM photo_comments c JOIN photos p ON p.id=c.photo_id WHERE p.tour_id IN ({q}) AND COALESCE(p.manual,0)!=2 ORDER BY c.photo_id,c.ts,c.id", part):
+            o = out.get(r["tour_id"])      # 3.94.0: der eigene Kommentar eines Fotos gehört zum Stand (Gast-Kommentare nicht)
+            if o is not None and not str(r["author"] or "").endswith(_GAST) and komm_norm(r["text"]):
+                o["_h"].append(f"c{r['photo_id']}:{hashlib.sha1(komm_norm(r['text']).encode()).hexdigest()[:8]}")
         for r in db.query(f"SELECT id,note,ts FROM tour_notes WHERE id IN ({q})", part):
             o = out.get(r["id"])
             if o is not None:
