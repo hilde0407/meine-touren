@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.93.1 – Fehlerbehebung Komoot-Hinweise am Handy
+
+- Tourseite (Handy): „Bei Komoot: …“ bricht nicht mehr buchstabenweise um, der Nachbar-Chip wird nicht mehr zum riesigen Oval
+
 ## Version 3.93.0 – Kommentar zu Fotos
 
 - Foto-Viewer: Feld **Kommentar** (eingeben, ändern, **Löschen** mit Rückfrage, höchstens 500 Zeichen); Betrachter sehen nur; Diashow zeigt den neuesten Kommentar in einer festen Unterzeile

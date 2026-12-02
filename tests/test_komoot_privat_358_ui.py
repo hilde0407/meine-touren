@@ -245,3 +245,27 @@ def test_verwaltung_rueckpruefung(pw, app):
     assert over <= 1, over
     assert not errs, errs
     b.close()
+
+
+@pytest.mark.parametrize("vis", ["private", "public", "unbekannt"])
+def test_3931_handy_chips_brechen_nicht_buchstabenweise(pw, app, vis):
+    """3.93.1: Auf dem Handy (390 px) bleiben „Komoot ↗ · dort schon vorhanden“ und „Bei Komoot: …“ lesbar:
+    kein Buchstabenumbruch, keine überhohen Chips, nichts läuft seitlich über."""
+    for dark in (False, True):
+        b, pg, errs = _page(pw, app, w=390, dark=dark)
+        _fake(pg, {"komoot": {"status": "duplicate", "remote_id": "555", "msg": "", "ts": 1, "url": "https://www.komoot.com/tour/555", "vis": vis}},
+              check={"checked": True, "exists": True, "type": "tour_recorded", "vis": vis})
+        _open_tour(pg, app)
+        expect(pg.locator("#upst .kvis")).to_be_visible(timeout=TL)
+        quiet(pg)
+        m = pg.evaluate("""() => { const u = document.querySelector('#upst'), r = u.getBoundingClientRect();
+            return {uh: r.height, uw: r.width, sw: u.scrollWidth,
+                    items: [...u.querySelectorAll('.chip,.kvis')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(b.right)]; }),
+                    doc: document.documentElement.scrollWidth, win: innerWidth}; }""")
+        assert m["uh"] < 200, m                                       # früher > 1200 px hoch
+        assert all(h < 120 for _, h, _ in m["items"]), m              # kein Oval, keine Buchstabenspalte
+        assert all(w > 90 for w, _, _ in m["items"]), m
+        assert all(rt <= m["win"] for _, _, rt in m["items"]), m      # nichts ragt aus dem Bild
+        assert m["doc"] <= m["win"], m
+        assert not errs, errs
+        b.close()

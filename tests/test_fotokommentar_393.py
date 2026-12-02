@@ -24,9 +24,9 @@ def _client():
 
 def test_version_393():
     from app import config
-    assert config.VERSION.startswith("3.93.0 · Meine Touren")
-    assert 'SL_APPV = "3.93.0"' in (ROOT / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
-    assert '"mt-v216"' in (ROOT / "app/static/sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.93.1 · Meine Touren")
+    assert 'SL_APPV = "3.93.1"' in (ROOT / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
+    assert '"mt-v217"' in (ROOT / "app/static/sw.js").read_text(encoding="utf-8")
 
 
 def test_aendern_behaelt_zeit_und_verfasser():
