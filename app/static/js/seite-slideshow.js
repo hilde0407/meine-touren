@@ -203,6 +203,10 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
   const cast = window.MTCast || castWeb, bcast = document.getElementById("bcast"), castb = document.getElementById("castb");
   let castOk = false; try { castOk = !!(cast && cast.verfuegbar()); } catch (err) {}
   if (castOk) {
+    // 3.91.0 „Familien-Abend“: Schalter „Untertitel“ (merkt sich die Einstellung): der Server blendet Ort, Datum und Kommentar als Balken in das gestreamte Bild ein (signierter Parameter t=1)
+    const bsub = document.getElementById("bsub"); let castSub = false; try { castSub = localStorage.getItem("showSub") === "1"; } catch (err) {}
+    const subUi = () => { bsub.setAttribute("aria-pressed", castSub ? "true" : "false"); bsub.classList.toggle("on", castSub); };
+    bsub.style.display = ""; subUi();
     let castPruef = false, castGeraet = "", castBusy = false, castSeq = 0, castMsgT = 0; const castCache = {};
     // 3.87.1: Notbremse unabhängig vom Web-Sender: Steht die Anzeige länger als Gesamt-Zeitgrenze + 5 s auf „Verbinde …“ (egal warum), wird sie beendet, Meldung und Zustand „aus“. Nur im Browser (der App-Weg hat eigene Abläufe).
     let castWach = null;
@@ -233,13 +237,13 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
         : `Der Fernseher erreicht den Server unter ${adr} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse.`, 12000);
     };
     const castUrl = async idx => {
-      const jetzt = Date.now() / 1000, id = list[idx].id, c = castCache[id];
+      const jetzt = Date.now() / 1000, id = list[idx].id, ck = id + (castSub ? "t" : ""), c = castCache[ck];
       if (c && c.exp - jetzt > 600) return c.url;
       const ids = []; for (let k = 0; k < 10; k++) { const x = list[(idx + k) % list.length].id; if (!ids.includes(x)) ids.push(x); }
       const ac = typeof AbortController === "function" ? new AbortController() : null, tz = setTimeout(() => { clog("Foto-Adressen (/api/cast/urls): keine Antwort nach 10 s"); if (ac) ac.abort(); }, (window.__castZeit && +window.__castZeit.urls) || 10000);
       let j; clog("Foto-Adressen werden beim Server geholt");
       try {
-        const r = await fetch("/api/cast/urls", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({ids}), signal: ac ? ac.signal : undefined});
+        const r = await fetch("/api/cast/urls", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(castSub ? {ids, untertitel: true} : {ids}), signal: ac ? ac.signal : undefined});
         if (!r.ok) throw new Error(r.status);
         j = await r.json();
       } catch (err) { clog("Foto-Adressen Fehler: " + clogTxt(err && (err.name || err.message))); throw err; } finally { clearTimeout(tz); }
@@ -248,8 +252,8 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       // der App die Heimnetz-Adresse nennen (sie nimmt nur private Adressen bzw. die in der Verwaltung eingestellte an); ältere Apps kennen basis() nicht und nehmen die Server-Adresse
       if (typeof cast.basis === "function") { try { cast.basis(castBasis, String(j.basis_quelle || "")); } catch (err) {} }
       const vorn = castBasis || location.origin;
-      Object.keys(j.urls || {}).forEach(k => { castCache[k] = {url: vorn + j.urls[k], exp: j.exp}; });
-      return (castCache[id] || {}).url || null;
+      Object.keys(j.urls || {}).forEach(k => { castCache[k + (castSub ? "t" : "")] = {url: vorn + j.urls[k], exp: j.exp}; });
+      return (castCache[ck] || {}).url || null;
     };
     castSend = async () => {
       if (i < 0) return;      // noch kein Foto gewählt (Start): show(0) schickt das erste Foto selbst
@@ -307,6 +311,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       ["click", "touchstart", "touchend", "pointerdown"].forEach(n => p.addEventListener(n, e => e.stopPropagation(), n.startsWith("touch") ? {passive: true} : false));
       clogUpdate(); poke();
     };
+    bsub.onclick = e => { e.stopPropagation(); castSub = !castSub; try { localStorage.setItem("showSub", castSub ? "1" : "0"); } catch (err) {} subUi(); castNote(castSub ? "Untertitel an" : "Untertitel aus", 3000); if (castAn) castSend(); poke(); };
     bcast.addEventListener("pointerdown", () => { clearTimeout(castLangT); castLangT = setTimeout(() => { castLang = Date.now(); castLangT = null; if (!document.getElementById("castlog")) castLogAuf(); }, 800); });
     ["pointerup", "pointerleave", "pointercancel"].forEach(n => bcast.addEventListener(n, () => { clearTimeout(castLangT); castLangT = null; }));
     bcast.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); castLang = Date.now(); if (!document.getElementById("castlog")) castLogAuf(); });

@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.91.0 – Diashow als Familien-Abend: Untertitel auf dem Fernseher
+
+- Diashow: neuer Knopf **Untertitel** (nur wenn Streamen möglich ist, Einstellung wird gemerkt): Der Server blendet in das gestreamte Bild (`/cast/<Nr>.jpg`) unten einen dezenten Balken mit Ort · Datum und dem neuesten Kommentar zum Foto ein; lange Texte mit „…“
+- Der Parameter `t=1` gehört zur Signatur der Adresse; Schrift lokal (DejaVu Sans, sonst die mit reportlab gelieferte Vera), nichts aus dem Netz; Beschriftung in DE/EN/FR/ES
+- Nur im Chromium-Test und mit Testbildern geprüft, nicht mit echtem Fernseher
+- Details: [3.91.0](versionen/3.91.0.md)
+
 ## Version 3.90.2 – Cast-Tooltip bleibt nicht stehen
 
 - Diashow: Der Tooltip „Verbinde mit dem Fernseher …“ blieb nach abgebrochener Verbindung mitten im Fenster stehen; der Tooltip (`title`) des Knopfes bleibt jetzt „Auf Fernseher streamen“, der Zustand steht in `aria-label` und in der sichtbaren Beschriftung; bei Wechsel wird `title` neu gesetzt (auch Pause/Vollbild)

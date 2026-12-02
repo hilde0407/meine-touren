@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.91.0](3.91.0.md) – Diashow als Familien-Abend: Knopf „Untertitel“, Ort · Datum · Kommentar als Balken im gestreamten Bild
 - [3.90.2](3.90.2.md) – Cast-Tooltip „Verbinde mit dem Fernseher …“ bleibt nicht mehr stehen
 - [3.90.1](3.90.1.md) – Eigener Reiter „Daten & Pflege“ für die Datenpflege; im Zustand nur eine Zeile mit Link
 - [3.90.0](3.90.0.md) – Plan-PDF: Land aus den Koordinaten (offline, vereinfachte Ländergrenzen aus Natural Earth), mehrere Länder bei Grenzüberschreitung, bei Grenznähe beide

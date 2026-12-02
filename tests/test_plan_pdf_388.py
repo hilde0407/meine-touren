@@ -240,10 +240,10 @@ def test_gleiche_planung_gleicher_inhalt_keine_nebenwirkung(netz):
 
 def test_version_und_unterlagen():
     from app import config
-    assert config.VERSION.startswith("3.90.2 · Meine Touren")
+    assert config.VERSION.startswith("3.91.0 · Meine Touren")
     sw = (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v212"' in sw and "plans\\/[^/]+\\/pdf" in sw
-    assert 'SL_APPV = "3.90.2"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v213"' in sw and "plans\\/[^/]+\\/pdf" in sw
+    assert 'SL_APPV = "3.91.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
     note = (ROOT / "docs" / "versionen" / "3.88.0.md").read_text(encoding="utf-8")
     assert note.startswith("# 3.88.0") and "Nicht auf einem echten Gerät" in note and "Drucker" in note
     assert "3.88.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8").split("## Version 3.87.1")[0]

@@ -25,7 +25,7 @@ MESS = """root => [...document.querySelectorAll(root + ' .sbtn')].filter(b => { 
     dx: box ? (box.l + box.r) / 2 - (r.left + r.width / 2) : null, dy: box ? (box.t + box.b) / 2 - (r.top + r.height / 2) : null, pill: b.classList.contains('sb-pill'),
     sw: sv && sv.strokeWidth, cap: sv && sv.strokeLinecap, join: sv && sv.strokeLinejoin, fill: sv && sv.fill};
 })"""
-SB = {"Vorheriges Foto", "Nächstes Foto", "Pause", "Abspielen", "Vollbild", "Vollbild beenden", "Diashow teilen", "Schließen", "Tempo", "Karte", "Kommentare"}
+SB = {"Untertitel", "Vorheriges Foto", "Nächstes Foto", "Pause", "Abspielen", "Vollbild", "Vollbild beenden", "Diashow teilen", "Schließen", "Tempo", "Karte", "Kommentare"}
 
 
 def pruefen(pg, root, name, width, min_n=3, rund=True):

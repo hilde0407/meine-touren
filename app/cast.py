@@ -7,6 +7,8 @@ Die Signatur deckt Benutzer, Foto-Nummer, Größe und Ablauf ab: nichts davon l�
 verborgene und abgelehnte Fotos (manual = 2) nie. Gültigkeit 6 Stunden. Nur diese Antworten tragen Access-Control-Allow-Origin: * (der Empfänger verlangt CORS für Medien).
 3.82.1: Die Adressen gehören zur **Heimnetz-Adresse des Servers** (Einstellung „cast_basis“, sonst automatisch die LAN-IPv4 des Servers mit dem echten Listen-Port): der Chromecast
 erreicht den Server im Heimnetz, auch wenn die App über Tailscale/VPN verbunden ist. /api/cast/urls liefert diese Basis mit; /api/cast/pruefen zeigt sie und prüft grob die Erreichbarkeit.
+3.91.0 „Diashow als Familien-Abend“: Mit dem signierten Parameter t=1 trägt das Bild unten einen dezenten Balken mit Ort, Datum und – falls vorhanden – dem Kommentar zum Foto (serverseitig mit Pillow, lokale Schrift, lange Texte mit „…“ gekürzt).
+Der Parameter gehört zur Signatur (nur bei t=1; Adressen ohne Untertitel bleiben unverändert): wer t nachträglich anfügt oder entfernt, bekommt 403.
 Wer die Adresse kennt, kann dieses eine Bild bis zum Ablauf sehen – wie bei einem Freigabe-Link; die Adresse erscheint nie in Listen oder Protokollen der App.
 """
 import hashlib
@@ -16,9 +18,12 @@ import os
 import re
 import socket
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
+
+from PIL import Image, ImageDraw, ImageFont
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
@@ -33,20 +38,20 @@ MAX_IDS = 200
 CORS = {"Access-Control-Allow-Origin": "*", "Cross-Origin-Resource-Policy": "cross-origin", "Access-Control-Expose-Headers": "Content-Length, Content-Range, Accept-Ranges, Content-Type"}   # 3.82.2: Empfänger dürfen Länge und Bereiche lesen
 
 
-def _mac(uid, pid, size, exp):
+def _mac(uid, pid, size, exp, sub=0):
     key = hmac.new(secret._key(), b"mt-cast-v1", hashlib.sha256).digest()      # eigener Schlüssel: nie derselbe wie für die Zugangsdaten
-    return hmac.new(key, f"{uid or ''}|{int(pid)}|{int(size)}|{int(exp)}".encode(), hashlib.sha256).hexdigest()[:40]
+    return hmac.new(key, f"{uid or ''}|{int(pid)}|{int(size)}|{int(exp)}{'|t1' if sub else ''}".encode(), hashlib.sha256).hexdigest()[:40]
 
 
-def sign(uid, pid, size=SIZE, now=None, ttl=TTL_S):
-    """Relative Adresse (ohne Server) für ein Foto; gültig ttl Sekunden."""
+def sign(uid, pid, size=SIZE, now=None, ttl=TTL_S, sub=False):
+    """Relative Adresse (ohne Server) für ein Foto; gültig ttl Sekunden. sub=True: mit Untertitel (t=1, von der Signatur gedeckt)."""
     size = max(SIZE_MIN, min(int(size), SIZE_MAX))
     exp = int(now if now is not None else time.time()) + int(ttl)
-    q = f"u={uid or ''}&z={size}&e={exp}&s={_mac(uid, pid, size, exp)}"
+    q = f"u={uid or ''}&z={size}&e={exp}" + ("&t=1" if sub else "") + f"&s={_mac(uid, pid, size, exp, sub)}"
     return f"/cast/{int(pid)}.jpg?{q}", exp
 
 
-def verify(uid, pid, size, exp, sig, now=None):
+def verify(uid, pid, size, exp, sig, now=None, sub=0):
     """True nur bei unveränderten Angaben und nicht abgelaufen."""
     try:
         size, exp, pid = int(size), int(exp), int(pid)
@@ -54,7 +59,7 @@ def verify(uid, pid, size, exp, sig, now=None):
         return False
     if not isinstance(sig, str) or not isinstance(uid, str) or not SIZE_MIN <= size <= SIZE_MAX:
         return False
-    if not hmac.compare_digest(sig, _mac(uid, pid, size, exp)):
+    if not hmac.compare_digest(sig, _mac(uid, pid, size, exp, 1 if sub else 0)):
         return False
     return exp >= (now if now is not None else time.time())
 
@@ -201,9 +206,95 @@ def api_cast_pruefen(request: Request):
     return out
 
 
+# ---------- Untertitel (3.91.0) ----------
+_SCHRIFTEN = {
+    False: ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf", "Vera.ttf"),
+    True: ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf", "VeraBd.ttf"),
+}
+
+
+def _schrift(px, fett=False):
+    """Lokale Schrift (DejaVu Sans, sonst die mit reportlab gelieferte Vera); nie aus dem Netz. Notfalls Pillows eingebaute Schrift."""
+    px = max(8, int(px))
+    for f in _SCHRIFTEN[bool(fett)]:
+        try:
+            if not os.path.isabs(f):
+                import reportlab
+                f = os.path.join(os.path.dirname(reportlab.__file__), "fonts", f)
+            if os.path.exists(f):
+                return ImageFont.truetype(f, px)
+        except Exception:  # noqa
+            continue
+    return ImageFont.load_default(px)
+
+
+def kuerzen(text, font, breite):
+    """Text auf die Pixelbreite kürzen; zu lange enden mit „…“."""
+    text = " ".join(str(text or "").split())
+    if font.getlength(text) <= breite:
+        return text
+    lo, hi = 0, len(text)
+    while lo < hi:                      # größte Länge, die mit „…“ noch passt
+        m = (lo + hi + 1) // 2
+        if font.getlength(text[:m].rstrip() + "…") <= breite:
+            lo = m
+        else:
+            hi = m - 1
+    return text[:lo].rstrip() + "…"
+
+
+def untertitel_text(pid):
+    """(Zeile 1: „Ort · Datum“, Zeile 2: Kommentar zum Foto oder ''). Ort = Startort der Tour (sonst Tourname), Datum TT.MM.JJJJ, Kommentar = der neueste zum Foto."""
+    r = db.one("SELECT p.taken_ts, g.place AS ort, t.name AS tname FROM photos p LEFT JOIN tour_geo g ON g.id=p.tour_id LEFT JOIN tours t ON t.id=p.tour_id WHERE p.id=?", (pid,))
+    if not r:
+        return "", ""
+    teile = [" ".join(str(r["ort"] or r["tname"] or "").split())]
+    if r["taken_ts"]:
+        from datetime import datetime
+        from .gpxtools import TZ
+        teile.append(datetime.fromtimestamp(r["taken_ts"], TZ).strftime("%d.%m.%Y"))
+    c = db.one("SELECT text FROM photo_comments WHERE photo_id=? ORDER BY ts DESC, id DESC LIMIT 1", (pid,))
+    return " · ".join(x for x in teile if x), " ".join(str((c or {}).get("text") or "").split())
+
+
+def mit_untertitel(pid, pfad):
+    """Pfad eines Bildes mit Balken unten (Ort · Datum, darunter der Kommentar); None, wenn es nichts zu zeigen gibt. Das Ergebnis liegt im Cache (Schlüssel: Bild + Text)."""
+    z1, z2 = untertitel_text(pid)
+    if not (z1 or z2):
+        return None
+    key = hashlib.sha1(f"{pfad.name}|{z1}|{z2}|v1".encode()).hexdigest()
+    out = config.CACHE_DIR / "cast" / key[:2] / f"{key}.jpg"
+    if out.exists():
+        return out
+    with Image.open(pfad) as im:
+        im = im.convert("RGB")
+    w, h = im.size
+    fs = max(14, round(min(w, h) * 0.034))
+    f1, f2 = _schrift(fs, True), _schrift(fs * 0.85)
+    rand = round(fs * 0.7)
+    zeilen = [(kuerzen(z1, f1, w - 2 * rand), f1, (255, 255, 255))] if z1 else []
+    if z2:
+        zeilen.append((kuerzen(z2, f2, w - 2 * rand), f2, (222, 222, 222)))
+    hz = [round(f.size * 1.3) for _, f, _ in zeilen]
+    bh = sum(hz) + round(fs * 0.7)
+    ov = Image.new("RGBA", (w, bh), (0, 0, 0, 150))                  # dezent: ~59 % Schwarz
+    d = ImageDraw.Draw(ov)
+    y = round(fs * 0.35)
+    for (t, f, farbe), zh in zip(zeilen, hz):
+        d.text((rand, y), t, font=f, fill=farbe)
+        y += zh
+    im = im.convert("RGBA")
+    im.alpha_composite(ov, (0, h - bh))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(f"{out.stem}.{os.getpid()}-{threading.get_ident()}.tmp")
+    im.convert("RGB").save(tmp, "JPEG", quality=86)
+    tmp.replace(out)
+    return out
+
+
 @router.post("/api/cast/urls")
 async def api_cast_urls(request: Request):
-    """Signierte Adressen für die Fotos einer Diashow: {ids: [Foto-Nummern], size?} -> {urls: {Nr: Adresse}, exp, ttl, basis, basis_quelle}; urls sind relativ, davor gehört `basis` (Heimnetz-Adresse, '' = keine ermittelbar). Nur Fotos des angemeldeten Benutzers, ohne verborgene."""
+    """Signierte Adressen für die Fotos einer Diashow: {ids: [Foto-Nummern], size?, untertitel?: bool} -> {urls: {Nr: Adresse}, exp, ttl, basis, basis_quelle}; urls sind relativ, davor gehört `basis` (Heimnetz-Adresse, '' = keine ermittelbar). Nur Fotos des angemeldeten Benutzers, ohne verborgene."""
     try:
         d = await request.json()
     except Exception:  # noqa
@@ -214,13 +305,16 @@ async def api_cast_urls(request: Request):
     size = d.get("size", SIZE)
     if not isinstance(size, int) or isinstance(size, bool):
         raise HTTPException(400, "size muss eine Zahl sein")
+    sub = d.get("untertitel", False)
+    if not isinstance(sub, bool):
+        raise HTTPException(400, "untertitel muss wahr oder falsch sein")
     ids = list(dict.fromkeys(ids))
     ok = {r["id"] for r in db.query(f"SELECT id FROM photos WHERE id IN ({','.join('?' * len(ids))}) AND COALESCE(manual,0)!=2", tuple(ids))}
     uid = ctx.uid()
     urls, exp = {}, 0
     for i in ids:
         if i in ok:
-            urls[str(i)], exp = sign(uid, i, size)
+            urls[str(i)], exp = sign(uid, i, size, sub=sub)
     b = basis(request)
     return {"urls": urls, "exp": exp, "ttl": TTL_S, "basis": b["basis"], "basis_quelle": b["quelle"]}
 
@@ -231,12 +325,12 @@ def cast_options(name: str):
 
 
 @router.api_route("/cast/{name}", methods=["GET", "HEAD"])
-def cast_photo(name: str, request: Request, u: str = "", z: int = SIZE, e: int = 0, s: str = ""):
+def cast_photo(name: str, request: Request, u: str = "", z: int = SIZE, e: int = 0, s: str = "", t: int = 0):
     stem = name[:-4] if name.endswith(".jpg") else ""
     if not stem.isdigit() or len(stem) > 12:
         return JSONResponse({"detail": "Nicht gefunden"}, status_code=404, headers=CORS)
     pid = int(stem)
-    if not verify(u, pid, z, e, s):
+    if t not in (0, 1) or not verify(u, pid, z, e, s, sub=t):
         return JSONResponse({"detail": "Adresse ungültig oder abgelaufen"}, status_code=403, headers={**CORS, "Cache-Control": "no-store"})
     if auth.users_exist():
         if u not in auth.active_uids():
@@ -249,5 +343,10 @@ def cast_photo(name: str, request: Request, u: str = "", z: int = SIZE, e: int =
     p = photos.thumb(pid, z)
     if not p:
         return JSONResponse({"detail": "Nicht gefunden"}, status_code=404, headers=CORS)
+    if t == 1:
+        try:
+            p = mit_untertitel(pid, p) or p
+        except Exception:  # noqa    – nie wegen der Beschriftung kein Bild
+            pass
     left = max(0, int(e) - int(time.time()))
     return FileResponse(p, media_type="image/jpeg", headers={**CORS, "Cache-Control": f"private, max-age={min(3600, left)}"})
