@@ -15,7 +15,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
   if (!list.length) { document.getElementById("msg").style.display = "flex"; return; }
   if (q.get("shuffle")) list.sort(() => Math.random() - .5);
   let i = -1, cur = "a", paused = false, timer;
-  let castAn = false, castSend = () => {};   // 3.81.0: Fernseher verbunden (siehe Abschnitt „Auf Fernseher streamen“ weiter unten)
+  let castAn = false, castSend = () => {}, fbSync = () => {};   // 3.81.0: Fernseher verbunden (siehe Abschnitt „Auf Fernseher streamen“ weiter unten)
   // 3.79.0 Zufalls-Diashow: endlos, ohne Wiederholung bis alle gezeigt sind; danach neu gemischt (hat der Server mehr Fotos als die 1500 der Abfrage, kommt eine frische Zufallsauswahl)
   const rnd = !!q.get("random"), mix = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   let more = null;
@@ -26,8 +26,8 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     img.src = pic(p);
     document.getElementById("cap").innerHTML = (p.tour_name ? `<b>${p.tour_id ? `<a href="/#/tour/${encodeURIComponent(p.tour_id)}" target="_blank" rel="noopener" title="Tour öffnen">` : ""}${p.tour_name.replace(/</g, "&lt;")}${p.tour_id ? "</a>" : ""}</b>` : "") + fmtDatum(p.taken_ts, {zeit: true}) + `  (${i + 1}/${list.length})`;
     const nx = new Image(); nx.src = pic(list[(i + 1) % list.length]);
-    if (castAn) castSend(); };
-  const setPP = () => { const b = document.getElementById("bpp"), t = paused ? "Abspielen" : "Pause"; b.innerHTML = ico(paused ? "play" : "pause"); if (b.title !== t) { b.removeAttribute("title"); b.title = t; } b.setAttribute("aria-label", t); };
+    if (castAn) castSend(); fbSync(); };
+  const setPP = () => { const b = document.getElementById("bpp"), t = paused ? "Abspielen" : "Pause"; b.innerHTML = ico(paused ? "play" : "pause"); if (b.title !== t) { b.removeAttribute("title"); b.title = t; } b.setAttribute("aria-label", t); fbSync(); };
   const loop = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => { show(i + 1); loop(); }, sec); };
   addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); paused = !paused; setPP(); loop(); } else if (e.key === "ArrowRight") { show(i + 1); loop(); } else if (e.key === "ArrowLeft") { show(i - 1); loop(); } else if (e.key.toLowerCase() === "f") toggleFs(); });
   // Bedienelemente (auch für Touchgeräte): Vollbild, Pause, Schließen; blenden sich nach 3 s aus
@@ -205,13 +205,14 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
   if (castOk) {
     // 3.91.0 „Familien-Abend“: Schalter „Untertitel“ (merkt sich die Einstellung): der Server blendet Ort, Datum und Kommentar als Balken in das gestreamte Bild ein (signierter Parameter t=1)
     const bsub = document.getElementById("bsub"); let castSub = false; try { castSub = localStorage.getItem("showSub") === "1"; } catch (err) {}
-    const subUi = () => { bsub.setAttribute("aria-pressed", castSub ? "true" : "false"); bsub.classList.toggle("on", castSub); };
+    const subUi = () => { bsub.setAttribute("aria-pressed", castSub ? "true" : "false"); bsub.classList.toggle("on", castSub); fbSync(); };
     bsub.style.display = ""; subUi();
     let castPruef = false, castGeraet = "", castBusy = false, castSeq = 0, castMsgT = 0; const castCache = {};
     // 3.87.1: Notbremse unabhängig vom Web-Sender: Steht die Anzeige länger als Gesamt-Zeitgrenze + 5 s auf „Verbinde …“ (egal warum), wird sie beendet, Meldung und Zustand „aus“. Nur im Browser (der App-Weg hat eigene Abläufe).
     let castWach = null;
     const castUi = z => {
       clearTimeout(castWach); castWach = null;
+      if (cast === castWeb) { bfb.style.display = z === "verbunden" ? "" : "none"; if (z !== "verbunden" && fb) fbEnde(true, ""); }   // 3.92.0: „Mit Handy steuern“ nur beim Streamen im Browser; mit dem Streamen endet die Fernbedienung
       if (z === "verbinde" && cast === castWeb) castWach = setTimeout(() => {
         castWach = null; clog("Notbremse: Anzeige stand zu lange auf „Verbinde“");
         castStatus({zustand: "fehler", fehler: "zeitgrenze", geraet: ""}); try { cast.stop(); } catch (err) {}
@@ -266,6 +267,81 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       if (r.startsWith("adresse:")) castFehler();
       else if (r === "nicht-verbunden") { castAn = false; castUi("aus"); }
     };
+    // 3.92.0 „Mit Handy steuern“ (nur Streamen im Browser): Sitzung am Server (kurzlebiger signierter Code, app/fernbedienung.py), Kurzlink + QR-Code im Fenster, das Handy öffnet /fernbedienung.html.
+    // Befehle (feste Liste) holt die Seite per Long-Polling ab; ihren Zustand (Foto n von m, Pause, Untertitel) meldet sie dem Server, damit das Handy ihn anzeigt.
+    const bfb = document.getElementById("bfb"); let fb = null, fbT = null, fbTok = 0;
+    const fbJson = (url, body) => fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body), keepalive: true});
+    fbSync = () => { if (!fb) return; const s = fb; clearTimeout(fbT); fbT = setTimeout(() => { if (fb === s) fbJson("/api/fernbedienung/zustand", {code: s.code, pause: paused, untertitel: castSub, nr: Math.max(0, i + 1), von: list.length}).catch(() => {}); }, 100); };
+    const fbUi = () => {
+      bfb.setAttribute("aria-pressed", fb ? "true" : "false");
+      const st = document.getElementById("fbst"); if (st && fb) st.textContent = fb.handy ? "Handy verbunden" : "Warte auf das Handy …";
+    };
+    const fbPanelZu = () => { const p = document.getElementById("fbp"); if (p) p.remove(); };
+    const fbEnde = (melden, grund) => {
+      const s = fb; if (!s) return; fb = null; clearTimeout(fbT); fbPanelZu();
+      try { s.ac && s.ac.abort(); } catch (err) {}
+      if (melden) fbJson("/api/fernbedienung/beenden", {code: s.code}).catch(() => {});
+      fbUi(); clog("Fernbedienung beendet" + (grund ? " (" + clogTxt(grund) + ")" : ""));
+      if (grund) castNote("Fernbedienung beendet", 4000);
+    };
+    const fbBefehl = b => {
+      clog("Fernbedienung: " + clogTxt(b));
+      if (b === "naechstes") { show(i + 1); loop(); } else if (b === "vorheriges") { show(i - 1); loop(); }
+      else if (b === "pause") { if (!paused) { paused = true; setPP(); loop(); } } else if (b === "abspielen") { if (paused) { paused = false; setPP(); loop(); } }
+      else if (b === "untertitel_an" || b === "untertitel_aus") setSub(b === "untertitel_an")
+      else if (b === "beenden") { try { cast.stop(); } catch (err) {} }
+      poke();
+    };
+    const fbLoop = async s => {
+      let fehler = 0;
+      while (fb === s) {
+        try {
+          s.ac = typeof AbortController === "function" ? new AbortController() : null;
+          const r = await fetch(`/api/fernbedienung/befehle?code=${encodeURIComponent(s.code)}&nach=${s.nach}&warte=20&handy=${s.handy ? 1 : 0}`, {cache: "no-store", signal: s.ac ? s.ac.signal : undefined});
+          if (fb !== s) return;
+          if ([403, 404, 410].includes(r.status)) { fbEnde(false, "abgelaufen"); return; }
+          if (!r.ok) throw new Error(r.status);
+          const j = await r.json(); fehler = 0;
+          if (fb !== s) return;
+          s.handy = !!j.handy; fbUi();
+          for (const c of j.befehle || []) if (c.n > s.nach) { s.nach = c.n; fbBefehl(c.befehl); if (fb !== s) return; }
+          if (j.ende && fb === s) { fbEnde(false, j.ende === "beendet" ? "" : j.ende); return; }
+        } catch (err) {
+          if (fb !== s) return;
+          if (++fehler >= 8) { fbEnde(true, "netz"); return; }
+          await new Promise(ok => setTimeout(ok, Math.min(5000, 800 * fehler)));
+        }
+      }
+    };
+    const fbQr = async (host, link) => {
+      try {
+        if (!window.qrcode) await new Promise((ok, fail) => { const sc = document.createElement("script"); sc.src = "/vendor/qrcode.js"; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc); });
+        const q = qrcode(0, "M"); q.addData(link); q.make(); host.innerHTML = q.createSvgTag(4, 0);
+      } catch (err) { host.textContent = "QR-Code nicht verfügbar – bitte den Link eintippen."; }
+    };
+    const fbPanel = () => {
+      if (!fb) return;
+      if (document.getElementById("fbp")) { fbPanelZu(); return; }
+      const p = document.createElement("div"); p.id = "fbp"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Mit Handy steuern");
+      const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; p.appendChild(e); return e; };
+      el("h2", "Mit Handy steuern"); const qr = el("div", "", "qr"); el("p", "Scanne den QR-Code mit dem Handy oder öffne den Link."); el("code", fb.link).id = "fbl";
+      el("p", "", "").id = "fbst"; el("p", "Der Code gilt höchstens 6 Stunden und endet mit dem Streamen.", "mut");
+      const z = el("div", "", "z"), knopf = (t, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = e => { e.stopPropagation(); f(); }; z.appendChild(b); return b; };
+      knopf("Fernbedienung beenden", () => fbEnde(true, "")).id = "fbx"; knopf("Schließen", fbPanelZu).id = "fbc";
+      ["click", "touchstart", "touchend", "pointerdown"].forEach(n => p.addEventListener(n, e => e.stopPropagation(), n.startsWith("touch") ? {passive: true} : false));
+      document.body.appendChild(p); fbUi(); fbQr(qr, fb.link); poke();
+    };
+    const fbStart = async () => {
+      const r = await fetch("/api/fernbedienung/sitzung", {method: "POST"}); if (!r.ok) throw new Error(r.status);
+      const j = await r.json(), lokal = /^(localhost|127\.|\[::1\])/i.test(location.hostname);   // Handy erreicht „localhost“ nie: dann die Heimnetz-Adresse des Servers
+      const s = {code: j.code, nach: 0, handy: false, ac: null, link: ((lokal && j.basis) || location.origin) + j.pfad, tok: ++fbTok};
+      fb = s; clog("Fernbedienung gestartet"); fbLoop(s); fbSync(); fbUi();
+    };
+    bfb.onclick = async e => {
+      e.stopPropagation(); poke();
+      if (!fb) { try { await fbStart(); } catch (err) { castNote("Die Fernbedienung ist gerade nicht möglich."); return; } }
+      fbPanel();
+    };
     const castStatus = d => {
       const z = d.zustand || "aus";
       clog("Ereignis: " + clogTxt(z) + (d.pruefen ? " (Probe)" : "") + (d.fehler ? ", " + clogTxt(d.fehler) : "") + (d.detail ? ", " + clogTxt(d.detail) : "") + (d.geraet ? ", Gerät " + clogTxt(d.geraet) : ""));
@@ -311,7 +387,8 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
       ["click", "touchstart", "touchend", "pointerdown"].forEach(n => p.addEventListener(n, e => e.stopPropagation(), n.startsWith("touch") ? {passive: true} : false));
       clogUpdate(); poke();
     };
-    bsub.onclick = e => { e.stopPropagation(); castSub = !castSub; try { localStorage.setItem("showSub", castSub ? "1" : "0"); } catch (err) {} subUi(); castNote(castSub ? "Untertitel an" : "Untertitel aus", 3000); if (castAn) castSend(); poke(); };
+    const setSub = v => { castSub = v; try { localStorage.setItem("showSub", castSub ? "1" : "0"); } catch (err) {} subUi(); castNote(castSub ? "Untertitel an" : "Untertitel aus", 3000); if (castAn) castSend(); };
+    bsub.onclick = e => { e.stopPropagation(); setSub(!castSub); poke(); };
     bcast.addEventListener("pointerdown", () => { clearTimeout(castLangT); castLangT = setTimeout(() => { castLang = Date.now(); castLangT = null; if (!document.getElementById("castlog")) castLogAuf(); }, 800); });
     ["pointerup", "pointerleave", "pointercancel"].forEach(n => bcast.addEventListener(n, () => { clearTimeout(castLangT); castLangT = null; }));
     bcast.addEventListener("contextmenu", e => { e.preventDefault(); e.stopPropagation(); castLang = Date.now(); if (!document.getElementById("castlog")) castLogAuf(); });

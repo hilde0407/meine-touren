@@ -1,0 +1,37 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
+<title>Fernbedienung</title>
+<style>
+/* 3.92.0 Fernbedienung am Handy: schlanke Seite, große Tasten (.sbtn aus sbtn.css), hell/dunkel nach Gerät, ab 320 px */
+:root{--bg:#f4f4f2;--ink:#111;--mut:#555;--rot:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--ink:#f2f2f2;--mut:#b5b5b5;--rot:#ff8a80}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+h1{margin:4px 0 14px;font-size:22px}
+#nr{margin:0;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+#zu{margin:2px 0 18px;color:var(--mut)}
+.tasten{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tasten .breit{grid-column:1/-1}
+.sbtn.gross{width:100%;height:84px;border-radius:22px;font-size:19px;font-weight:600;gap:12px}
+.sbtn.gross svg{width:30px;height:30px}
+.sbtn.sb-ui[aria-pressed=true]{--sb-bg:var(--ink);--sb-bg-h:var(--ink);--sb-fg:var(--bg)}
+.sbtn.rot{color:var(--rot)}
+#msg{min-height:3em;margin:18px 0 0;color:var(--mut)}
+#msg.fehler{color:var(--rot)}
+@media (max-width:360px){.sbtn.gross{height:76px;font-size:17px}}
+</style><script src="/js/00-i18n-data.js"></script><script src="/js/00-i18n-neu.js"></script><script src="/js/00-i18n.js"></script><link rel="stylesheet" href="/sbtn.css"><script src="/js/00-sbtn.js"></script>
+</head><body>
+<main>
+<h1>Fernbedienung</h1>
+<p id="nr" role="status" aria-live="polite">Verbinde …</p>
+<p id="zu"></p>
+<div class="tasten" id="tasten">
+<button type="button" class="sbtn sb-pill sb-ui gross" id="fprv" aria-label="Vorheriges Foto"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span>Vorheriges Foto</span></button>
+<button type="button" class="sbtn sb-pill sb-ui gross" id="fnxt" aria-label="Nächstes Foto"><span>Nächstes Foto</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
+<button type="button" class="sbtn sb-pill sb-ui gross breit" id="fpp" aria-label="Pause"><span>Pause</span></button>
+<button type="button" class="sbtn sb-pill sb-ui gross breit" id="fsub" aria-label="Untertitel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 5.5h17v13h-17zM7 13.5h10M7 16h6"/></svg><span>Untertitel</span></button>
+<button type="button" class="sbtn sb-pill sb-ui gross breit rot" id="fend" aria-label="Streamen beenden"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7h10v10H7z"/></svg><span>Streamen beenden</span></button>
+</div>
+<p id="msg" role="status" aria-live="polite"></p>
+</main>
+<script src="/js/seite-fernbedienung.js"></script></body></html>

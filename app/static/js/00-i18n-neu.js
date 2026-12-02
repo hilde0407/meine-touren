@@ -4248,6 +4248,27 @@ Kein Fernseher verbunden. Wähle ein Gerät mit Bildschirm. || No TV connected. 
 Untertitel || Subtitles || Sous-titres || Subtítulos
 Untertitel an || Subtitles on || Sous-titres activés || Subtítulos activados
 Untertitel aus || Subtitles off || Sous-titres désactivés || Subtítulos desactivados
+Fernbedienung || Remote control || Télécommande || Mando a distancia
+Mit Handy steuern || Control with phone || Contrôler avec le téléphone || Controlar con el móvil
+Der Code gilt höchstens 6 Stunden und endet mit dem Streamen. || The code is valid for 6 hours at most and ends when casting ends. || Le code est valable 6 heures au maximum et prend fin avec la diffusion. || El código vale 6 horas como máximo y termina con el envío.
+Scanne den QR-Code mit dem Handy oder öffne den Link. || Scan the QR code with your phone or open the link. || Scannez le code QR avec le téléphone ou ouvrez le lien. || Escanea el código QR con el móvil o abre el enlace.
+Warte auf das Handy … || Waiting for the phone … || En attente du téléphone … || Esperando al móvil …
+Handy verbunden || Phone connected || Téléphone connecté || Móvil conectado
+Fernbedienung beenden || End remote control || Arrêter la télécommande || Finalizar el mando a distancia
+Fernbedienung beendet || Remote control ended || Télécommande arrêtée || Mando a distancia finalizado
+Die Fernbedienung ist gerade nicht möglich. || The remote control is not available right now. || La télécommande n’est pas disponible pour le moment. || El mando a distancia no está disponible ahora.
+QR-Code nicht verfügbar – bitte den Link eintippen. || QR code not available – please type the link. || Code QR indisponible – veuillez saisir le lien. || Código QR no disponible: escribe el enlace.
+Die Diashow läuft || The slideshow is playing || Le diaporama est en cours || La presentación está en marcha
+Die Diashow ist angehalten || The slideshow is paused || Le diaporama est en pause || La presentación está en pausa
+Verbinde … || Connecting … || Connexion … || Conectando …
+Fernbedienung beendet. Du kannst dieses Fenster schließen. || Remote control ended. You can close this window. || Télécommande arrêtée. Vous pouvez fermer cette fenêtre. || Mando a distancia finalizado. Puedes cerrar esta ventana.
+Zum Beenden noch einmal tippen || Tap again to stop || Touchez encore une fois pour arrêter || Toca otra vez para terminar
+Streamen beendet. Du kannst dieses Fenster schließen. || Casting has ended. You can close this window. || La diffusion est terminée. Vous pouvez fermer cette fenêtre. || El envío ha terminado. Puedes cerrar esta ventana.
+Der Code ist abgelaufen. Zeige in der Diashow „Mit Handy steuern“ erneut an. || The code has expired. Show “Control with phone” in the slideshow again. || Le code a expiré. Affichez à nouveau « Contrôler avec le téléphone » dans le diaporama. || El código ha caducado. Vuelve a mostrar «Controlar con el móvil» en la presentación.
+Der Code ist ungültig. Scanne den QR-Code in der Diashow noch einmal. || The code is not valid. Scan the QR code in the slideshow again. || Le code n’est pas valide. Scannez à nouveau le code QR dans le diaporama. || El código no es válido. Escanea otra vez el código QR de la presentación.
+Keine Verbindung zum Server. Neuer Versuch … || No connection to the server. Trying again … || Pas de connexion au serveur. Nouvelle tentative … || Sin conexión con el servidor. Reintentando …
+Zu viele Befehle – bitte kurz warten. || Too many commands – please wait a moment. || Trop de commandes – veuillez patienter un instant. || Demasiados comandos: espera un momento.
+Kein Code. Scanne den QR-Code in der Diashow. || No code. Scan the QR code in the slideshow. || Pas de code. Scannez le code QR dans le diaporama. || Sin código. Escanea el código QR de la presentación.
 Fernseher getrennt || TV disconnected || Téléviseur déconnecté || Televisor desconectado
 Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. || This device has no screen. Choose a TV. || Cet appareil n’a pas d’écran. Choisissez un téléviseur. || Este dispositivo no tiene pantalla. Elige un televisor.
 Dieses Gerät hat keinen Bildschirm. Wähle einen Fernseher. ({}) || This device has no screen. Choose a TV. ({}) || Cet appareil n’a pas d’écran. Choisissez un téléviseur. ({}) || Este dispositivo no tiene pantalla. Elige un televisor. ({})

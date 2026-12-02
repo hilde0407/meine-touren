@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege
+from . import speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -71,7 +71,7 @@ async def no_stale_static(request: Request, call_next):
     r.headers.setdefault("X-Content-Type-Options", "nosniff")
     r.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     r.headers.setdefault("Referrer-Policy", "same-origin")
-    if p in ("/", "/index.html", "/share.html", "/rueckblick.html", "/show.html", "/slideshow.html", "/reset.html") or p.startswith(("/s/", "/reset/")):
+    if p in ("/", "/index.html", "/share.html", "/rueckblick.html", "/show.html", "/slideshow.html", "/reset.html", "/fernbedienung.html") or p.startswith(("/s/", "/reset/")):
         r.headers.setdefault("Content-Security-Policy", CSP_SLIDESHOW if p == "/slideshow.html" else CSP_APP)
     if "cache-control" not in r.headers and _VER_Q.match(request.url.query or "") and (p.startswith(("/js/", "/vendor/")) or p == "/style.css"):
         r.headers["Cache-Control"] = "public, max-age=31536000, immutable"     # 3.27.0: Dateien mit Versionsstempel (?v=…) ändern ihre Adresse, sobald sich etwas ändert – kein Nachfragen bei jedem Aufruf
@@ -136,7 +136,7 @@ PROTECTED = ("/api/", "/photo/", "/sphoto/", "/pic/", "/spic/")
 async def auth_mw(request: Request, call_next):
     path = request.url.path
     request.state.user = None
-    public = path.startswith(more2.PUBLIC_PREFIXES) or path == "/share.html"
+    public = path.startswith(more2.PUBLIC_PREFIXES) or path in ("/share.html", "/fernbedienung.html") or path.startswith("/f/")
     if not auth.users_exist():
         # Altbetrieb ohne Benutzer: wie bisher, optional mit einem gemeinsamen Passwort (UI_PASSWORD)
         if uipw.is_set() and not public:
@@ -159,7 +159,7 @@ async def auth_mw(request: Request, call_next):
             return JSONResponse({"detail": "Dieser Zugang ist keinem Benutzer zugeordnet"}, status_code=403)
         request.state.user = u
         if path.startswith(("/api/", "/photo/", "/pic/", "/tiles/")) and path != "/api/login":
-            ok = (request.method in ("GET", "HEAD") and bool(VIEWER_GET.match(path))) or path in ("/api/logout", "/api/me", "/api/dl")
+            ok = (request.method in ("GET", "HEAD") and bool(VIEWER_GET.match(path))) or path in ("/api/logout", "/api/me", "/api/dl") or path.startswith("/api/public/fernbedienung/")
             if not ok:
                 return JSONResponse({"detail": "Dieser Zugang darf nur ansehen"}, status_code=403)
         ctx._uid.set(owner)
@@ -1003,6 +1003,7 @@ def photo(photo_id: int, request: Request, size: int = 1600, v: str = ""):
 
 app.include_router(extras.router)
 app.include_router(cast.router)
+app.include_router(fernbedienung.router)
 app.include_router(tagebuch_abgleich.router)
 app.include_router(komoot_paket.router)
 app.include_router(backup_check.router)

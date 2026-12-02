@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.92.0 – Fernbedienung am Handy
+
+- Diashow (Streamen im Browser): neuer Knopf **Mit Handy steuern** zeigt QR-Code und Kurzlink; das Handy öffnet die Seite **Fernbedienung** (`/fernbedienung.html`, große Tasten, hell/dunkel, DE/EN/FR/ES) und steuert Vorheriges/Nächstes Foto, Pause/Abspielen, Untertitel und Streamen beenden
+- Ohne zusätzlichen Dienst: kurzlebiger, signierter Code (höchstens 6 Stunden, 15 Minuten Leerlauf, Ende mit dem Streamen); Befehle nur aus fester Liste, Long-Polling statt Dauerverbindung, Drosselung; das Handy sieht nur „Foto n von m“, Pause und Untertitel
+- Nur im Chromium-Test und mit simuliertem Handy geprüft, nicht am echten Fernseher
+- Details: [3.92.0](versionen/3.92.0.md)
+
 ## Version 3.91.0 – Diashow als Familien-Abend: Untertitel auf dem Fernseher
 
 - Diashow: neuer Knopf **Untertitel** (nur wenn Streamen möglich ist, Einstellung wird gemerkt): Der Server blendet in das gestreamte Bild (`/cast/<Nr>.jpg`) unten einen dezenten Balken mit Ort · Datum und dem neuesten Kommentar zum Foto ein; lange Texte mit „…“
