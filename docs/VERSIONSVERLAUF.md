@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.92.1 – Fehlerbehebung „Neu mischen“
+
+- Der Knopf **Neu mischen** zeigte auf *Reisen* und *Gebiete* rohen Code (`${sbIcon("reload")}…`); jetzt wieder Symbol und Text
+
 ## Version 3.92.0 – Fernbedienung am Handy
 
 - Diashow (Streamen im Browser): neuer Knopf **Mit Handy steuern** zeigt QR-Code und Kurzlink; das Handy öffnet die Seite **Fernbedienung** (`/fernbedienung.html`, große Tasten, hell/dunkel, DE/EN/FR/ES) und steuert Vorheriges/Nächstes Foto, Pause/Abspielen, Untertitel und Streamen beenden

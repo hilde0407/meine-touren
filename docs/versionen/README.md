@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.92.1](3.92.1.md) – Fehlerbehebung: Knopf „Neu mischen“ zeigt wieder Symbol und Text (Reisen, Gebiete)
 - [3.92.0](3.92.0.md) – Fernbedienung am Handy: „Mit Handy steuern“ (QR-Code, Kurzlink), Seite „Fernbedienung“ steuert die streamende Diashow
 - [3.91.0](3.91.0.md) – Diashow als Familien-Abend: Knopf „Untertitel“, Ort · Datum · Kommentar als Balken im gestreamten Bild
 - [3.90.2](3.90.2.md) – Cast-Tooltip „Verbinde mit dem Fernseher …“ bleibt nicht mehr stehen
