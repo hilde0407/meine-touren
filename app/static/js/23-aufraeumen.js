@@ -16,7 +16,7 @@ async function cleanUnusedDialog() {
   const m = uiModal(`<h2>Unbenutzte Fotos aufräumen</h2>
    <p>${fmtAnzahl(u.count, "Foto", "Fotos")} (${fmtGroesse(u.bytes)}) sind keiner Tour zugeordnet. Du kannst sie löschen, um Platz zu schaffen.</p>
    <div class="thumbs m8-0" style="grid-template-columns:repeat(6,1fr)">${u.sample.map(i => `<img loading="lazy" src="/pic/${i}?size=200">`).join("")}</div>
-   <p class="mut fs14">Stichprobe. Bitte zuerst prüfen, ob die Fotos wirklich nicht zu einer Tour gehören – oft liegt es an einer falsch gestellten Kamerauhr (Prüfen → „Kamerauhr“) oder an einer Tour, die noch nicht in der App ist.</p>
+   <p class="mut fs14">Stichprobe. Bitte zuerst prüfen, ob die Fotos wirklich nicht zu einer Tour gehören – oft liegt es an einer falsch gestellten Kamerauhr (Verwaltung → Daten & Pflege → Werkzeuge → „Kamerauhr“) oder an einer Tour, die noch nicht in der App ist.</p>
    <h3 class="m12-0-4">Welche Jahre löschen?</h3>
    <div class="rows" id="cuy">${u.years.map(y => `<label class="r g8 aic dfx"><input type="checkbox" class="cb" data-y="${y.y}"><span class="fx1">${y.y}</span><span class="mut">${fmtAnzahl(y.n, "Foto", "Fotos")} · ${fmtGroesse(y.b)}</span></label>`).join("")}</div>
    <div class="notice m12-0 fs14">Gelöscht werden nur die Kopien in der Fotobibliothek dieser App – <b>niemals deine Originale</b>. Die Fotos tauchen beim nächsten Import nicht wieder auf. Das Löschen lässt sich nicht rückgängig machen.</div>

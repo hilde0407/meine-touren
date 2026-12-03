@@ -78,7 +78,6 @@ Einer Tour zuordnen …|Assign to a tour …
 Aufnahmezeit der gewählten Fotos verschieben, z. B. Zeitzone einer Reise korrigieren|Shift the capture time of the selected photos, e.g. to correct the time zone of a trip
 Fehlende Strecken: Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“. Fehlende Regionen: dort „Regionen bestimmen“.|Missing tracks: Admin → “Load routes”. Missing regions: “Determine regions”.
 Mögliche Ursache:|Possible cause:
-– „🧹 Track korrigieren“ hilft dabei.|– “🧹 Fix track” can help.
 Der Track selbst ist unauffällig – wahrscheinlich ist nur die Sportart falsch.|The track itself looks fine – probably only the sport is wrong.
 Zeitangaben nicht aufgezeichnet (überall gleiches Tempo) – Dauer korrigieren|Times not recorded (same pace everywhere) – correct the duration
 Tour öffnen|Open tour
@@ -183,8 +182,6 @@ Jetzt importieren|Import now
 Tage|Days
 Jetzt sichern|Back up now
 Entfernen|Remove
-Mögliche Duplikate|Possible duplicates
-Auffälliger Aufstieg|Unusual ascent
 lokal löschen|delete locally
 Unplausible Touren|Implausible tours
 Mehr|More
@@ -361,15 +358,11 @@ Zeit über Strecke|Time over distance
 Foto-Eingang|Photo inbox
 Selbsttest|Self-test
 Selbsttest starten|Start self-test
-Prüfen & Aufräumen|Check & tidy up
 Wird geprüft …|Checking …
 Überblick|Overview
 Touren insgesamt|Tours in total
 Noch mit Standardname|Still with default name
-✓ Keine Duplikate gefunden.|✓ No duplicates found.
 Korrigieren|Correct
-✓ Keine auffälligen Höhen.|✓ No unusual elevation.
-Namen vergeben|Assign names
 ✓ Alle Touren haben einen eigenen Namen.|✓ All tours have their own name.
 Sportart ändern|Change sport
 Ausblenden|Hide

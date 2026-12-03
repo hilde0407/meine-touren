@@ -842,7 +842,6 @@ const NAV = [
   ["trips", "Reisen"],
   ["places", "Orte & Ausrüstung"],
   ["photos", "Fotos"],
-  ["check", "Prüfen"],
   ["admin", "Verwaltung"],
 ];
 $("#nav").innerHTML = NAV.map(([k, l]) => `<a href="#/${k}" data-k="${k}">${l}</a>`).join("");
@@ -909,6 +908,7 @@ async function route() {
   {
     const m = /^#\/?([^/?]+)(.*)$/.exec(location.hash || "");
     if (m && ROUTE_ALIAS[m[1]]) history.replaceState(null, "", "#/" + ROUTE_ALIAS[m[1]] + m[2]);
+    if (m && m[1] === "check") history.replaceState(null, "", "#/admin?tab=pflege");       // 3.96.0: „Prüfen & Aufräumen“ ist in Verwaltung → Daten & Pflege aufgegangen; alte Lesezeichen und Links bleiben gültig
     if (m && m[1] === "places" && /[?&]w[foq]=/.test(m[2])) history.replaceState(null, "", "#/wanderfuehrer" + m[2]);       // 3.75.0: alte Adressen der Wanderführer (Lesezeichen, geteilte Links) bleiben gültig
   }
   const [path, qs] = (location.hash || "#/dash").replace(/^#\/?/, "").split("?");

@@ -1,4 +1,4 @@
-"""3.87.0 Datenpflege im Zustand der Verwaltung (Chromium): Zeilen mit Zahl und Erklärung, „Neu prüfen“, „Ansehen“, Vorschau „Das passiert“, Beheben mit Fortschritt, Protokoll mit
+"""3.87.0 Datenpflege (seit 3.90.1 im Reiter „Daten & Pflege“, seit 3.96.0 die eine Seite für alle Prüfungen: „Letzte Läufe“ ist eine eigene Karte unter den Werkzeugen) (Chromium): Zeilen mit Zahl und Erklärung, „Neu prüfen“, „Ansehen“, Vorschau „Das passiert“, Beheben mit Fortschritt, Protokoll mit
 „Rückgängig machen“; 390 px hell/dunkel, 1280 px, Deutsch/Englisch, ohne waagerechten Lauf. Nur Wegwerf-Daten (künstliche Strecken, kein Netz)."""
 import os
 import subprocess
@@ -115,20 +115,20 @@ def test_datenpflege_ablauf(pw, app, width, scheme, lang, tag):
         pg.click("#dpfgo")
         pg.click("#dpfyes")
         expect(_n(pg, "ausreisser")).to_have_text("0", timeout=TL)
-        expect(pg.locator(".dpfpr")).to_be_visible(timeout=TL)
         expect(pg.locator("#dpfmsg")).to_contain_text("3 tours adjusted" if en else "3 Touren angepasst", timeout=TL)
-        pg.locator(".dpfpr > summary").click()
+        expect(pg.locator("#dpfhp .dpfpl")).to_be_visible(timeout=TL)                 # 3.96.0: Karte „Letzte Läufe“ (ohne Aufklappen), unter „Werkzeuge“
+        assert pg.locator("#dpfhp > h2").inner_text() == ("Recent runs" if en else "Letzte Läufe")
         expect(pg.locator(".dpfpl li").first).to_contain_text("3 tours adjusted" if en else "3 Touren angepasst")
         settled(pg)
-        assert _no_hscroll(pg) and _im_fenster(pg, "#dpf") and _im_fenster(pg, ".dpfpl")
+        assert _no_hscroll(pg) and _im_fenster(pg, "#dpf") and _im_fenster(pg, "#dpfhp") and _im_fenster(pg, ".dpfpl")
         assert _contrast(pg, ".dpfpl li b") >= 4.5
         _shot(pg, f"387-protokoll-{tag}.png")
         if en:
-            assert pg.evaluate(SCAN, ["#dpf", DE]) == []
-        # Rückgängig machen
+            assert pg.evaluate(SCAN, ["#dpf", DE]) == [] and pg.evaluate(SCAN, ["#dpfhp", DE]) == []
+        # Rückgängig machen (die Meldung steht an der Stelle der Aktion, in der Karte „Letzte Läufe“)
         pg.click("[data-dpf-undo]")
         expect(_n(pg, "ausreisser")).to_have_text("3", timeout=TL)
-        expect(pg.locator("#dpfmsg")).to_contain_text("3 corrections restored" if en else "3 Korrekturen wiederhergestellt", timeout=TL)
+        expect(pg.locator("#dpfhmsg")).to_contain_text("3 corrections restored" if en else "3 Korrekturen wiederhergestellt", timeout=TL)
         expect(pg.locator("[data-dpf-undo]")).to_have_count(0)
         assert not pg.errors, pg.errors
     finally:

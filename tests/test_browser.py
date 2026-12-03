@@ -145,8 +145,10 @@ def test_interactions(page):
     page.evaluate("location.hash = '#/records'"); quiet(page, 800)
     page.click("a.chip:has-text('Radtour')"); quiet(page, 800)
     assert "Radtour" in page.inner_text("#main .sec")
-    page.evaluate("location.hash = '#/check'"); page.wait_for_selector("#impl")
-    page.click("#impl [data-idel]"); page.wait_for_selector("#dok"); page.click("#dx")
+    page.evaluate("location.hash = '#/check'")                         # 3.96.0: leitet auf Verwaltung → Daten & Pflege; die Einzelaktionen stehen in der Zeile „Unplausible Touren“
+    page.wait_for_selector('[data-dpf-ans="unplausibel"]'); assert page.evaluate("location.hash") == "#/admin?tab=pflege"
+    page.click('[data-dpf-ans="unplausibel"]'); page.wait_for_selector("#dpfl-unplausibel [data-idel]")
+    page.click("#dpfl-unplausibel [data-idel]"); page.wait_for_selector("#dok"); page.click("#dx")
     page.evaluate("location.hash = '#/admin'"); quiet(page, 1500)
     assert "Zustand" in page.inner_text("#hlt")
     assert not page.errors, page.errors
@@ -887,9 +889,11 @@ def test_mobile_map_and_more_menu(page):
     assert page.query_selector("#mloc")
     page.click("#tmore"); page.wait_for_timeout(300)
     heads = page.evaluate("[...document.querySelectorAll('.uimod h4')].map(h=>h.textContent)")
-    assert heads[0].startswith("Einstellungen")
+    assert heads[0] == "Konto & Verwaltung"                              # 3.96.0 (vorher „Einstellungen & Prüfung“): „Prüfen“ steht nicht mehr im Blatt
     main = page.evaluate("[...document.querySelectorAll('.uimod .moregrid:not(.sm) a')].map(a=>a.getAttribute('href'))")
     assert "#/trips" in main and "#/admin" not in main
+    sett = page.evaluate("[...document.querySelectorAll('.uimod .moregrid.sm a')].map(a=>a.getAttribute('href'))")
+    assert "#/admin" in sett and "#/check" not in sett and "#/check" not in main
     page.set_viewport_size({"width": 1280, "height": 900})
 
 
@@ -1093,7 +1097,8 @@ def test_record_weather_and_live_link(page, app_url):
 
 
 def test_nav_statistik_und_entwicklermodus(page, app_url):
-    """Menü: sieben Hauptpunkte (ab 3.65.0 mit „Gebiete“ hinter „Reisen“); Rekorde/Auswertung unter „Statistik“; Prüfen in der Verwaltung; Entwickleransichten hinter einem Schalter."""
+    """Menü: sieben Hauptpunkte (ab 3.65.0 mit „Gebiete“ hinter „Reisen“); Rekorde/Auswertung unter „Statistik“; die Prüfungen im Reiter „Daten & Pflege“ der Verwaltung
+    (ab 3.96.0, kein zehnter Link „Prüfen & Aufräumen“ mehr); Entwickleransichten hinter einem Schalter."""
     page.evaluate("() => localStorage.setItem('mt_debug', '0')"); page.reload(); quiet(page, 1500)
     keys = page.evaluate("() => [...document.querySelectorAll('#nav a')].map(a => a.dataset.k).filter(k => k !== 'record')")      # (die gemeinsame Seite trägt aus früheren Tests die App-Attrappe: „Aufzeichnen“ steht dann vorn)
     assert keys[:7] == ["dash", "map", "tours", "trips", "areas", "photos", "stats"] and "check" not in keys and "admin" not in keys
@@ -1103,15 +1108,19 @@ def test_nav_statistik_und_entwicklermodus(page, app_url):
     page.locator(".segtabs a", has_text="Orte & Ausrüstung").click(); quiet(page, 1200)
     assert page.locator(".segtabs a.on").inner_text() == "Orte & Ausrüstung"
     page.locator("#hadm").click(); quiet(page, 1800)
-    assert page.locator("#atabs .atlink").count() == 1
+    assert page.locator("#atabs .atlink").count() == 0 and page.locator("#atabs > *").count() == 9          # 3.96.0: neun Reiter, kein grauer zehnter
+    assert page.locator("#atabs > *").last.get_attribute("data-t") == "sicher" and page.locator('#atabs [data-t="pflege"]').inner_text() == "Daten & Pflege"
     assert not page.locator("#stest").is_visible()                     # Selbsttest: nur im Entwicklermodus
     page.locator('#atabs [data-t="allgemein"]').click()
     page.locator("#dbgsw").check(); page.wait_for_timeout(2500)        # lädt neu
     page.evaluate("() => location.hash = '#/admin'"); quiet(page, 1800)
     page.locator('#atabs [data-t="allgemein"]').click()
     assert page.locator("#stest").is_visible()
-    page.locator("#atabs .atlink").click(); quiet(page, 1200)
-    assert "Prüfen" in page.locator("#main h1, #main h2").first.inner_text() and page.locator(".backl").count() == 1
+    page.locator('#atabs [data-t="pflege"]').click(); quiet(page, 1200)
+    assert page.locator(".backl").count() == 0 and page.locator('.atab[data-t="pflege"]').is_visible()
+    assert page.locator('.atab[data-t="pflege"] .gbody > .panel > h2').all_inner_texts() == ["Datenpflege", "Werkzeuge", "Letzte Läufe"]
+    page.evaluate("() => location.hash = '#/check'"); quiet(page, 1500)         # alte Adresse: derselbe Reiter
+    assert page.evaluate("location.hash") == "#/admin?tab=pflege" and page.locator('#atabs button.on').get_attribute("data-t") == "pflege"
     page.evaluate("() => localStorage.setItem('mt_debug', '0')")
     assert not page.errors, page.errors
 

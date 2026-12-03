@@ -1,38 +1,23 @@
-/* =====================  Kamerauhr-Hinweis (Prüfen)  ===================== */
-const _checkU = VIEWS.check;
-VIEWS.check = async () => {
-  await _checkU();
-  const b = $("#chb");
-  if (!b || $("#clk")) return;
-  const panel = document.createElement("div");
-  panel.className = "panel";
-  panel.id = "clk";
-  panel.style.marginTop = "22px";
-  panel.innerHTML = `<h2>Kamerauhr</h2><p class="mut">Wird geprüft …</p>`;
-  b.querySelector(".panel").after(panel);
-  let list = [];
-  try {
-    list = await api("/api/clock-check");
-  } catch (e) {
-    panel.remove();
-    return;
-  }
+/* =====================  Kamerauhr (Werkzeug unter Verwaltung → Daten & Pflege, bis 3.95 Abschnitt der Seite „Prüfen“)  =====================
+   3.96.0: wird erst beim Öffnen der Zeile geladen (68-datenpflege.js ruft pflKamerauhr mit dem Bereich der Zeile auf). */
+async function pflKamerauhr(panel) {
+  let list = await api("/api/clock-check");
   const fmt = s => {
     const a = Math.abs(s),
       [h, m] = hmParts(a);
     return (s > 0 ? "+" : "−") + (h ? h + " Std. " : "") + (m ? m + " Min." : "");
   };
   const draw = () => {
-    panel.innerHTML = `<h2>Kamerauhr</h2>${
+    panel.innerHTML = `${
       list.length
-        ? `<p class="mut">Bei diesen Touren passen die Foto-Zeiten nicht zum Aufnahmeort (Kamerauhr falsch gestellt, z. B. Zeitzone der Reise). Mit „Korrigieren“ werden die Fotos um den Unterschied verschoben und der Tour zugeordnet.</p><div class="rows">${list
+        ? `<p class="mut fs13">Bei diesen Touren passen die Foto-Zeiten nicht zum Aufnahmeort (Kamerauhr falsch gestellt, z. B. Zeitzone der Reise). Mit „Korrigieren“ werden die Fotos um den Unterschied verschoben und der Tour zugeordnet.</p><ul class="dpful">${list
             .map(
-              x => `<div class="r db" data-t="${esc(x.tour_id)}"><a href="#/tour/${encodeURIComponent(x.tour_id)}" class="fw600">${esc(x.name)}</a> <span class="mut">${fmtDatumKurz(x.start_ts)}</span><br>
-        <span class="bad fs14">Foto-Zeiten müssen um ${fmt(x.delta_s)} korrigiert werden (${x.n} von ${fmtAnzahl(x.of, "Foto", "Fotos")} mit Aufnahmeort stimmen überein)</span>
-        <div class="row m4-0"><button class="btn sm" data-ck>Korrigieren (${fmt(x.delta_s)})</button><button class="btn alt sm" data-ci>Ignorieren</button></div></div>`
+              x => `<li class="pfli" data-t="${esc(x.tour_id)}"><div class="pflkopf"><a href="#/tour/${encodeURIComponent(x.tour_id)}">${esc(x.name)}</a><span class="mut fs13">${fmtDatumKurz(x.start_ts)}</span></div>
+        <div class="bad fs13 pflwhy">Foto-Zeiten müssen um ${fmt(x.delta_s)} korrigiert werden (${x.n} von ${fmtAnzahl(x.of, "Foto", "Fotos")} mit Aufnahmeort stimmen überein)</div>
+        <div class="row g8 pflakt"><button class="btn sm" type="button" data-ck>Korrigieren (${fmt(x.delta_s)})</button><button class="btn alt sm" type="button" data-ci>Ignorieren</button></div></li>`
             )
-            .join("")}</div>`
-        : '<p class="ok">✓ Die Kamerauhr passt zu den Strecken der letzten Touren.</p>'
+            .join("")}</ul>`
+        : '<p class="ok fs13">✓ Die Kamerauhr passt zu den Strecken der letzten Touren.</p>'
     }`;
     panel.querySelectorAll("[data-ck]").forEach(
       btn =>
@@ -61,4 +46,4 @@ VIEWS.check = async () => {
     );
   };
   draw();
-};
+}

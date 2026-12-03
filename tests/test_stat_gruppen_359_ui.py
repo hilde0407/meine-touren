@@ -191,11 +191,12 @@ def test_pruefen_hat_keine_schneeschuh_karte_mehr(pw, clean):
     for w in (1280, 390):
         b, pg, errs = _page(pw, url, w=w)
         try:
-            pg.goto(url + "/#/check")
-            pg.wait_for_selector("#chb", timeout=TL)
+            pg.goto(url + "/#/check")                                                # 3.96.0: führt auf Verwaltung → Daten & Pflege
+            pg.wait_for_selector("#dpfw .dpfr", timeout=TL)
             quiet(pg, 3000)
+            assert pg.evaluate("() => location.hash") == "#/admin?tab=pflege"
             assert pg.locator("#schnee, #snall, #snback").count() == 0
-            assert "Schneeschuh-Touren" not in pg.locator("#chb").inner_text()
+            assert "Schneeschuh-Touren" not in pg.locator('.atab[data-t="pflege"]').inner_text()
             assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
             assert _sport(url, "n1") == "hike"
             assert not errs, errs

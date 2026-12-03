@@ -139,13 +139,12 @@ const MORE = [
   ["areas", "Gebiete"],
   ["places", "Orte & Ausrüstung"],
   ["wanderfuehrer", "Wanderführer"],
-  ["check", "Prüfen"],
   ["shared", "Geteilte Fotos"],
   ["account", "Konto & Freigaben"],
   ["admin", "Verwaltung"],
 ];
-// Einträge, die unter „Einstellungen & Prüfung“ stehen (alles andere ist ein Hauptpunkt oben im Menü)
-const MORE_SET = ["account", "check", "admin", "apptest"];
+// Einträge, die unter „Konto & Verwaltung“ stehen (alles andere ist ein Hauptpunkt oben im Menü). 3.96.0: „Prüfen“ entfällt – die Prüfungen stehen in Verwaltung → Daten & Pflege.
+const MORE_SET = ["account", "admin", "apptest"];
 const isViewer = () => !!(ME.user && ME.user.role === "viewer");
 function applyView() {
   document.documentElement.classList.toggle("viewer", isViewer());
@@ -178,7 +177,7 @@ function applyView() {
       main = items.filter(x => !MORE_SET.includes(x[0])),
       sett = items.filter(x => MORE_SET.includes(x[0]));
     const m2 = uiModal(`<h3>Mehr</h3><div class="moregrid">${main.map(lnk).join("")}</div>
-      ${sett.length ? `<h4 class="m16-0-6">Einstellungen & Prüfung</h4><div class="moregrid sm">${sett.map(lnk).join("")}</div>` : ""}
+      ${sett.length ? `<h4 class="m16-0-6">Konto &amp; Verwaltung</h4><div class="moregrid sm">${sett.map(lnk).join("")}</div>` : ""}
       <h4 class="m16-0-6">Darstellung</h4><div class="row">${[
         ["auto", "Automatisch"],
         ["mobile", "Handy"],

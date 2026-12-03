@@ -26,7 +26,7 @@ ERWARTET = {
     "fotos": ["Fotos", "Foto-Eingang"],
     "auto": ["Automatik", "Benachrichtigung (optional)"],
     "handy": ["#livebox", "#castbox", "#rescue", "#handy"],
-    "pflege": ["#dpfp"],                                                           # 3.90.1: Reiter „Daten & Pflege“ (Karte „Datenpflege“)
+    "pflege": ["#dpfp", "#dpfwp", "#dpfhp"],                                       # 3.90.1: Reiter „Daten & Pflege“; 3.96.0: Karten „Datenpflege“, „Werkzeuge“, „Letzte Läufe“
     "sicher": ["Sicherung", "#uipw", "#offprep"],
 }
 # Deutscher Originaltitel -> Überschrift in der Sprache (nur Stichproben für die Übersetzung selbst)
@@ -131,8 +131,10 @@ def test_sicherung_englisch_sichtbar_im_reiter_sicherung(pw, app):
         pg.browser_.close()
 
 
-# 3.61.0 Reiterleiste: nie senkrecht scrollbar; am Computer (1500 px) alle Reiter samt „Prüfen & Aufräumen“ ohne Scrollen sichtbar (notfalls zweite Zeile);
+# 3.61.0 Reiterleiste: nie senkrecht scrollbar; am Computer (1500 px) alle Reiter ohne Scrollen sichtbar (notfalls zweite Zeile);
+# 3.96.0: genau neun Reiter, der frühere zehnte Link „Prüfen & Aufräumen“ ist im Reiter „Daten & Pflege“ aufgegangen;
 # am Handy (390 px) waagerecht wischbar mit Verlauf am Rand, der aktive Reiter ist in Sicht. Dieselbe Regel für alle waagerechten Leisten der Seite.
+NEUN = "() => document.querySelectorAll('#atabs > button').length === 9 && document.querySelectorAll('#atabs > *').length === 9 && !document.querySelector('#atabs .atlink')"
 LEISTE = """() => { const n = document.querySelector('#atabs'), r = n.getBoundingClientRect(), last = n.lastElementChild.getBoundingClientRect(),
   on = n.querySelector('button.on').getBoundingClientRect(), cs = getComputedStyle(n);
   const bars = [...document.querySelectorAll('nav, .chips, .segtabs, .years, .tlchips, .atabs')].filter(e => e.offsetParent !== null)
@@ -146,10 +148,10 @@ LEISTE = """() => { const n = document.querySelector('#atabs'), r = n.getBoundin
 def test_reiterleiste_computer_alles_sichtbar(pw, app, lang):
     pg = _admin(pw, app, lang, "allgemein", width=1500, height=900)
     try:
-        pg.wait_for_function("() => !!document.querySelector('#atabs .atlink')", timeout=TL)
+        pg.wait_for_function(NEUN, timeout=TL)
         r = pg.evaluate(LEISTE)
         assert r["sh"] <= r["ch"] + 1, r                                         # kein senkrechtes Scrollen
-        assert r["sw"] <= r["cw"] + 1 and r["lastIn"], r                         # alles sichtbar, auch „Prüfen & Aufräumen“
+        assert r["sw"] <= r["cw"] + 1 and r["lastIn"] and r["lastText"] in ("Sicherung & Zugang", "Sauvegarde et accès"), r      # alles sichtbar bis zum letzten Reiter
         assert r["bars"] == [], r
         assert not pg.errors, pg.errors
     finally:
@@ -160,7 +162,7 @@ def test_reiterleiste_handy_wischen(pw, app):
     """3.72.0 (N-07): am Handy wieder seitlich wischbar (Verlauf am Rand, aktiver Reiter in Sicht), nie senkrecht; Touch-Ziele mindestens 44 px, die Seite scrollt nicht seitlich."""
     pg = _admin(pw, app, "de", "sicher", width=390, height=800)
     try:
-        pg.wait_for_function("() => !!document.querySelector('#atabs .atlink')", timeout=TL)
+        pg.wait_for_function(NEUN, timeout=TL)
         r = pg.evaluate(LEISTE)
         assert r["sh"] <= r["ch"] + 1 and r["oy"] == "hidden", r                # waagerecht wischen, nie senkrecht
         assert r["sw"] > r["cw"] and r["onIn"], r                                # der aktive Reiter („Sicherung & Zugang“) ist in Sicht gerollt
@@ -176,17 +178,17 @@ def test_reiterleiste_handy_wischen(pw, app):
         pg.browser_.close()
 
 
-# 3.61.1 Reiterleiste am Computer: bei üblichen Breiten (ab 1280) EINE Zeile, bei 1024 gleichmäßiger Umbruch (gleiche Zeilenhöhe), nie senkrecht scrollbar
+# 3.61.1 Reiterleiste am Computer: bei üblichen Breiten EINE Zeile (3.96.0: schon ab 1024), bei 900 gleichmäßiger Umbruch (gleiche Zeilenhöhe), nie senkrecht scrollbar
 ZEILEN = """() => { const n = document.querySelector('#atabs'), k = [...n.children].map(e => e.getBoundingClientRect()),
   tops = [...new Set(k.map(r => Math.round(r.top)))].sort((a, b) => a - b), hs = [...new Set(k.map(r => Math.round(r.height)))];
   return {rows: tops.length, tops, hs, sh: n.scrollHeight, ch: n.clientHeight}; }"""
 
 
-@pytest.mark.parametrize("breite", [1280, 1440, 1600, 1920])
+@pytest.mark.parametrize("breite", [1024, 1280, 1440, 1600, 1920])
 def test_reiterleiste_eine_zeile(pw, app, breite):
     pg = _admin(pw, app, "de", "allgemein", width=breite, height=900)
     try:
-        pg.wait_for_function("() => !!document.querySelector('#atabs .atlink')", timeout=TL)
+        pg.wait_for_function(NEUN, timeout=TL)
         r = pg.evaluate(ZEILEN)
         assert r["rows"] == 1 and r["sh"] <= r["ch"] + 1 and len(r["hs"]) == 1, r
     finally:
@@ -194,9 +196,9 @@ def test_reiterleiste_eine_zeile(pw, app, breite):
 
 
 def test_reiterleiste_schmal_gleichmaessiger_umbruch(pw, app):
-    pg = _admin(pw, app, "de", "allgemein", width=1024, height=900)
+    pg = _admin(pw, app, "de", "allgemein", width=900, height=900)                  # 3.96.0: ohne den zehnten Link passen die neun Reiter bei 1024 px in eine Zeile, der Umbruch beginnt darunter
     try:
-        pg.wait_for_function("() => !!document.querySelector('#atabs .atlink')", timeout=TL)
+        pg.wait_for_function(NEUN, timeout=TL)
         r = pg.evaluate(ZEILEN)
         assert r["rows"] == 2 and len(r["hs"]) == 1 and r["hs"][0] >= 44, r        # alle Einträge gleich hoch
         assert r["tops"][1] - r["tops"][0] == r["hs"][0] + 2, r                    # gleicher Zeilenabstand

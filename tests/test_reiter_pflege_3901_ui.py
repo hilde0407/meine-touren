@@ -82,9 +82,11 @@ def test_alte_adresse_allgemein_zeigt_zeile_statt_karte_und_verweise(pw, app):
     try:
         pg.goto(app["url"] + "#/admin?tab=allgemein")
         expect(pg.locator("#hlt .dpfkurz a")).to_have_attribute("href", "#/admin?tab=pflege", timeout=TL)
-        pg.goto(app["url"] + "#/check")
-        expect(pg.locator("#main")).to_contain_text("Verwaltung → Daten & Pflege → Datenpflege", timeout=TL)
-        assert "Allgemein → Zustand" not in pg.inner_text("#main")
+        pg.goto(app["url"] + "#/check")                                              # 3.96.0: die Seite „Prüfen & Aufräumen“ ist im Reiter aufgegangen, die alte Adresse führt dorthin
+        expect(pg.locator('.atab[data-t="pflege"]')).to_be_visible(timeout=TL)
+        expect(pg.locator("#dpf .dpfr")).to_have_count(9, timeout=TL)
+        assert pg.evaluate("() => location.hash") == "#/admin?tab=pflege"
+        assert "Allgemein → Zustand" not in pg.inner_text("#main") and "Prüfen & Aufräumen" not in pg.inner_text("#main")
     finally:
         pg.browser_.close()
 

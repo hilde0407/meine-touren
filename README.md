@@ -272,7 +272,7 @@ Faustregel: im Alltag nur `tailscale serve` (privat). `tailscale funnel` nur ein
 
 ## GPS-Track korrigieren
 
-Im Tourdetail öffnet **„🧹 Track korrigieren“** (und in Prüfen → Unplausible Touren der gleichnamige Knopf, bei ausgeblendeten Touren „Einblenden & Track korrigieren“) eine Karte mit den Auffälligkeiten:
+Im Tourdetail öffnet **„🧹 Track korrigieren“** (und unter Verwaltung → Daten & Pflege → Unplausible Touren der gleichnamige Knopf, bei ausgeblendeten Touren unter Werkzeuge „Einblenden & Track korrigieren“) eine Karte mit den Auffälligkeiten:
 
 * **Ausreißer** (rot): Punkte, die mit unmöglichem Tempo vom Weg wegspringen und dann zurückkehren. Sie werden aus dem Track gelöscht, die Länge sinkt entsprechend.
 * **Schnelle Abschnitte** (orange): längere Stücke dauerhaft über dem zur Sportart passenden Tempo (Wandern ab 9 km/h, Laufen 20, Rad 45), z. B. Seilbahn, Bus oder Auto. Pro Abschnitt wählbar: als Fahrt aus **Strecke und Dauer** herausrechnen (der Weg bleibt sichtbar) oder behalten.

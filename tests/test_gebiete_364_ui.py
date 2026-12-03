@@ -151,7 +151,7 @@ def test_tastatur(pw, app):
 
 def test_umbenennen_nach_regeln_und_baustein_orte(pw, app):
     pg = _browser(pw, app, devs=None)
-    pg.goto(f"{app}/#/check")
+    pg.goto(f"{app}/#/admin?tab=pflege&p=umbenennen")                                   # 3.96.0: Werkzeug unter Verwaltung → Daten & Pflege (vorher Seite „Prüfen“)
     pg.wait_for_selector("#rn_g", timeout=T)
     assert pg.locator("#rn_g option").first.inner_text() == "Alle Gebiete" and pg.locator("#rn_g option[value='lungau']").inner_text() == "Lungau (2)"
     pg.click("#rn_g")                                                                    # dasselbe Blatt wie in der Tourenliste

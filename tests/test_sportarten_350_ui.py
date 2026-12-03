@@ -100,18 +100,35 @@ def test_schneeschuh_bleibt_beim_start_schneeschuh(app):
     assert _q(app, "SELECT tag FROM tour_tags WHERE id='s1'") == []
 
 
+def _laeufe(pg):
+    """3.96.0: „Läufe von der Uhr“ ist ein Werkzeug unter Verwaltung → Daten & Pflege (vorher ein Abschnitt der Seite „Prüfen“); die Zeile öffnen und auf die Liste warten."""
+    zeile = pg.locator('#dpfw .dpfr[data-w="laeufe"]')
+    expect(zeile).to_be_visible(timeout=T)
+    b = zeile.locator("[data-dpf-w]")
+    if "p=laeufe" not in pg.url:                                                     # mit ?p=laeufe öffnet die Seite die Zeile selbst (kein zweiter Klick, der sie wieder schlösse)
+        quiet(pg, 3000)
+        if b.get_attribute("aria-expanded") != "true":
+            b.click()
+    expect(b).to_have_attribute("aria-expanded", "true", timeout=T)
+    expect(pg.locator("#zlauf li").first).to_be_visible(timeout=T)
+    return zeile
+
+
 def test_pruefen_laeufe_von_der_uhr(pw, app):
     _reset(app)
-    pg = _page(pw, app, "#/check")
+    pg = _page(pw, app, "#/check")                                                   # die alte Adresse führt auf Verwaltung → Daten & Pflege
+    assert pg.evaluate("() => location.hash") == "#/admin?tab=pflege"
+    zeile = _laeufe(pg)
+    expect(zeile.locator(".dpft")).to_have_text("Läufe von der Uhr")
+    expect(zeile.locator('[data-wn="laeufe"]')).to_have_text("(2)")
     box = pg.locator("#zlauf")
-    expect(box).to_be_visible(timeout=T)
-    expect(box.locator("h2")).to_have_text("Läufe von der Uhr")
-    expect(box.locator(".r")).to_have_count(2)
+    expect(box.locator("li")).to_have_count(2)
     expect(box).to_contain_text("Komoot-Tour")
     expect(box).to_contain_text("passt über die Startzeit")
     expect(pg.locator("#zlall")).to_have_text("Alle 2 auf Laufen umstellen")
-    box.locator('.r[data-id="k1"] [data-zl]').click()
-    pg.wait_for_function("() => document.querySelectorAll('#zlauf .r').length === 1", timeout=T)
+    box.locator('li[data-id="k1"] [data-zl]').click()
+    pg.wait_for_function("() => document.querySelectorAll('#zlauf li').length === 1", timeout=T)
+    expect(pg.locator("#zlm")).to_have_text("1 Tour umgestellt.", timeout=T)
     assert _q(app, "SELECT sport FROM tours WHERE id='k1'") == [("jogging",)]
     assert _q(app, "SELECT sport FROM tour_sport WHERE id='k1'") == [("jogging",)]
     quiet(pg, 3000)
@@ -126,7 +143,11 @@ def test_pruefen_laeufe_von_der_uhr(pw, app):
     expect(dlg).to_be_visible(timeout=T)
     dlg.locator("button", has_text="Umstellen").click()
     expect(pg.locator("#zlauf")).to_have_count(0, timeout=T)
+    expect(pg.locator("#dpfw-laeufe")).to_contain_text("Keine Läufe mehr umzustellen", timeout=T)
     assert _q(app, "SELECT sport FROM tours WHERE id='k2'") == [("jogging",)]
+    pg.reload()                                                                      # ohne solche Touren gibt es die Zeile nicht
+    expect(pg.locator("#dpfw .dpfr").first).to_be_visible(timeout=T)
+    expect(pg.locator('#dpfw .dpfr[data-w="laeufe"]')).to_have_count(0)
     assert not pg.errors
     pg.browser_.close()
 
@@ -163,17 +184,18 @@ def test_schneeschuh_tour_behaelt_steilheit_und_sicherheit(pw, app):
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_pruefen_mobil(pw, app, scheme):
     _reset(app)
-    pg = _page(pw, app, "#/check", width=390, scheme=scheme)
+    pg = _page(pw, app, "#/admin?tab=pflege&p=laeufe", width=390, scheme=scheme)
     assert pg.evaluate("() => document.documentElement.classList.contains('mob')")
+    _laeufe(pg)
     box = pg.locator("#zlauf")
-    expect(box.locator(".r")).to_have_count(2, timeout=T)
+    expect(box.locator("li")).to_have_count(2, timeout=T)
     settled(pg)
     assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
     bb = pg.locator("#zlall").bounding_box()
     assert bb and bb["x"] >= 0 and bb["x"] + bb["width"] <= 391
     for b in box.locator("[data-zl]").all():
         x = b.bounding_box()
-        assert x["x"] + x["width"] <= 391 and x["height"] >= 28
+        assert x["x"] + x["width"] <= 391 and x["height"] >= 44
     box.scroll_into_view_if_needed()
     d = os.environ.get("TS_SHOTS")
     if d:
@@ -202,12 +224,13 @@ def test_pruefen_sprachen(pw, app, lang, titel, knopf):
     _reset(app)
     pg = _page(pw, app, "#/check")
     set_lang(pg, lang)
-    pg.goto(app["url"] + "/#/check")
-    box = pg.locator("#zlauf")
-    expect(box.locator("h2")).to_have_text(titel, timeout=T)
+    pg.goto(app["url"] + "/#/admin?tab=pflege&p=laeufe")
+    zeile = _laeufe(pg)
+    box = pg.locator("#dpfw-laeufe")
+    expect(zeile.locator(".dpft")).to_have_text(titel, timeout=T)
     expect(pg.locator("#zlall")).to_have_text(knopf, timeout=T)
     expect(box.locator("[data-zl]").first).not_to_have_text("Auf Laufen umstellen", timeout=T)
-    assert "Laufen ist eine eigene Sportart" not in box.inner_text()
+    assert "Laufen ist eine eigene Sportart" not in box.inner_text() and "heißen" not in zeile.inner_text()
     pg.evaluate("() => localStorage.setItem('lang', 'de')")
     assert not pg.errors
     pg.browser_.close()

@@ -474,19 +474,13 @@ VIEWS.places = async (...a) => {
     };
 };
 
-/* =====================  Prüfen: Umbenennen nach Regeln  ===================== */
-const _chk = VIEWS.check;
-VIEWS.check = async (...a) => {
-  await _chk(...a);
-  const body = $("#chb");
-  if (!body) return;
-  body.insertAdjacentHTML(
-    "beforeend",
-    `<div class="panel gap"><h2>Umbenennen nach Regeln</h2><p class="mut">Wähle Touren aus, lege eine Regel fest, prüfe die Vorschau und wende sie an.</p>
-   <div class="filters"><input id="rn_q" placeholder="Name enthält …"><select id="rn_r"><option value="">Alle Regionen</option>${regionOpts()}</select><select data-gsheet id="rn_g" aria-label="Gebiet">${gebietOpts()}</select><select data-spsheet id="rn_s" aria-label="Sportart">${sportFilterOptions(TOURS.map(t => t.sport))}</select></div>
-   <div class="filters"><select id="rn_a"><option value="pre">Vorsilbe hinzufügen</option><option value="suf">Nachsilbe hinzufügen</option><option value="rep">Text ersetzen (Suchen → Ersetzen)</option><option value="date">Datum und Uhrzeit am Ende entfernen</option></select><input id="rn_x" placeholder="Text / Suchen"><input id="rn_y" placeholder="Ersetzen durch"></div>
-   <div class="row"><label class="chk m0"><input type="checkbox" id="rn_k"> auch bei Komoot umbenennen</label><button class="btn alt" id="rn_p">Vorschau</button><button class="btn" id="rn_go" disabled>Umbenennen</button><span id="rn_m" class="mut"></span></div><div class="rows mt10" id="rn_l"></div></div>`
-  );
+/* =====================  Umbenennen nach Regeln (Werkzeug unter Verwaltung → Daten & Pflege, bis 3.95 Abschnitt der Seite „Prüfen“)  =====================
+   3.96.0: 68-datenpflege.js ruft pflUmbenennen mit dem Bereich der Zeile auf. */
+function pflUmbenennen(body, ctx) {
+  body.innerHTML = `<p class="mut fs13">Wähle Touren aus, lege eine Regel fest, prüfe die Vorschau und wende sie an.</p>
+   <div class="filters"><input id="rn_q" placeholder="Name enthält …"><select id="rn_r" aria-label="Region"><option value="">Alle Regionen</option>${regionOpts()}</select><select data-gsheet id="rn_g" aria-label="Gebiet">${gebietOpts()}</select><select data-spsheet id="rn_s" aria-label="Sportart">${sportFilterOptions(TOURS.map(t => t.sport))}</select></div>
+   <div class="filters"><select id="rn_a" aria-label="Regel"><option value="pre">Vorsilbe hinzufügen</option><option value="suf">Nachsilbe hinzufügen</option><option value="rep">Text ersetzen (Suchen → Ersetzen)</option><option value="date">Datum und Uhrzeit am Ende entfernen</option></select><input id="rn_x" placeholder="Text / Suchen"><input id="rn_y" placeholder="Ersetzen durch"></div>
+   <div class="row g8"><label class="chk m0"><input type="checkbox" id="rn_k"> auch bei Komoot umbenennen</label><button class="btn alt sm" type="button" id="rn_p">Vorschau</button><button class="btn sm" type="button" id="rn_go" disabled>Umbenennen</button><span id="rn_m" class="mut fs13" role="status"></span></div><div class="rows mt10" id="rn_l"></div>`;
   let plan = [];
   const calc = () => {
     const q = $("#rn_q").value,
@@ -538,8 +532,9 @@ VIEWS.check = async (...a) => {
     plan = [];
     $("#rn_l").innerHTML = "";
     await loadTours();
+    if (ctx) ctx.zahlen();                        // „Noch mit Standardname“ kann sich geändert haben
   };
-};
+}
 
 /* ---- Verwaltung: Benachrichtigung ---- */
 const _adm9 = VIEWS.admin;

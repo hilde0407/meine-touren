@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.96.0 – Eine Seite „Daten & Pflege“ (statt zusätzlich „Prüfen & Aufräumen“)
+
+- Alle Prüfungen der Daten an einem Ort: Verwaltung → Daten & Pflege; `#/check` leitet dorthin, der zehnte Reiter-Link und „Mehr → Prüfen“ entfallen
+- Jede Prüfung genau einmal, mit einer Zahl aus einer Quelle; „Ansehen“ klappt die Einzelaktionen in der Zeile auf (doppelte Touren je Paar, unplausible Touren, Namen vergeben, Höhe korrigieren)
+- Neuer Abschnitt „Werkzeuge“ (Kamerauhr, Umbenennen nach Regeln, Ausgeblendete Touren, Läufe von der Uhr), darunter „Letzte Läufe“
+- Begriffe vereinheitlicht: „Mögliche doppelte Touren“, „Auffällige Höhe“; Server: eine Erkennung je Sache, doppelte Touren zählen als Paare
+
 ## Version 3.94.4 – Fehlerbehebung: Kommentarbereich im Foto-Viewer folgt in der Android-App dem Dunkelmodus
 
 - Ursache: Die App-Hülle hatte ein festes helles Theme, die WebView meldete deshalb auch bei dunklem Handy „hell“; neu: Theme hell/dunkel nach Handy-Einstellung (neue App-Version nötig)

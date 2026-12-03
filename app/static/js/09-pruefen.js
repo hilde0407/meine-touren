@@ -1,232 +1,142 @@
-/* =====================  Prüfen / Aufräumen  ===================== */
-VIEWS.check = async () => {
-  $("#main").innerHTML =
-    `<div class="sec mt0"><h2>Prüfen &amp; Aufräumen</h2><span class="sub" id="chs"></span></div><div id="chb" class="mut">Wird geprüft …</div>`;
-  const r = await api("/api/check"),
-    G = r.gaps,
-    body = $("#chb");
-  body.className = "";
-  const nm = id =>
-    BY[id] ? `<a href="#/tour/${id}">${esc(BY[id].name)}</a> <span class="mut">${fmtKm(BY[id].km)}</span>` : esc(id);
-  body.innerHTML = `
-   <div class="panel"><h2>Überblick</h2><div class="rows">
-    <div class="r"><span>Touren insgesamt</span><b>${r.total}</b></div>
-    <div class="r"><span>Mögliche Duplikate</span><b class="${r.duplicates.length ? "bad" : ""}">${r.duplicates.length}</b></div>
-    <div class="r"><span>Auffälliger Aufstieg</span><b class="${r.suspicious.length ? "bad" : ""}">${r.suspicious.length}</b></div>
-    <div class="r"><span>Noch mit Standardname</span><b>${r.default_names.length}</b></div>
-    <div class="r"><span>Ohne gespeicherte Strecke / ohne Region / ohne Fotos</span><b>${G.no_route} / ${G.no_region} / ${G.no_photos}</b></div></div>
-    <p class="mut fs13">Fehlende Strecken: Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“. Fehlende Regionen: dort „Regionen bestimmen“.</p>
-    <p class="mut fs13">Gesamtüberblick und Sammelbehebung: Verwaltung → Daten & Pflege → Datenpflege.</p></div>
-   <div class="panel gap"><h2>Mögliche Duplikate</h2>${r.duplicates.length ? `<div class="rows">${r.duplicates.map(d => `<div class="r db">${nm(d.a)}${d.a_local ? ` <button class="btn alt sm" data-del="${d.a}">lokal löschen</button>` : ""}<br>${nm(d.b)}${d.b_local ? ` <button class="btn alt sm" data-del="${d.b}">lokal löschen</button>` : ""}<small class="mut">${BY[d.a] ? fmtDatumKurz(BY[d.a].date) : ""} – gleiche Zeit, Startort und Strecke</small></div>`).join("")}</div><p class="mut fs13">Lokale Touren (Zepp/GPX) lassen sich hier löschen, die Komoot-Tour nicht. Bei Komoot-Touren die Tour dort entfernen und „Komoot aktualisieren“ ausführen.</p>` : '<p class="ok">✓ Keine Duplikate gefunden.</p>'}</div>
-   <div class="panel gap"><h2>Auffälliger Aufstieg</h2>${r.suspicious.length ? `<div class="row"><button class="btn" id="fixall">Alle ${r.suspicious.length} korrigieren</button><span id="fixm" class="mut"></span></div><div class="rows" id="fixl">${r.suspicious.map(t => `<div class="r" data-id="${t.id}"><span>${nm(t.id)}<small class="bad">${fmtHm(t.up_m)} Aufstieg auf ${fmtKm(t.km)}</small></span><button class="btn alt sm" data-fix="${t.id}">Korrigieren</button></div>`).join("")}</div>` : '<p class="ok">✓ Keine auffälligen Höhen.</p>'}</div>
-   <div class="panel gap"><h2>Namen vergeben</h2>${
-     r.default_names.length
-       ? `<p class="mut">${r.default_names.length} Touren heißen noch wie vorgegeben. Mit „Vorschläge laden“ werden Namen aus Karte, Routen und Wanderführern vorbelegt; gespeichert wird erst mit „Speichern“.</p>
-    <div class="row"><button class="btn" id="sugall">Vorschläge für die nächsten 10 laden</button><label class="chk m0"><input type="checkbox" id="rkomall"> auch bei Komoot umbenennen</label><span id="sugm" class="mut"></span></div>
-    <div class="rows" id="nml">${r.default_names
-      .map(
-        t => `<div class="r nm" data-id="${t.id}" style="display:block"><div class="mut fs13">${fmtDatumKurz(BY[t.id]?.date || "0000-00-00")} · ${esc(sName(t.sport))} · ${t.km}\u00a0km · <a href="#/tour/${t.id}">öffnen</a></div>
-      <div class="row m4-0"><input class="nin fx1 mnw220" value="${esc(t.name)}"><button class="btn alt sm" data-sug="${t.id}">💡</button><button class="btn sm" data-save="${t.id}">Speichern</button></div><div class="chips sugs"></div></div>`
-      )
-      .join("")}</div>`
-       : '<p class="ok">✓ Alle Touren haben einen eigenen Namen.</p>'
-   }</div>`;
-  {
-    const SP = Object.keys(SPORT);                  // 3.59.0: alle Aktivitäten des Katalogs (01-grundlagen.js)
-    const im = r.implausible || [],
-      hd = r.hidden || [];
-    const first = body.querySelector(".panel");
-    first
-      .querySelector(".rows")
-      .insertAdjacentHTML(
-        "beforeend",
-        `<div class="r"><span>Unplausible Touren</span><b class="${im.length ? "bad" : ""}">${im.length}</b></div>`
-      );
-    first.insertAdjacentHTML(
-      "afterend",
-      `<div class="panel gap" id="impl"><h2>Unplausible Touren</h2>
-      <p class="mut">Fehlaufzeichnungen (fast keine Strecke) und Touren, deren Tempo nicht zur Sportart passt. Sie zählen in Bestwerten und Statistiken mit. Du kannst die Sportart ändern (bleibt auch nach dem Komoot-Abgleich) oder die Tour ausblenden (Daten bleiben erhalten, jederzeit wieder einblendbar).</p>
-      ${
-        im.length
-          ? `<div class="rows">${im
-              .map(
-                t => `<div class="r" style="display:block" data-id="${esc(t.id)}" data-name="${esc(t.name)}" data-km="${t.km}" data-onk="${t.on_komoot ? 1 : ""}" data-local="${t.local ? 1 : ""}"><div class="iop cp" title="Tour öffnen"><a href="#/tour/${encodeURIComponent(t.id)}" class="fw600" style="text-decoration:underline">${esc(t.name)}</a> <span class="mut">${fmtDatumKurz(BY[t.id]?.date || "0000-00-00")} · ${esc(sName(t.sport))} · ${fmtKm(t.km)}</span></div>
-        ${t.diag ? (t.diag.length ? `<div class="fs13 m2-0"><b>Mögliche Ursache:</b> ${t.diag.map(esc).join(" · ")} <span class="mut">– „🧹 Track korrigieren“ hilft dabei.</span></div>` : `<div class="mut fs13 m2-0">Der Track selbst ist unauffällig – wahrscheinlich ist nur die Sportart falsch.</div>`) : ""}
-        <div class="row m4-0 g6"><span class="bad fs14">${esc(t.why)}</span><span class="sp"></span>
-        <select class="isp">${SP.map(x => `<option value="${x}" ${x === (t.suggest || t.sport) ? "selected" : ""}>${esc(sName(x))}</option>`).join("")}</select><button class="btn alt sm" data-isp>Sportart ändern</button>${t.on_komoot ? `<label class="fs12 m0"><input type="checkbox" class="iko" checked> auch bei Komoot</label>` : ""}<button class="btn ${t.diag && t.diag.length ? "" : "alt "}sm" data-itf title="Ausreißer im Track entfernen, Seilbahn-/Autofahrten herausrechnen">🧹 Track korrigieren</button><button class="btn alt sm" data-ihide>Ausblenden</button><button class="btn alt sm" data-idel data-danger>Löschen …</button></div></div>`
-              )
-              .join("")}</div>`
-          : '<p class="ok">✓ Keine auffälligen Touren.</p>'
-      }
-      ${hd.length ? `<h3 class="mt18">Ausgeblendet (${hd.length})</h3><div class="rows">${hd.map(t => `<div class="r" data-id="${esc(t.id)}"><span>${esc(t.name || t.id)} <span class="mut">${t.start_ts ? fmtDatumKurz(t.start_ts) : ""} · ${fmtKm((t.dist_m || 0) / 1000)}</span></span><button class="btn alt sm" data-ishow>Wieder einblenden</button><button class="btn alt sm" data-ishowfix title="Tour einblenden und gleich den GPS-Track korrigieren">Einblenden &amp; Track korrigieren</button></div>`).join("")}</div>` : ""}</div>`
-    );
-    const after = async () => {
-      await loadTours();
-      route();
-    };
-    $("#impl")
-      .querySelectorAll(".iop")
-      .forEach(
-        d =>
-          (d.onclick = e => {
-            if (e.target.tagName !== "A") location.hash = "#/tour/" + encodeURIComponent(d.closest("[data-id]").dataset.id);
-          })
-      );
-    $("#impl")
-      .querySelectorAll("[data-idel]")
-      .forEach(
-        b =>
-          (b.onclick = () => {
-            const row = b.closest("[data-id]"),
-              d = row.dataset;
-            const m = uiModal(`<h3>Tour löschen?</h3><p>„${esc(d.name)}“ (${fmtKm(+d.km)}) wird in Meine Touren gelöscht – mit Strecke, Notizen und Schlagwörtern. Zugeordnete Fotos bleiben erhalten. Zurückholen lässt sich die Tour nur aus einer Sicherung.</p>
-        ${d.onk ? `<label class="chk"><input type="checkbox" id="dk"> <b>auch bei Komoot endgültig löschen</b> <span class="mut">(lässt sich nicht rückgängig machen)</span></label>` : ""}
-        ${!d.local && d.onk ? `<p class="mut fs13">Ohne Häkchen bleibt die Tour bei Komoot und wird beim nächsten Abgleich nicht wieder übernommen.</p>` : ""}
-        <div id="dm" class="mut"></div><div class="uifoot"><button class="btn ghost" id="dx">Abbrechen</button><button class="btn alt uidanger" data-danger id="dok">Löschen</button></div>`);
-            m.querySelector("#dx").onclick = () => m.remove();
-            m.querySelector("#dok").onclick = async e => {
-              const k = !!m.querySelector("#dk")?.checked;
-              if (k && !await uiConfirm({text: `„${d.name}“ wirklich auch bei Komoot endgültig löschen?`, danger: true, ok: "Löschen"})) return;
-              e.target.disabled = true;
-              m.querySelector("#dm").textContent = "Wird gelöscht …";
-              try {
-                const r = await api(`/api/tours/${encodeURIComponent(d.id)}/delete`, {
-                  method: "POST",
-                  headers: {"content-type": "application/json"},
-                  body: JSON.stringify({komoot: k}),
-                });
-                m.remove();
-                if (r.komoot) uiAlert("Gelöscht – " + r.komoot + ".");
-                await after();
-              } catch (x) {
-                m.querySelector("#dm").innerHTML = `<span class="bad">${esc(x.message)}</span>`;
-                e.target.disabled = false;
-              }
-            };
-          })
-      );
-    $("#impl")
-      .querySelectorAll("[data-isp]")
-      .forEach(
-        b =>
-          (b.onclick = async () => {
-            const row = b.closest("[data-id]");
-            b.disabled = true;
-            try {
-              const r = await api(`/api/tours/${encodeURIComponent(row.dataset.id)}/sport`, {
-                method: "POST",
-                headers: {"content-type": "application/json"},
-                body: JSON.stringify({sport: row.querySelector(".isp").value, komoot: !!row.querySelector(".iko")?.checked}),
-              });
-              if (r.komoot && !/geändert$/.test(r.komoot)) uiAlert(r.komoot);
-              await after();
-            } catch (e) {
-              uiAlert(e.message);
-              b.disabled = false;
-            }
-          })
-      );
-    $("#impl")
-      .querySelectorAll("[data-itf]")
-      .forEach(b => (b.onclick = () => trackFixDialog(b.closest("[data-id]").dataset.id, after)));
-    $("#impl")
-      .querySelectorAll("[data-ishowfix]")
-      .forEach(
-        b =>
-          (b.onclick = async () => {
-            const id = b.closest("[data-id]").dataset.id;
-            b.disabled = true;
-            try {
-              await api(`/api/tours/${encodeURIComponent(id)}/hide`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({hide: false})});
-              await loadTours();
-              trackFixDialog(id, after);
-            } catch (e) {
-              uiAlert(e.message);
-              b.disabled = false;
-            }
-          })
-      );
-    $("#impl")
-      .querySelectorAll("[data-ihide],[data-ishow]")
-      .forEach(
-        b =>
-          (b.onclick = async () => {
-            const row = b.closest("[data-id]");
-            b.disabled = true;
-            try {
-              await api(`/api/tours/${encodeURIComponent(row.dataset.id)}/hide`, {
-                method: "POST",
-                headers: {"content-type": "application/json"},
-                body: JSON.stringify({hide: b.hasAttribute("data-ihide")}),
-              });
-              await after();
-            } catch (e) {
-              uiAlert(e.message);
-              b.disabled = false;
-            }
-          })
-      );
-  }
-  const fix1 = async id => {
-    const b = body.querySelector(`[data-fix="${id}"]`);
-    if (b) {
-      b.disabled = true;
-      b.textContent = "…";
-    }
+/* =====================  Daten & Pflege: Detailansichten der Prüfungen und Werkzeuge  =====================
+   3.96.0: Die frühere Seite „Prüfen & Aufräumen“ (#/check) gibt es nicht mehr. Ihre Einzelaktionen stehen jetzt in der Detailansicht der jeweiligen Zeile
+   unter Verwaltung → Daten & Pflege (68-datenpflege.js ruft die Funktionen hier über „Ansehen“ bzw. „Öffnen“ auf): doppelte Touren je Paar entscheiden,
+   unplausible Touren (Sportart ändern, Track korrigieren, ausblenden, löschen), Namen vergeben, Höhe korrigieren; dazu die Werkzeuge
+   „Ausgeblendete Touren“ und „Läufe von der Uhr“ (Kamerauhr: 16-uhrcheck.js, Umbenennen nach Regeln: 10-auswertung.js).
+   Alle Daten kommen aus /api/datenpflege… (eine Quelle, eine Zahl je Prüfung); die alte Adresse #/check leitet der Router (01-grundlagen.js) auf den Reiter um.
+   Jede Funktion bekommt den Bereich `l`, die Antwort `r` der Liste und `ctx` = {box, neu(), zahlen()}: neu() lädt Touren und Seite neu (offene Zeilen bleiben offen),
+   zahlen() frischt nur die Zahlen auf (die Zeile bleibt stehen, z. B. nach „Speichern“ eines Namens). */
+const pflPost = (url, body) => api(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body || {})});
+const pflLink = t => `<a href="#/tour/${encodeURIComponent(t.id)}">${esc(t.name || t.id)}</a>`;
+const pflMeta = (...a) => `<span class="mut fs13">${a.filter(Boolean).join(" · ")}</span>`;
+const pflMehr = r => (r.mehr ? `<p class="mut fs13">${fmtZahl(r.mehr, 0)} weitere nicht angezeigt</p>` : "");
+
+/* Tour löschen: ein Dialog für alle Stellen der Seite (Rückfrage, bei Komoot-Touren die Wahl „auch bei Komoot“ mit zweiter Rückfrage) */
+function pflLoeschen(t, done) {
+  const m = uiModal(`<h3>Tour löschen?</h3><p>„${esc(t.name)}“ (${fmtKm(+t.km)}) wird in Meine Touren gelöscht – mit Strecke, Notizen und Schlagwörtern. Zugeordnete Fotos bleiben erhalten. Zurückholen lässt sich die Tour nur aus einer Sicherung.</p>
+    ${t.on_komoot ? `<label class="chk"><input type="checkbox" id="dk"> <b>auch bei Komoot endgültig löschen</b> <span class="mut">(lässt sich nicht rückgängig machen)</span></label>` : ""}
+    ${!t.local && t.on_komoot ? `<p class="mut fs13">Ohne Häkchen bleibt die Tour bei Komoot und wird beim nächsten Abgleich nicht wieder übernommen.</p>` : ""}
+    <div id="dm" class="mut"></div><div class="uifoot"><button class="btn ghost" id="dx">Abbrechen</button><button class="btn alt uidanger" data-danger id="dok">Löschen</button></div>`);
+  m.querySelector("#dx").onclick = () => m.remove();
+  m.querySelector("#dok").onclick = async e => {
+    const k = !!m.querySelector("#dk")?.checked;
+    if (k && !(await uiConfirm({text: `„${t.name}“ wirklich auch bei Komoot endgültig löschen?`, danger: true, ok: "Löschen"}))) return;
+    e.target.disabled = true;
+    m.querySelector("#dm").textContent = "Wird gelöscht …";
     try {
-      const x = await api(`/api/tours/${encodeURIComponent(id)}/elev-fix`, {method: "POST"});
-      if (b)
-        b.closest(".r").innerHTML =
-          `<span>${nm(id)}<small class="ok">korrigiert: ${fmtHm(x.up_m)} Aufstieg (vorher ${fmtHm(x.orig_up)})</small></span>`;
-      return true;
-    } catch (e) {
-      if (b) {
-        b.disabled = false;
-        b.textContent = "Fehler – nochmal";
-        b.title = e.message;
-      }
-      return false;
+      const r = await pflPost(`/api/tours/${encodeURIComponent(t.id)}/delete`, {komoot: k});
+      m.remove();
+      if (r.komoot) uiAlert("Gelöscht – " + r.komoot + ".");
+      await done();
+    } catch (x) {
+      m.querySelector("#dm").innerHTML = `<span class="bad">${esc(x.message)}</span>`;
+      e.target.disabled = false;
     }
   };
-  body.querySelectorAll("[data-fix]").forEach(
+}
+
+/* ---- Mögliche doppelte Touren: je Paar beide Touren, entschieden wird mit „Löschen …“ an der Tour, die weg soll ---- */
+function pflDuplikate(l, r, ctx) {
+  const tour = t => `<div class="pflt" data-id="${esc(t.id)}"><span class="pfln">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", fmtKm(t.km), `<span>${t.local ? "lokale Tour" : "Komoot-Tour"}</span>`)}</span><button class="btn alt sm" type="button" data-pfl-del data-danger>Löschen …</button></div>`;
+  l.innerHTML = `<p class="mut fs13">Je Paar: gleiche Zeit, Startort und Strecke. Öffne beide Touren zum Vergleich und lösche die, die du nicht brauchst. Sind es doch zwei verschiedene Touren, lässt du beide stehen.</p>
+    <ul class="dpful pflpaare">${r.paare.map(p => `<li class="pfli pflpaar">${tour(p.a)}${tour(p.b)}</li>`).join("")}</ul>${pflMehr(r)}`;
+  const by = {};
+  r.paare.forEach(p => ((by[p.a.id] = p.a), (by[p.b.id] = p.b)));
+  l.querySelectorAll("[data-pfl-del]").forEach(b => (b.onclick = () => pflLoeschen(by[b.closest("[data-id]").dataset.id], ctx.neu)));
+}
+
+/* ---- Unplausible Touren: Sportart ändern, Track korrigieren, ausblenden, löschen ---- */
+function pflUnplausibel(l, r, ctx) {
+  const SP = Object.keys(SPORT);                  // alle Sportarten des Katalogs (01-grundlagen.js)
+  const by = {};
+  r.touren.forEach(t => (by[t.id] = t));
+  l.innerHTML = `<p class="mut fs13">Fehlaufzeichnungen (fast keine Strecke) und Touren, deren Tempo nicht zur Sportart passt. Sie zählen in Bestwerten und Statistiken mit. Du kannst die Sportart ändern (bleibt auch nach dem Komoot-Abgleich) oder die Tour ausblenden (Daten bleiben erhalten, jederzeit wieder einblendbar).</p>
+    <ul class="dpful pflu">${r.touren
+      .map(
+        t => `<li class="pfli" data-id="${esc(t.id)}"><div class="pflkopf">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", esc(sName(t.sport)), fmtKm(t.km))}</div>
+        <div class="bad fs13 pflwhy">${esc(t.why)}</div>
+        ${t.diag ? (t.diag.length ? `<div class="fs13 pfldiag"><b>Mögliche Ursache:</b> ${t.diag.map(esc).join(" · ")} <span class="mut">– „Track korrigieren“ hilft dabei.</span></div>` : `<div class="mut fs13 pfldiag">Der Track selbst ist unauffällig – wahrscheinlich ist nur die Sportart falsch.</div>`) : ""}
+        <div class="row g8 pflakt"><select class="isp" aria-label="Sportart">${SP.map(x => `<option value="${x}" ${x === (t.suggest || t.sport) ? "selected" : ""}>${esc(sName(x))}</option>`).join("")}</select><button class="btn alt sm" type="button" data-isp>Sportart ändern</button>${t.on_komoot ? `<label class="chk m0 pflko"><input type="checkbox" class="iko" checked> auch bei Komoot</label>` : ""}</div>
+        <div class="row g8 pflakt"><button class="btn ${t.diag && t.diag.length ? "" : "alt "}sm" type="button" data-itf title="Ausreißer im Track entfernen, Seilbahn-/Autofahrten herausrechnen">🧹 Track korrigieren</button><button class="btn alt sm" type="button" data-ihide>Ausblenden</button><button class="btn alt sm" type="button" data-idel data-danger>Löschen …</button></div></li>`
+      )
+      .join("")}</ul>${pflMehr(r)}`;
+  const row = b => b.closest("[data-id]");
+  l.querySelectorAll("[data-idel]").forEach(b => (b.onclick = () => pflLoeschen(by[row(b).dataset.id], ctx.neu)));
+  l.querySelectorAll("[data-isp]").forEach(
     b =>
       (b.onclick = async () => {
-        await fix1(b.dataset.fix);
-        loadTours();
-      })
-  );
-  body.querySelectorAll("[data-del]").forEach(
-    b =>
-      (b.onclick = async () => {
-        const id = b.dataset.del;
-        if (!await uiConfirm({text: `Die lokale Tour „${BY[id]?.name || id}“ löschen? Die Komoot-Tour bleibt unberührt.`, danger: true, ok: "Löschen"})) return;
+        const li = row(b);
+        b.disabled = true;
         try {
-          await api(`/api/tours/${encodeURIComponent(id)}`, {method: "DELETE"});
-          await loadTours();
-          route();
-        } catch (x) {
-          uiAlert(x.message);
+          const x = await pflPost(`/api/tours/${encodeURIComponent(li.dataset.id)}/sport`, {sport: li.querySelector(".isp").value, komoot: !!li.querySelector(".iko")?.checked});
+          if (x.komoot && !/geändert$/.test(x.komoot)) uiAlert(x.komoot);
+          await ctx.neu();
+        } catch (e) {
+          uiAlert(e.message);
+          b.disabled = false;
         }
       })
   );
-  if ($("#fixall"))
-    $("#fixall").onclick = async e => {
-      e.target.disabled = true;
-      let n = 0;
-      for (const t of r.suspicious) {
-        $("#fixm").textContent = `Korrigiere ${++n}/${r.suspicious.length} …`;
-        await fix1(t.id);
-      }
-      $("#fixm").textContent = "Fertig.";
-      await loadTours();
-    };
+  l.querySelectorAll("[data-itf]").forEach(b => (b.onclick = () => trackFixDialog(row(b).dataset.id, ctx.neu)));
+  l.querySelectorAll("[data-ihide]").forEach(
+    b =>
+      (b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await pflPost(`/api/tours/${encodeURIComponent(row(b).dataset.id)}/hide`, {hide: true});
+          await ctx.neu();
+        } catch (e) {
+          uiAlert(e.message);
+          b.disabled = false;
+        }
+      })
+  );
+}
+
+/* ---- Auffällige Höhe: je Tour „Korrigieren“ (Geländemodell, Original bleibt); „Alle korrigieren“ läuft als Auftrag der Datenpflege (Fortschritt, Protokoll, rückgängig) ---- */
+function pflHoehe(l, r, ctx) {
+  l.innerHTML = `<div class="row g8"><button class="btn sm" type="button" data-pfl-fixall>Alle ${fmtZahl(r.n, 0)} korrigieren</button></div>
+    <ul class="dpful">${r.touren.map(t => `<li data-id="${esc(t.id)}"><span class="pfln">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", t.up_m != null ? fmtHm(t.up_m, {pfeil: "↑"}) : "", fmtKm(t.km))}</span><button class="btn alt sm" type="button" data-fix>Korrigieren</button></li>`).join("")}</ul>${pflMehr(r)}`;
+  l.querySelector("[data-pfl-fixall]").onclick = () => dpfStart(ctx.box, "/api/datenpflege/beheben", {kategorien: ["hoehe"]});
+  l.querySelectorAll("[data-fix]").forEach(
+    b =>
+      (b.onclick = async () => {
+        const li = b.closest("li"),
+          t = r.touren.find(x => x.id === li.dataset.id);
+        b.disabled = true;
+        b.textContent = "…";
+        try {
+          const x = await api(`/api/tours/${encodeURIComponent(t.id)}/elev-fix`, {method: "POST"});
+          li.innerHTML = `<span class="pfln">${pflLink(t)}<span class="ok fs13">korrigiert: ${fmtHm(x.up_m)} Aufstieg (vorher ${fmtHm(x.orig_up)})</span></span>`;
+          loadTours();
+          ctx.zahlen();
+        } catch (e) {
+          b.disabled = false;
+          b.textContent = "Fehler – nochmal";
+          b.title = e.message;
+        }
+      })
+  );
+}
+
+/* ---- Noch mit Standardname: Namen vergeben, mit Vorschlägen aus Karte, Routen und Wanderführern ---- */
+function pflNamen(l, r, ctx) {
+  const DEFAULT_RX = /\d{2}\.\d{2}\.\d{4}/;
+  l.innerHTML = `<p class="mut fs13">Mit „Vorschläge laden“ werden Namen aus Karte, Routen und Wanderführern vorbelegt; gespeichert wird erst mit „Speichern“.</p>
+    <div class="row g8"><button class="btn sm" type="button" id="sugall">Vorschläge für die nächsten 10 laden</button><label class="chk m0"><input type="checkbox" id="rkomall"> auch bei Komoot umbenennen</label><span id="sugm" class="mut fs13" role="status"></span></div>
+    <ul class="dpful pflnamen" id="nml">${r.touren
+      .map(
+        t => `<li class="pfli nm" data-id="${esc(t.id)}"><div class="mut fs13">${[t.ts ? fmtDatumKurz(t.ts) : "", esc(sName(t.sport)), fmtKm(t.km)].filter(Boolean).join(" · ")} · <a href="#/tour/${encodeURIComponent(t.id)}">öffnen</a></div>
+        <div class="row g8 pflakt"><input class="nin" value="${esc(t.name)}" aria-label="Name der Tour"><button class="btn alt sm" type="button" data-sug title="Vorschläge laden" aria-label="Vorschläge laden">💡</button><button class="btn sm" type="button" data-save>Speichern</button></div><div class="chips sugs"></div></li>`
+      )
+      .join("")}</ul>${pflMehr(r)}`;
+  const kom = () => l.querySelector("#rkomall").checked;
   const sug = async row => {
-    const id = row.dataset.id,
-      box = row.querySelector(".sugs"),
+    const box = row.querySelector(".sugs"),
       inp = row.querySelector(".nin");
     box.innerHTML = '<span class="mut">Suche …</span>';
     try {
-      const s = (await api(`/api/tours/${encodeURIComponent(id)}/name-suggestions?part=all`)).suggestions;
+      const s = (await api(`/api/tours/${encodeURIComponent(row.dataset.id)}/name-suggestions?part=all`)).suggestions;
       box.innerHTML = "";
       if (!s.length) {
         box.innerHTML = '<span class="mut">Keine Vorschläge.</span>';
@@ -238,6 +148,7 @@ VIEWS.check = async () => {
         b.type = "button";
         b.className = "btn alt sm";
         b.textContent = x;
+        b.dataset.notr = "";                      // Namen werden nie übersetzt
         b.onclick = () => {
           inp.value = x;
         };
@@ -247,97 +158,112 @@ VIEWS.check = async () => {
       box.innerHTML = `<span class="mut">Keine Vorschläge (${esc(e.message)})</span>`;
     }
   };
-  const DEFAULT_RX = /\d{2}\.\d{2}\.\d{4}/;
-  body.querySelectorAll("[data-sug]").forEach(b => (b.onclick = () => sug(b.closest(".nm"))));
-  body.querySelectorAll("[data-save]").forEach(
+  l.querySelectorAll("[data-sug]").forEach(b => (b.onclick = () => sug(b.closest(".nm"))));
+  l.querySelectorAll("[data-save]").forEach(
     b =>
       (b.onclick = async () => {
         const row = b.closest(".nm"),
+          id = row.dataset.id,
           nn = row.querySelector(".nin").value.trim();
         if (!nn) return;
         b.disabled = true;
         try {
-          const x = await api(`/api/tours/${encodeURIComponent(b.dataset.save)}/rename`, {
-            method: "POST",
-            headers: {"content-type": "application/json"},
-            body: JSON.stringify({name: nn, komoot: $("#rkomall").checked}),
-          });
-          row.innerHTML = `<span class="ok">✓ ${esc(nn)}</span>${$("#rkomall").checked && !x.komoot ? ` <span class="bad">(bei Komoot nicht geklappt: ${esc(x.warning || "")})</span>` : ""}`;
-          if (BY[b.dataset.save]) BY[b.dataset.save].name = nn;
+          const x = await pflPost(`/api/tours/${encodeURIComponent(id)}/rename`, {name: nn, komoot: kom()});
+          row.innerHTML = `<span class="ok" data-notr>✓ ${esc(nn)}</span>${kom() && !x.komoot ? ` <span class="bad">(bei Komoot nicht geklappt: ${esc(x.warning || "")})</span>` : ""}`;
+          if (BY[id]) BY[id].name = nn;
+          ctx.zahlen();
         } catch (e) {
           b.disabled = false;
           uiAlert("Umbenennen nicht möglich: " + e.message);
         }
       })
   );
-  if ($("#sugall"))
-    $("#sugall").onclick = async e => {
-      e.target.disabled = true;
-      const rows = [...body.querySelectorAll(".nm")].filter(x => !x.querySelector(".sugs").children.length).slice(0, 10);
-      let n = 0;
-      const q = rows.slice(),
-        done = () => {
-          $("#sugm").textContent = `Lade ${n}/${rows.length} …`;
-        };
-      done();
-      await Promise.all(
-        [0, 1, 2].map(async () => {
-          while (q.length) {
-            await sug(q.shift());
-            n++;
-            done();
-          }
-        })
-      ); // 3 Touren gleichzeitig: Wartezeiten der Dienste überlappen
-      $("#sugm").textContent = rows.length ? "Fertig – bitte prüfen und speichern." : "Alle schon geladen.";
-      e.target.disabled = false;
-    };
-};
+  l.querySelector("#sugall").onclick = async e => {
+    e.target.disabled = true;
+    const rows = [...l.querySelectorAll(".nm")].filter(x => x.querySelector(".sugs") && !x.querySelector(".sugs").children.length).slice(0, 10);
+    let n = 0;
+    const q = rows.slice(),
+      msg = l.querySelector("#sugm"),
+      done = () => {
+        msg.textContent = `Lade ${n}/${rows.length} …`;
+      };
+    done();
+    await Promise.all(
+      [0, 1, 2].map(async () => {
+        while (q.length) {
+          await sug(q.shift());
+          n++;
+          done();
+        }
+      })
+    ); // 3 Touren gleichzeitig: Wartezeiten der Dienste überlappen
+    msg.textContent = rows.length ? "Fertig – bitte prüfen und speichern." : "Alle schon geladen.";
+    e.target.disabled = false;
+  };
+}
 
-/* 3.50.0: Läufe der Zepp-Uhr, die noch „Wandern“ heißen. Sicher zuordenbare Touren hat der Umzug selbst umgestellt (app/sport_umzug.py); diese hier stammen von Komoot
-   oder passen nur über Startzeit und Länge zu einem Lauf der Uhr – sie werden nicht geraten, sondern hier zur Wahl gestellt. Erscheint nur, wenn es solche Touren gibt. */
-const _check350 = VIEWS.check;
-VIEWS.check = async (...a) => {
-  await _check350(...a);
-  if (!$("#chb") || $("#zlauf")) return;
-  let r;
-  try {
-    r = await api("/api/sport-umzug");
-  } catch (e) {
+/* ---- Werkzeug „Ausgeblendete Touren“: wieder einblenden (auch gleich mit Track-Korrektur) ---- */
+async function pflAusgeblendet(l, ctx) {
+  const r = await api("/api/datenpflege/ausgeblendet");
+  l.innerHTML = r.touren.length
+    ? `<ul class="dpful">${r.touren.map(t => `<li data-id="${esc(t.id)}"><span class="pfln"><b data-notr>${esc(t.name)}</b>${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", t.sport ? esc(sName(t.sport)) : "", fmtKm(t.km))}</span><span class="row g8"><button class="btn alt sm" type="button" data-ishow>Wieder einblenden</button><button class="btn alt sm" type="button" data-ishowfix title="Tour einblenden und gleich den GPS-Track korrigieren">Einblenden &amp; Track korrigieren</button></span></li>`).join("")}</ul>`
+    : `<p class="ok fs13">✓ Keine Tour ist ausgeblendet.</p>`;
+  const show = async b => {
+    const id = b.closest("[data-id]").dataset.id;
+    b.disabled = true;
+    try {
+      await pflPost(`/api/tours/${encodeURIComponent(id)}/hide`, {hide: false});
+      return id;
+    } catch (e) {
+      uiAlert(e.message);
+      b.disabled = false;
+    }
+  };
+  l.querySelectorAll("[data-ishow]").forEach(b => (b.onclick = async () => (await show(b)) && ctx.neu()));
+  l.querySelectorAll("[data-ishowfix]").forEach(
+    b =>
+      (b.onclick = async () => {
+        const id = await show(b);
+        if (!id) return;
+        await ctx.neu();
+        trackFixDialog(id, ctx.neu);
+      })
+  );
+}
+
+/* ---- Werkzeug „Läufe von der Uhr“ (3.50.0): Läufe der Zepp-Uhr, die noch „Wandern“ heißen. Sicher zuordenbare Touren hat der Umzug selbst umgestellt (app/sport_umzug.py);
+   diese hier stammen von Komoot oder passen nur über Startzeit und Länge zu einem Lauf der Uhr – sie werden nicht geraten, sondern zur Wahl gestellt.
+   Die Zeile erscheint nur, wenn es solche Touren gibt. ---- */
+async function pflLaeufe(l, ctx) {
+  const k = ((await api("/api/sport-umzug")) || {}).kandidaten || [];
+  if (!k.length) {
+    l.innerHTML = `<p class="ok fs13">✓ Keine Läufe mehr umzustellen.</p>`;
     return;
   }
-  const k = (r && r.kandidaten) || [],
-    anker = $("#impl") || $("#chb .panel");
-  if (!k.length || !anker || $("#zlauf")) return;
-  anker.insertAdjacentHTML(
-    "afterend",
-    `<div class="panel gap" id="zlauf"><h2>Läufe von der Uhr</h2>
-    <p class="mut">Laufen ist eine eigene Sportart. Diese Touren sind laut Zepp-Uhr ein Lauf, heißen hier aber noch „Wandern“. Sie stammen von Komoot oder passen nur über Startzeit und Länge zu einem Lauf der Uhr und wurden deshalb nicht von selbst umgestellt.</p>
-    <div class="row"><button class="btn" id="zlall">Alle ${k.length} auf Laufen umstellen</button><span id="zlm" class="mut" role="status"></span></div>
-    <div class="rows">${k
+  l.innerHTML = `<p class="mut fs13">Laufen ist eine eigene Sportart. Diese Touren sind laut Zepp-Uhr ein Lauf, heißen hier aber noch „Wandern“. Sie stammen von Komoot oder passen nur über Startzeit und Länge zu einem Lauf der Uhr und wurden deshalb nicht von selbst umgestellt.</p>
+    <div class="row g8"><button class="btn sm" type="button" id="zlall">Alle ${k.length} auf Laufen umstellen</button><span id="zlm" class="mut fs13" role="status"></span></div>
+    <ul class="dpful" id="zlauf">${k
       .map(
         t =>
-          `<div class="r" data-id="${esc(t.id)}"><span><a href="#/tour/${encodeURIComponent(t.id)}">${esc(t.name || t.id)}</a> <span class="mut">${fmtDatumKurz(t.start_ts)} · ${fmtKm(t.km)}${t.kmh ? " · " + fmtTempo(t.kmh) : ""}</span> · <span class="mut">${t.wie === "zeit" ? "passt über die Startzeit" : "Komoot-Tour"}</span></span><button class="btn alt sm" data-zl>Auf Laufen umstellen</button></div>`
+          `<li data-id="${esc(t.id)}"><span class="pfln">${pflLink(t)}${pflMeta(fmtDatumKurz(t.start_ts), fmtKm(t.km), t.kmh ? fmtTempo(t.kmh) : "", `<span>${t.wie === "zeit" ? "passt über die Startzeit" : "Komoot-Tour"}</span>`)}</span><button class="btn alt sm" type="button" data-zl>Auf Laufen umstellen</button></li>`
       )
-      .join("")}</div></div>`
-  );
-  const box = $("#zlauf"),
-    go = async (ids, b) => {
-      b.disabled = true;
-      try {
-        const x = await api("/api/sport-umzug/laufen", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({ids})});
-        $("#zlm").textContent = x.n === 1 ? "1 Tour umgestellt." : `${fmtAnzahl(x.n, "Tour", "Touren")} umgestellt.`;
-        await loadTours();
-        route();
-      } catch (e) {
-        uiAlert(e.message);
-        b.disabled = false;
-      }
-    };
-  box.querySelectorAll("[data-zl]").forEach(b => (b.onclick = () => go([b.closest("[data-id]").dataset.id], b)));
-  $("#zlall").onclick = async e => {
+      .join("")}</ul>`;
+  const go = async (ids, b) => {
+    b.disabled = true;
+    try {
+      const x = await pflPost("/api/sport-umzug/laufen", {ids});
+      await ctx.neu();
+      const m = document.querySelector("#zlm") || document.querySelector("#dpfwmsg");
+      if (m) m.textContent = x.n === 1 ? "1 Tour umgestellt." : `${fmtAnzahl(x.n, "Tour", "Touren")} umgestellt.`;
+    } catch (e) {
+      uiAlert(e.message);
+      b.disabled = false;
+    }
+  };
+  l.querySelectorAll("[data-zl]").forEach(b => (b.onclick = () => go([b.closest("[data-id]").dataset.id], b)));
+  l.querySelector("#zlall").onclick = async e => {
     const b = e.currentTarget;
     if (!(await uiConfirm({text: `Alle ${fmtAnzahl(k.length, "Tour", "Touren")} auf „Laufen“ umstellen? Die Sportart gilt dann als von dir gewählt und bleibt auch nach dem Komoot-Abgleich.`, ok: "Umstellen"}))) return;
     go(k.map(t => t.id), b);
   };
-};
+}

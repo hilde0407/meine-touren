@@ -92,7 +92,7 @@ def api_set_sport(tour_id: str, body: dict):
 def _fixerr(tour_id, e):
     if isinstance(e, KeyError):
         if db.one("SELECT 1 x FROM tour_hidden WHERE id=?", (tour_id,)):
-            raise HTTPException(409, "Die Tour ist ausgeblendet – bitte zuerst unter Prüfen wieder einblenden.")
+            raise HTTPException(409, "Die Tour ist ausgeblendet – bitte zuerst wieder einblenden: Verwaltung → Daten & Pflege → Werkzeuge → Ausgeblendete Touren.")
         raise HTTPException(404, "Tour nicht gefunden")
     raise HTTPException(422, str(e))
 
@@ -219,14 +219,17 @@ def api_delete_tour(tour_id: str, body: dict):
 
 @router.get("/api/check")
 def api_check():
+    """Alte Seite „Prüfen & Aufräumen“ (bis 3.95): bleibt für alte Clients. Die Oberfläche nutzt seit 3.96.0 nur /api/datenpflege (eine Seite, eine Zahl je Prüfung)."""
     tours = db.query("SELECT t.*, (SELECT COUNT(*) FROM photos p WHERE p.tour_id=t.id) AS photos, "
                      "(SELECT 1 FROM tour_geo g WHERE g.id=t.id) AS has_geo, (SELECT 1 FROM elev_fix e WHERE e.id=t.id) AS fixed FROM tours t ORDER BY start_ts DESC")
     brief = lambda t: {"id": t["id"], "name": t["name"], "sport": t["sport"], "start_ts": t["start_ts"], "km": round((t["dist_m"] or 0) / 1000, 1), "up_m": t["up_m"]}
+    from . import datenpflege                      # 3.96.0: eine Erkennung je Sache – die Höhe kommt aus der Datenpflege (einfache Regel plus offene Höhen-Auffälligkeiten der Uhren)
+    hoehe = set(datenpflege.ids_hoehe(tours))
     return {
         "total": len(tours),
         "duplicates": duplicates(tours),
         "default_names": [brief(t) for t in tours if DEFAULT_NAME.search(t["name"] or "")],
-        "suspicious": [brief(t) for t in tours if not t["fixed"] and elev.suspicious(t)],
+        "suspicious": [brief(t) for t in tours if t["id"] in hoehe],
         "implausible": implausible(tours),
         "hidden": [{"id": r["id"], **{k: v for k, v in json.loads(r["js"]).items() if k in ("name", "sport", "start_ts", "dist_m")}} for r in db.query("SELECT id,js FROM tour_hidden ORDER BY ts DESC") if not json.loads(r["js"]).get("deleted")],
         "gaps": {"no_route": sum(1 for t in tours if not routes.path_full(t["id"]).exists()),

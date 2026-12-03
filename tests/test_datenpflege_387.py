@@ -111,6 +111,74 @@ def test_listen_der_anderen_kategorien_und_unbekannte():
     assert c.get("/api/datenpflege/liste/fotos_ohne_tour").status_code == 404 and c.get("/api/datenpflege/liste/gibtsnicht").status_code == 404
 
 
+# ---------------------------------------------------------------- 3.96.0: eine Seite, eine Zahl je Prüfung, Detailansichten
+def test_3960_eine_zahl_je_pruefung_auch_fuer_die_alte_schnittstelle():
+    c = _client()
+    _tour("t1", start=T0 + 60); _tour("t2", start=T0 + 100)                   # gleiche Zeit, gleiche Länge: EIN Paar möglicher doppelter Touren
+    _tour("t3", up=5000, start=T0 + 500000)                                   # auffällige Höhe (einfache Regel)
+    _tour("t4", dist=200, start=T0 + 900000)                                  # Fehlaufzeichnung: unplausibel
+    db.execute("UPDATE tours SET name='Tour 05.07.2026' WHERE id='t3'")
+    j = _get(c)
+    z = {k["id"]: k["n"] for k in j["kategorien"]}
+    assert z["duplikate"] == 1 and z["hoehe"] == 1 and z["unplausibel"] == 1 and z["namen"] == 1          # doppelte Touren zählen als Paare (nicht 2 beteiligte Touren)
+    assert j["vorschlaege"] == sum(k["n"] for k in j["kategorien"] if not k.get("info")) and j["touren"] == 4 and j["ohne_fotos"] == 4
+    assert all(k["link"] is None for k in j["kategorien"] if k["liste"])      # kein Verweis mehr auf eine zweite Seite (#/check)
+    assert j["werkzeuge"] == {"ausgeblendet": 0, "laeufe": 0}
+    alt = c.get("/api/check").json()                                          # alte Clients: dieselben Erkennungen, dieselben Zahlen
+    assert len(alt["duplicates"]) == z["duplikate"] and [t["id"] for t in alt["suspicious"]] == ["t3"] == [t["id"] for t in c.get("/api/datenpflege/liste/hoehe").json()["touren"]]
+    assert len(alt["implausible"]) == z["unplausibel"] and len(alt["default_names"]) == z["namen"]
+    assert alt["gaps"]["no_route"] == z["ohne_strecke"] and alt["gaps"]["no_region"] == z["region"] and alt["total"] == j["touren"] and alt["gaps"]["no_photos"] == j["ohne_fotos"]
+
+
+def test_3960_hoehe_der_uhren_zaehlt_auch_in_der_alten_schnittstelle(monkeypatch):
+    """Vor 3.96.0 kannte /api/check nur die einfache Regel; jetzt gilt überall die Erkennung der Datenpflege (einfache Regel plus offene Höhen-Auffälligkeiten der Uhren)."""
+    c = _client()
+    _tour("t1"); _tour("t2", start=T0 + 500000)
+    monkeypatch.setattr(dp, "ids_hoehe", lambda tours=None: ["t2"])
+    assert [t["id"] for t in c.get("/api/check").json()["suspicious"]] == ["t2"]
+    assert _get(c, "hoehe")["n"] == 1
+
+
+def test_3960_detailansichten_liefern_was_die_einzelaktionen_brauchen():
+    c = _client()
+    _tour("t1", start=T0 + 60); _tour("t2", start=T0 + 100)
+    _tour("t4", dist=200, start=T0 + 900000)
+    db.execute("UPDATE tours SET name='Tour 05.07.2026' WHERE id='t4'")
+    d = c.get("/api/datenpflege/liste/duplikate").json()
+    assert d["n"] == 1 and len(d["paare"]) == 1 and {d["paare"][0]["a"]["id"], d["paare"][0]["b"]["id"]} == {"t1", "t2"}
+    assert all(set(x) >= {"id", "name", "ts", "km", "local", "on_komoot"} for x in (d["paare"][0]["a"], d["paare"][0]["b"]))
+    u = c.get("/api/datenpflege/liste/unplausibel").json()
+    assert u["n"] == 1 and u["touren"][0]["id"] == "t4" and "Fehlaufzeichnung" in u["touren"][0]["why"]
+    assert set(u["touren"][0]) >= {"name", "sport", "ts", "km", "why", "suggest", "local", "on_komoot", "diag"} and isinstance(u["touren"][0]["diag"], list)
+    n = c.get("/api/datenpflege/liste/namen").json()
+    assert [(t["id"], t["sport"]) for t in n["touren"]] == [("t4", "hike")]
+    # Ausblenden: aus der Liste, im Werkzeug „Ausgeblendete Touren“; wieder einblenden stellt den Stand her
+    assert c.post("/api/tours/t4/hide", json={"hide": True}).status_code == 200
+    j = _get(c)
+    assert _get(c, "unplausibel")["n"] == 0 and j["werkzeuge"]["ausgeblendet"] == 1 and j["touren"] == 2
+    aus = c.get("/api/datenpflege/ausgeblendet").json()["touren"]
+    assert [(t["id"], t["name"], t["km"]) for t in aus] == [("t4", "Tour 05.07.2026", 0.2)]
+    assert c.post("/api/tours/t4/hide", json={"hide": False}).status_code == 200
+    assert _get(c, "unplausibel")["n"] == 1 and c.get("/api/datenpflege/ausgeblendet").json()["touren"] == []
+    # eine nur hier gelöschte Komoot-Tour ist keine ausgeblendete Tour
+    db.execute("INSERT INTO tour_hidden(id,js,ts) VALUES('k9', ?, 1)", ('{"name": "Weg", "deleted": 1}',))
+    assert c.get("/api/datenpflege/ausgeblendet").json()["touren"] == [] and _get(c)["werkzeuge"]["ausgeblendet"] == 0
+
+
+def test_3960_alle_hoehen_korrigieren_als_auftrag_nur_fuer_die_hoehe(dem):
+    """„Alle n korrigieren“ in der Detailansicht der Höhe: derselbe Auftrag wie „Alles Sinnvolle beheben“, nur für eine Kategorie (Protokoll, rückgängig)."""
+    c = _client()
+    _tour("t1", jump=100); _tour("t2", up=5000, start=T0 + 500000)
+    _pruefen(c)
+    assert _get(c, "ausreisser")["n"] == 1 and _get(c, "hoehe")["n"] == 1
+    b = _beheben(c, ["hoehe"])
+    assert _get(c, "hoehe")["n"] == 0 and _get(c, "ausreisser")["n"] == 1    # die Ausreißer bleiben unberührt
+    p = _get(c)["protokoll"][0]
+    assert p["batch"] == b and p["hoehe"] == 1 and p["ausreisser"] == 0 and p["kann_zurueck"]
+    assert c.post("/api/datenpflege/rueckgaengig", json={"batch": b}).json()["zurueck"] == 1
+    assert _get(c, "hoehe")["n"] == 1
+
+
 # ---------------------------------------------------------------- Beheben
 def test_beheben_ausreisser_vorschau_protokoll_und_rueckgaengig():
     c = _client()

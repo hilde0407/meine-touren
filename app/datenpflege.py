@@ -1,11 +1,13 @@
-"""Datenpflege (3.87.0): Verwaltung → Allgemein → Zustand → „Datenpflege“.
+"""Datenpflege (3.87.0; seit 3.96.0 die EINE Seite für alle Prüfungen): Verwaltung → Daten & Pflege.
 
-Keine zweite Parallelwelt: Die Zahlen kommen aus den vorhandenen Prüfungen (Prüfen & Aufräumen: Duplikate, Standardnamen, unplausible Touren, fehlende Strecken;
-Genauigkeit der Uhren: offene Höhen-Auffälligkeiten; Höhenkorrektur: auffälliger Aufstieg; Regionen; Fotos). Beheben ruft dieselben Funktionen auf wie die Einzelknöpfe
-(trackfix.apply, elev.fix, extras.geo_fill) – nur gesammelt, als Hintergrundauftrag mit Fortschritt, abbrechbar und mit Protokoll.
+Eine Quelle für jede Zahl: `_lage()` zählt jede Prüfung genau einmal (doppelte Touren, unplausible Touren, Standardnamen, fehlende Strecken: `more`;
+auffällige Höhe: `elev.suspicious` plus die offenen Höhen-Auffälligkeiten der Genauigkeit der Uhren; Regionen; Fotos). Die frühere Seite „Prüfen & Aufräumen“ (#/check)
+gibt es nicht mehr; ihr Endpunkt /api/check bleibt für alte Clients und rechnet mit denselben Funktionen (auch die Höhe kommt von hier: `ids_hoehe`).
+Beheben ruft dieselben Funktionen auf wie die Einzelknöpfe (trackfix.apply, elev.fix, extras.geo_fill) – nur gesammelt, als Hintergrundauftrag mit Fortschritt, abbrechbar und mit Protokoll.
 
 * Nur sicher und rückgängig: Ausreißer angleichen (Original bleibt, trackfix), Höhe korrigieren (Geländemodell, Original bleibt, elev), fehlende Orte ergänzen (fügt nur hinzu).
-  Nie wird eine Tour oder ein Foto gelöscht; Duplikate, unplausible Touren, Standardnamen usw. werden nur angezeigt (Entscheidung einzeln wie bisher unter Prüfen).
+  Nie wird eine Tour oder ein Foto gelöscht; doppelte Touren, unplausible Touren, Standardnamen usw. werden nur angezeigt, entschieden wird einzeln in der Detailansicht der Zeile
+  (`liste()` liefert dafür je Prüfung, was die Einzelaktionen brauchen: Paare, Grund und Vorschlag, Sportart).
 * Leistung: Die Zählungen lesen keine Strecke. Nur „Ausreißer“ braucht die Strecken; das rechnet der Auftrag „Strecken prüfen“ im Hintergrund, je Tour einmal (wieder nur,
   wenn sich die Datei oder die Grenzen ändern), und speichert das Ergebnis in `datenpflege_scan` (Anzeige „zuletzt geprüft“). Die Zählung ist das gespeicherte Ergebnis;
   vor dem Ändern wird jede Tour noch einmal frisch erkannt.
@@ -18,7 +20,7 @@ import uuid
 
 from fastapi import APIRouter, HTTPException
 
-from . import config, ctx, db, devbatch, devquality, elev, extras, jobs, more, routes, trackfix, tracks
+from . import config, ctx, db, devbatch, devquality, elev, extras, jobs, more, routes, sport_umzug, trackfix, tracks
 from .jobs import log, progress
 
 router = APIRouter()
@@ -103,7 +105,7 @@ def _lage():
         "ausreisser": {"ids": [i for i, _a, _b in aus], "n_je": {i: a + b for i, a, b in aus}},
         "hoehe": {"ids": ids_hoehe(tours)},
         "region": {"ids": ids_region()},
-        "duplikate": {"ids": dup_ids},
+        "duplikate": {"ids": dup_ids, "paare": dup, "n": len(dup)},          # 3.96.0: gezählt werden die Paare (je Paar eine Entscheidung), wie früher unter „Prüfen“
         "unplausibel": {"ids": imp},
         "namen": {"ids": namen},
         "ohne_strecke": {"ids": ohne},
@@ -112,14 +114,14 @@ def _lage():
     }
 
 
-# (Kennung, behebbar, Ziel des Knopfs „Prüfen …“, mit Liste)
+# (Kennung, behebbar, Ziel eines Links auf eine andere Seite, mit Liste = Detailansicht in der Zeile)
 KATEGORIEN = [
     ("ausreisser", True, None, True),
     ("hoehe", True, None, True),
     ("region", True, None, True),
-    ("duplikate", False, "#/check", True),
-    ("unplausibel", False, "#/check", True),
-    ("namen", False, "#/check", True),
+    ("duplikate", False, None, True),
+    ("unplausibel", False, None, True),
+    ("namen", False, None, True),
     ("ohne_strecke", False, None, True),
     ("fotos_ohne_tour", False, "#/photos", False),
     ("fotos_ohne_ort", False, "#/photos", False),
@@ -139,7 +141,7 @@ def uebersicht():
     zeilen = []
     for k, fix, link, liste in KATEGORIEN:
         d = lage[k]
-        z = {"id": k, "n": len(d["ids"]) if "ids" in d else d["n"], "fix": fix, "link": link, "liste": liste}
+        z = {"id": k, "n": d["n"] if "n" in d else len(d["ids"]), "fix": fix, "link": link, "liste": liste}
         if k in INFO_KATEGORIEN:        # 3.94.3: reiner Hinweis, kein Problem (zählt nicht als Vorschlag); darf ausgeblendet werden
             z["info"] = True
             z["aus"] = bool(db.get_int(_aus_key(k), 0))
@@ -148,22 +150,65 @@ def uebersicht():
     ungeprueft = db.one("SELECT COUNT(*) n FROM tours t WHERE t.id NOT IN (SELECT tour_id FROM datenpflege_scan) AND t.id NOT IN (SELECT id FROM track_fix)")["n"]
     ts = db.get_int("datenpflege_scan_ts", 0)
     run = jobs.get_state().get("running") or ""
-    return {"kategorien": zeilen, "touren": total, "zuletzt": ts or None, "ungeprueft": ungeprueft, "laeuft": run if run.startswith("Datenpflege") else None,
-            "protokoll": protokoll()}
+    return {"kategorien": zeilen, "vorschlaege": sum(z["n"] for z in zeilen if not z.get("info")),        # 3.96.0: die eine Zahl für „Datenpflege: n Vorschläge“ (Allgemein → Zustand und Kopf der Seite)
+            "touren": total, "ohne_fotos": db.one("SELECT COUNT(*) n FROM tours t WHERE NOT EXISTS (SELECT 1 FROM photos p WHERE p.tour_id=t.id)")["n"],
+            "zuletzt": ts or None, "ungeprueft": ungeprueft, "laeuft": run if run.startswith("Datenpflege") else None,
+            "werkzeuge": {"ausgeblendet": len(ausgeblendet()), "laeufe": _laeufe()}, "protokoll": protokoll()}
+
+
+def ausgeblendet():
+    """Ausgeblendete Touren (nicht die nur hier gelöschten Komoot-Touren), neueste Ausblendung zuerst."""
+    out = []
+    for r in db.query("SELECT id, js FROM tour_hidden ORDER BY ts DESC"):
+        try:
+            t = json.loads(r["js"])
+        except ValueError:
+            continue
+        if not t.get("deleted"):
+            out.append({"id": r["id"], "name": t.get("name") or r["id"], "sport": t.get("sport"), "ts": t.get("start_ts"), "km": round((t.get("dist_m") or 0) / 1000, 1)})
+    return out
+
+
+def _laeufe():
+    """Anzahl der Touren für das Werkzeug „Läufe von der Uhr“ (nur Zeilen der Tabellen)."""
+    try:
+        return len(sport_umzug.kandidaten())
+    except Exception:  # noqa
+        return 0
+
+
+def _on_komoot(t):
+    """Wie in `more.implausible`: die Tour stammt von Komoot oder ihre Kopie wurde dorthin hochgeladen (der Lösch-Dialog bietet dann „auch bei Komoot“ an)."""
+    return t.get("source") != "local" or bool(db.one("SELECT 1 x FROM tour_uploads WHERE tour_id=? AND portal='komoot' AND remote_id!=''", (t["id"],)))
+
+
+def _kurz(t):
+    return {"id": t["id"], "name": t["name"] or t["id"], "ts": t["start_ts"], "km": round((t["dist_m"] or 0) / 1000, 1), "up_m": t["up_m"], "sport": t["sport"],
+            "local": t.get("source") == "local"}
 
 
 def liste(kat):
     ensure()
     if kat not in {k for k, _f, _l, li in KATEGORIEN if li}:
         raise HTTPException(404, "Unbekannte Kategorie")
-    _tours, by, lage = _lage()
+    tours, by, lage = _lage()
     ids = lage[kat]["ids"]
+    if kat == "duplikate":            # 3.96.0: je Paar eine Zeile (beide Touren, „local“ = lässt sich hier löschen)
+        paare = [p for p in lage[kat]["paare"] if p["a"] in by and p["b"] in by]
+        return {"kategorie": kat, "n": len(paare), "touren": [], "mehr": max(0, len(paare) - LISTE_MAX),
+                "paare": [{"a": {**_kurz(by[p["a"]]), "on_komoot": _on_komoot(by[p["a"]])}, "b": {**_kurz(by[p["b"]]), "on_komoot": _on_komoot(by[p["b"]])}} for p in paare[:LISTE_MAX]]}
+    if kat == "unplausibel":          # 3.96.0: Grund, Vorschlag und mögliche Ursache (liest die Strecken nur der gezeigten Touren, wie früher /api/check)
+        imp = more.implausible(tours, diag=False)
+        items = []
+        for x in imp[:LISTE_MAX]:
+            items.append({**x, "ts": x["start_ts"], "diag": trackfix.diagnose(x["id"])})
+        return {"kategorie": kat, "n": len(imp), "touren": items, "mehr": max(0, len(imp) - LISTE_MAX)}
     items = []
     for tid in ids[:LISTE_MAX]:
         t = by.get(tid)
         if not t:
             continue
-        items.append({"id": tid, "name": t["name"] or tid, "ts": t["start_ts"], "km": round((t["dist_m"] or 0) / 1000, 1), "up_m": t["up_m"], "n": lage[kat].get("n_je", {}).get(tid)})
+        items.append({**_kurz(t), "n": lage[kat].get("n_je", {}).get(tid)})
     return {"kategorie": kat, "n": len(ids), "touren": items, "mehr": max(0, len(ids) - LISTE_MAX)}
 
 
@@ -390,6 +435,11 @@ def api_hinweis(body: dict):
 @router.get("/api/datenpflege/liste/{kat}")
 def api_liste(kat: str):
     return liste(kat)
+
+
+@router.get("/api/datenpflege/ausgeblendet")
+def api_ausgeblendet():
+    return {"touren": ausgeblendet()}
 
 
 @router.get("/api/datenpflege/vorschau")

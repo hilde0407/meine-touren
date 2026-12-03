@@ -8,7 +8,7 @@ const dbgOn = () => {
 };
 document.documentElement.classList.toggle("dbg", dbgOn());
 
-/* ---- Menüleiste: sechs Hauptpunkte; Verwaltung als Zahnrad rechts, „Prüfen“ liegt in der Verwaltung ---- */
+/* ---- Menüleiste: sechs Hauptpunkte; Verwaltung als Zahnrad rechts (die Prüfungen stehen dort im Reiter „Daten & Pflege“, 3.96.0) ---- */
 {
   const std = ["dash", "map", "tours", "records", "trips", "areas", "places", "photos", "check", "admin", "stats"],
     extra = NAV.filter(([k]) => !std.includes(k));           // z. B. „Aufzeichnen“ in der Android-App
@@ -76,16 +76,15 @@ function statTabs(cur) {
   };
 }
 
-/* ---- Verwaltung: „Prüfen & Aufräumen“ als Reiter, Entwickleransichten markieren, Schalter für den Entwicklermodus ---- */
+/* ---- Verwaltung: Entwickleransichten markieren, Schalter für den Entwicklermodus (3.96.0: der Link „Prüfen & Aufräumen“ in der Reiterleiste entfällt) ---- */
 const DEV_PANELS = ["Selbsttest", "Verlorene App-Aufzeichnungen"];
 {
   const a0 = VIEWS.admin;
   VIEWS.admin = async (...a) => {
     await a0(...a);
     const tabs = $("#atabs");
-    if (!tabs || tabs.querySelector(".atlink")) return;
-    tabs.insertAdjacentHTML("beforeend", `<a class="atlink" href="#/check">Prüfen &amp; Aufräumen</a>`);
-    if (typeof admTabsView === "function") admTabsView(tabs);                   // 3.61.0: Verlauf am Rand neu prüfen
+    if (!tabs || tabs.dataset.o40) return;
+    tabs.dataset.o40 = "1";                       // nur einmal je Seitenaufbau
     document.querySelectorAll("#main .panel").forEach(p => {
       const t = ((p.querySelector(":scope > h2") || {}).textContent || "").trim();
       if (DEV_PANELS.some(k => t.startsWith(k))) p.dataset.dev = "1";
@@ -118,12 +117,6 @@ const DEV_PANELS = ["Selbsttest", "Verlorene App-Aufzeichnungen"];
         location.reload();
       };
     }
-  };
-  const c0 = VIEWS.check;
-  VIEWS.check = async (...a) => {
-    await c0(...a);
-    const main = $("#main");
-    if (main && !main.querySelector(".backl")) main.insertAdjacentHTML("afterbegin", `<a class="backl" href="#/admin">‹ Verwaltung</a>`);
   };
   const t0 = VIEWS.apptest;
   if (t0)

@@ -33,7 +33,6 @@ Einer Tour zuordnen …|Associer à un parcours …
 Aufnahmezeit der gewählten Fotos verschieben, z. B. Zeitzone einer Reise korrigieren|Décaler l’heure de prise de vue des photos sélectionnées, p. ex. pour corriger le fuseau horaire d’un voyage
 Fehlende Strecken: Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“. Fehlende Regionen: dort „Regionen bestimmen“.|Tracés manquants : Administration → « Charger les tracés ». Régions manquantes : « Déterminer les régions ».
 Mögliche Ursache:|Cause possible :
-– „🧹 Track korrigieren“ hilft dabei.|– « 🧹 Corriger le tracé » peut aider.
 Der Track selbst ist unauffällig – wahrscheinlich ist nur die Sportart falsch.|Le tracé lui-même est normal – c’est probablement seulement le sport qui est faux.
 Zeitangaben nicht aufgezeichnet (überall gleiches Tempo) – Dauer korrigieren|Heures non enregistrées (même allure partout) – corriger la durée
 Tour öffnen|Ouvrir le parcours
@@ -138,8 +137,6 @@ Jetzt importieren|Importer maintenant
 Tage|Jours
 Jetzt sichern|Sauvegarder maintenant
 Entfernen|Retirer
-Mögliche Duplikate|Doublons possibles
-Auffälliger Aufstieg|Dénivelé positif suspect
 lokal löschen|supprimer localement
 Unplausible Touren|Parcours invraisemblables
 Mehr|Plus
@@ -307,15 +304,11 @@ Zeit über Strecke|Temps selon la distance
 Foto-Eingang|Dépôt de photos
 Selbsttest|Autotest
 Selbsttest starten|Lancer l’autotest
-Prüfen & Aufräumen|Vérifier et ranger
 Wird geprüft …|Vérification …
 Überblick|Vue d’ensemble
 Touren insgesamt|Parcours au total
 Noch mit Standardname|Encore avec le nom par défaut
-✓ Keine Duplikate gefunden.|✓ Aucun doublon trouvé.
 Korrigieren|Corriger
-✓ Keine auffälligen Höhen.|✓ Aucun dénivelé suspect.
-Namen vergeben|Donner des noms
 ✓ Alle Touren haben einen eigenen Namen.|✓ Tous les parcours ont un nom propre.
 Sportart ändern|Changer de sport
 Ausblenden|Masquer
@@ -680,7 +673,6 @@ Einer Tour zuordnen …|Asignar a una ruta …
 Aufnahmezeit der gewählten Fotos verschieben, z. B. Zeitzone einer Reise korrigieren|Desplazar la hora de captura de las fotos seleccionadas, p. ej. para corregir la zona horaria de un viaje
 Fehlende Strecken: Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“. Fehlende Regionen: dort „Regionen bestimmen“.|Trazados que faltan: Administración → «Cargar trazados». Regiones que faltan: «Determinar regiones».
 Mögliche Ursache:|Posible causa:
-– „🧹 Track korrigieren“ hilft dabei.|– «🧹 Corregir el trazado» puede ayudar.
 Der Track selbst ist unauffällig – wahrscheinlich ist nur die Sportart falsch.|El trazado en sí es normal; probablemente solo el deporte es incorrecto.
 Zeitangaben nicht aufgezeichnet (überall gleiches Tempo) – Dauer korrigieren|Horas no registradas (mismo ritmo en todas partes): corrige la duración
 Tour öffnen|Abrir ruta
@@ -785,8 +777,6 @@ Jetzt importieren|Importar ahora
 Tage|Días
 Jetzt sichern|Hacer copia ahora
 Entfernen|Quitar
-Mögliche Duplikate|Posibles duplicados
-Auffälliger Aufstieg|Desnivel positivo sospechoso
 lokal löschen|eliminar localmente
 Unplausible Touren|Rutas inverosímiles
 Mehr|Más
@@ -954,15 +944,11 @@ Zeit über Strecke|Tiempo según la distancia
 Foto-Eingang|Buzón de fotos
 Selbsttest|Autodiagnóstico
 Selbsttest starten|Iniciar autodiagnóstico
-Prüfen & Aufräumen|Revisar y ordenar
 Wird geprüft …|Comprobando …
 Überblick|Visión general
 Touren insgesamt|Rutas en total
 Noch mit Standardname|Aún con el nombre predeterminado
-✓ Keine Duplikate gefunden.|✓ No se encontraron duplicados.
 Korrigieren|Corregir
-✓ Keine auffälligen Höhen.|✓ Sin desniveles sospechosos.
-Namen vergeben|Asignar nombres
 ✓ Alle Touren haben einen eigenen Namen.|✓ Todas las rutas tienen nombre propio.
 Sportart ändern|Cambiar deporte
 Ausblenden|Ocultar

@@ -50,8 +50,11 @@ def test_text_in_vier_sprachen():
 
 
 def test_problemzaehlung_ohne_hinweis():
+    # „Datenpflege: n Vorschläge“ (Zustand und Kopf der Seite) zählt Hinweise nicht; seit 3.96.0 rechnet der Server die eine Summe (`vorschlaege`), die Oberfläche zeigt sie nur
+    py = (ROOT / "app/datenpflege.py").read_text(encoding="utf-8")
+    assert re.search(r'"vorschlaege": sum\(z\["n"\] for z in zeilen if not z\.get\("info"\)\)', py)
     js = (ROOT / "app/static/js/68-datenpflege.js").read_text(encoding="utf-8")
-    assert re.search(r"k\.info \? 0 : k\.n", js)          # „Datenpflege: n Vorschläge“ (Zustand) zählt Hinweise nicht
+    assert "j.vorschlaege" in js and "k.info ? 0" not in js
 
 
 SEED = """

@@ -1,7 +1,7 @@
 /* Karte: eigener Standort, Live-Standort des Besitzers, Betrachter-Ansicht */
 
 /* ---- Betrachter: nur ansehen ---- */
-["account", "admin", "apptest", "check", "plan", "record", "shared", "sheet", "compare", "tripsheet"].forEach(k => {
+["account", "admin", "apptest", "plan", "record", "shared", "sheet", "compare", "tripsheet"].forEach(k => {
   const o = VIEWS[k];
   if (o) VIEWS[k] = (...a) => (isViewer() ? void (location.hash = "#/dash") : o(...a));
 });

@@ -496,8 +496,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:2px soli
 .segtabs{display:inline-flex;background:var(--soft);border-radius:8px;padding:3px;margin:0 0 18px;gap:2px}
 .segtabs a{padding:6px 18px;border-radius:6px;text-decoration:none;font:600 16px var(--d);color:var(--mut)}
 .segtabs a.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
-.atabs .atlink{display:inline-flex;align-items:center;padding:0 14px;text-decoration:none;font:600 16px var(--d);color:var(--mut);white-space:nowrap;border-left:1px solid var(--rule);margin-left:6px}
-.atabs .atlink:hover{color:var(--ink)}
 .backl{display:inline-block;margin-bottom:10px;color:var(--mut);text-decoration:none;font:500 15px var(--b)}.backl:hover{color:var(--ink)}
 /* Entwickleransichten nur im Entwicklermodus */
 html:not(.dbg) [data-dev],html:not(.dbg) a[href="#/apptest"]{display:none!important}
@@ -2464,7 +2462,7 @@ html.mob .fig .v{font-size:min(24px,23cqw)}html.mob .figs.sm .fig .v{font-size:m
 /* 3.61.0 Reiter- und Chip-Leisten: nie senkrecht scrollbar. Verwaltung am Computer: alle Reiter sichtbar, bei zu wenig Breite zweite Zeile;
    am Handy waagerecht wischen, Verlauf am rechten Rand zeigt, dass es weitergeht (verschwindet am Ende, data-end), der aktive Reiter wird in Sicht gerollt. */
 .atabs{flex-wrap:wrap;overflow:visible}
-.atabs button,.atabs .atlink{flex:none}
+.atabs button{flex:none}
 html.mob .atabs,.atabs.atscroll{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 html.mob .atabs button,.atabs.atscroll button{margin-bottom:0}
 html.mob .atabs:not([data-end]),.atabs.atscroll:not([data-end]){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
@@ -2480,13 +2478,11 @@ html.mob .chips.spsheet{display:flex;flex-wrap:wrap;gap:8px;max-height:60vh;over
 html.mob .spsheet .chip{min-height:44px;padding:4px 14px;font-size:16px;white-space:normal;flex:none}
 .spsheet .spkat{margin:10px 0 0}
 /* 3.61.1 Verwaltung, Reiterleiste am Computer: kompaktere Abstände, damit alle Reiter bei üblichen Breiten (ab ca. 1200 px) in EINER Zeile stehen; bei weniger Breite bricht sie
-   gleichmäßig um (gleiche Höhe und Abstände in jeder Zeile, auch beim Link „Prüfen & Aufräumen“). Am Handy bleibt es beim Wischen. */
+   gleichmäßig um (gleiche Höhe und Abstände in jeder Zeile). Am Handy bleibt es beim Wischen. */
 html:not(.mob) .atabs{gap:2px;align-items:stretch}
 @media (min-width:701px){
-  html:not(.mob) .atabs button,html:not(.mob) .atabs .atlink{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 5px;margin:0;font:600 15px/1.2 var(--b);border-bottom:4px solid transparent}/* 3.90.1: 9 Reiter + Link, daher 5 px statt 9 px */
+  html:not(.mob) .atabs button{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 5px;margin:0;font:600 15px/1.2 var(--b);border-bottom:4px solid transparent}/* 3.90.1: 9 Reiter, daher 5 px statt 9 px (3.96.0: der Link „Prüfen & Aufräumen“ entfällt; 5 px bleiben, sonst bricht die französische Leiste bei 1280 px um) */
   html:not(.mob) .atabs button.on{border-bottom-color:var(--acc,#2f8f5f)}
-  html:not(.mob) .atabs .atlink{border-left:0;font-family:var(--b);color:var(--mut)}
-  html:not(.mob) .atabs .atlink:hover{color:var(--ink);background:var(--soft)}
 }
 
 /* 3.64.0 Gebiet-Filter (gebietSheetOpen, 01-grundlagen.js): Blatt mit Suchfeld und Liste nach Typ; Zeilen mit 44-px-Tippfläche, Anzahl der Touren rechts */
@@ -2622,10 +2618,10 @@ html.mob .uimod .uibox{--uipb:calc(18px + env(safe-area-inset-bottom))}
 
 /* =====================  3.71.0 M-07 Touch-Ziele am Handy (html.mob): alles Antippbare mindestens 44 × 44 px  ===================== */
 html.mob .tlchip,html.mob .tlall,html.mob .years button,html.mob .segtabs a,
-html.mob .atabs button,html.mob .atabs .atlink,html.mob .filters .btn,html.mob .mapui .chip,html.mob .mapui>.kaopen .btn,html.mob .hero .btns .btn{min-height:44px}
+html.mob .atabs button,html.mob .filters .btn,html.mob .mapui .chip,html.mob .mapui>.kaopen .btn,html.mob .hero .btns .btn{min-height:44px}
 html.mob a.chip,html.mob label.chip,html.mob button.chip{display:inline-flex;align-items:center}
 html.mob .segtabs a{display:inline-flex;align-items:center;justify-content:center}
-html.mob .atabs button,html.mob .atabs .atlink{display:inline-flex;align-items:center}
+html.mob .atabs button{display:inline-flex;align-items:center}
 html.mob .top .brand{display:inline-flex;align-items:center;min-height:44px}
 html.mob #gs{width:44px;height:44px;min-width:44px}
 html.mob .umenu{min-width:44px;min-height:44px;justify-content:center}
@@ -2784,3 +2780,25 @@ html.mob .trgl{margin-left:8px}
 .dpf .row .btn,.dpfst .btn,.dpfkurz .btn{min-height:44px}
 .dpfaus{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:10px 0 0}.dpfaus .btn{min-height:44px}/* 3.94.3: Hinweiszeile „nicht mehr gemeldet“ */
 .dpfkurz{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:10px}/* 3.90.1: Zeile im Zustand */
+/* 3.96.0 Daten & Pflege als eine Seite (68-datenpflege.js, 09-pruefen.js): Kopf mit Stand und Knöpfen, Detailansichten mit Einzelaktionen, Werkzeuge, Letzte Läufe */
+.dpfstand{min-width:0;overflow-wrap:anywhere}.dpfsum{font:600 18px var(--d)}
+.dpfkn{align-items:center;flex-wrap:wrap}
+.dpffakt{margin:12px 0 0}
+.dpfwn{font-weight:400}
+.dpf .dpfl .btn,.dpf .dpfl input,.dpf .dpfl select{min-height:44px}
+.dpf .dpfl>.row{margin:8px 0}
+.dpful.pflu,.dpful.pflnamen,.dpful.pflpaare{max-height:none;overflow:visible}
+.dpful li.pfli{display:block;padding:10px 12px}
+.pfln{display:flex;flex-direction:column;min-width:0;flex:1 1 220px}.pfln>*{min-width:0;overflow-wrap:anywhere}
+.pflkopf{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-width:0}.pflkopf>*{min-width:0;overflow-wrap:anywhere}
+.pflwhy,.pfldiag{margin:2px 0;overflow-wrap:anywhere}
+.pflakt{margin-top:8px;align-items:center;flex-wrap:wrap}
+.pflakt select{flex:0 1 260px;min-width:0;max-width:100%!important;margin:0}.pflakt .nin{flex:1 1 180px;min-width:0;max-width:100%!important;margin:0}
+html.mob .pflakt select{flex:1 1 130px}
+.dpf .dpfl label.chk{display:inline-flex!important;align-items:center;gap:6px;min-height:44px;margin:0!important;font-size:14px!important}
+.pflt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;min-width:0;padding:4px 0}
+.pflt+.pflt{border-top:1px dashed var(--rule);margin-top:4px;padding-top:8px}
+.dpf .sugs{margin-top:8px}.dpf .sugs:empty{display:none}.dpf .sugs .btn{white-space:normal;text-align:left;height:auto}
+.dpf .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.dpf .filters>*{flex:1 1 180px;min-width:0;max-width:100%!important;min-height:44px}
+html.mob .dpf .filters #rn_a{flex-basis:100%}
+#dpfwmsg:empty,#dpfhmsg:empty,#dpfmsg:empty{display:none}

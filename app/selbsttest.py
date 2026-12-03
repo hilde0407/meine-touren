@@ -1,7 +1,7 @@
 """Selbsttest: prüft Datenbank, Dateien, Dienste und Zugänge – und ändert dabei nichts.
 
 Die Antwort ist eine Liste aus Name, „läuft“ und einer kurzen Erklärung. In der Oberfläche
-steht sie unter Verwaltung → Prüfen & Aufräumen.
+steht sie unter Verwaltung → Allgemein (Entwicklermodus).
 """
 import os
 import time
@@ -113,7 +113,7 @@ def api_selftest():
     def imp():
         from . import more
         n = len(more.implausible([dict(t) for t in db.query("SELECT * FROM tours")]))
-        return f"{n} Touren unter „Prüfen“ auffällig" if n else "keine auffälligen Touren"
+        return f"{n} Touren unter „Daten & Pflege“ auffällig" if n else "keine auffälligen Touren"
     chk("Auffällige Touren", imp)
 
     def upd():
