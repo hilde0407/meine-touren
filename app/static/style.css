@@ -2900,3 +2900,12 @@ html.mob .atabs button.on{border-bottom-color:var(--acc,#2f8f5f)}
   html .atabs button{flex:1 1 auto;justify-content:center;text-align:center;padding:8px 6px;font-size:14px;border-bottom:3px solid var(--rule)}
   html .atabs button.on{border-bottom-color:var(--acc,#2f8f5f)}
 }
+/* 3.99.2 Verwaltung am Handy: sieben Reiter fest als Gitter 4 + 3 (zwei Zeilen unabhängig von der Schrift; langer Text bricht im Reiter um statt eine dritte Zeile zu öffnen) */
+html.mob .atabs,html.mob .atabs:not([data-end]){display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+html.mob .atabs button{grid-column:span 4;min-width:0;white-space:normal;line-height:1.15;padding:6px 3px;overflow-wrap:anywhere}
+html.mob .atabs button:nth-child(-n+4){grid-column:span 3}
+@media (max-width:700px){
+  html .atabs,html .atabs:not([data-end]){display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
+  html .atabs button{grid-column:span 4;min-width:0;white-space:normal;line-height:1.15;padding:6px 3px;overflow-wrap:anywhere}
+  html .atabs button:nth-child(-n+4){grid-column:span 3}
+}
