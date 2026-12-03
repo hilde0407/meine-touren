@@ -117,7 +117,6 @@ def test_folgt_dem_thema_auch_ohne_prefers_color_scheme(pw, app):
     for k in ("knopf", "feld", "zaehler", "hinweis", "label", "speichern", "loeschen", "platzhalter"):
         assert z[k]["kontrast"] >= 4.5, (k, z[k])
     assert z["rahmen"]["kontrast"] >= 3, z["rahmen"]
-    pg.screenshot(path="/home/claude/mt-tmp-wv/szenario_vars_dunkel.png")
     b.close()
 
 
