@@ -2909,3 +2909,7 @@ html.mob .atabs button:nth-child(-n+4){grid-column:span 3}
   html .atabs button{grid-column:span 4;min-width:0;white-space:normal;line-height:1.15;padding:6px 3px;overflow-wrap:anywhere}
   html .atabs button:nth-child(-n+4){grid-column:span 3}
 }
+/* 3.99.1 Tourseite: ruhige Zeile „Aus dem Wanderführer: Titel (Buch)“ unter Sportart und Datum (nur bei Treffern) */
+.tguide{margin:6px 0 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.tguide a{color:inherit;text-decoration:underline;text-decoration-color:var(--line,currentColor);text-underline-offset:2px}
+.tguide a:hover{color:var(--text,inherit)}

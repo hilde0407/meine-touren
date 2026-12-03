@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.99.1 – Tourseite: „Aus dem Wanderführer“
+
+- Unter der Kopfzeile der Tour steht, wenn sie einer Buchtour folgt, ruhig „Aus dem Wanderführer: Titel (Buch)“ (bei zwei Treffern mit „ · “); ohne Treffer keine Zeile; Klick auf den Titel öffnet die Wanderführer-Seite; neu `GET /api/tours/{id}/guides`.
+
 ## Version 3.99.0 – Wanderführer bei den Touren, Statistik in drei Reitern, Verwaltung in sieben Reitern
 
 - Wanderführer: neutraler Knopf „Wanderführer“ neben „Tour planen“ in der Tourenliste; die Seite hat „‹ Alle Touren“ und markiert „Touren“ im Hauptmenü; Statistik-Reiter, Verweiskarte und Eintrag im Handy-„Mehr“ entfallen

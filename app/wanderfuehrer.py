@@ -205,6 +205,22 @@ def api_guides():
     return db.query("SELECT id,book,title,km,up FROM guide_tours ORDER BY book,title")
 
 
+@router.get("/api/tours/{tour_id}/guides")
+def api_tour_guides(tour_id: str):
+    """3.99.1: Aus welchem Wanderführer stammt die gelaufene Tour? Höchstens zwei Treffer [{book, title}] für die ruhige Zeile der Tourseite.
+    Ohne gespeicherte Buchtouren (oder ohne Strecke) sofort leer, ohne zu rechnen; unbekannte Tour = 404 (geplante Touren sind keine Touren)."""
+    if not db.one("SELECT id FROM tours WHERE id=?", (tour_id,)):
+        raise HTTPException(404, "Tour nicht gefunden")
+    if not db.one("SELECT id FROM guide_tours LIMIT 1"):
+        return {"guides": []}
+    from . import routes
+    pts = routes.load(tour_id) or []
+    try:
+        return {"guides": [{"book": b, "title": t} for b, t in guide_matches(pts)]}
+    except Exception:  # noqa
+        return {"guides": []}
+
+
 @router.post("/api/guides")
 async def api_guides_add(request: Request):
     data = await request.json()

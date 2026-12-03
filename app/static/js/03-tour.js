@@ -467,6 +467,22 @@ VIEWS.tour = async id => {
         uiAlert(e.message);
       }
     };
+  /* 3.99.1: ruhige Zeile „Aus dem Wanderführer: Titel (Buch)“ unter Sportart/Datum, wie im Tourentagebuch. Das Backend rechnet nur bei gespeicherten Buchtouren; die Zeile
+     wird erst bei einem Treffer eingefügt (nie als leere Hülle). Treffer werden je Tour gemerkt, ein erneutes Öffnen setzt die Zeile ohne Wartezeit. */
+  (async () => {
+    const G = (window._tg = window._tg || {}),
+      put = gs => {
+        const tm = $("#tmeta"), box = $("#tl");
+        if (!gs || !gs.length || !tm || !box || box.dataset.tid !== String(t.id) || $("#imbuch")) return;
+        tm.insertAdjacentHTML("afterend", `<p class="mut small tguide" id="imbuch"><span>Aus dem Wanderführer: </span>${gs.map(g => `<a href="#/wanderfuehrer?wq=${encodeURIComponent(String(g.title).slice(0, 80))}" translate="no" title="${esc(g.book)}">${esc(g.title)} (${esc(g.book)})</a>`).join(" · ")}</p>`);
+      };
+    if (G[t.id]) return put(G[t.id]);
+    try {
+      const r = await api(`/api/tours/${encodeURIComponent(t.id)}/guides`);
+      G[t.id] = r.guides || [];
+      put(G[t.id]);
+    } catch (e) {}
+  })();
   if ($("#ksync"))
     $("#ksync").onclick = async () => {
       const o = t.km;
