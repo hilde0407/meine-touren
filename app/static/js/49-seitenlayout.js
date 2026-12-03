@@ -1123,32 +1123,146 @@ function slPlace(root) {
   slRaster();
   if (fam === "karte" && typeof kaAfter === "function") kaAfter(root, edit, pres);                // 3.34.0: Karte: Größe nachführen, Bedienfelder anordnen
 }
-/* „Seite anpassen“ steht über dem Seiteninhalt (Tourseite: vor dem Container, Übersicht: erstes Element) */
+/* ---------- 3.97.0 Seitenmenü: „Seite anpassen“ und „Ansichten“ ohne eigenen Knopf-Block über dem Inhalt ----------
+   Computer: EIN Symbol (Schieberegler, #slpgbtn) in der Kopfzeile neben dem Zahnrad öffnet ein kleines Menü (#slpgmenu) mit den zwei Einträgen #slopen („Seite anpassen“) und #slviews („Ansichten“).
+   Handy (html.mob): die Kopfzeile ist mit Logo, Suche, Benutzer und Sprache voll (bei 360 px bleibt kein Platz für ein weiteres 44-px-Ziel) – dieselben Einträge stehen im Blatt „Mehr“
+   unter „Diese Seite“ (slPgSheet), dort liegt am Handy auch die Verwaltung. Das Symbol gibt es nur auf Seiten, die sich anpassen lassen (slOpener), nie für Betrachter; im Anpassen-Modus ruht es.
+   Der Schnell-Knopf „Touren holen“ der Übersicht (#slzepp, ziQuick) steht links daneben in der Kopfzeile bzw. am Handy als erster Eintrag unter „Diese Seite“. */
+const slPgOn = () => !!document.getElementById("slpg");
+const slPgMenu = () => document.getElementById("slpgmenu");
+function slPgShow(on, edit) {
+  let p = document.getElementById("slpg");
+  if (!on) {
+    if (p) {
+      slPgClose(false);
+      p.remove();
+    }
+    document.body.classList.remove("sl-vdirty");
+    if (typeof ziQuick === "function") ziQuick(false);
+    return;
+  }
+  if (!p) {
+    const top = document.querySelector("header.top");
+    if (!top) return;
+    p = document.createElement("span");
+    p.id = "slpg";
+    p.className = "slpg";
+    p.innerHTML = `<button type="button" class="slpgb" id="slpgbtn" aria-haspopup="menu" aria-expanded="false" aria-controls="slpgmenu" title="Seite anpassen" aria-label="Seite anpassen">${sbIcon("regler")}</button>` +
+      `<div class="slpgm" id="slpgmenu" role="menu" aria-label="Diese Seite" hidden><button type="button" class="slvmi" role="menuitem" id="slopen" data-a="edit">${slIcon.sliders}<span class="slbt">Seite anpassen</span></button>` +
+      `<button type="button" class="slvmi" role="menuitem" id="slviews" aria-haspopup="dialog">${slIcon.layers}<span class="slbt">Ansichten</span><i class="slvdot" aria-hidden="true"></i></button></div>`;
+    top.insertBefore(p, document.getElementById("hadm") || document.getElementById("busy"));
+  }
+  if (edit && !slPgMenu().hidden) slPgClose(false);
+  p.classList.toggle("slpgoff", !!edit);                                                   // im Anpassen-Modus unsichtbar, der Platz bleibt (die Kopfzeile springt nicht)
+  p.querySelector("#slpgbtn").disabled = !!edit;
+}
+/* Nach jedem Seitenwechsel (route in 01-grundlagen.js): Seiten ohne Anordnung haben kein Symbol */
+function slPgSync() {
+  if (!document.getElementById("slopenw") || !slCan()) slPgShow(false);
+}
+function slPgClose(focus) {
+  const m = slPgMenu(), b = document.getElementById("slpgbtn");
+  if (!m || m.hidden) return;
+  m.hidden = true;
+  b.setAttribute("aria-expanded", "false");
+  document.removeEventListener("pointerdown", slPgOutside, true);
+  document.removeEventListener("keydown", slPgKey, true);
+  window.removeEventListener("resize", slPgAway);
+  window.removeEventListener("hashchange", slPgAway);
+  if (focus) b.focus({preventScroll: true});
+}
+const slPgAway = () => slPgClose(false);
+const slPgOutside = e => {
+  if (!e.target.closest || !e.target.closest("#slpg")) slPgClose(false);
+};
+function slPgKey(e) {
+  const m = slPgMenu();
+  if (!m || m.hidden) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    e.stopPropagation();
+    return slPgClose(true);
+  }
+  if (e.key === "Tab") return slPgClose(false);
+  const it = [...m.querySelectorAll("button")], i = it.indexOf(document.activeElement), k = {ArrowDown: 1, ArrowUp: -1}[e.key];
+  if (k) {
+    e.preventDefault();
+    it[(i + k + it.length) % it.length].focus();
+  } else if (e.key === "Home" || e.key === "End") {
+    e.preventDefault();
+    it[e.key === "Home" ? 0 : it.length - 1].focus();
+  }
+}
+function slPgOpen() {
+  const m = slPgMenu(), b = document.getElementById("slpgbtn");
+  if (!m || !m.hidden || b.disabled) return;
+  if (typeof slvBtnSync === "function") slvBtnSync();
+  m.hidden = false;
+  b.setAttribute("aria-expanded", "true");
+  document.addEventListener("pointerdown", slPgOutside, true);
+  document.addEventListener("keydown", slPgKey, true);
+  window.addEventListener("resize", slPgAway);
+  window.addEventListener("hashchange", slPgAway);
+  m.querySelector("button").focus({preventScroll: true});
+}
+/* Fokus nach „Fertig“ bzw. nach dem Schließen eines Menüs: das Symbol in der Kopfzeile, am Handy „Mehr“ */
+function slPgFocus() {
+  const b = document.getElementById("slpgbtn"), t = document.getElementById("tmore"), el = b && b.offsetParent && !b.disabled ? b : t && t.offsetParent ? t : null;
+  if (el) el.focus({preventScroll: true});
+}
+/* Die zwei Aktionen – aus dem Menü der Kopfzeile und aus dem Blatt „Mehr“ */
+function slPgAct(a) {
+  slPgClose(false);
+  if (a === "edit") return slEdit(true);
+  if (a === "views") return typeof slvMenuOn === "function" && slvMenuOn() ? slvMenuToggle(document.getElementById("slviews")) : typeof slViewsDialog === "function" && slViewsDialog();          // 3.37.1: auf dem Handy ein Menü (Auswahl, Speichern, Verwalten), sonst der Dialog
+}
+/* Handy: Abschnitt „Diese Seite“ im Blatt „Mehr“ (11-benutzer.js); leer auf Seiten ohne Anordnung, für Betrachter und im Anpassen-Modus */
+function slPgSheet() {
+  if (!slPgOn() || SL.edit || !slCan()) return "";
+  const holen = !!document.getElementById("slzepp"), dirty = document.body.classList.contains("sl-vdirty");
+  return `<h4 class="m16-0-6">Diese Seite</h4><div class="moregrid morepg" id="morepg">${holen ? '<span class="slzwm"><button type="button" class="btn alt" id="slzeppm"></button></span>' : ""}` +
+    `<button type="button" class="btn alt" data-slpg="edit">Seite anpassen</button><button type="button" class="btn alt${dirty ? " slvd" : ""}" data-slpg="views"><span>Ansichten</span><i class="slvdot" aria-hidden="true"></i></button></div>`;
+}
+function slPgSheetWire(host) {
+  const g = host.querySelector("#morepg");
+  if (!g) return;
+  g.querySelectorAll("[data-slpg]").forEach(b => (b.onclick = () => {
+    const a = b.dataset.slpg;
+    host.remove();
+    slPgAct(a);
+  }));
+  const q = g.querySelector("#slzeppm");
+  if (q && typeof ziQuickEntry === "function") ziQuickEntry(q);
+}
+/* Sichtbarkeit der Zeile über dem Inhalt. Dieselbe Regel steht in style.css (#slopenw:not(:has(…))); das Attribut hidden deckt Browser ohne :has() ab (z. B. Firefox ESR 115),
+   dort bliebe sonst eine leere Zeile mit Außenabstand stehen. Handy außerhalb des Anpassen-Modus: Auswahl und „Ansicht speichern“ liegen im Menü „Ansichten“. */
+function slOpenerVis(w) {
+  w = w || document.getElementById("slopenw");
+  if (!w) return;
+  const has = q => !!w.querySelector(q), menu = document.documentElement.classList.contains("mob") && !document.body.classList.contains("sl-editing");
+  w.hidden = !(has(".slok") || has(".zrchip") || (!menu && (has(".slvw") || has(".slsv"))));
+}
+/* Zeile über dem Seiteninhalt: nur noch, was zum Zustand der Seite gehört – Auswahl der Ansicht (ab zwei Ansichten), „geändert · Ansicht speichern“, die Bestätigung nach „Fertig“
+   und am Handy der Zeitraum-Chip. Ohne solchen Inhalt ist die Zeile nicht da (style.css: #slopenw:not(:has(…))). Tourseite: vor dem Container, Übersicht: erstes Element. */
 function slOpener(root, edit) {
   let w = document.getElementById("slopenw");
   if (!slCan()) {
     if (w) w.remove();
+    slPgShow(false);
     return null;
   }
   if (!w) {
     w = document.createElement("div");
     w.id = "slopenw";
     w.className = "slopen";
-    w.innerHTML = `<button type="button" class="btn ghost sm" id="slopen" data-a="edit">${slIcon.sliders}<span class="slbt">Seite anpassen</span></button><button type="button" class="btn ghost sm" id="slviews" aria-haspopup="dialog">${slIcon.layers}<span class="slbt">Ansichten</span><i class="slvdot" aria-hidden="true"></i></button>`;
   }
-  if (root.matches("main.home") && typeof ziQuick === "function") ziQuick(w);                // 3.30.0: Schnell-Knopf „Touren holen“ je nach Uhr (52-bausteine-uebersicht.js), damit der Import auf dem Handy ohne Scrollen erreichbar ist
-  const b = w.querySelector("#slopen"), vb = w.querySelector("#slviews");
-  if (typeof slvBtnSync === "function") slvBtnSync(w);                                     // 3.37.1: Handy: Menü statt Dialog
-  b.hidden = !!edit;
-  if (vb) vb.hidden = !!edit;                                                              // 3.24.0: der Knopf „Ansichten“ steht immer neben „Seite anpassen“ (im Bearbeitungsmodus sitzt er in der Leiste)
-  w.hidden = !!edit;
-  if (typeof slViewPick === "function" && slViewPick(w)) w.hidden = false;                // 3.21.0: Ansichten-Auswahl bleibt auch im Bearbeitungsmodus stehen
-  if (typeof slSaveBar === "function" && slSaveBar(w)) w.hidden = false;
-  if (SL.msg && !edit) {
-    slShowMsg(w);
-    w.hidden = false;
-  }                  // 3.22.0: „Ansicht speichern“, solange der Filter vom gespeicherten Stand abweicht
-  if (!root.matches("main.home") && SL.fam !== "karte") {                                  // 3.42.0: fester Ort auf jeder Seite: ganz oben rechts im Inhalt (wie auf der Übersicht); Karte: der Knopf sitzt auf der Karte (kaAfter)
+  slPgShow(true, edit);
+  if (typeof ziQuick === "function") ziQuick(root.matches("main.home"));                    // 3.30.0: Schnell-Knopf „Touren holen“ je nach Uhr (52-bausteine-uebersicht.js); 3.97.0: in der Kopfzeile
+  if (typeof slvBtnSync === "function") slvBtnSync();                                      // 3.37.1: Handy: Menü statt Dialog
+  if (typeof slViewPick === "function") slViewPick(w);                                     // 3.21.0: Ansichten-Auswahl bleibt auch im Bearbeitungsmodus stehen
+  if (typeof slSaveBar === "function") slSaveBar(w);                                       // 3.22.0: „Ansicht speichern“, solange der Filter vom gespeicherten Stand abweicht
+  if (SL.msg && !edit) slShowMsg(w);
+  if (!root.matches("main.home") && SL.fam !== "karte") {                                  // 3.42.0: fester Ort auf jeder Seite: ganz oben rechts im Inhalt (wie auf der Übersicht); Karte: die Zeile sitzt auf der Karte (kaAfter)
     const mn = root.closest("#main");
     if (mn && mn !== root && mn.firstChild !== w) mn.insertBefore(w, mn.firstChild);
     else if (!mn && w.nextElementSibling !== root) root.parentNode.insertBefore(w, root);
@@ -1160,6 +1274,7 @@ function slOpener(root, edit) {
       ui.appendChild(w);
     }
   }
+  slOpenerVis(w);
   if (typeof slCodePending === "function") slCodePending();                                // 3.36.0: Link mit Ansichtscode geöffnet → Import-Dialog
   return root.matches("main.home") ? w : null;
 }
@@ -1295,6 +1410,7 @@ function slShowMsg(el) {
   m.dataset.t = text;
   m.dataset.state = bad ? "bad" : "ok";
   m.textContent = text;
+  slOpenerVis(w);
 }
 function slEdit(on, announce, keepMsg) {
   on = !!on && slCan();
@@ -1322,8 +1438,7 @@ function slEdit(on, announce, keepMsg) {
   else {
     const snap = SL.snap;
     SL.snap = null;
-    const o = document.getElementById("slopen");
-    if (o) o.focus();
+    slPgFocus();                                                                 // 3.97.0: zurück zum Symbol in der Kopfzeile (Handy: „Mehr“)
     slFlush().then(ok => announce && (ok ? slAnnounce(snap && snap.st && slKeys(snap.fam).some(k => JSON.stringify(slStore(k)) !== snap.st[k]) ? "Anordnung gespeichert" : "Anordnung gespeichert (keine Änderungen)") : slAnnounce("Nicht gespeichert – nur auf diesem Gerät gemerkt", true)));
   }
 }
@@ -1636,8 +1751,9 @@ document.addEventListener("click", e => {
     mo = e.target.closest && e.target.closest(".slmorebtn"),
     bar = e.target.closest && e.target.closest("#slbar [data-a]"),
     b = e.target.closest && e.target.closest(".slst button[data-a]");
-  if (o) return slEdit(true);
-  if (vo) return typeof slvMenuOn === "function" && slvMenuOn() ? slvMenuToggle(vo) : typeof slViewsDialog === "function" && slViewsDialog();          // 3.37.1: auf dem Handy ein Menü (Auswahl, Speichern, Verwalten), sonst der Dialog
+  if (e.target.closest && e.target.closest("#slpgbtn")) return slPgMenu().hidden ? slPgOpen() : slPgClose(true);          // 3.97.0: Seitenmenü in der Kopfzeile
+  if (o) return slPgAct("edit");
+  if (vo) return slPgAct("views");
   if (mo) return slMore(mo);
   if (bar) {
     const a = bar.dataset.a;

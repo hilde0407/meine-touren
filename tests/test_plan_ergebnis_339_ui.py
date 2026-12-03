@@ -7,7 +7,7 @@ import urllib.request
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import T, glyph_text, quiet, settled, toggle_details  # noqa: E402
+from tests.helpers_ui import T, glyph_text, quiet, settled, toggle_details, seite_menue  # noqa: E402
 from tests.test_seitenlayout_ui import _api, _browser, pw  # noqa: E402,F401
 from tests.test_reise_seiten_ui import app  # noqa: E402,F401
 from tests.test_tourseite_ui import _shot  # noqa: E402
@@ -118,7 +118,7 @@ def test_verknuepfung_loesen(pw, app):
 def test_katalog_zeigt_den_baustein_auch_ohne_verknuepfung(pw, app):
     pg = _tour(pw, app, tid="h1")
     try:
-        pg.locator("#slopen").click()
+        seite_menue(pg)
         pg.wait_for_selector("#slbar", timeout=T)
         pg.locator("[data-a='add']").first.click()
         card = pg.locator(".slcard", has_text="Planung und Ergebnis")

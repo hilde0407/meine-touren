@@ -702,8 +702,8 @@ function gfMount(host, gp, q, folders) {
   gp.forEach(b => b.cover && (GF.covers[b.key] = gfCover(b)));
   const ic = (k, n) => symHtml(k, n || 17);
   host.innerHTML = `<p class="gfmsg" id="gfmsg" role="status" aria-live="polite"></p>
-    ${GF.ro ? "" : `<div class="row gftool"><button type="button" class="btn sm" id="gfadd" aria-haspopup="dialog">${ic("ic:plus")} Buch anlegen …</button><button type="button" class="btn sm" id="gffold" aria-haspopup="dialog">${ic("ic:folder")} Neuer Ordner …</button>${
-      gp.length ? `<button type="button" class="btn sm" id="gfnames" aria-haspopup="dialog">${ic("✎")} Tournamen angleichen …</button>` : ""
+    ${GF.ro ? "" : `<div class="row gftool"><button type="button" class="btn" id="gfadd" aria-haspopup="dialog">${ic("ic:plus")} Buch anlegen …</button><button type="button" class="btn alt" id="gffold" aria-haspopup="dialog">${ic("ic:folder")} Neuer Ordner …</button>${
+      gp.length ? `<button type="button" class="btn alt" id="gfnames" aria-haspopup="dialog">${ic("✎")} Tournamen angleichen …</button>` : ""
     }</div>`}
     ${
       gp.length
@@ -715,7 +715,7 @@ function gfMount(host, gp, q, folders) {
     }
     <input type="file" id="gffile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
     <div class="gfxfer"><h3 class="gfh3">Übertragen</h3><p class="mut fs14">Bücher als Datei sichern oder auf ein anderes Gerät bringen. Mein Tourentagebuch liest dieselbe Datei.</p>
-     <div class="row"><button type="button" class="btn sm" id="gfexp" aria-haspopup="dialog">${ic("⬇")} Wanderführer exportieren …</button>${GF.ro ? "" : `<button type="button" class="btn sm" id="gfimp" aria-haspopup="dialog">${ic("⬆")} Wanderführer importieren …</button>`}</div></div>`;
+     <div class="row"><button type="button" class="btn alt" id="gfexp" aria-haspopup="dialog">${ic("⬇")} Wanderführer exportieren …</button>${GF.ro ? "" : `<button type="button" class="btn alt" id="gfimp" aria-haspopup="dialog">${ic("⬆")} Wanderführer importieren …</button>`}</div></div>`;
   const on = (id, fn) => $(id) && ($(id).onclick = fn);
   on("#gfadd", () => gfBookAdd(null));
   on("#gffold", () => gfFolderNew());

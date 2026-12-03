@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.97.0](3.97.0.md) – Oberfläche: „Seite anpassen“/„Ansichten“ als Symbol in der Kopfzeile (Handy: Mehr → Diese Seite), Tourseite (Kennzahlen einzeilig, Notiz eingeklappt, Sterne in der Kopfzeile), Knöpfe einheitlich (Text mittig, ein gelber Hauptknopf)
 - [3.96.0](3.96.0.md) – Eine Seite „Daten & Pflege“: alle Prüfungen einmal mit Detailansicht und Einzelaktionen, „Werkzeuge“, „Letzte Läufe“; `#/check` leitet weiter, „Prüfen & Aufräumen“ entfällt
 - [3.94.4](3.94.4.md) – Fehlerbehebung: Kommentarbereich im Foto-Viewer folgt in der Android-App dem Dunkelmodus (Hülle: Theme hell/dunkel, CSS nur mit globalen Farben)
 - [3.94.3](3.94.3.md) – „Fotos ohne Ort“ in der Datenpflege nur noch als Hinweis (nicht rot, nicht gezählt), „Nicht mehr melden“

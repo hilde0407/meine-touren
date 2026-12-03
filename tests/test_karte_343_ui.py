@@ -9,7 +9,7 @@ from tests.test_seitenlayout_ui import T, _api, _browser, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_foto_karte_ui import clean, _mapok  # noqa: F401
 from tests.test_tourseite_ui import _shot
-from tests.helpers_ui import press_until_gone, quiet
+from tests.helpers_ui import press_until_gone, quiet, seite_menue
 
 TL = 30000
 ORDER = ["jahr", "sport", "stil", "ebenen", "standort", "ausschnitt"]
@@ -166,7 +166,7 @@ def test_fenster_und_bearbeiten_schliessen_das_panel(pw, app, clean):
         press_until_gone(pg, "Escape", ".uidlg")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
-        pg.locator("#slopen").click()                                                  # Bearbeitungsmodus: Panel zu
+        seite_menue(pg)                                                  # Bearbeitungsmodus: Panel zu
         expect(pg.locator(".kapedit").first).to_be_visible(timeout=T)
         assert _zu(pg)
         assert not pg.errors, pg.errors
@@ -194,8 +194,8 @@ def test_mobil_leiste_und_blatt(pw, app, clean, scheme):
         assert pg.evaluate("() => document.documentElement.classList.contains('mob')")
         # zugeklappt: höchstens drei Elemente in einer Zeile, kein Wischstreifen, Ziele ≥ 40 px
         vis = pg.evaluate("""() => [...document.querySelectorAll('.mapui > .box, .mapui > .kapw > .box, .mapui > .kaopen')].filter(e => e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return [e.parentElement.dataset.kp || e.className.split(' ')[1] || e.id, r.left, r.top, r.right, r.height]; })""")
-        vis.sort(key=lambda v: v[1])                                                     # sichtbare Reihenfolge: Standort | Filter & Ebenen | Seite anpassen
-        assert [v[0] for v in vis] == ["standort", "mfbw", "kaopen"], vis
+        vis.sort(key=lambda v: v[1])                                                     # sichtbare Reihenfolge: Standort | Filter & Ebenen (3.97.0: „Seite anpassen“/„Ansichten“ stehen unter „Mehr“ → „Diese Seite“)
+        assert [v[0] for v in vis] == ["standort", "mfbw"], vis
         assert all(abs(v[2] - vis[0][2]) < 4 for v in vis), vis                         # eine Zeile
         assert all(v[3] <= 390 for v in vis), vis
         assert pg.evaluate("() => { const u = document.querySelector('.mapui'); return u.scrollWidth <= u.clientWidth + 1; }")
@@ -249,7 +249,7 @@ def test_mobil_panel_aus_dem_blatt_und_ebenenwahl(pw, app, clean):
         # überdeckt weder die Ebenenwahl noch die Leiste oben
         lc = pg.evaluate(RECT, ".leaflet-control-layers")
         assert not _schnitt(p, lc), (p, lc)
-        top = pg.evaluate(RECT, ".mapui > .kaopen")
+        top = pg.evaluate(RECT, ".mapui > .kapw[data-kp=standort] > .box")
         assert not _schnitt(p, top), (p, top)
         pg.keyboard.press("Escape")
         expect(pg.locator(".tpanel")).to_have_count(0, timeout=T)
@@ -301,7 +301,7 @@ def test_ausschnitt_nur_einmal(pw, app, clean):
         assert pg.locator("#kap-ausschnitt").evaluate("e => getComputedStyle(e).display") == "none"
         assert pg.evaluate("() => document.querySelectorAll('.uimod').length") == 0
         # im Bearbeitungsmodus bleibt das Bedienfeld als Block erreichbar (man kann es ein- und ausblenden)
-        pg.locator("#slopen").click()
+        seite_menue(pg)
         expect(pg.locator("#kap-ausschnitt")).to_be_visible(timeout=T)
         assert not pg.errors, pg.errors
     finally:

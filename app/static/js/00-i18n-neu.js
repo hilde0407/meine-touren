@@ -4451,4 +4451,7 @@ Kein Kommentar || No comment || Aucun commentaire || Sin comentario
 Kommentar hinzufügen || Add a comment || Ajouter un commentaire || Añadir un comentario
 Kommentar anzeigen || Show comment || Afficher le commentaire || Mostrar comentario
 Kommentar ausblenden || Hide comment || Masquer le commentaire || Ocultar comentario
+Diese Seite || This page || Cette page || Esta página
+Notiz hinzufügen || Add a note || Ajouter une note || Añadir una nota
+Notiz zur Tour bearbeiten || Edit the note on this tour || Modifier la note du parcours || Editar la nota de la ruta
 `;

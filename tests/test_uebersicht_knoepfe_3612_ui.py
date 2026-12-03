@@ -1,4 +1,6 @@
-"""3.61.2 Handy-Übersicht bei großer Systemschrift (Browser, Chromium, 390 px): „Seite anpassen“, „Ansichten“ und der Zepp-Knopf werden nie abgeschnitten (kein Ellipsis, scrollWidth <= clientWidth),
+"""3.97.0: „Seite anpassen“, „Ansichten“ und der Schnell-Knopf „Touren holen“ stehen am Handy nicht mehr über dem Inhalt, sondern im Blatt „Mehr“ unter „Diese Seite“.
+Geprüft wird dasselbe wie bisher (nie abgeschnitten, Tippfläche >= 44 px, im Bild) an den Einträgen des Blatts; über dem Inhalt darf keiner der Knöpfe mehr stehen.
+3.61.2 Handy-Übersicht bei großer Systemschrift (Browser, Chromium, 390 px): „Seite anpassen“, „Ansichten“ und der Zepp-Knopf werden nie abgeschnitten (kein Ellipsis, scrollWidth <= clientWidth),
 die Knöpfe dürfen unterschiedlich breit sein oder umbrechen (Tippfläche >= 44 px), die gelben Kennzahl-Kacheln („13,1 km“) brechen Wert und Einheit nicht in zwei Zeilen um und laufen nicht über.
 Die Systemschrift (Android-Textgröße) wird nachgebaut: jede berechnete Schriftgröße der Seite wird mit dem Faktor multipliziert (wie WebView-textZoom; html{font-size:150%} allein trifft nur rem/em).
 Dieselben Knöpfe auf der Karte (.kaopen) und der Tourseite sowie die Kopfknöpfe der Hauptseiten werden bei 150 % geprüft. Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
@@ -31,10 +33,17 @@ CUT_JS = """() => {
   return out;
 }"""
 OVER = "() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)"
-BTNS = """() => [...document.querySelectorAll('#slzepp, #slopen, #slviews')].filter(e => e.offsetParent !== null).map(e => {
-  const r = e.getBoundingClientRect(), t = e.querySelector('.slbt') || e;
-  return {id: e.id, x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, cut: t.offsetWidth > 2 && t.scrollWidth > t.clientWidth + 1, txt: e.innerText.trim()};
+BTNS = """() => [...document.querySelectorAll('#morepg #slzeppm, #morepg [data-slpg]')].filter(e => e.offsetParent !== null).map(e => {
+  const r = e.getBoundingClientRect(), t = e.querySelector('.zpqt') || e;
+  return {id: e.id || 'slpg-' + e.dataset.slpg, x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, cut: t.offsetWidth > 2 && t.scrollWidth > t.clientWidth + 1, txt: e.innerText.trim()};
 })"""
+ALT = "() => [...document.querySelectorAll('#main #slzepp, #main #slopen, #main #slviews, #slopenw .btn')].filter(e => e.offsetParent !== null).map(e => e.id)"          # die alten Knöpfe über dem Inhalt
+
+
+def _mehr(pg):
+    """Blatt „Mehr“ öffnen (vor dem Vergrößern der Schrift, damit auch seine Texte vergrößert werden)."""
+    pg.locator("#tmore").click()
+    pg.wait_for_selector(".uimod .moregrid", timeout=T)
 SIGNS = """() => [...document.querySelectorAll('.hli .sign, .hero .sign')].filter(e => e.offsetParent !== null).map(e => {
   const sv = e.querySelector('.sv'), r = e.getBoundingClientRect(), u = e.querySelector('.su');
   return {txt: sv.textContent, lines: Math.round(sv.getBoundingClientRect().height / (parseFloat(getComputedStyle(sv).fontSize) * 1.3)) || 1, over: sv.scrollWidth > e.clientWidth + 1 || sv.getBoundingClientRect().right > r.right + 1, unit: !!u, h: r.height};
@@ -52,9 +61,12 @@ def test_uebersicht_knoepfe_und_kacheln_bei_grosser_schrift(pw, app, clean, f):
     pg = _page(pw, app, fake, width=390, height=844, dpr=2)
     try:
         _ready(pg)
-        expect(pg.locator("#slzepp")).to_be_visible(timeout=T)
+        pg.wait_for_selector("#slzepp", state="attached", timeout=T)
         expect(pg.locator(".hli .sign").first).to_be_visible(timeout=T)
         _settled(pg)
+        assert pg.evaluate(ALT) == []
+        _mehr(pg)
+        expect(pg.locator("#slzeppm")).to_contain_text("Zepp", timeout=T)
         _zoom(pg, f)
         _settled(pg)
         _shot(pg, f"uebersicht-390-{int(f * 100)}.png", full=False)
@@ -62,12 +74,12 @@ def test_uebersicht_knoepfe_und_kacheln_bei_grosser_schrift(pw, app, clean, f):
         if d:
             pg.locator(".hli").first.screenshot(path=os.path.join(d, f"kacheln-390-{int(f * 100)}.png"))
         b = pg.evaluate(BTNS)
-        assert {x["id"] for x in b} == {"slzepp", "slopen", "slviews"}, b
+        assert {x["id"] for x in b} == {"slzeppm", "slpg-edit", "slpg-views"}, b
         for x in b:
             assert not x["cut"], x                                                      # Text nie abgeschnitten
             assert x["h"] >= 43.5 and x["right"] <= 390.5 and x["x"] >= -0.5, x          # Tippfläche, im Bild
-        z = [x for x in b if x["id"] == "slzepp"][0]
-        assert all(x["y"] >= z["y"] + z["h"] - 1 for x in b if x["id"] != "slzepp"), b   # Zepp-Knopf allein in der ersten Zeile
+        z = [x for x in b if x["id"] == "slzeppm"][0]
+        assert all(x["y"] >= z["y"] + z["h"] - 1 for x in b if x["id"] != "slzeppm"), b  # Zepp-Knopf allein in der ersten Zeile des Abschnitts
         assert pg.evaluate(OVER) == 0
         s = pg.evaluate(SIGNS)
         assert len(s) == 3 and all(x["unit"] for x in s), s
@@ -82,13 +94,15 @@ def test_uebersicht_ohne_zepp_knoepfe_bei_150(pw, app, clean):
     fake = Fake(conf=False)
     pg = _page(pw, app, fake, width=390, height=844, dpr=2)
     try:
-        pg.wait_for_selector("#slopen", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
         _settled(pg)
+        assert pg.evaluate(ALT) == []
+        _mehr(pg)
         _zoom(pg, 1.5)
         _settled(pg)
         _shot(pg, "uebersicht-ohne-zepp-390-150.png", full=False)
         b = pg.evaluate(BTNS)
-        assert {x["id"] for x in b} >= {"slopen", "slviews"}, b
+        assert {x["id"] for x in b} >= {"slpg-edit", "slpg-views"}, b
         assert all(not x["cut"] and x["h"] >= 43.5 and x["right"] <= 390.5 for x in b), b
         assert pg.evaluate(OVER) == 0
     finally:
@@ -104,6 +118,7 @@ def test_kopfknoepfe_der_hauptseiten_bei_150_nicht_abgeschnitten(pw, app, clean,
         pg.goto(f"{app}/{route}")
         pg.wait_for_function("() => !!document.querySelector('.kaopen, #tl a.tr, .hero, #stx, #slopen')", timeout=30000)
         _settled(pg)
+        assert pg.evaluate(ALT) == []                                                 # 3.97.0: auf keiner Seite stehen die Knöpfe noch über dem Inhalt
         _zoom(pg, 1.5)
         _settled(pg)
         _shot(pg, f"seite-{route.strip('#/').replace('/', '-')}-390-150.png", full=False)
@@ -111,7 +126,8 @@ def test_kopfknoepfe_der_hauptseiten_bei_150_nicht_abgeschnitten(pw, app, clean,
         kopf = [c for c in cut if any(k in c for k in ("slbt", "slopen", "slviews", "slzepp", "kaopen", "mfb", "chip", "btn", "sign"))]
         assert kopf == [], kopf
         assert pg.evaluate(OVER) == 0
+        _mehr(pg)                                                                     # die Einträge unter „Diese Seite“ (nur auf Seiten mit Anordnung)
         for x in pg.evaluate(BTNS):
-            assert not x["cut"] and x["h"] >= (39.5 if route == "#/map" else 43.5), x                # Kartenleiste: 40-px-Symbolknöpfe (Höhe der Leiste ist fest, siehe test_werkzeugzeile_ui.py)
+            assert not x["cut"] and x["h"] >= 43.5 and x["right"] <= 390.5, x
     finally:
         pg.browser_.close()

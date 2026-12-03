@@ -9,14 +9,15 @@ function rememberSize(el, key) {
   if (!el || el.dataset.rs) return;
   el.dataset.rs = "1";
   const K = "size2:" + key;   // 3.47.1: neuer Schlüssel, alte Werte enthielten automatisch vergrößerte Höhen
+  let saved = 0;              // 3.97.0: ein eingeklapptes Feld (Notiz zur Tour) hat beim Aufbau keine Höhe – dann gilt die gemerkte Höhe als Untergrenze
   try {
     const v = JSON.parse(localStorage.getItem(K) || "null");
-    if (v && v.h >= 40) el.style.height = v.h + "px";
+    if (v && v.h >= 40) el.style.height = (saved = v.h) + "px";
     if (v && v.w >= 120) el.style.width = Math.min(v.w, el.parentElement ? el.parentElement.clientWidth || v.w : v.w) + "px";
   } catch (e) {}
   // Box so hoch machen, dass der ganze Text zu lesen ist (nie kleiner als die gemerkte Größe)
   // Mindesthöhe = gemerkte/vom Nutzer gezogene Höhe; wächst nur, wenn der Text mehr Platz braucht
-  let floor = el.offsetHeight || 80,
+  let floor = el.offsetHeight || saved || 80,
     lastFit = 0;
   const fit = () => {
     if (!el.offsetHeight && !el.offsetParent) return;
@@ -57,9 +58,12 @@ VIEWS.tour = async (...a) => {
   rememberSize($("#note"), "note");
   /* ---- Sterne ---- */
   if (!$("#starrow")) {
-    w.insertAdjacentHTML("beforebegin", `<div class="starrow" id="starrow"></div>`);
+    /* 3.97.0: Die Sterne stehen kompakt in der Kopfzeile der Tour (Zeile mit Sportart und Datum) – ohne eigenen Block „Meine Bewertung:“; der Name bleibt als aria-label der Gruppe und im Tooltip */
+    const tm = $("#tmeta");
+    if (tm) tm.insertAdjacentHTML("beforeend", `<span class="starrow" id="starrow" role="group" aria-label="Meine Bewertung" title="Meine Bewertung"></span>`);
+    else w.insertAdjacentHTML("beforebegin", `<div class="starrow" id="starrow" role="group" aria-label="Meine Bewertung"></div>`);
     const drawStars = () => {
-      $("#starrow").innerHTML = `<span class="mut">Meine Bewertung:</span>${[1, 2, 3, 4, 5].map(n => `<button type="button" class="st ${n <= (t.stars || 0) ? "on" : ""}" data-n="${n}" title="${n} Stern${n > 1 ? "e" : ""}" aria-label="${n} ${n > 1 ? "Sterne" : "Stern"}"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.700 9.500l6.500-.7z"/></svg></button>`).join("")}${t.stars ? `<button type="button" class="btn ghost sm" id="stclr" title="Bewertung entfernen">✕</button>` : ""}`;
+      $("#starrow").innerHTML = `${[1, 2, 3, 4, 5].map(n => `<button type="button" class="st ${n <= (t.stars || 0) ? "on" : ""}" data-n="${n}" title="${n === t.stars ? "Bewertung entfernen" : `${n} Stern${n > 1 ? "e" : ""}`}" aria-label="${n} ${n > 1 ? "Sterne" : "Stern"}" aria-pressed="${n === t.stars}"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.700 9.500l6.500-.7z"/></svg></button>`).join("")}${t.stars ? `<button type="button" class="btn ghost sm" id="stclr" title="Bewertung entfernen" aria-label="Bewertung entfernen">${sbIcon("x")}</button>` : ""}`;
       $("#starrow").querySelectorAll(".st").forEach(b => (b.onclick = () => setStars(+b.dataset.n === t.stars ? 0 : +b.dataset.n)));
       if ($("#stclr")) $("#stclr").onclick = () => setStars(0);
     };
@@ -72,7 +76,7 @@ VIEWS.tour = async (...a) => {
   }
   /* ---- Sicherheitsnotiz ---- */
   if (safetySport(t.sport, t) && !$("#safety")) {
-    const anchor = ($("#note") && $("#note").closest(".field")) || $("#profcard");
+    const anchor = $("#tnote") || ($("#note") && $("#note").closest(".field")) || $("#profcard");      // 3.97.0: der Notizblock (#tnote) steht an der Stelle des früheren Felds
     if (anchor) {
       const s = await api(`/api/tours/${encodeURIComponent(t.id)}/safety`).catch(() => null);
       if (s && !$("#safety")) {

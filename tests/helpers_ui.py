@@ -202,3 +202,16 @@ def glyph_text(pg_or_loc, selector=None):
     if selector is None:
         return pg_or_loc.evaluate(js)
     return pg_or_loc.locator(selector).first.evaluate(js)
+
+
+def seite_menue(pg, was="edit", timeout=T):
+    """3.97.0: „Seite anpassen“ (was="edit") bzw. „Ansichten“ (was="views") auslösen. Die zwei Knöpfe stehen nicht mehr über dem Inhalt:
+    am Computer öffnet das Symbol in der Kopfzeile (#slpgbtn) ein Menü mit #slopen und #slviews, am Handy (html.mob) stehen dieselben Einträge im Blatt „Mehr“ unter „Diese Seite“."""
+    pg.wait_for_selector("#slpg", state="attached", timeout=timeout)
+    if pg.evaluate("() => document.documentElement.classList.contains('mob')"):
+        pg.locator("#tmore").click(timeout=timeout)
+        pg.locator(f'#morepg [data-slpg="{was}"]').click(timeout=timeout)
+    else:
+        if pg.locator("#slpgmenu").is_hidden():
+            pg.locator("#slpgbtn").click(timeout=timeout)
+        pg.locator("#slopen" if was == "edit" else "#slviews").click(timeout=timeout)

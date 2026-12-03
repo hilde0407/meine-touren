@@ -349,24 +349,88 @@ VIEWS.tour = async id => {
         uiLink("Link zur Diashow", u);
       }
     };
+  tourNote(t, r);
+};
+/* 3.97.0 Notiz zur Tour: standardmäßig eingeklappt als eine schmale Zeile (Symbol + „Notiz hinzufügen“ bzw. der Anfang der Notiz, einzeilig gekürzt) – dasselbe Muster wie der Kommentar im Foto-Viewer
+   (#lbkb/#lbkbody, 04-fotos.js): Druck klappt das Feld auf (Fokus ins Feld, aria-expanded), erneuter Druck, Escape oder Verlassen des Felds klappt zu und speichert wie bisher (POST …/note).
+   Betrachter (nur lesen) sehen die Notiz als Text, ohne Eingabe; ohne Notiz steht für sie nichts da. Begriffe: Notiz = Tour, Kommentar = Foto (Leitfaden). */
+const tourNoteKurz = v => String(v || "").replace(/\s+/g, " ").trim();
+function tourNote(t, r) {
+  if (document.getElementById("tnote")) return;
+  if (typeof isViewer === "function" && isViewer()) {
+    const k = tourNoteKurz(t.note);                           // ohne Notiz bleibt der Block unsichtbar stehen: er ist der Anker für die Sicherheitsnotiz (26-tagebuch.js)
+    r.insertAdjacentHTML("afterend", `<div class="tnote ro" id="tnote"${k ? "" : " hidden"}>${k ? `<p class="tnro" id="tnro">${sbIcon("notiz")}<span>${esc(t.note)}</span></p>` : ""}</div>`);
+    return;
+  }
   r.insertAdjacentHTML(
     "afterend",
-    `<div class="field mw760 m0-0-18"><label for="note">Notiz zur Tour (Wetter, Begleitung, Einkehr …)</label><textarea id="note" rows="2" placeholder="Hier eine Notiz eintragen …">${esc(t.note || "")}</textarea><span id="notes" class="mut fs13"></span></div>`
+    `<div class="tnote" id="tnote"><button type="button" id="tnb" class="sbtn sb-ui tnb" aria-expanded="false" aria-controls="tnbody">${sbIcon("notiz")}<span id="tnp"></span></button>` +
+      `<div class="tnbody" id="tnbody" hidden><label for="note">Notiz zur Tour (Wetter, Begleitung, Einkehr …)</label><textarea id="note" rows="2" placeholder="Hier eine Notiz eintragen …">${esc(t.note || "")}</textarea></div>` +
+      `<span id="notes" class="mut fs13" role="status"></span></div>`
   );
-  $("#note").onchange = async () => {
+  /* Alle Teile über feste Verweise, nie über die Seite gesucht: Zuklappen und Speichern laufen auch noch, wenn die Seite inzwischen verlassen wurde (dann steht der Block nicht mehr im Dokument) */
+  const box = $("#tnote"), b = $("#tnb"), body = $("#tnbody"), ta = $("#note"), prev = $("#tnp"), stat = $("#notes"), id = t.id;
+  let down = false;
+  const paint = () => {
+    const k = tourNoteKurz(ta.value);
+    prev.textContent = k || "Notiz hinzufügen";
+    prev.classList.toggle("leer", !k);
+    b.title = k ? "Notiz zur Tour bearbeiten" : "Notiz hinzufügen";
+  };
+  let sent = null;                                            // „change“ und das Zuklappen melden sich oft gleichzeitig: nur einmal senden
+  const save = async () => {
+    const v = ta.value.trim();
+    if (v === (t.note || "") || v === sent) return;
+    sent = v;
     try {
       await api(`/api/tours/${encodeURIComponent(id)}/note`, {
         method: "POST",
         headers: {"content-type": "application/json"},
-        body: JSON.stringify({note: $("#note").value}),
+        body: JSON.stringify({note: v}),
       });
-      t.note = $("#note").value.trim();
-      if ($("#notes")) $("#notes").textContent = "Notiz gespeichert";
+      t.note = v;
+      stat.textContent = "Notiz gespeichert";
     } catch (e) {
-      if ($("#notes")) $("#notes").innerHTML = `<span class="bad">${esc(e.message)}</span>`;
+      stat.innerHTML = `<span class="bad">${esc(e.message)}</span>`;
+    }
+    sent = null;
+  };
+  const open = (on, focus) => {
+    if (on === !body.hidden) return;
+    body.hidden = !on;
+    box.classList.toggle("open", on);
+    b.setAttribute("aria-expanded", String(on));
+    if (on) {
+      stat.textContent = "";
+      ta.dispatchEvent(new Event("input"));                   // Höhe an den Text anpassen (rememberSize, 26-tagebuch.js) – im eingeklappten Zustand war nichts zu messen
+      ta.focus();
+    } else {
+      paint();
+      save();
+      if (focus) b.focus({preventScroll: true});
     }
   };
-};
+  paint();
+  b.addEventListener("pointerdown", () => (down = true));     // Tippen auf die Zeile bei offenem Feld: erst verliert das Feld den Fokus (würde zuklappen), dann käme der Klick und klappte wieder auf
+  b.addEventListener("click", () => {
+    down = false;
+    open(body.hidden);
+  });
+  ta.addEventListener("change", save);
+  ta.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    open(false, true);
+  });
+  box.addEventListener("focusout", e => {
+    if (body.hidden || down || (e.relatedTarget && box.contains(e.relatedTarget))) return;
+    setTimeout(() => {
+      if (!box.isConnected) return void save();               // Seite verlassen, während das Feld offen war (Zurück-Taste, anderer Link): nur noch speichern
+      if (!down && !box.contains(document.activeElement)) open(false);
+    }, 0);
+  });
+}
 
 /* ---- Verwaltung: Sicherung und Schutz ---- */
 /* ---- Updates: Prüfung auf GitHub, Installation aus der Oberfläche ---- */

@@ -12,7 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import quiet, seite_menue  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 pw_api = pytest.importorskip("playwright.sync_api")
@@ -157,7 +157,7 @@ def test_einstellung_im_dialog_speichern_und_wieder_ausschalten(pw, app):
     _layout(app, {})
     pg = _dash(pw, app)
     try:
-        pg.locator("#slopen").click()
+        seite_menue(pg)
         pg.wait_for_selector('.slit[data-sl="wg1"]', timeout=TL)
         gear = '.slit[data-sl="wg1"] [data-a="cfg"]'
         if not pg.locator(gear).is_visible():

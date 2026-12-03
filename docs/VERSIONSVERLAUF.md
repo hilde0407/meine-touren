@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.97.0 – Oberfläche aufgeräumt: Seitenmenü in der Kopfzeile, Tourseite, einheitliche Knöpfe
+
+- „Seite anpassen“ und „Ansichten“ stehen nicht mehr als Knopf-Block über dem Inhalt: am Computer ein Symbol (Schieberegler) neben dem Zahnrad mit kleinem Menü, am Handy unter „Mehr → Diese Seite“; der Schnell-Knopf „Touren holen“ der Übersicht steht daneben in der Kopfzeile (Handy: erster Eintrag unter „Diese Seite“); auf der Karte entfallen die zwei Knöpfe aus der Kartenleiste
+- Tourseite: Kennzahl und Einheit bleiben in einer Zeile (Fehler bei 1280 px), gleich hohe Kacheln; Notiz eingeklappt als schmale Zeile (aufklappen, schreiben, zuklappen speichert); Sterne kompakt in der Zeile mit Sportart und Datum
+- Knöpfe: Text senkrecht mittig, auch bei 44 px hohen Links (`.btn` und `.chip` überall Flex-Behälter); Wanderführer-Seite mit genau einem gelben Hauptknopf; Regel „je Seite/Karte höchstens ein gelber Hauptknopf“ im Leitfaden
+
 ## Version 3.96.0 – Eine Seite „Daten & Pflege“ (statt zusätzlich „Prüfen & Aufräumen“)
 
 - Alle Prüfungen der Daten an einem Ort: Verwaltung → Daten & Pflege; `#/check` leitet dorthin, der zehnte Reiter-Link und „Mehr → Prüfen“ entfallen

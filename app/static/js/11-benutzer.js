@@ -177,6 +177,7 @@ function applyView() {
       main = items.filter(x => !MORE_SET.includes(x[0])),
       sett = items.filter(x => MORE_SET.includes(x[0]));
     const m2 = uiModal(`<h3>Mehr</h3><div class="moregrid">${main.map(lnk).join("")}</div>
+      ${typeof slPgSheet === "function" ? slPgSheet() : ""}
       ${sett.length ? `<h4 class="m16-0-6">Konto &amp; Verwaltung</h4><div class="moregrid sm">${sett.map(lnk).join("")}</div>` : ""}
       <h4 class="m16-0-6">Darstellung</h4><div class="row">${[
         ["auto", "Automatisch"],
@@ -188,6 +189,7 @@ function applyView() {
       <div class="row mt16"><button class="btn alt sm" id="mab">ℹ️ Info: Version &amp; Ersteller</button></div>
       ${ME.user ? `<div class="row mt16"><button class="btn alt" id="mlo">Abmelden (${esc(ME.user.name)})</button></div>` : ""}`);
     m2.querySelectorAll("a").forEach(a => (a.onclick = () => m2.remove()));
+    if (typeof slPgSheetWire === "function") slPgSheetWire(m2);                 // 3.97.0: „Diese Seite“: Seite anpassen, Ansichten, auf der Übersicht „Touren holen“
     m2.querySelectorAll("[data-vm]").forEach(
       b =>
         (b.onclick = () => {
@@ -202,6 +204,7 @@ function applyView() {
     m2.querySelector("#mab").onclick = () => (m2.remove(), aboutBox());
   };
   markTabs();
+  if (typeof slOpenerVis === "function") slOpenerVis();                           // 3.97.0: Wechsel Handy/Computer: Zeile über dem Inhalt (Auswahl der Ansicht) neu bewerten
   if (inApp && typeof recNavSync === "function") recNavSync();
 }
 const markTabs = () => {

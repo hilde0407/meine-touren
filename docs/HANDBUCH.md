@@ -251,7 +251,7 @@ Komoot und Zepp bieten Privatpersonen keine offizielle Schnittstelle; die Anbind
 
 ### 4.5 Der Knopf „Touren holen“ auf der Übersicht
 
-Auf der Übersicht gibt es den Bereich **Touren holen** und oben in der Kopfzeile einen Schnell-Knopf. Beschriftung und Funktion richten sich nach den Konten, die du verbunden hast:
+Auf der Übersicht gibt es den Bereich **Touren holen** und oben in der Kopfzeile einen Schnell-Knopf. **Ab 3.97.0** steht er als rundes Symbol (Pfeil im Kreis) rechts in der Kopfzeile, links neben dem Symbol **Seite anpassen** (ab 1561 px Breite mit Namen, darunter im Tooltip); er belegt keine eigene Zeile über dem Aufmacher mehr. Am Handy findest du ihn unter **Mehr → Diese Seite** als ersten Eintrag, mit demselben Zustand („… läuft“, „(Fehler)“). Beschriftung und Funktion richten sich nach den Konten, die du verbunden hast:
 
 * Ist **Zepp**, **Garmin** oder **Suunto** verbunden, heißt der Knopf z. B. „Zepp-Import starten“, „Garmin-Import starten“ oder „Suunto-Import starten“. Bei mehreren Konten gibt es je Konto eine Zeile und **Alle Touren holen** (nacheinander, nie gleichzeitig). Fortschritt („Tour 3 von 12“) und Ergebnis des letzten Laufs werden angezeigt.
 * Ist ein Gerät angelegt, aber das Konto noch nicht verbunden, heißt der Knopf z. B. **Zepp einrichten** und führt in die Verwaltung (so wie in Abbildung 1).
@@ -266,7 +266,7 @@ Die **Android-App** legt ihr Gerät selbst an: Beim ersten Hochladen einer Aufze
 
 ### 4.7 Wanderführer
 
-Unter **Wanderführer (z. B. Rother)** lädst du die GPX-Dateien deiner Wanderführer hoch. Folgt eine Tour einer dieser Strecken, wird der Tourtitel aus dem Buch beim Umbenennen vorgeschlagen.
+Unter **Wanderführer (z. B. Rother)** lädst du die GPX-Dateien deiner Wanderführer hoch. Auf der Seite ist **Buch anlegen …** der eine gelbe Hauptknopf; „Neuer Ordner …“, „Tournamen angleichen …“, „Wanderführer exportieren …“ und „Wanderführer importieren …“ sind umrandet (ab 3.97.0). Folgt eine Tour einer dieser Strecken, wird der Tourtitel aus dem Buch beim Umbenennen vorgeschlagen.
 
 **Die Seite „Wanderführer“ (ab 3.75.0):** Die Wanderführer haben eine **eigene Seite** (Statistik → Reiter **Wanderführer**, am Handy unter „Mehr“; Adresse `#/wanderfuehrer`; alte Adressen `#/places?wf=…` leiten dorthin um). Oben steht die Wunschliste mit „Tour planen“, darunter die Knöpfe **Buch anlegen …**, **Neuer Ordner …** und **Tournamen angleichen …**, die Filter **Alle / Offen / Gewandert / Geplant**, die Suche und die Reihenfolge; danach die Bücher, zuletzt der Abschnitt **Übertragen**.
 
@@ -474,10 +474,10 @@ Oben stehen Sportart, Datum und Name. Rechts oben gehst du mit **Vorherige** und
 
 * drei Knöpfe: **Ansehen**, **Bearbeiten**, **Teilen & Export** (Abschnitt 7.7),
 * eine Marke wie „lokal gespeichert“,
-* ein Feld **Notiz zur Tour** (Wetter, Begleitung, Einkehr …) – du tippst, es wird gespeichert,
+* die **Notiz zur Tour** (Wetter, Begleitung, Einkehr …). **Ab 3.97.0** ist sie eingeklappt: eine schmale Zeile mit **Notiz hinzufügen** bzw. dem Anfang deiner Notiz. Ein Druck klappt das Feld auf, du tippst; ein erneuter Druck, die Taste Esc oder das Verlassen des Felds klappt zu und speichert („Notiz gespeichert“). Betrachter sehen die Notiz nur als Text,
 * **Schlagwörter** und – bei Mehrtagestouren – ein Hinweis mit Link zur Gesamtansicht,
-* **Meine Bewertung** mit fünf Sternen (das ✕ löscht sie),
-* die **Kennzahlen**: Strecke, Aufstieg, Abstieg, Dauer, Tempo im Schnitt, Höchster Punkt, Neuland.
+* die **Bewertung** mit fünf Sternen. **Ab 3.97.0** stehen die Sterne kompakt in der Zeile mit Sportart und Datum (Tooltip „Meine Bewertung“); ein Druck auf den gewählten Stern oder auf das ✕ dahinter (Computer) entfernt sie,
+* die **Kennzahlen**: Strecke, Aufstieg, Abstieg, Dauer, Tempo im Schnitt, Höchster Punkt, Neuland. Am Computer stehen Zahl und Einheit hier immer in einer Zeile; reicht die Breite nicht, rücken ganze Kacheln in die nächste Zeile (ab 3.97.0).
 
 ![Tourdetail, oberer Teil](handbuch/bilder/05-tour-oben.png)
 
@@ -615,7 +615,7 @@ Ist eine Tour mit einer Planung verknüpft (in der Planliste, z. B. über den Vo
 
 ### 7.8 Tourseite selbst gestalten
 
-Auch das Tourdetail besteht aus Bausteinen. Unter den Kennzahlen stehen **Seite anpassen** und **Ansichten** – siehe [Kapitel 13](#k13).
+Auch das Tourdetail besteht aus Bausteinen. **Seite anpassen** und **Ansichten** erreichst du über das Symbol mit den Schiebereglern in der Kopfzeile (am Handy: **Mehr → Diese Seite**) – siehe [Kapitel 13](#k13).
 
 [↑ Inhaltsverzeichnis](#inhalt)
 
@@ -1001,7 +1001,7 @@ Oben: **‹ Übersicht**, „Fotos im PDF“ (mit Anzahl), **PDF herunterladen**
 
 ### 13.1 Den Bearbeitungsmodus einschalten
 
-1. Auf der Seite **Seite anpassen** anklicken (rechts über den Bausteinen).
+1. **Seite anpassen** wählen. **Ab 3.97.0** stehen „Seite anpassen“ und „Ansichten“ nicht mehr als Knöpfe über dem Inhalt: Am Computer öffnet das Symbol mit den Schiebereglern rechts in der Kopfzeile (neben dem Zahnrad, Tooltip „Seite anpassen“) ein kleines Menü mit beiden Einträgen; am Handy stehen sie unter **Mehr** im Abschnitt **Diese Seite**. Das Symbol bzw. der Abschnitt erscheint nur auf Seiten, die sich anpassen lassen. Esc schließt das Menü. Ältere Bilder in diesem Handbuch zeigen die Knöpfe noch über dem Inhalt.
 2. Jeder Baustein bekommt einen gestrichelten Rahmen und eine Kopfzeile mit Steuerelementen. Unten erscheint eine Leiste mit **Rückgängig** und **Wiederholen**, dem Umschalter **Anordnung für: Desktop | Handy** sowie **Ansichten**, **Baustein hinzufügen**, **Standard wiederherstellen**, **Als neue Ansicht speichern …**, **Verwerfen** und **Fertig**.
 3. **Fertig** übernimmt alles. **Verwerfen** lässt alles wie vorher.
 
@@ -1083,7 +1083,7 @@ Es zählen nur Touren, die die jeweilige Angabe haben (z. B. Puls); fehlende Ang
 
 Eine **Ansicht** ist eine gespeicherte Anordnung der Seite, z. B. „Wandern“, „Rad“ oder „Kompakt“. Es gibt immer die **Standardansicht**.
 
-* **Ansichten** (Knopf oben auf der Seite oder in der Leiste) öffnet die Liste. Die gerade **angezeigte** Ansicht ist markiert.
+* **Ansichten** (im Menü des Symbols „Seite anpassen“ in der Kopfzeile, am Handy unter **Mehr → Diese Seite**, oder in der Leiste des Bearbeitungsmodus) öffnet die Liste. Hast du mehrere Ansichten, steht am Computer zusätzlich die Auswahl **Ansicht** über dem Inhalt. Die gerade **angezeigte** Ansicht ist markiert.
 * Je Ansicht: **Umbenennen**, **Duplizieren**, **Exportieren**, **Teilen …** (Layoutcode und Link, siehe 13.11).
 * Neu: **Neue Ansicht**, **Aus Vorlage …**, **Importieren …**.
 * Im Bearbeitungsmodus speichert **Als neue Ansicht speichern …** den aktuellen Stand unter einem Namen.

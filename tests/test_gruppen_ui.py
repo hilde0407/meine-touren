@@ -13,7 +13,7 @@ import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 from tests.test_seitenlayout_ui import ROOT, T, _api, _browser, _dash, _edit, _saved, pw  # noqa: F401
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, SEED, _shot, _wait
-from tests.helpers_ui import entferne, press_until_gone, quiet  # noqa: E402
+from tests.helpers_ui import entferne, press_until_gone, quiet, seite_menue  # noqa: E402
 
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik")
 W = lambda i, t="periode", **c: {"id": i, "type": t, "cfg": c}  # noqa: E731
@@ -438,7 +438,7 @@ def test_mobile_arrangement_edit_preview_server_and_effect(pw, app):
         assert m.evaluate("[...document.querySelectorAll('#main > *')].map(e => e.id).filter(i => i.startsWith('tlw-w')).filter(i => !document.getElementById(i).closest('.sl-off')).join()") == "tlw-wk2,tlw-wk1"          # Handy-Reihenfolge
         assert m.evaluate("!document.querySelector('#hrecent:not(.sl-off)')")      # „zuletzt“ ist auf dem Handy entfernt
         # auf dem Handy startet der Umschalter bei „Handy“, „zurücksetzen“ entfernt die Anordnung
-        m.locator("#slopen").click()
+        seite_menue(m)
         m.wait_for_selector("#slbar", timeout=T)
         expect(m.locator('#slbar [data-a="dev"][data-d="mob"]')).to_have_attribute("aria-pressed", "true", timeout=T)
         m.locator('#slbar [data-a="mobreset"]').click()
@@ -454,9 +454,9 @@ def test_no_mobile_toggle_effect_without_own_arrangement_and_none_on_the_map(pw,
         pg.wait_for_selector("#tlw-wk2", timeout=T)
         assert pg.evaluate("[...document.querySelectorAll('#main > *')].map(e => e.id).filter(i => i.startsWith('tlw-w')).join()") == "tlw-wk2,tlw-wk1"          # Desktop-Reihenfolge
         pg.goto(app + "/#/map")
-        pg.wait_for_selector("#slopen", timeout=T)
+        pg.wait_for_selector("#slopen", state="attached", timeout=T)
         quiet(pg, 5000)
-        pg.locator("#slopen").click()
+        seite_menue(pg)
         pg.wait_for_selector("#slbar", timeout=T)
         assert pg.locator("#slbdv").is_hidden()
     finally:
@@ -466,7 +466,7 @@ def test_no_mobile_toggle_effect_without_own_arrangement_and_none_on_the_map(pw,
 # ------------------------------------------------------------------  Layoutcode  ------------------------------------------------------------------
 
 def _open_views(pg):
-    pg.locator("#slopenw #slviews").click() if pg.locator("#slopenw #slviews").is_visible() else pg.locator("#slbar [data-a=views]").click()
+    seite_menue(pg, "views") if pg.locator("#slpgbtn").is_visible() else pg.locator("#slbar [data-a=views]").click()          # 3.97.0: Symbol in der Kopfzeile; im Anpassen-Modus die Leiste
     pg.wait_for_selector(".slvws .slvr", timeout=T)
 
 
@@ -547,7 +547,7 @@ def test_link_opens_the_page_and_prepares_the_import(pw, app):
     pg = _browser(pw, app, devs=None)
     try:
         pg.goto(f"{app}/#/dash")
-        pg.wait_for_selector("#slopen", timeout=T)
+        pg.wait_for_selector("#slopen", state="attached", timeout=T)
         quiet(pg, 3000)
         _link_dialog(pg, app, "Per Link")
         pg.goto(f"{app}/#/layoutcode/MTA1.kaputt")                                                          # kaputter Code: Fehlermeldung statt Import

@@ -161,6 +161,7 @@ function zrChip(fam, F, open, w) {
   let c = document.getElementById("zrchip");
   if (!w) {
     if (c) c.remove();
+    if (typeof slOpenerVis === "function") slOpenerVis();                           // 3.97.0: ohne Chip (und ohne anderen Inhalt) gibt es die Zeile über dem Inhalt nicht
     return;
   }
   if (!c) {
@@ -179,8 +180,8 @@ function zrChip(fam, F, open, w) {
     c.title = zrLabel(F);
     c.innerHTML = `<span class="zrcl">Zeitraum:</span> <b class="zrcv">${esc(zrShort(F))}</b><i class="zrcc" aria-hidden="true"></i>`;
   }
-  const after = w.querySelector("#slviews");
-  if (c.parentNode !== w || (after && c.previousElementSibling !== after)) (after ? after.after(c) : w.appendChild(c));
+  if (c.parentNode !== w) w.appendChild(c);                                         // 3.97.0: „Seite anpassen“/„Ansichten“ stehen nicht mehr in dieser Zeile – der Chip ist ihr Inhalt
+  if (typeof slOpenerVis === "function") slOpenerVis(w);
 }
 /* Auswahl auf- und zuklappen (Handy, ohne die Seite neu zu bauen) */
 function zrMobOpen(fam, open, focus) {

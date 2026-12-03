@@ -227,7 +227,7 @@ def test_katalog_holt_entfernten_standard_baustein_zurueck(pw, app, clean):
     fake = Fake()
     pg = _page(pw, app, fake, layout={"v": 1, "hidden": ["zepp"]})
     try:
-        pg.wait_for_selector("#slopen", state="visible", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
         _edit(pg)
         assert pg.locator('.slit[data-sl="zepp"]').count() == 0                                   # bereits Ausgeblendetes gilt als entfernt (keine Migration)
         _catalog(pg)
@@ -300,35 +300,64 @@ def test_390_ohne_ueberlauf_kontrast_und_touchziel(pw, app, clean, width, scheme
 
 
 def test_handy_schnellknopf_in_der_kopfzeile_ohne_scrollen_und_startet(pw, app, clean):
+    """3.97.0: Der Schnell-Knopf belegt keine eigene Zeile über dem Aufmacher mehr. Am Handy ist er der erste Eintrag unter „Mehr“ → „Diese Seite“ (#slzeppm):
+    ohne Scrollen erreichbar, mit Zustand („… läuft“), startet denselben Import wie die Karte „Touren holen“. Am Computer steht er in der Kopfzeile (#slzepp)."""
     fake = Fake()
     pg = _page(pw, app, fake, width=390, height=844, dpr=2)
     try:
         _ready(pg)
-        q = pg.locator("#slzepp")
+        pg.wait_for_selector("#slzepp", state="attached", timeout=T)
+        _settled(pg)
+        assert not pg.locator("#slzepp").is_visible()                                 # in der Kopfzeile ist am Handy kein Platz
+        assert pg.evaluate("() => [...document.querySelectorAll('#main .slopen .btn, #main #slzepp')].filter(e => e.offsetParent !== null).length") == 0          # keine Knopf-Zeile über dem Aufmacher
+        pg.locator("#tmore").click()
+        q = pg.locator("#morepg #slzeppm")
         expect(q).to_be_visible(timeout=T)
         expect(q).to_contain_text("Zepp", timeout=T)
-        _settled(pg)
         b = q.bounding_box()
-        nb = pg.evaluate("() => [...document.querySelectorAll('.slopen .btn')].filter(e => e.id !== 'slzepp' && e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height, r.y, r.right]; })")
+        nb = pg.evaluate("() => [...document.querySelectorAll('#morepg [data-slpg]')].map(e => { const r = e.getBoundingClientRect(); return [r.width, r.height, r.y, r.right]; })")
         assert len(nb) == 2, nb
-        # 3.44.0: Zepp-Knopf allein in der ersten Zeile, „Seite anpassen“ und „Ansichten“ darunter in EINER Zeile (gleiche y, kein Umbruch), Desktop unverändert
+        # Zepp-Knopf allein in der ersten Zeile des Abschnitts, „Seite anpassen“ und „Ansichten“ darunter in EINER Zeile
         assert nb[0][2] == nb[1][2] and nb[0][2] >= b["y"] + b["height"] - 1 and nb[1][3] <= 390, (b, nb)
-        assert b["x"] < nb[0][3], (b, nb)                                           # 3.61.2: nicht mehr zwingend gleich breit (sonst wird der Text abgeschnitten), siehe test_uebersicht_knoepfe_3612_ui.py
-        nb = [(w, h) for w, h, _, _ in nb]
-        # ganz oben ohne Scrollen; 3.43.0: gleich hoch wie „Seite anpassen“/„Ansichten“ (Touch-Ziel ≥ 44 px), nicht breiter als der breiteste Nachbar, keine volle Breite
-        assert pg.evaluate("() => scrollY") == 0 and b["y"] + b["height"] <= 400 and b["height"] >= 44, b
-        assert all(abs(h - b["height"]) <= 1 for _, h in nb) and b["width"] <= max(w for w, _ in nb) + 1 and b["width"] < 300, (b, nb)
+        assert pg.evaluate("() => scrollY") == 0 and b["y"] + b["height"] <= 844 and b["height"] >= 44, b          # ohne Scrollen, Touch-Ziel ≥ 44 px
+        assert all(h >= 44 for _, h, _, _ in nb), nb
         _shot(pg, "zepp-schnellknopf-390.png", full=False)
         fake.start_script = [_job(running=LABEL, done=0, total=4)]
         q.click()
-        expect(q).to_contain_text("Zepp-Abruf läuft", timeout=T)
+        expect(q).to_contain_text("Zepp-Abruf läuft", timeout=T)                    # der Zustand steht am Eintrag, das Blatt bleibt offen
         assert q.is_disabled() and fake.posts == 1
         expect(pg.locator("#tlw-zepp button.zpb")).to_contain_text("Import läuft", timeout=T)        # die Karte zeigt denselben Lauf
         fake.last = _last()
         fake.script = [_job(finished=time.time(), ok=True)]
-        expect(q).not_to_contain_text("läuft", timeout=T)
+        pg.wait_for_function("() => { const q = document.getElementById('slzeppm'); return !q || !/läuft/.test(q.textContent); }", timeout=T)          # fertig: die Übersicht baut sich neu auf (das Blatt schließt)
         assert fake.posts == 1
         assert not pg.errors, pg.errors
+    finally:
+        pg.browser_.close()
+
+
+def test_schnellknopf_computer_in_der_kopfzeile(pw, app, clean):
+    """3.97.0: Am Computer steht der Schnell-Knopf als Symbol in der Kopfzeile, links neben „Seite anpassen“; der Name steht im Tooltip (ab 1561 px sichtbar daneben)."""
+    fake = Fake()
+    pg = _page(pw, app, fake)
+    try:
+        _ready(pg)
+        q = pg.locator("header.top #slzepp")
+        expect(q).to_be_visible(timeout=T)
+        expect(q).to_contain_text("Zepp", timeout=T)
+        assert pg.locator("#main #slzepp").count() == 0 and q.get_attribute("aria-label") == "Zepp-Import starten" and q.get_attribute("title") == "Zepp-Import starten"
+        b, s = q.bounding_box(), pg.locator("#slpgbtn").bounding_box()
+        assert b["x"] + b["width"] <= s["x"] and b["height"] == s["height"] and b["width"] <= 44, (b, s)          # 1280 px: nur das Symbol
+        fake.start_script = [_job(running=LABEL, done=0, total=4)]
+        q.click()
+        expect(q).to_contain_text("Zepp-Abruf läuft", timeout=T)
+        assert q.is_disabled() and fake.posts == 1 and "zprun" in q.get_attribute("class")
+        fake.last = _last()
+        fake.script = [_job(finished=time.time(), ok=True)]
+        expect(pg.locator("header.top #slzepp")).not_to_contain_text("läuft", timeout=T)
+        pg.set_viewport_size({"width": 1700, "height": 900})                          # breit: der Name steht daneben
+        pg.wait_for_function("() => getComputedStyle(document.querySelector('#slzepp .zpqt')).display !== 'none'", timeout=T)
+        assert pg.evaluate("() => document.documentElement.scrollWidth - innerWidth") == 0 and not pg.errors, pg.errors
     finally:
         pg.browser_.close()
 
@@ -475,17 +504,21 @@ def test_menue_alle_holen_und_handy_390(pw, app, clean):
     pg = _page(pw, app, fake, width=390, height=844, dpr=2)
     try:
         _ready(pg)
-        q = pg.locator("#slzepp")
+        pg.wait_for_selector("#slzepp", state="attached", timeout=T)
+        pg.locator("#tmore").click()                                              # 3.97.0: am Handy steht der Schnell-Knopf unter „Mehr“ → „Diese Seite“
+        q = pg.locator("#morepg #slzeppm")
         expect(q).to_contain_text("Touren holen", timeout=T)
         expect(q).to_have_attribute("aria-haspopup", "menu", timeout=T)           # erst Menü-Knopf, dann klicken (vorher startet der Klick einen Import)
+        assert q.get_attribute("aria-controls") == "slzmenum"
         q.click()
-        menu = pg.locator("#slzmenu")
+        menu = pg.locator("#slzmenum")
         expect(menu).to_be_visible(timeout=T)
         _settled(pg)
         bm, bq = menu.bounding_box(), q.bounding_box()
-        assert bm["x"] >= 0 and bm["x"] + bm["width"] <= 390 and bm["y"] >= bq["y"] + bq["height"] - 1, (bm, bq)
+        assert bm["x"] >= 0 and bm["x"] + bm["width"] <= 390 and bm["y"] >= bq["y"] + bq["height"] - 1 and bm["y"] + bm["height"] <= 844, (bm, bq)
+        assert pg.evaluate("() => { const m = document.getElementById('slzmenum').getBoundingClientRect(), e = document.elementFromPoint(m.left + m.width / 2, m.top + 24); return !!e && !!e.closest('#slzmenum'); }")          # liegt oben, nichts verdeckt es
         assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
-        r = pg.evaluate(CONTRAST, ["#slzmenu .zpmi"])
+        r = pg.evaluate(CONTRAST, ["#slzmenum .zpmi"])
         assert r and all(v >= 4.5 for v in r.values()), r
         _shot(pg, "touren-holen-menue-390.png", full=False)
         menu.locator('[data-k="alle"]').click()
@@ -553,7 +586,7 @@ def _darstellung_knopf(pg):
 
 def _add_knopf(pg):
     from tests.test_bausteine_ui import _catalog, _edit
-    pg.wait_for_selector("#slopen", state="visible", timeout=30000)
+    pg.wait_for_selector("#slopen", state="attached", timeout=30000)
     _edit(pg)
     _catalog(pg)
     pg.locator('[data-readd="zepp"]').click()                                    # 3.66.0: entfernter Standard-Abschnitt = „Wieder hinzufügen“ (kein zweiter Baustein)
@@ -568,7 +601,7 @@ def test_baustein_touren_knopf_eine_quelle_und_katalog(pw, app, clean):
     pg = _page(pw, app, fake)
     try:
         from tests.test_bausteine_ui import _catalog, _edit
-        pg.wait_for_selector("#slopen", state="visible", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
         _edit(pg)
         _catalog(pg)
         card = pg.locator('.slcard:has([data-readd="zepp"])')
@@ -692,7 +725,7 @@ def test_schalter_schnellknopf_an_aus_bleibt_nach_reload(pw, app, clean):
         assert pg.locator("#tlw-zepp button.zpb").count() == 1                      # der Baustein bleibt
         pg.reload()
         _ready(pg)
-        pg.wait_for_selector("#slopen", state="visible", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
         assert pg.locator("#slzepp").count() == 0                                   # bleibt nach Reload aus
         _edit(pg)
         assert not pg.locator("#slkopfin").is_checked()
@@ -713,7 +746,7 @@ def test_schalter_gehoert_zur_ansicht(pw, app, clean):
     _api(app, "uebersicht", "PUT", doc("ruhig"))
     pg = _page(pw, app, Fake())
     try:
-        pg.wait_for_selector("#slopen", state="visible", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
         _ready(pg)
         assert pg.locator("#slzepp").count() == 0                                   # aktive Ansicht „Ruhig“: ohne Schnell-Knopf
         _edit(pg)
@@ -724,7 +757,7 @@ def test_schalter_gehoert_zur_ansicht(pw, app, clean):
     _api(app, "uebersicht", "PUT", doc("standard"))                                 # andere Ansicht aktiv: Knopf da
     pg = _page(pw, app, Fake())
     try:
-        pg.wait_for_selector("#slopen", state="visible", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
         expect(pg.locator("#slzepp")).to_be_visible(timeout=T)
         _edit(pg)
         assert pg.locator("#slkopfin").is_checked()

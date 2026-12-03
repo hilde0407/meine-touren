@@ -940,12 +940,14 @@ async function route() {
     if (tok !== window._rt) return;                      // 3.78.1: inzwischen wurde eine andere Seite geöffnet
     if (!TOURS.length && EMPTY_PAGES.includes(k)) {      // 3.71.0 (M-10): leerer Bestand – überall dieselbe Karte statt leerer Filter, leerer Karte oder doppelter Hinweise
       $("#main").innerHTML = emptyTours();
+      if (typeof slPgSync === "function") slPgSync();
       return;
     }
     await (VIEWS[k] || VIEWS.dash)(name, new URLSearchParams(qs || ""));
   } catch (e) {
     if (tok === window._rt) $("#main").innerHTML = errCard(e);
   }
+  if (tok === window._rt && typeof slPgSync === "function") slPgSync();      // 3.97.0: Symbol „Seite anpassen“ in der Kopfzeile nur auf Seiten mit Anordnung (49-seitenlayout.js)
 }
 addEventListener("hashchange", route);
 /* 3.71.0 Gemeinsame Fehlerkarte (M-09, M-06): „… nicht gefunden“ (Adresse passt zu nichts) und Fehler beim Laden einer Seite zeigen Titel, Grund und einen Rückweg –

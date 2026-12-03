@@ -101,7 +101,7 @@ def test_default_layout_is_unchanged_and_sections_fold(pw, app):
     try:
         secs = pg.evaluate(SECS)
         assert secs[:7] == STD and secs[-1] == "erinn" or secs[-1] == "tag" or "erinn" not in secs, secs
-        assert pg.locator("#slopen").is_visible() and pg.locator(".slit").count() == 0 and pg.locator("#slbar").count() == 0
+        assert pg.locator("#slpgbtn").is_visible() and pg.locator(".slit").count() == 0 and pg.locator("#slbar").count() == 0
         # alle bisherigen Steuerungen sind da
         assert pg.locator(".years button").count() == 1 + len(pg.evaluate("years()")) and pg.locator(".years button.on").inner_text() == "Gesamte Zeit"        # 3.61.0: Leitfaden 2.7
         assert pg.locator("#sch [data-s='']").inner_text() == "Alle Sportarten" and pg.locator("#sch [data-s]").count() == 1 + 3
@@ -526,7 +526,7 @@ def test_edit_bar_discard_and_save_as_new_work_on_overview_and_tour_page(pw, app
         try:
             pg.goto(f"{app}/{hash_}")
             pg.wait_for_selector(ready, state="attached", timeout=T)
-            pg.wait_for_selector("#slopen", timeout=T)
+            pg.wait_for_selector("#slopen", state="attached", timeout=T)
             _edit(pg)
             ids = pg.evaluate("() => [...document.querySelectorAll('.slit')].map(e => e.dataset.sl)")
             first = ids[0]

@@ -724,7 +724,7 @@ function ziMenuEl(a) {                                                          
   if (!m) {
     m = document.createElement("div");
     m.className = "zpmenu";
-    if (a.id === "slzepp") m.id = "slzmenu";
+    if (a.id === "slzepp" || a.id === "slzeppm") m.id = a.id === "slzepp" ? "slzmenu" : "slzmenum";
     m.setAttribute("role", "menu");
     m.setAttribute("aria-label", "Touren holen");
     m.hidden = true;
@@ -766,7 +766,9 @@ function ziHook() {                                                             
   });
   window.addEventListener("hashchange", () => ziMenuClose(false));
 }
-/* ---- Schnell-Knopf in der Kopfzeile der Übersicht (neben „Seite anpassen“): Beschriftung je nach Quelle; abschaltbar in „Seite anpassen“ (Layout-Feld kopf.holen) ---- */
+/* ---- Schnell-Knopf „Touren holen“ der Übersicht: Beschriftung je nach Quelle; abschaltbar in „Seite anpassen“ (Layout-Feld kopf.holen).
+   3.97.0: Er belegt keine eigene Zeile über dem Aufmacher mehr. Computer: in der Kopfzeile (#slzw > #slzepp, links vom Symbol „Seite anpassen“; unter 1561 px nur das Symbol, der Name steht im Tooltip).
+   Handy: erster Eintrag unter „Diese Seite“ im Blatt „Mehr“ (#slzeppm, ziQuickEntry) – derselbe Knopf mit Zustand („… läuft“, „(Fehler)“) und demselben Menü. ---- */
 function ziQuickGo(q) {
   const m = ziMode();
   if (m.t === "err") return ziTick();
@@ -774,28 +776,43 @@ function ziQuickGo(q) {
   if (m.t === "many") return ZI.open === q ? ziMenuClose(true) : ziMenuOpen(q);
   if (m.t === "setup" || m.t === "file") location.hash = ZI_ADMIN;
 }
-function ziQuick(w) {
-  if (typeof isViewer === "function" && isViewer()) return;
-  let q = w.querySelector("#slzepp");
-  if (typeof slHolenOn === "function" && !slHolenOn()) {                          // in „Seite anpassen“ abgeschaltet: Knopf und Menü verschwinden
-    if (q) {
-      ZI.quick.delete(q);
-      if (ZI.open === q) ZI.open = null;
-      const m = ziMenuOf(q);
-      if (m) m.remove();
-      q.remove();
-    }
+function ziQuickDrop(q) {
+  ZI.quick.delete(q);
+  if (ZI.open === q) ZI.open = null;
+  const m = ziMenuOf(q);
+  if (m) m.remove();
+  const w = q.closest(".slzw");
+  (w || q).remove();
+}
+function ziQuick(on) {
+  let q = document.getElementById("slzepp");
+  if (!on || (typeof isViewer === "function" && isViewer()) || (typeof slHolenOn === "function" && !slHolenOn())) {       // andere Seite, Betrachter oder in „Seite anpassen“ abgeschaltet: Knopf und Menü verschwinden
+    if (q) ziQuickDrop(q);
     return;
   }
   ziHook();
   if (!q) {
+    const top = document.querySelector("header.top"), w = document.createElement("span");
+    if (!top) return;
+    w.id = "slzw";
+    w.className = "slzw";
     q = document.createElement("button");
     q.type = "button";
     q.id = "slzepp";
-    q.className = "btn ghost sm";
+    q.className = "slpgb slzq";
     q.onclick = () => ziQuickGo(q);
-    w.insertBefore(q, w.firstChild);
+    w.appendChild(q);
+    top.insertBefore(w, document.getElementById("slpg") || document.getElementById("hadm") || document.getElementById("busy"));
   }
+  ZI.quick.add(q);
+  ziPaintQuick(q);
+  if (!ZI.loaded && !ZI.tm) ziTick();
+}
+/* Handy: derselbe Knopf als Eintrag im Blatt „Mehr“ → „Diese Seite“ (49-seitenlayout.js, slPgSheetWire); er wird wie der Knopf der Kopfzeile laufend gemalt und beim Schließen des Blatts verworfen (ziPaintAll) */
+function ziQuickEntry(q) {
+  ziHook();
+  q.onclick = () => ziQuickGo(q);
+  q.dataset.seen = "1";
   ZI.quick.add(q);
   ziPaintQuick(q);
   if (!ZI.loaded && !ZI.tm) ziTick();
@@ -804,7 +821,7 @@ function ziPaintQuick(q) {
   const m = ziMode(), run = ziBusy(), accs = ziAcc(), bad = !run && accs.some(s => s.letzter && !s.letzter.ok), key = `${m.t}|${m.txt || ""}|${m.t === "one" ? m.src.label : ""}|${run}|${ziNext()}|${bad}|${ziRun()}|${m.t === "many" ? accs.map(s => s.kind).join() : ""}`;
   if (q.dataset.k === key) return;
   q.dataset.k = key;
-  const ic = '<i class="zpic" aria-hidden="true">⟳</i>';
+  const ic = `<i class="zpic" aria-hidden="true">${sbIcon("reload")}</i>`;             // 3.97.0: Liniensymbol statt Glyphe (Leitfaden 2.10); in der Kopfzeile steht es immer, auch bei „… einrichten“
   let txt, tip, go = true;
   if (run) {
     txt = `${ziLab(ziNext() || (m.src || {}).kind)}-Abruf läuft …`;
@@ -822,6 +839,7 @@ function ziPaintQuick(q) {
     txt = tip = "Touren holen";
   }
   q.classList.toggle("zprun", run);
+  q.classList.toggle("zpqbad", bad);                                                  // 3.97.0: Punkt am Symbol, wenn der Name („… (Fehler)“) nicht sichtbar ist
   q.disabled = ziRun() || ZI.busy || m.t === "load";
   q.setAttribute("aria-busy", String(run));
   q.setAttribute("aria-label", tip);
@@ -829,11 +847,11 @@ function ziPaintQuick(q) {
   if (m.t === "many" && !run) {
     q.setAttribute("aria-haspopup", "menu");
     q.setAttribute("aria-expanded", String(ZI.open === q));
-    q.setAttribute("aria-controls", "slzmenu");
+    q.setAttribute("aria-controls", q.id === "slzeppm" ? "slzmenum" : "slzmenu");
   } else {
     ["aria-haspopup", "aria-expanded", "aria-controls"].forEach(a => q.removeAttribute(a));
   }
-  q.innerHTML = `${go ? ic : ""}<span>${esc(txt)}</span>${m.t === "many" && !run ? '<i class="zpcar" aria-hidden="true">▾</i>' : ""}`;
+  q.innerHTML = `${go || q.id === "slzepp" ? ic : ""}<span class="zpqt">${esc(txt)}</span>${m.t === "many" && !run ? '<i class="zpcar" aria-hidden="true">▾</i>' : ""}`;
   const mn = ziMenuOf(q);
   if (m.t === "many") {
     const me = ziMenuEl(q), items = ziItems();

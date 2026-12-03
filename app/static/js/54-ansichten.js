@@ -2,7 +2,7 @@
    Daten und Auswahl-Logik stehen in 49-seitenlayout.js (Behälter SL.store, slResolve, slPack); hier: Auswahl in der Kopfzeile, Verwaltung (Dialog), Vorlagen, Export und Import.
    Tourseite: Hauptseite und Auswertung sind zwei Schlüssel; jede Änderung an den Ansichten (anlegen, umbenennen, löschen, Standard, Regeln) wird in beiden geführt
    (slAlign), der Inhalt bleibt je Schlüssel eigen. Die Vorgabe der Anzeige: von Hand gewählt (diese Sitzung) vor Regel „Sportart → Ansicht“ (beim Öffnen einer Tour) vor Standardansicht. */
-const SL_APPV = "3.96.0";
+const SL_APPV = "3.97.0";
 const SL_EXPORT_FORMAT = "meine-touren-ansicht";
 const SL_MAXFILE = 200000;
 const slVm = fam => slMaster(fam).views;
@@ -142,7 +142,7 @@ function slvMenuClose(focus) {
   document.removeEventListener("keydown", slvKey, true);
   window.removeEventListener("resize", slvMenuClose);
   window.removeEventListener("hashchange", slvMenuClose);
-  if (focus && b) b.focus({preventScroll: true});
+  if (focus) slPgFocus();                                                   // 3.97.0: der Eintrag „Ansichten“ steht im Blatt „Mehr“ – Fokus zurück auf „Mehr“
 }
 const slvOutside = e => {
   const m = slvMenuEl();
@@ -193,8 +193,8 @@ function slvMenuToggle(btn) {
     else if (b.dataset.v !== undefined && b.getAttribute("aria-checked") !== "true") slSwitch(SL.fam, b.dataset.v);
   });
   document.body.appendChild(m);
-  const r = btn.getBoundingClientRect();
-  m.style.setProperty("--slvt", Math.round(r.bottom + 6) + "px");
+  const an = btn && btn.offsetParent ? btn : document.querySelector("header.top") || btn, r = an.getBoundingClientRect();          // 3.97.0: ohne sichtbaren Knopf (Blatt „Mehr“) unter der Kopfzeile
+  m.style.setProperty("--slvt", Math.round(Math.max(0, r.bottom) + 6) + "px");
   btn.setAttribute("aria-expanded", "true");
   btn.setAttribute("aria-controls", "slvmenu");
   document.addEventListener("pointerdown", slvOutside, true);
@@ -205,7 +205,7 @@ function slvMenuToggle(btn) {
 }
 /* Zustand des Knopfs „Ansichten“: Menü (Handy) oder Dialog */
 function slvBtnSync(w) {
-  const b = (w || document).querySelector("#slviews");
+  const b = document.getElementById("slviews");
   if (!b) return;
   const menu = document.documentElement.classList.contains("mob");
   b.setAttribute("aria-haspopup", menu ? "menu" : "dialog");
@@ -642,8 +642,9 @@ async function slSaveNew(fam, fromEdit) {
 }
 /* Knopf „Ansicht speichern“ neben der Auswahl, solange der Filter vom gespeicherten Stand der Ansicht abweicht */
 function slSaveBar(w) {
-  const h = SLF[SL.fam], on = !!(h && h.dirty && h.dirty()), old = w.querySelector(".slsv"), vb = w.querySelector("#slviews");
-  if (vb) vb.classList.toggle("slvd", on);                                  // Handy: Punkt am Knopf „Ansichten“ statt der Zeile „geändert / Ansicht speichern“ (die Zeile bleibt für Desktop)
+  const h = SLF[SL.fam], on = !!(h && h.dirty && h.dirty()), old = w.querySelector(".slsv"), vb = document.getElementById("slviews");
+  if (vb) vb.classList.toggle("slvd", on);                                  // Handy: Punkt statt der Zeile „geändert / Ansicht speichern“ (die Zeile bleibt für Desktop)
+  document.body.classList.toggle("sl-vdirty", on);                          // 3.97.0: der Punkt sitzt am Handy an „Mehr“ und am Eintrag „Ansichten“ im Blatt
   if (!on) {
     if (old) old.remove();
     return false;
@@ -655,7 +656,10 @@ function slSaveBar(w) {
 }
 function slBarRefresh() {
   const w = document.getElementById("slopenw");
-  if (w && slSaveBar(w)) w.hidden = false;
+  if (w) {
+    slSaveBar(w);
+    slOpenerVis(w);
+  }
 }
 function slSaveMenu() {
   const fam = SL.fam, h = SLF[fam];

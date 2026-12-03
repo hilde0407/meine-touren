@@ -10,6 +10,7 @@ import pytest
 
 from tests.test_seitenlayout_ui import ROOT, T, _api, _browser, _dash, _edit, pw  # noqa: F401
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, SEED, _shot, _wait
+from tests.helpers_ui import seite_menue
 
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht")
 
@@ -46,18 +47,19 @@ def clean(app):
 def test_ansichten_knopf_immer_da_und_oeffnet_die_verwaltung(pw, app):
     pg = _dash(pw, app)
     try:
-        assert pg.locator("#slviews").is_visible() and pg.locator("#slview").count() == 0          # eine Ansicht: Knopf ja, Auswahlliste nein
-        assert pg.evaluate("() => document.querySelector('#slviews').getBoundingClientRect().height") >= 40
-        pg.locator("#slviews").click()
+        assert pg.locator("#slpgbtn").is_visible() and pg.locator("#slview").count() == 0          # eine Ansicht: Symbol in der Kopfzeile ja (3.97.0), Auswahlliste nein
+        pg.locator("#slpgbtn").click()
+        assert pg.locator("#slviews").is_visible() and pg.evaluate("() => document.querySelector('#slviews').getBoundingClientRect().height") >= 40
+        seite_menue(pg, "views")
         pg.wait_for_selector(".slvws .slvr", timeout=T)
         assert pg.evaluate("() => document.activeElement.closest('.slvws') !== null")
         pg.locator(".slvws [data-close]").click()
         pg.wait_for_function("() => !document.querySelector('.slvws')", timeout=T)
         _api(app, "uebersicht", "PUT", {"v": 2, "views": [{"id": "standard", "name": "Standard", "layout": {"v": 1}}, {"id": "v1", "name": "Kompakt", "layout": {"v": 1}}], "active": "standard"})
         pg.reload()
-        pg.wait_for_function("() => !!document.querySelector('#slview') && document.querySelector('#slviews').offsetParent !== null", timeout=T)       # ab zwei Ansichten zusätzlich die Liste
+        pg.wait_for_function("() => { const s = document.querySelector('#slview'), b = document.querySelector('#slpgbtn'); return !!s && s.offsetParent !== null && !!b && b.offsetParent !== null; }", timeout=T)       # ab zwei Ansichten zusätzlich die Liste (über dem Inhalt)
         _edit(pg)
-        pg.wait_for_function("() => document.querySelector('#slviews').offsetParent === null", timeout=T)                                          # im Bearbeitungsmodus sitzt er in der Leiste
+        pg.wait_for_function("() => getComputedStyle(document.getElementById('slpg')).visibility === 'hidden'", timeout=T)                         # im Bearbeitungsmodus ruht das Symbol, „Ansichten“ sitzt in der Leiste
         assert pg.locator("#slbar [data-a=views]").is_visible()
     finally:
         pg.browser_.close()
@@ -67,8 +69,8 @@ def test_ansichten_knopf_auf_der_tourseite(pw, app):
     from tests.test_seitenlayout_ui import _tour
     pg = _tour(pw, app)
     try:
-        assert pg.locator("#slviews").is_visible()
-        pg.locator("#slviews").click()
+        assert pg.locator("header.top #slpgbtn").is_visible()
+        seite_menue(pg, "views")
         pg.wait_for_selector(".slvws .slvr", timeout=T)
     finally:
         pg.browser_.close()

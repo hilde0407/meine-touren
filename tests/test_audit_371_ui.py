@@ -11,7 +11,7 @@ import urllib.request
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import quiet, settled  # noqa: E402
+from tests.helpers_ui import quiet, settled, seite_menue  # noqa: E402
 from tests.test_seitenlayout_ui import ROOT, T, _browser, pw  # noqa: F401, E402
 from tests.test_reise_seiten_ui import SEED as SEED_REISEN, TRIPS  # noqa: E402
 from tests.test_tourseite_ui import LAUNCH, _wait  # noqa: E402
@@ -579,10 +579,10 @@ def test_n06_ansichten_knopf_oeffnet_bei_einer_ansicht_direkt_den_dialog(pw, app
     pg = _browser(pw, app, width=390, height=844, devs=None)
     try:
         pg.goto(f"{app}/#/dash")
-        pg.wait_for_selector("#slviews", timeout=T)
+        pg.wait_for_selector("#slviews", state="attached", timeout=T)
         _ready(pg)
         n = pg.evaluate("document.getElementById('slview') ? document.getElementById('slview').options.length : 0")
-        pg.click("#slviews")
+        seite_menue(pg, "views")
         if n <= 1:
             pg.wait_for_selector(".sldlg", timeout=T)
             assert not pg.query_selector("#slvmenu")

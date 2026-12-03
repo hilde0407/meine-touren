@@ -13,7 +13,7 @@ import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 from tests.test_seitenlayout_ui import (ROOT, T, _api, _browser, _dash, _edit, _saved, pw)  # noqa: F401
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, SEED, _shot, _wait
-from tests.helpers_ui import entferne  # noqa: E402
+from tests.helpers_ui import entferne, seite_menue  # noqa: E402
 
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht")
 SEED2 = SEED + "\ndb.execute(\"UPDATE tours SET sport='bike' WHERE id='s0'\")\n"          # zweite Sportart für die Regel „Sportart → Ansicht“
@@ -376,7 +376,7 @@ def test_export_file_and_import_valid_invalid_and_replace_only_after_confirmatio
         d = dl.value
         assert d.suggested_filename == "ansicht-uebersicht-training-test.json"
         doc = json.loads(open(d.path(), encoding="utf-8").read())
-        assert doc["format"] == "meine-touren-ansicht" and doc["format_version"] == 1 and doc["app_version"] == "3.96.0" and doc["page"] == "uebersicht" and doc["name"] == "Training-Test"
+        assert doc["format"] == "meine-touren-ansicht" and doc["format_version"] == 1 and doc["app_version"] == "3.97.0" and doc["page"] == "uebersicht" and doc["name"] == "Training-Test"
         assert list(doc["layouts"]) == ["uebersicht"] and doc["layouts"]["uebersicht"]["widgets"][0]["type"] == "periode" and doc["layouts"]["uebersicht"]["hidden"] == ["tag"]
         # Import gültig: Vorschau, dann als NEUE Ansicht (Name vergeben → nummeriert)
         f = _write(tmp_path, "gut.json", {**doc, "zukunft": 1})
@@ -492,7 +492,7 @@ def test_mobile_390_selector_and_dialogs(pw, app):
         pg.wait_for_function("() => !!document.querySelector('#slview')", timeout=T)
         assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
         assert pg.evaluate("document.querySelector('#slview').getBoundingClientRect().height") == 0              # 3.37.1: auf dem Handy statt der Auswahlliste der Knopf „Ansichten“ mit Menü
-        pg.locator("#slviews").click()
+        seite_menue(pg, "views")
         pg.wait_for_selector("#slvmenu", timeout=T)
         assert pg.evaluate("() => { const m = document.getElementById('slvmenu'), r = m.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && [...m.querySelectorAll('[role=menuitemradio]')].length === 2 && [...m.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44); }")
         _shot(pg, "ansichten-390-auswahl.png", full=False)

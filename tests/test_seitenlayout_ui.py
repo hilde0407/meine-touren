@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_tourseite_ui import (CONTRAST, DEV1, HR_JSON, LAUNCH, READY_SUB, SEED, WPS_JSON, WX_JSON, _ready_main, _shot, _wait, uhr_json)
-from tests.helpers_ui import entferne, quiet, wieder_hinzufuegen  # noqa: E402
+from tests.helpers_ui import entferne, quiet, wieder_hinzufuegen, seite_menue  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 T = 15000
@@ -116,7 +116,7 @@ def _dash(pw, url, **kw):
 
 
 def _edit(pg):
-    pg.locator("#slopen").click()
+    seite_menue(pg)
     pg.wait_for_selector("#slbar", timeout=T)
     pg.wait_for_function("() => document.querySelectorAll('.slit').length > 0", timeout=T)
 
@@ -146,7 +146,7 @@ def test_default_is_unchanged_and_edit_button_is_there(pw, app):
         assert pg.evaluate(SECS) == MAIN_ORDER
         assert pg.evaluate(UNITS) == ["map", "prof", "puls", "wp", "sum", "photos"]
         assert pg.locator("#tl .tlgh").all_inner_texts() == ["Streckenverlauf", "Auswertung dieser Tour", "Fotos zur Tour"]
-        assert pg.locator("#slopen").is_visible() and pg.locator(".slit").count() == 0 and pg.locator("#slbar").count() == 0
+        assert pg.locator("#slpgbtn").is_visible() and pg.locator(".slit").count() == 0 and pg.locator("#slbar").count() == 0
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -154,7 +154,7 @@ def test_default_is_unchanged_and_edit_button_is_there(pw, app):
     try:
         assert pg.evaluate(SECS) == SUB_ORDER
         assert pg.locator("#tl .tlgh").all_inner_texts() == ["Aufzeichnung", "Auswertung dieser Tour"]
-        assert pg.locator("#slopen").is_visible()
+        assert pg.locator("#slpgbtn").is_visible()
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -172,8 +172,8 @@ def test_edit_mode_on_and_off(pw, app):
         assert pg.evaluate(SECS) == MAIN_ORDER                              # Abschnitte funktionieren im Bearbeitungsmodus weiter
         pg.locator("#slbar").get_by_role("button", name="Fertig").click()
         pg.wait_for_function("() => !document.querySelector('.slit') && !document.querySelector('#slbar')", timeout=T)
-        assert pg.evaluate(SECS) == MAIN_ORDER and pg.locator("#slopen").is_visible()
-        assert pg.evaluate("document.activeElement && document.activeElement.id") == "slopen"
+        assert pg.evaluate(SECS) == MAIN_ORDER and pg.locator("#slpgbtn").is_visible()
+        assert pg.evaluate("document.activeElement && document.activeElement.id") == "slpgbtn"          # 3.97.0: Fokus zurück auf das Symbol in der Kopfzeile
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -290,7 +290,7 @@ def test_remove_and_readd_and_group_heading_disappears(pw, app):
         _saved(pg) if pg.locator("#slsaved").count() else None
         assert sorted(_server(app, "tour-haupt")["hidden"]) == ["map", "prof", "puls", "wp"]      # Speicherung unverändert (Abwärtskompatibilität)
         # Katalog: „Wieder hinzufügen“ statt „Steht schon auf der Seite“
-        pg.locator("#slopen").click()
+        seite_menue(pg)
         pg.wait_for_selector(".slit", timeout=T)
         pg.locator('#slbar [data-a="add"]').click()
         pg.wait_for_selector(".slcard.slre", timeout=T)
@@ -349,7 +349,7 @@ def test_move_section_between_main_and_sub_page(pw, app):
         assert pg.locator("#tl .tlgh").all_inner_texts()[-1] == "Auswertung dieser Tour" or True
         assert _server(app, "tour-haupt")["page"] == {"ana": "haupt"}
         # zurück auf die Auswertungsseite
-        pg.locator("#slopen").click()
+        seite_menue(pg)
         pg.wait_for_selector('.slit[data-sl="ana"]', timeout=T)
         assert pg.locator('.slit[data-sl="ana"] [data-a="page"]').inner_text() == "Auf Auswertungsseite"
         pg.locator('.slit[data-sl="ana"] [data-a="page"]').click()
@@ -479,7 +479,7 @@ def test_catalog_add_configure_and_remove_widgets_on_the_tour_page(pw, app):
         pg.wait_for_selector('[data-wtype="pulszonen"] .slzb', timeout=T)
         assert pg.locator('[data-wtype="kennzahlen"] .utile').count() == 6 and pg.locator(".slit").count() == 0
         # entfernen (mit Rückfrage)
-        pg.locator("#slopen").click()
+        seite_menue(pg)
         pg.wait_for_selector(f'.slit[data-sl="{wid}"]', timeout=T)
         pg.locator(f'.slit[data-sl="{wid}"] [data-a="del"]').click()
         pg.wait_for_selector(".uidlg", timeout=T)
@@ -732,7 +732,7 @@ def test_viewer_gets_no_edit_mode_and_not_the_owners_layout(pw, app):
 def test_english_texts(pw, app):
     pg = _tour(pw, app, locale="en-US")
     try:
-        assert pg.locator("#slopen").inner_text().strip() == "Customize page"
+        assert pg.locator("#slopen").text_content().strip() == "Customize page" and pg.locator("#slpgbtn").get_attribute("title") == "Customize page"
         _edit(pg)
         t = pg.locator("#slbar").inner_text()
         for w in ("Add widget", "Restore default", "Done"):

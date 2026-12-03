@@ -221,7 +221,7 @@ function kaBefore(root, edit) {
   const mnb = mn && mn.closest(".box");
   if (mnb && last) last.after(mnb);                                                    // der Hinweis „Strecken werden geladen“ bleibt hinter den Sportarten
 }
-/* Nach dem Einordnen: Raster-Zustand, Knopf „Seite anpassen“ auf der Karte, Größe */
+/* Nach dem Einordnen: Raster-Zustand, Zeile der Ansicht (Auswahl, „Ansicht speichern“) auf der Karte, Größe; „Seite anpassen“ steht seit 3.97.0 in der Kopfzeile */
 function kaAfter(root, edit, pres) {
   const main = document.getElementById("main"), ui = root.querySelector(".mapui"), vis = pres.filter(p => p.it.widget && !p.off), mp = pres.find(p => p.it.id === "karte"),
     multi = edit || vis.length > 0 || (mp && mp.cw !== "voll");

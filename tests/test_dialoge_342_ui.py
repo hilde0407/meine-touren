@@ -213,9 +213,9 @@ def test_seite_anpassen_sitzt_oben_rechts(pw, app, clean, hash_, sel):
         pg.goto(f"{app}/{hash_}", timeout=TL)
         pg.wait_for_function("() => !!document.querySelector('#slopen')", timeout=TL)
         quiet(pg, 3000, 500)
-        r = pg.evaluate("""() => { const w = document.querySelector('#slopenw'), m = document.querySelector('#main'), a = w.getBoundingClientRect(), b = m.getBoundingClientRect(), v = document.querySelector('#slviews').getBoundingClientRect();
-          return {first: m.firstElementChild === w, top: a.top - b.top, right: b.right - v.right}; }""")
-        assert r["top"] < 60 and r["right"] < 80, r                                  # erste Zeile der Seite, rechtsbündig (3.46.0: auf dem Desktop bündig mit der Inhaltsspalte, in randlosen Seiten bis zu 74 px vom Rand)
+        r = pg.evaluate("""() => { const w = document.querySelector('#slopenw'), k = document.querySelector('header.top').getBoundingClientRect(), s = document.querySelector('#slpgbtn').getBoundingClientRect(), z = document.querySelector('#hadm').getBoundingClientRect();
+          return {zeile: w.getBoundingClientRect().height, imKopf: s.top >= k.top && s.bottom <= k.bottom && s.width > 0, vorZahnrad: z.left - s.right}; }""")
+        assert r["zeile"] == 0 and r["imKopf"] and 0 < r["vorZahnrad"] <= 24, r        # 3.97.0: fester Ort auf jeder Seite ist das Symbol in der Kopfzeile neben dem Zahnrad; über dem Inhalt steht keine Knopf-Zeile mehr
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()

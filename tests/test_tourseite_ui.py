@@ -262,10 +262,13 @@ def test_notes_rating_gear_safety_stay_at_their_old_place(pw, app):
     pg = _page(pw, app, devs="one")
     try:
         assert pg.locator("#tl #starrow, #tl #note, #tl #gearrow, #tl #safety, #tls-notes, #tlg-more .field").count() == 0
-        ys = pg.evaluate("() => ['#etag', '#note', '#starrow', '.figs', '#tl'].map(s => document.querySelector(s).getBoundingClientRect().top + scrollY)")
-        assert ys[0] < ys[1] < ys[3] < ys[4] and ys[2] < ys[3], ys                       # Aktionsleiste · Notiz · (Sterne) · Kennzahlen · Gruppen
-        assert pg.locator("#note").is_visible() and pg.locator("#starrow .st").count() == 5
+        ys = pg.evaluate("() => ['.tact-bar', '#tnote', '#starrow', '.figs', '#tl'].map(s => document.querySelector(s).getBoundingClientRect().top + scrollY)")
+        assert 0 < ys[0] < ys[1] < ys[3] < ys[4] and 0 < ys[2] < ys[3], ys               # Aktionsleiste · Notiz · Kennzahlen · Gruppen; 3.97.0: die Sterne stehen in der Kopfzeile (über dem Namen)
+        assert pg.locator("#tnb").is_visible() and not pg.locator("#note").is_visible() and pg.locator("#tmeta #starrow .st").count() == 5          # 3.97.0: Notiz eingeklappt
+        pg.locator("#tnb").click()
         pg.locator("#note").fill("Nebel am Gipfel")
+        pg.locator("#tnb").click()
+        pg.wait_for_function("() => document.getElementById('tnp').textContent === 'Nebel am Gipfel'")
         pg.locator("#starrow .st").nth(3).click()
         pg.wait_for_function("() => document.querySelectorAll('#starrow .st.on').length === 4")
         assert pg.evaluate("document.querySelector('#tlg-more').innerText").count("Notiz") == 0

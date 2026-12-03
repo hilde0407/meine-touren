@@ -3,7 +3,7 @@ Wettlauf-Regel: nach jeder Aktion auf den Zustand warten, nie nur schlafen."""
 import pytest
 
 expect = pytest.importorskip("playwright.sync_api").expect
-from tests.helpers_ui import entferne, quiet, wieder_hinzufuegen  # noqa: E402
+from tests.helpers_ui import entferne, quiet, wieder_hinzufuegen, seite_menue  # noqa: E402
 from tests.test_seitenlayout_ui import KEYS, T, _api, _browser, _dash, _edit, _saved, _tour, app, pw  # noqa: F401,E402
 
 ALLE = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik", "reise", "serie", "reisen", "gebiete", "gebiet", "fotos", "karte")
@@ -176,7 +176,7 @@ def _fuellen(app):
 
 
 def _ansichten_dialog(pg):
-    pg.locator("#slopenw #slviews").click()
+    seite_menue(pg, "views")
     pg.wait_for_selector(".slvws .slvr", timeout=T)
 
 
@@ -195,7 +195,7 @@ def test_werksreset_ohne_haken_eigene_ansichten_bleiben(pw, app, breite):
         pg.evaluate("() => { localStorage.setItem('mt_trf_tl_map', '0'); localStorage.setItem('mt_trf_zr_uebersicht', '1'); sessionStorage.setItem('mt_slv_x_uebersicht', 'v1'); }")
         assert pg.evaluate("() => Object.keys(localStorage).some(k => k.startsWith('mt_sl_'))")
         if breite == 390:
-            pg.locator("#slviews").click()
+            seite_menue(pg, "views")
             pg.locator('#slvmenu [data-m="manage"]').click()
             pg.wait_for_selector(".slvws .slvr", timeout=T)
         else:

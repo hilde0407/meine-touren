@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_tourseite_ui import CONTRAST, DEV1, HR_JSON, LAUNCH, READY_SUB, SEED, WPS_JSON, WX_JSON, _ready_main, _wait, uhr_json
+from tests.helpers_ui import seite_menue
 
 ROOT = Path(__file__).resolve().parent.parent
 T = 15000
@@ -159,8 +160,8 @@ def _dash(pw, url, **kw):
 
 
 def _edit(pg):
-    pg.wait_for_selector("#slopen", state="visible", timeout=T)
-    pg.locator("#slopen").click()
+    pg.wait_for_selector("#slopen", state="attached", timeout=T)
+    seite_menue(pg)
     pg.wait_for_selector("#slbar", timeout=T)
     pg.wait_for_function("() => document.querySelectorAll('.slit').length > 0", timeout=T)
 

@@ -43,7 +43,7 @@ clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%
 @media (prefers-reduced-motion:reduce){.sign{animation:none}}
 .thumbrow{display:flex;gap:6px;margin-top:18px}.thumbrow img{height:70px;width:92px;object-fit:cover;border-radius:3px;cursor:pointer;opacity:.95}
 /* Buttons */
-.btn{background:var(--yellow);color:var(--yellow-ink);border:1.5px solid var(--yellow);border-radius:var(--r);padding:8px 16px;font:600 16px var(--d);letter-spacing:.3px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn{background:var(--yellow);color:var(--yellow-ink);border:1.5px solid var(--yellow);border-radius:var(--r);padding:8px 16px;font:600 16px var(--d);letter-spacing:.3px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn:hover{filter:brightness(1.06)}.btn.alt{background:var(--card);color:inherit;border-color:color-mix(in srgb,var(--ink) 38%,transparent);opacity:1}.btn:disabled{opacity:.62;cursor:default}.btn.sm{padding:3px 12px;font-size:14px}
 .btn.ghost{background:transparent;border-color:var(--rule);color:var(--ink)}
 /* Überschriften & Abschnitte */
@@ -54,7 +54,7 @@ clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%
 .years{display:flex;gap:6px 26px;flex-wrap:wrap;margin:6px 0 4px;border-bottom:1px solid var(--rule)}
 .years button{background:none;border:0;padding:6px 0 8px;margin-bottom:-1px;font:600 30px var(--d);color:var(--mut);cursor:pointer;border-bottom:4px solid transparent;letter-spacing:.2px}
 .years button:hover{color:var(--ink)}.years button.on{color:var(--ink);border-bottom-color:var(--yellow)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:3px 13px;border-radius:99px;cursor:pointer;font:500 15px var(--b)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:3px 13px;border-radius:99px;cursor:pointer;font:500 15px var(--b);display:inline-flex;align-items:center}
 .chip.on{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}.chip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
 /* Kennzahlen */
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:22px 0 0}
@@ -1609,8 +1609,6 @@ body.sl-editing .tlw[data-hn=lade],body.sl-editing .tlw[data-hn=aus]{display:fle
 .zpi .slbr{display:block;width:100%;height:10px;margin:6px 0}
 .zpi-pv{display:flex;align-items:center;justify-content:center;min-height:36px;margin:6px 8px;border-radius:var(--r);background:var(--yellow);color:var(--yellow-ink);font:700 13px var(--d)}
 @media (min-width:700px){.zpi{flex-direction:row;align-items:flex-start;gap:20px}.zpi .btn.zpb{flex:none;width:auto;min-width:260px}.zpt{flex:1 1 auto;align-self:center}}
-.slopen #slzepp .zpic{font-size:18px}
-@media (max-width:700px){.slopen #slzepp{order:-1;flex:0 0 auto;justify-content:center;min-height:44px}}      /* 3.43.0: gleich groß wie „Seite anpassen“ und „Ansichten“ (vorher volle Breite, 48 px, 16 px) */
 /* 3.31.0 Touren holen je nach Uhr: mehrere Quellen (Zeile je Konto, „Alle Touren holen“), Menü des Schnell-Knopfs, Baustein „Touren-Knopf“, Schalter in „Seite anpassen“ */
 .zpq{display:flex;flex-direction:column;gap:14px}
 .zpsrc{padding-top:12px;border-top:1px solid var(--rule)}
@@ -1627,7 +1625,6 @@ body.sl-editing .tlw[data-hn=lade],body.sl-editing .tlw[data-hn=aus]{display:fle
 .zpmi:hover,.zpmi:focus-visible{background:var(--soft)}
 .zpmall{border-top:1px solid var(--rule);border-radius:0 0 var(--r) var(--r);margin-top:2px}
 .slopen{position:relative}
-.slopen #slzepp .zpcar{font-size:13px}
 .zpk .zpi{flex-direction:column;gap:8px}
 .zpk .zpi .btn.zpb{width:100%;min-width:0;font-size:16px}
 .zpk .zpm{font-size:14px}
@@ -1923,18 +1920,13 @@ body.sl-dev-mob #main .slgb{display:flex;flex-direction:column}
    Statt drei hoher Zeilen („Seite anpassen / Ansichten“, Ansichten-Auswahl, Leiste „Zeitraum der Seite“) steht auf dem Handy (html.mob) EINE schlanke Zeile: Knopf „Seite anpassen“ (Symbol),
    Knopf „Ansichten“ (öffnet ein Menü) und – auf der Übersicht – der Chip „Zeitraum: 2025“, der die Auswahl darunter auf- und zuklappt (standardmäßig zu). Alles 44 px hoch (Karte: 40 px).
    Desktop: unverändert (das Symbol am Knopf „Ansichten“ und der Punkt sind dort ausgeblendet). */
-#slviews .sli,.slvdot{display:none}
-html.mob #slviews{position:relative}
-html.mob #slviews .sli{display:block}
+.slvdot{display:none}
 html.mob .slopen{flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px}
 html.mob .slopen .btn{min-height:44px;box-sizing:border-box;padding:0 14px}
 html.mob body:not(.sl-editing) .slopen .slvw,html.mob body:not(.sl-editing) .slopen .slsv{display:none}
 html.mob .slopen .slok{flex:1 1 100%}
 html.mob main:not(.home) .slopen:not(.kaopen){margin-bottom:10px}
 html.mob .slopen{row-gap:4px}
-html.mob .slopen:has(.zrchip) .slbt,html.mob .kaopen .slbt{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-html.mob .slopen:has(.zrchip) #slopen,html.mob .slopen:has(.zrchip) #slviews,html.mob .kaopen #slopen,html.mob .kaopen #slviews{min-width:44px;padding:0 10px;justify-content:center}
-html.mob #slviews.slvd .slvdot{display:block;position:absolute;top:7px;right:7px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--accent2);border:2px solid var(--card)}
 .zrchip{font:600 14px var(--b)}
 html.mob .slopen .zrchip{flex:1 1 0;min-width:0;justify-content:flex-start;gap:6px;text-align:left}
 .zrchip .zrcl{flex:none;color:var(--mut);font-weight:500}
@@ -1943,7 +1935,7 @@ html.mob .slopen .zrchip{flex:1 1 0;min-width:0;justify-content:flex-start;gap:6
 .zrchip .zrcc::after{content:"\25BE"}
 .zrchip[aria-expanded="true"] .zrcc::after{content:"\25B4"}
 .zrchip.zron{border-color:var(--ink)}
-.zrchip:focus-visible,#slviews:focus-visible,#slopen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.zrchip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 html.mob .zrbar.zrm{margin:8px 0 0;padding:8px 12px}
 html.mob .zrbar.zrm:has(>.zrbody[hidden]){display:none}
 html.mob .zrbar.zrm .zrbody{padding:2px 0}
@@ -2103,12 +2095,7 @@ html.mob .mapbox .tpanel{bottom:calc(53px + 86px + env(safe-area-inset-bottom))}
 /* 3.44.0 Übersicht am Handy: Zepp-Schnellknopf allein in der ersten Zeile, „Seite anpassen“ und „Ansichten“ nebeneinander in der zweiten.
    3.61.2: Die Knöpfe sind nicht mehr zwingend gleich breit (das schnitt „Seite anpassen“ bei großer Systemschrift ab): jeder Knopf ist so breit wie sein Text (nowrap), die Reste teilen sie sich;
    passen sie nicht mehr in eine Zeile, bekommt jeder Knopf eine eigene volle Zeile. Nie Ellipsis oder Abschneiden. */
-@media (max-width:700px){
-  .slopen:has(#slzepp:not([hidden])) #slzepp{margin-right:100%}
-  .slopen:has(#slzepp:not([hidden])) #slopen,.slopen:has(#slzepp:not([hidden])) #slviews{flex:1 1 auto;min-width:0;max-width:100%;justify-content:center;white-space:nowrap}
-}
-html.mob .slopen .btn:not(#slzepp) .slbt:not([class*=sr]){overflow:visible;text-overflow:clip;white-space:nowrap}
-html.mob .slopen #slzepp{flex:0 0 auto;max-width:100%;white-space:normal;text-align:left}
+/* 3.97.0: Schnell-Knopf, „Seite anpassen“ und „Ansichten“ stehen nicht mehr in dieser Zeile (Kopfzeile bzw. Blatt „Mehr“, siehe Ende der Datei) */
 /* 3.61.2 Kennzahl-Kacheln (gelbe Schilder): Wert und Einheit („13,1 km“) bleiben in einer Zeile, die Einheit klein dahinter; passen die Kacheln bei großer Schrift nicht nebeneinander, rücken sie in die nächste Zeile */
 .sign .sv{white-space:nowrap}.sign .su{font-size:.62em;font-weight:600;margin-left:.2em;opacity:.8}
 html.mob .signs,html.mob .hli .signs{display:flex;flex-wrap:wrap;gap:6px;width:100%}
@@ -2802,3 +2789,80 @@ html.mob .pflakt select{flex:1 1 130px}
 .dpf .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.dpf .filters>*{flex:1 1 180px;min-width:0;max-width:100%!important;min-height:44px}
 html.mob .dpf .filters #rn_a{flex-basis:100%}
 #dpfwmsg:empty,#dpfhmsg:empty,#dpfmsg:empty{display:none}
+
+/* =====================  3.97.0 Oberfläche: Seitenmenü in der Kopfzeile, Tourseite (Kennzahlen, Notiz, Bewertung), Knöpfe  =====================
+   Farben nur aus den globalen Variablen (--bg, --surface, --ink, --mut, --soft, --rule): hell/dunkel folgt allein prefers-color-scheme. */
+/* --- (5) „Seite anpassen“ / „Ansichten“: ein Symbol in der Kopfzeile neben dem Zahnrad (Computer), am Handy im Blatt „Mehr“ unter „Diese Seite“ --- */
+.slpg,.slzw{position:relative;display:flex;align-items:center;flex:none;margin-left:8px}
+.slzw+.slpg,.slpg+#hadm,.slzw+#hadm{margin-left:-16px}
+.slpgb{display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-width:36px;height:36px;margin:0;padding:0;border:0;border-radius:18px;background:transparent;color:#b3c6c1;font:600 14px var(--d);letter-spacing:.3px;white-space:nowrap;cursor:pointer;position:relative}
+.slpgb:hover,.slpgb[aria-expanded=true]{color:#fff;background:#ffffff1a}
+.slpgb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.slpgb:disabled{opacity:.62;cursor:default}
+.slpgb svg{display:block;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.slpg.slpgoff{visibility:hidden}
+.slpgm{position:absolute;z-index:60;top:calc(100% + 10px);right:0;min-width:230px;max-width:calc(100vw - 24px);box-sizing:border-box;display:flex;flex-direction:column;gap:2px;padding:8px;background:var(--surface);color:var(--ink);border:2px solid var(--bars);border-radius:var(--r-l);box-shadow:0 8px 24px #0005}
+.slpgm[hidden]{display:none}
+.slpgm .slvmi{white-space:nowrap}
+html.mob .slpg,html.mob .slzw,html.viewer .slpg,html.viewer .slzw{display:none}
+/* Schnell-Knopf „Touren holen“ (nur Übersicht): gleiche Form wie Symbol und Zahnrad; der Name steht ab 1561 px daneben, darunter im Tooltip */
+.slzq .zpic{font-size:20px}
+.zpic svg{display:block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.slzq .zpqt,.slzq .zpcar{display:none}
+.slzq.zpqbad::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;box-sizing:border-box;border-radius:50%;background:var(--accent2);border:2px solid var(--forest)}
+@media (min-width:1561px){.slzq{padding:0 14px 0 10px;border:1px solid #ffffff59}.slzq .zpqt{display:inline}.slzq .zpcar{display:inline}.slzw+.slpg{margin-left:0}}
+.slzw .zpmenu{left:auto;right:0;min-width:260px}
+/* Blatt „Mehr“ → „Diese Seite“ */
+.morepg .btn{gap:8px;position:relative}
+.morepg .btn .sli{width:20px;height:20px}
+.slzwm{position:relative;display:block;grid-column:1/-1}
+.slzwm .btn{width:100%;box-sizing:border-box;min-height:46px}
+.slzwm .zpmenu{left:0;right:0;min-width:0}
+.morepg .btn.slvd .slvdot{display:block;position:absolute;top:7px;right:7px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--accent2);border:2px solid var(--surface)}
+html.mob body.sl-vdirty #tmore .ti{position:relative}
+html.mob body.sl-vdirty #tmore .ti::after{content:"";position:absolute;top:-2px;right:-6px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--accent2);border:2px solid var(--forest)}
+/* Die Zeile über dem Inhalt gibt es nur noch mit Inhalt: Auswahl der Ansicht, „Ansicht speichern“, Bestätigung, Zeitraum-Chip (Handy: Auswahl und Speichern liegen im Menü „Ansichten“) */
+#slopenw:not(:has(.slok,.zrchip,.slvw,.slsv)){display:none}
+html.mob body:not(.sl-editing) #slopenw:not(:has(.slok,.zrchip)){display:none}
+/* --- (7a) Knöpfe: Text senkrecht mittig. .btn und .chip sind überall Flex-Behälter (Grunddefinition oben; bisher nur am Handy) – eine Mindesthöhe (44 px) schiebt den Text damit nie mehr nach oben,
+   auch nicht bei Links (a.btn) und bei Knöpfen, die in einer Zeile gestreckt werden. Das Leerzeichen zwischen Symbol und Text fällt in einem Flex-Behälter weg (am Handy klebte das Symbol
+   deshalb schon bisher am Text): dafür steht jetzt überall derselbe Abstand (gap); ein Knopf nur mit Symbol hat ein einziges Element und bekommt keinen. --- */
+.btn,.chip{gap:.3em}
+.chip>i:first-child{margin-right:calc(7px - .3em)}
+/* --- (6a) Tourseite, Kennzahl-Kacheln im Kopf (.tfigs): Zahl und Einheit bleiben in einer Zeile („1.101 m“, „2:08 Std.“ rutschten bei 1280 px um, die Kacheln wurden ungleich hoch).
+   Ursache: Die Zahl durfte dort bis 43 % der Kachelbreite groß werden (50 px) und die Einheit durfte umbrechen. Am Computer bricht die Einheit jetzt nicht mehr um (nowrap) und die Zahl wird
+   höchstens so groß, dass „12.345 m“ und „123,4 km“ in die Kachel passen (35cqw − 5 px, bei 1280 px 40 px); reicht die Breite nicht für alle Kacheln (mindestens 150 px je Kachel),
+   rücken ganze Kacheln in die nächste Zeile – alle gleich hoch. Handy und alle anderen Kennzahlen (Statistik, Jahr, Gebiet: Summen bis „403.707 m“) bleiben wie in 3.55.1 festgelegt:
+   dort darf die Einheit als letzter Ausweg umbrechen, damit nie eine Zahl aus ihrer Spalte ragt (tests/test_kennzahlen_3551_ui.py). --- */
+@media(min-width:701px){
+  html:not(.mob) #main>.tfigs{row-gap:14px}
+  html:not(.mob) #main>.tfigs>.fig{padding-right:16px;margin-right:16px}
+  html:not(.mob) #main>.tfigs>.fig>.v{white-space:nowrap;font-size:min(clamp(34px,4vw,50px),calc(35cqw - 5px))}
+}
+/* --- (6b) Tourseite: Bewertung kompakt in der Kopfzeile (Zeile mit Sportart und Datum), Notiz eingeklappt als eine schmale Zeile (Muster wie der Kommentar im Foto-Viewer, #lbkb) --- */
+.tmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
+.tmeta>.mut{min-width:0}
+.tmeta .starrow{display:inline-flex;align-items:center;gap:2px;margin:0 0 0 16px}
+.tmeta .starrow button.st svg{width:22px;height:22px}
+.tmeta .starrow #stclr{margin-left:4px;width:28px;height:28px;min-height:0;padding:0}
+.tmeta .starrow #stclr svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.starrow[hidden]{display:none}
+html.mob .tmeta .starrow #stclr{display:none}      /* Handy: der gewählte Stern selbst entfernt die Bewertung (Tooltip „Bewertung entfernen“), das spart den sechsten Knopf in der Zeile */
+html.mob .tmeta .starrow{flex-wrap:nowrap;gap:0;margin:0 -8px 0 auto}
+html.mob .tmeta .starrow button.st{min-width:40px;min-height:44px}
+.starrow button.st:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-radius:6px}
+.tnote{max-width:760px;margin:0 0 18px;display:flex;flex-direction:column;gap:6px}
+.tnote[hidden]{display:none}
+.tnote .tnb{display:flex;align-items:center;justify-content:flex-start;width:100%;height:44px;min-height:44px;gap:8px;padding:0 14px;border-radius:22px;font:500 15px/1.2 var(--b);text-align:left}
+.tnote .tnb svg{width:20px;height:20px}
+.tnote .tnb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#tnp{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tnp.leer{color:var(--mut)}
+.tnbody{display:flex;flex-direction:column;gap:4px}
+.tnbody[hidden]{display:none}
+.tnbody label{font:600 14px/1.2 var(--b);color:var(--ink)}
+.tnbody textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:66px;padding:8px 10px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--ink) 58%,var(--surface));background:var(--bg);color:var(--ink);font:400 16px/1.4 var(--b)}
+.tnbody textarea:focus{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:1px}
+.tnote #notes:empty{display:none}
+.tnro{display:flex;align-items:flex-start;gap:8px;margin:0;color:var(--ink);font:400 16px/1.45 var(--b);white-space:pre-wrap;overflow-wrap:anywhere}
+.tnro svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:var(--mut);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}

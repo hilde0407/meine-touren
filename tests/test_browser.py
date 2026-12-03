@@ -504,10 +504,13 @@ def test_stars_safety_compare_and_note_size(page):
     page.goto(base + "#/tour/" + tid + "/auswertung"); page.wait_for_selector("#cmpseg", timeout=10000)
     assert page.locator("#cmpseg").count() == 1 and "schnellste von" in page.inner_text("#cmpseg")
     page.goto(base + "#/tour/" + tid); page.wait_for_selector("#starrow", timeout=20000)
-    # Größe der Notizbox wird gemerkt
+    # Größe der Notizbox wird gemerkt (3.97.0: die Notiz ist eingeklappt, „Notiz hinzufügen“ klappt das Feld auf)
+    page.click("#tnb"); page.wait_for_selector("#note", state="visible")
     page.evaluate("document.querySelector('#note').style.height = '210px'"); page.wait_for_timeout(900)
     assert "210" in page.evaluate("localStorage.getItem('size2:note')")
     page.goto(base + "#/tour/" + other); page.wait_for_selector("#starrow", timeout=20000)
+    assert not page.locator("#note").is_visible()                          # auf der nächsten Tour wieder eingeklappt
+    page.click("#tnb"); page.wait_for_selector("#note", state="visible")
     assert 200 <= page.evaluate("document.querySelector('#note').offsetHeight") <= 220
     # lange Notiz: Box wächst mit, damit der ganze Text lesbar ist
     page.fill("#note", "\n".join(f"Zeile {i}" for i in range(30)))
@@ -889,7 +892,8 @@ def test_mobile_map_and_more_menu(page):
     assert page.query_selector("#mloc")
     page.click("#tmore"); page.wait_for_timeout(300)
     heads = page.evaluate("[...document.querySelectorAll('.uimod h4')].map(h=>h.textContent)")
-    assert heads[0] == "Konto & Verwaltung"                              # 3.96.0 (vorher „Einstellungen & Prüfung“): „Prüfen“ steht nicht mehr im Blatt
+    assert heads[0] == "Diese Seite" and heads[1].startswith("Konto")        # 3.97.0: die Karte lässt sich anpassen – „Seite anpassen“ und „Ansichten“ stehen hier; 3.96.0: „Konto & Verwaltung“
+    assert page.evaluate("[...document.querySelectorAll('#morepg [data-slpg]')].map(b => b.textContent.trim())") == ["Seite anpassen", "Ansichten"]
     main = page.evaluate("[...document.querySelectorAll('.uimod .moregrid:not(.sm) a')].map(a=>a.getAttribute('href'))")
     assert "#/trips" in main and "#/admin" not in main
     sett = page.evaluate("[...document.querySelectorAll('.uimod .moregrid.sm a')].map(a=>a.getAttribute('href'))")
