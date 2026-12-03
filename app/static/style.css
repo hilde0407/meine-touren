@@ -2486,7 +2486,7 @@ html.mob .spsheet .chip{min-height:44px;padding:4px 14px;font-size:16px;white-sp
    gleichmäßig um (gleiche Höhe und Abstände in jeder Zeile). Am Handy bleibt es beim Wischen. */
 html:not(.mob) .atabs{gap:2px;align-items:stretch}
 @media (min-width:701px){
-  html:not(.mob) .atabs button{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 5px;margin:0;font:600 15px/1.2 var(--b);border-bottom:4px solid transparent}/* 3.90.1: 9 Reiter, daher 5 px statt 9 px (3.96.0: der Link „Prüfen & Aufräumen“ entfällt; 5 px bleiben, sonst bricht die französische Leiste bei 1280 px um) */
+  html:not(.mob) .atabs button{box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 9px;margin:0;font:600 15px/1.2 var(--b);border-bottom:4px solid transparent}/* 3.99.0: sieben Reiter, wieder 9 px; 3.90.1: 9 Reiter, daher 5 px statt 9 px (3.96.0: der Link „Prüfen & Aufräumen“ entfällt; 5 px bleiben, sonst bricht die französische Leiste bei 1280 px um) */
   html:not(.mob) .atabs button.on{border-bottom-color:var(--acc,#2f8f5f)}
 }
 
@@ -2884,3 +2884,19 @@ html.mob .tmeta .starrow button.st{min-width:40px;min-height:44px}
 .tnote #notes:empty{display:none}
 .tnro{display:flex;align-items:flex-start;gap:8px;margin:0;color:var(--ink);font:400 16px/1.45 var(--b);white-space:pre-wrap;overflow-wrap:anywhere}
 .tnro svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:var(--mut);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== 3.99.0: Statistik mit drei Reitern, Wanderführer bei den Touren ===== */
+.segtabs.st3 a{text-align:center}
+html.mob .segtabs.st3{flex-wrap:nowrap;display:flex}
+html.mob .segtabs.st3 a{flex:1 1 0;padding:6px 4px}
+.wfback{margin:0 0 6px}
+
+/* 3.99.0 Verwaltung: sieben Reiter – am Handy in zwei Zeilen statt waagerecht wischen (kein halb abgeschnittener Reiter, alle sofort sichtbar); jede Zeile füllt die Breite, aktiver Reiter unterstrichen */
+html.mob .atabs,html.mob .atabs:not([data-end]){flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;gap:0;box-shadow:none}
+html.mob .atabs button{flex:1 1 auto;justify-content:center;text-align:center;padding:8px 6px;font-size:14px;border-bottom:3px solid var(--rule)}
+html.mob .atabs button.on{border-bottom-color:var(--acc,#2f8f5f)}
+@media (max-width:700px){
+  html .atabs,html .atabs:not([data-end]){flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;gap:0;box-shadow:none}
+  html .atabs button{flex:1 1 auto;justify-content:center;text-align:center;padding:8px 6px;font-size:14px;border-bottom:3px solid var(--rule)}
+  html .atabs button.on{border-bottom-color:var(--acc,#2f8f5f)}
+}

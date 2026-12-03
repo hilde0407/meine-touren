@@ -238,7 +238,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     const castFehler = detail => {
       if (Date.now() - castMsgT < 20000) return; castMsgT = Date.now();
       const code = String(detail || "").replace(/[^A-Za-z0-9_$.:\/-]/g, "").slice(0, 60), adr = castBasis || location.origin;
-      castNote(castOhneBasis ? "Für den Fernseher konnte keine Heimnetz-Adresse des Servers ermittelt werden. Trage sie in der Verwaltung ein (Handy & App → Fernseher)."
+      castNote(castOhneBasis ? "Für den Fernseher konnte keine Heimnetz-Adresse des Servers ermittelt werden. Trage sie in der Verwaltung ein (Fotos → Fernseher (Diashow))."
         : code ? `Der Fernseher erreicht den Server unter ${adr} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse. (Code: ${code})`
         : `Der Fernseher erreicht den Server unter ${adr} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse.`, 12000);
     };

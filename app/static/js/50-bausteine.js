@@ -53,7 +53,7 @@ function slBelWochen(c, b, d, said, nw, mon, now) {
   b.innerHTML = `<p class="slcmp">${said || "Für einen Vergleich liegen noch zu wenige Wochen mit Uhr-Daten vor"}</p>` +
     `<p class="mut slcmpn">In ${nw} Wochen: ${rest === 1 ? "1 Ruhetag" : rest + " Ruhetage"} bei ${tours === 1 ? "1 Tour" : tours + " Touren"} (im Schnitt ${nf((rest / days) * 7, 1)} Ruhetage je Woche).</p>` +
     (d.daten_insgesamt ? "" : '<p class="mut slcmpn">Noch keine Uhr-Daten: Die Belastung stammt aus den Trainingsdaten der Uhr.</p>') +
-    `<ul class="slrows slwks">${li.join("")}</ul><p class="mut slcmpn slwleg">Balken: Belastung laut Uhr. Punkte: aktive Tage (gefüllt) und Ruhetage (leer), Montag bis Sonntag.</p><p><a href="#/places">Mehr in der Auswertung ›</a></p>`;
+    `<ul class="slrows slwks">${li.join("")}</ul><p class="mut slcmpn slwleg">Balken: Belastung laut Uhr. Punkte: aktive Tage (gefüllt) und Ruhetage (leer), Montag bis Sonntag.</p><p><a href="#/records?sec=puls">Mehr in der Auswertung ›</a></p>`;
   slBadge(c, rest === 1 ? "1 Ruhetag" : `${rest} Ruhetage`);
 }
 const slClamp = (x, a = 0, b = 100) => Math.max(a, Math.min(b, x));
@@ -253,7 +253,7 @@ Object.assign(window.SL_WT, {
         mx = Math.max(1, ...w.map(x => x.belastung || 0)),
         bars = w.map((x, i) => `<rect class="${x.belastung == null ? "slbn" : "slbv"}" x="${i * 20 + 2}" y="${x.belastung == null ? 38 : 40 - Math.max(2, (x.belastung / mx) * 38)}" width="14" height="${x.belastung == null ? 2 : Math.max(2, (x.belastung / mx) * 38)}" rx="2"/>`).join("");
       b.innerHTML = `<p class="slcmp">${said || "Für einen Vergleich liegen noch zu wenige Wochen mit Uhr-Daten vor"}</p>${A.abweichung_pct != null ? `<p class="mut slcmpn">${A.abweichung_pct > 0 ? "+" : ""}${A.abweichung_pct}\u00a0% gegenüber dem Schnitt der 12 Wochen davor</p>` : ""}` +
-        `<svg class="slbars" viewBox="0 0 ${w.length * 20} 42" role="img" aria-label="Belastung je Woche, letzte 12 Wochen">${bars}</svg><p><a href="#/places">Mehr in der Auswertung ›</a></p>`;
+        `<svg class="slbars" viewBox="0 0 ${w.length * 20} 42" role="img" aria-label="Belastung je Woche, letzte 12 Wochen">${bars}</svg><p><a href="#/records?sec=puls">Mehr in der Auswertung ›</a></p>`;
       slBadge(c, said || "");
     },
   },

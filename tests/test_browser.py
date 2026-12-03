@@ -372,16 +372,18 @@ def test_admin_tabs(page):
     page.evaluate("localStorage.removeItem('admtab')")
     page.goto(base + "#/admin"); quiet(page, 2500)
     tabs = page.evaluate("[...document.querySelectorAll('#atabs button')].map(b => b.textContent)")
-    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Hochladen & Planen", "Fotos", "Automatik & Meldungen", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"], tabs
+    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Fotos", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"], tabs
     vis = lambda: page.evaluate("[...document.querySelectorAll('.atab')].filter(s => s.style.display !== 'none').map(s => s.dataset.t)")
     assert vis() == ["allgemein"]
-    for t, word in (("sportarten", "Sportarten-Katalog"), ("quellen", "Komoot"), ("weitergabe", "Portale"), ("fotos", "Fotos importieren"), ("auto", "Automatik"), ("handy", "Auf dem Handy"), ("pflege", "Datenpflege"), ("sicher", "Sicherung")):
+    for t, word in (("sportarten", "Sportarten-Katalog"), ("quellen", "Komoot"), ("quellen", "Portale"), ("allgemein", "Automatik"), ("fotos", "Fotos importieren"), ("fotos", "Fernseher"), ("handy", "Auf dem Handy"), ("pflege", "Datenpflege"), ("sicher", "Sicherung")):
         page.click(f"#atabs [data-t={t}]")
         assert vis() == [t] and word in page.inner_text(f".atab[data-t={t}]"), (t, word)
     assert "tab=sicher" in page.url
     assert page.locator("#save").is_visible()                      # Speichern-Leiste bleibt auf jedem Reiter erreichbar
     page.goto(base + "#/admin?strava=ok"); quiet(page, 1500)
-    assert vis() == ["weitergabe"]
+    assert vis() == ["quellen"]                                     # 3.99.0: „Hochladen & Planen“ ist in „Touren holen“ aufgegangen
+    page.goto(base + "#/admin?tab=auto"); quiet(page, 1500)          # alte Adresse: Allgemein (Abschnitt Automatik)
+    assert vis() == ["allgemein"] and "Automatik" in page.inner_text('.atab[data-t="allgemein"]')
     assert not page.errors, page.errors
 
 
@@ -604,7 +606,7 @@ def test_plan_switch_ui_and_album_stats(page):
     page.evaluate("api('/api/settings', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({plan_enabled: '1', plan_mode: '', brouter_url: ''})})")
     page.goto(base + "#/tours"); quiet(page, 1200)
     assert page.locator("#plink").count() == 1
-    page.goto(base + "#/admin?tab=weitergabe"); quiet(page, 1500)
+    page.goto(base + "#/admin?tab=weitergabe"); quiet(page, 1500)          # alte Adresse: Touren holen (Abschnitt Tourplanung)
     assert page.locator("#brpanel").count() == 1 and page.is_visible("#brpanel")
     page.check('input[name="pm"][value="local"]')
     assert page.is_visible("#pinst") and "install-brouter.sh" in page.inner_text("#pinst")
@@ -895,7 +897,7 @@ def test_mobile_map_and_more_menu(page):
     assert heads[0] == "Diese Seite" and heads[1].startswith("Konto")        # 3.97.0: die Karte lässt sich anpassen – „Seite anpassen“ und „Ansichten“ stehen hier; 3.96.0: „Konto & Verwaltung“
     assert page.evaluate("[...document.querySelectorAll('#morepg [data-slpg]')].map(b => b.textContent.trim())") == ["Seite anpassen", "Ansichten"]
     main = page.evaluate("[...document.querySelectorAll('.uimod .moregrid:not(.sm) a')].map(a=>a.getAttribute('href'))")
-    assert "#/trips" in main and "#/admin" not in main
+    assert "#/trips" in main and "#/admin" not in main and "#/wanderfuehrer" not in main          # 3.99.0: Wanderführer erreicht man über die Tourenliste
     sett = page.evaluate("[...document.querySelectorAll('.uimod .moregrid.sm a')].map(a=>a.getAttribute('href'))")
     assert "#/admin" in sett and "#/check" not in sett and "#/check" not in main
     page.set_viewport_size({"width": 1280, "height": 900})
@@ -981,14 +983,15 @@ def test_record_live_values_and_photos(page):
 
 
 def test_admin_tabs_uniform(page):
-    """Verwaltung: neun Reiter (3.60.0/3.60.1: „Sportarten“, 3.90.1: „Daten & Pflege“), jeder Bereich liegt in genau einem Reiter und ist eine gleich gestaltete Karte."""
+    """Verwaltung: sieben Reiter (3.60.0/3.60.1: „Sportarten“, 3.90.1: „Daten & Pflege“, 3.99.0: „Hochladen & Planen“ und „Automatik & Meldungen“ aufgegangen), jeder Bereich liegt in genau einem Reiter und ist eine gleich gestaltete Karte."""
     base = page.url.split("#")[0]
     page.goto(base + "#/admin?tab=uebersicht"); page.reload(); page.wait_for_selector("#atabs button", timeout=15000); quiet(page, 1800)
     tabs = page.evaluate("[...document.querySelectorAll('#atabs button')].map(b=>b.textContent)")
-    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Hochladen & Planen", "Fotos", "Automatik & Meldungen", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"]
+    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Fotos", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"]
     where = page.evaluate("Object.fromEntries([...document.querySelectorAll('.atab')].map(s=>[s.dataset.t,[...s.querySelectorAll(':scope > .gbody > *')].map(c=>(c.querySelector('h2')||{}).textContent||'').map(t=>t.trim().split(' ')[0])]))")
     assert "Zustand" in where["allgemein"] and "Updates" in where["allgemein"] and "Komoot" in where["quellen"]
-    assert "Portale" in where["weitergabe"] and "Tourplanung" in where["weitergabe"] and "Standort" in where["handy"]
+    assert "Portale" in where["quellen"] and "Tourplanung" in where["quellen"] and "Standort" in where["handy"]
+    assert "Automatik" in where["allgemein"] and "Benachrichtigung" in where["allgemein"] and "Fernseher" in where["fotos"] and "Fernseher" not in where["handy"]
     assert "Zugriffsschutz" in where["sicher"] and "Sicherung" in where["sicher"]
     assert where["sportarten"] == ["Sportarten-Katalog", "Favoriten-Sportarten", "Statistik-Gruppen"] and "Heimatort" in where["allgemein"]
     # gleiche Gestaltung: gleiche Schriftgröße der Kartentitel und gleicher Kartenrand
@@ -1107,12 +1110,12 @@ def test_nav_statistik_und_entwicklermodus(page, app_url):
     keys = page.evaluate("() => [...document.querySelectorAll('#nav a')].map(a => a.dataset.k).filter(k => k !== 'record')")      # (die gemeinsame Seite trägt aus früheren Tests die App-Attrappe: „Aufzeichnen“ steht dann vorn)
     assert keys[:7] == ["dash", "map", "tours", "trips", "areas", "photos", "stats"] and "check" not in keys and "admin" not in keys
     page.evaluate("() => location.hash = '#/records'"); quiet(page, 1200)
-    assert page.locator(".segtabs a.on").inner_text() == "Bestwerte"
+    assert page.locator(".segtabs a.on").inner_text() == "Leistung" and page.locator(".segtabs a").all_inner_texts() == ["Zahlen", "Leistung", "Orte"]
     assert page.locator('#nav a[data-k="stats"]').get_attribute("class") == "on"
-    page.locator(".segtabs a", has_text="Orte & Ausrüstung").click(); quiet(page, 1200)
-    assert page.locator(".segtabs a.on").inner_text() == "Orte & Ausrüstung"
+    page.locator(".segtabs a", has_text="Orte").click(); quiet(page, 1200)
+    assert page.locator(".segtabs a.on").inner_text() == "Orte"
     page.locator("#hadm").click(); quiet(page, 1800)
-    assert page.locator("#atabs .atlink").count() == 0 and page.locator("#atabs > *").count() == 9          # 3.96.0: neun Reiter, kein grauer zehnter
+    assert page.locator("#atabs .atlink").count() == 0 and page.locator("#atabs > *").count() == 7          # 3.99.0: sieben Reiter (3.96.0: kein grauer zehnter)
     assert page.locator("#atabs > *").last.get_attribute("data-t") == "sicher" and page.locator('#atabs [data-t="pflege"]').inner_text() == "Daten & Pflege"
     assert not page.locator("#stest").is_visible()                     # Selbsttest: nur im Entwicklermodus
     page.locator('#atabs [data-t="allgemein"]').click()
@@ -1138,10 +1141,10 @@ def test_startseite_und_statistik_uebersicht(page, app_url):
     page.locator("#hnext").click(); quiet(page, 900)
     assert page.locator(".hlast h1").inner_text() != first                      # Blättern zur vorherigen Tour
     page.evaluate("() => location.hash = '#/stats'"); quiet(page, 1800)
-    assert page.locator(".segtabs a.on").inner_text() == "Übersicht" and page.locator(".figs .fig").count() >= 4
+    assert page.locator(".segtabs a.on").inner_text() == "Zahlen" and page.locator(".figs .fig").count() >= 4
     assert page.locator('#nav a[data-k="stats"]').get_attribute("class") == "on"
     page.select_option("#stz", index=1); quiet(page, 1500)   # Jahr wählen bleibt in der Statistik (3.98.0: Auswahlfeld statt Jahres-Reiter; Eintrag 0 = Gesamte Zeit)
-    assert "y=" in page.url and page.locator(".segtabs a.on").inner_text() == "Übersicht"
+    assert "y=" in page.url and page.locator(".segtabs a.on").inner_text() == "Zahlen"
     assert page.locator('#nav a[data-k="stats"]').get_attribute("class") == "on"
     assert not page.errors, page.errors
 

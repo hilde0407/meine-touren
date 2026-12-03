@@ -138,10 +138,10 @@ def test_reiterleiste_ohne_pruefen_und_aufraeumen(pw, app):
     try:
         _seite(pg, app, "#/admin")
         tabs = pg.evaluate("() => [...document.querySelectorAll('#atabs > *')].map(b => [b.tagName, b.dataset.t || '', b.textContent.trim()])")
-        assert [t[1] for t in tabs] == ["allgemein", "sportarten", "quellen", "weitergabe", "fotos", "auto", "handy", "pflege", "sicher"], tabs
+        assert [t[1] for t in tabs] == ["allgemein", "sportarten", "quellen", "fotos", "handy", "pflege", "sicher"], tabs
         assert all(t[0] == "BUTTON" for t in tabs), tabs                             # kein zehnter (grauer) Link mehr
         expect(pg.locator("#atabs")).to_be_visible()
-        assert pg.evaluate("() => document.querySelector('#atabs').scrollWidth <= document.querySelector('#atabs').clientWidth + 1")      # alle neun Reiter in einer Zeile (1280 px)
+        assert pg.evaluate("() => document.querySelector('#atabs').scrollWidth <= document.querySelector('#atabs').clientWidth + 1")      # alle sieben Reiter in einer Zeile (1280 px)
         assert pg.locator("#atabs .atlink, #main a[href='#/check']").count() == 0
         assert "Prüfen & Aufräumen" not in pg.inner_text("#main")
         assert not pg.errors, pg.errors

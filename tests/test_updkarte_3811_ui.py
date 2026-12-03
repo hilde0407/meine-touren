@@ -20,7 +20,7 @@ TL = 15000
 GUT = {"ok": True, "current": "3.81.1", "latest": "3.81.1", "newer": False, "url": "https://example.invalid", "notes": "", "published": "2026-11-30", "can_install": False,
        "mode": "manual", "command": "meine-touren-update github", "status": {}, "enabled": True}
 NEU = dict(GUT, latest="9.9.9", newer=True, notes="Neu: etwas")
-SEITE_FERTIG = "() => document.querySelectorAll('.atab').length === 9"
+SEITE_FERTIG = "() => document.querySelectorAll('.atab').length === 7"
 
 
 @pytest.fixture(scope="module")

@@ -157,7 +157,7 @@ Im Benutzermenü findest du **Konto & Freigaben**. Dort:
 * **Ansicht:** Automatisch, Smartphone-Ansicht oder Computer-Ansicht (gilt nur auf diesem Gerät).
 * **Fotos freigeben:** Andere Benutzer dürfen deine ganze Fotobibliothek oder nur die Fotos einer Tour sehen und in ihre Bibliothek übernehmen. Deine Originale bleiben bei dir.
 
-Auf der Anmeldeseite gibt es **Passwort vergessen?**. Das funktioniert, wenn der Administrator unter *Verwaltung → Automatik & Meldungen* den E-Mail-Versand eingerichtet hat.
+Auf der Anmeldeseite gibt es **Passwort vergessen?**. Das funktioniert, wenn der Administrator unter *Verwaltung → Allgemein → E-Mail-Versand* den E-Mail-Versand eingerichtet hat.
 
 ### 3.4 Sprache
 
@@ -266,9 +266,9 @@ Die **Android-App** legt ihr Gerät selbst an: Beim ersten Hochladen einer Aufze
 
 ### 4.7 Wanderführer
 
-Unter **Wanderführer (z. B. Rother)** lädst du die GPX-Dateien deiner Wanderführer hoch. Auf der Seite ist **Buch anlegen …** der eine gelbe Hauptknopf; „Neuer Ordner …“, „Tournamen angleichen …“, „Wanderführer exportieren …“ und „Wanderführer importieren …“ sind umrandet (ab 3.97.0). Folgt eine Tour einer dieser Strecken, wird der Tourtitel aus dem Buch beim Umbenennen vorgeschlagen.
+Die Wanderführer haben ihren festen Platz bei den Touren: Tourenliste → Knopf **Wanderführer**. Dort lädst du die GPX-Dateien deiner Wanderführer hoch. (Verwaltung → Touren holen → **Wanderführer (z. B. Rother)** behält die Einstellungen und verweist mit **Zu den Wanderführern** auf die Seite.) Auf der Seite ist **Buch anlegen …** der eine gelbe Hauptknopf; „Neuer Ordner …“, „Tournamen angleichen …“, „Wanderführer exportieren …“ und „Wanderführer importieren …“ sind umrandet (ab 3.97.0). Folgt eine Tour einer dieser Strecken, wird der Tourtitel aus dem Buch beim Umbenennen vorgeschlagen.
 
-**Die Seite „Wanderführer“ (ab 3.75.0):** Die Wanderführer haben eine **eigene Seite** (Statistik → Reiter **Wanderführer**, am Handy unter „Mehr“; Adresse `#/wanderfuehrer`; alte Adressen `#/places?wf=…` leiten dorthin um). Oben steht die Wunschliste mit „Tour planen“, darunter die Knöpfe **Buch anlegen …**, **Neuer Ordner …** und **Tournamen angleichen …**, die Filter **Alle / Offen / Gewandert / Geplant**, die Suche und die Reihenfolge; danach die Bücher, zuletzt der Abschnitt **Übertragen**.
+**Die Seite „Wanderführer“ (ab 3.75.0):** Die Wanderführer haben eine **eigene Seite** (**Touren** → Knopf **Wanderführer** neben „Tour planen“, am Computer wie am Handy; oben „‹ Alle Touren“, im Hauptmenü bleibt „Touren“ markiert; bis 3.98.0 stand sie als Reiter unter Statistik und am Handy unter „Mehr“; Adresse `#/wanderfuehrer`; alte Adressen `#/places?wf=…` leiten dorthin um). Oben steht die Wunschliste mit „Tour planen“, darunter die Knöpfe **Buch anlegen …**, **Neuer Ordner …** und **Tournamen angleichen …**, die Filter **Alle / Offen / Gewandert / Geplant**, die Suche und die Reihenfolge; danach die Bücher, zuletzt der Abschnitt **Übertragen**.
 
 <img src="handbuch/bilder/64-wanderfuehrer-seite.png" style="max-height:120mm" alt="Die Seite Wanderführer mit geöffnetem Buch, Chip geplant und Meldung mit Rückgängig machen">
 
@@ -309,7 +309,7 @@ Unter **Wanderführer (z. B. Rother)** lädst du die GPX-Dateien deiner Wanderf�
 
 ### 4.8 Hochladen (nur auf deinen Wunsch)
 
-Der Reiter **Hochladen & Planen** nimmt die Zugänge zu **Strava** (eigene App anlegen, Client-ID und -Secret eintragen, „Mit Strava verbinden“) und Komoot auf. Hochgeladen wird einzeln (Tour → **Bearbeiten → Hochladen**) oder gesammelt, immer nur ausdrücklich. Dort stellst du auch die **Tourplanung** ein (Routing über einen BRouter-Dienst; öffentlich, auf dem eigenen Server oder im Netz).
+Der Reiter **Touren holen** nimmt unter **Portale (Upload)** (bis 3.98.0 eigener Reiter „Hochladen & Planen“) die Zugänge zu **Strava** (eigene App anlegen, Client-ID und -Secret eintragen, „Mit Strava verbinden“) und Komoot auf. Hochgeladen wird einzeln (Tour → **Bearbeiten → Hochladen**) oder gesammelt, immer nur ausdrücklich. Dort stellst du auch die **Tourplanung** ein (Routing über einen BRouter-Dienst; öffentlich, auf dem eigenen Server oder im Netz).
 
 **Komoot: immer privat (ab 3.58.0).** Komoot gibt jeder hochgeladenen Tour zuerst die **Standard-Sichtbarkeit deines Kontos** (Komoot → Einstellungen → Privatsphäre). Steht sie dort auf „Jeder“, war eine hochgeladene Tour bis 3.57.0 sofort öffentlich. Meine Touren setzt die Tour deshalb gleich nach dem Hochladen auf **„privat“** und liest danach bei Komoot nach, ob das stimmt:
 
@@ -318,9 +318,9 @@ Der Reiter **Hochladen & Planen** nimmt die Zugänge zu **Strava** (eigene App a
 
 Der Hinweis steht auch auf der Tourseite unter den Knöpfen. Ist eine Tour nicht privat, gibt es dort den Knopf **Bei Komoot auf privat setzen** (mit Rückfrage). Meine Touren macht nie etwas öffentlich und lädt keine Fotos, Highlights oder Tipps zu Komoot.
 
-**Notiz und Pins mitsenden:** Im Fenster „Tour hochladen“ (und als Vorgabe unter Verwaltung → Hochladen & Planen → „Komoot: Sichtbarkeit, Notiz und Pins“) steht **Notiz und Pins mitsenden** – vorgegeben ist „an“. Dann geht deine Notiz als Beschreibung und jeder Pin (Wegpunkt aus der Aufzeichnung, mit Uhrzeit und Text) als Wegpunkt in die **gesendete** GPX-Datei; ein benannter Gipfel kommt als Wegpunkt dazu. Die bei dir gespeicherte GPX-Datei bleibt unverändert. Ob Komoot Beschreibung und Wegpunkte bei einer aufgezeichneten Tour anzeigt, ist nicht sicher – sieh es dir bei der ersten Tour in Komoot an.
+**Notiz und Pins mitsenden:** Im Fenster „Tour hochladen“ (und als Vorgabe unter Verwaltung → Touren holen → Portale → „Komoot: Sichtbarkeit, Notiz und Pins“) steht **Notiz und Pins mitsenden** – vorgegeben ist „an“. Dann geht deine Notiz als Beschreibung und jeder Pin (Wegpunkt aus der Aufzeichnung, mit Uhrzeit und Text) als Wegpunkt in die **gesendete** GPX-Datei; ein benannter Gipfel kommt als Wegpunkt dazu. Die bei dir gespeicherte GPX-Datei bleibt unverändert. Ob Komoot Beschreibung und Wegpunkte bei einer aufgezeichneten Tour anzeigt, ist nicht sicher – sieh es dir bei der ersten Tour in Komoot an.
 
-**Frühere Uploads prüfen:** Unter Verwaltung → Hochladen & Planen → **Sichtbarkeit bei Komoot prüfen …** siehst du alle Touren, die laut Meine Touren bei Komoot liegen. **Alle hochgeladenen prüfen** fragt bei Komoot eine Tour nach der anderen nach (nur lesend, mit Fortschritt) und zeigt z. B. „3 öffentlich, 12 privat, 1 unbekannt“. Auf „privat“ gesetzt wird nur, was du anklickst: je Tour **Auf privat setzen** oder – nach Rückfrage – **Alle … nicht privaten auf privat setzen**.
+**Frühere Uploads prüfen:** Unter Verwaltung → Touren holen → Portale → **Sichtbarkeit bei Komoot prüfen …** siehst du alle Touren, die laut Meine Touren bei Komoot liegen. **Alle hochgeladenen prüfen** fragt bei Komoot eine Tour nach der anderen nach (nur lesend, mit Fortschritt) und zeigt z. B. „3 öffentlich, 12 privat, 1 unbekannt“. Auf „privat“ gesetzt wird nur, was du anklickst: je Tour **Auf privat setzen** oder – nach Rückfrage – **Alle … nicht privaten auf privat setzen**.
 
 **Komoot-Paket (selbst hochladen):** Im Tourmenü **Teilen & Export → Komoot-Paket …** (am Rechner der Knopf „Komoot-Paket“) lädst du eine ZIP-Datei herunter: die GPX-Datei mit Pins und Notiz, die Notiz als `notiz.txt`, eine Anleitung (`README.txt`) und – nur wenn du sie einzeln ankreuzt – Fotos. Vorgegeben ist **kein** Foto. Die Fotos werden auf höchstens 2000 Pixel verkleinert; **Ort aus den Fotos entfernen** ist vorgegeben (die Aufnahmezeit bleibt). In Komoot importierst du die GPX-Datei dann selbst und wählst dabei die Sichtbarkeit; Fotos hängst du in Komoot einzeln an. Meine Touren erkennt keine Gesichter: Für erkennbare Personen und für fremde Fotos bist du selbst verantwortlich, und was in Komoot einmal öffentlich war, lässt sich nicht zuverlässig zurückholen. Das Paket darf auch ein **Betrachter**-Konto herunterladen (wie die GPX-Datei); Hochladen, Prüfen und „auf privat setzen“ nicht.
 
@@ -418,7 +418,7 @@ In den Einstellungen eines Bausteins steht unter **Zeitraum der Seite verwenden*
    * **Alle Bewertungen** (ab ★★★★★, ★★★★ …),
    * **Alle Regionen** (Land, Bundesland), **Alle Gebiete** (ab 3.64.0: Gebirge, Täler, Inseln, Küsten und Landschaften, siehe unten), **Alle Schlagwörter**,
    * Sortierung: **Neueste zuerst**, Älteste zuerst, Längste Strecke und weitere.
-4. **Tour planen** öffnet die Tourplanung (Voraussetzung: die Funktion ist unter *Verwaltung → Hochladen & Planen* eingeschaltet).
+4. **Tour planen** öffnet die Tourplanung (Voraussetzung: die Funktion ist unter *Verwaltung → Touren holen → Tourplanung* eingeschaltet).
 
 **Planen (ab 3.38.0):**
 
@@ -835,7 +835,7 @@ Die Diashow läuft im Vollbild: automatischer Wechsel (3, 5 oder 8 Sekunden), un
 
 **Voraussetzung: Der Server muss im Heimnetz erreichbar sein.** Der Chromecast lädt die Fotos **selbst vom Server** (er ist nicht angemeldet und nicht im VPN). Dafür bekommt jedes Foto eine eigene Adresse, die **6 Stunden gültig** ist, nur dieses eine Foto (1920 Pixel an der langen Kante) zeigt und nichts anderes freigibt; ausgeblendete oder abgelehnte Fotos werden nie gesendet.
 
-**Heimnetz-Adresse (ab 3.82.1).** Die Adresse, mit der die App verbunden ist, darf eine andere sein: **Tailscale-Nutzer** lassen in der App die Tailscale-Adresse (`https://…ts.net`) stehen und sind so auch unterwegs verbunden; die Fotos für den Fernseher gehen trotzdem über die **Heimnetz-Adresse des Servers**, zum Beispiel `http://192.168.178.230:8000`. Der Server ermittelt sie selbst (seine Adresse im privaten Heimnetz `192.168.…`, `10.…` oder `172.16.…`–`172.31.…`, bevorzugt die an der Standardroute, nie Tailscale oder Docker-Netze) und nimmt den Port, auf dem die App wirklich lauscht. Stimmt das nicht, trägst du sie selbst ein unter **Verwaltung → Handy & App → Fernseher (Diashow) → Heimnetz-Adresse für den Fernseher** (leer = automatisch; Form `http://Adresse:Port`, ohne Pfad). **Adresse für den Fernseher prüfen** zeigt die Adresse, die benutzt wird, und fragt den Server unter dieser Adresse grob selbst an. Das beweist nur, dass der Server dort antwortet, nicht, dass der Fernseher ihn erreicht. Läuft der Server in **Docker**, sieht er nur die interne Adresse des Containers: dort die Adresse des Rechners eintragen. Die App nimmt automatisch ermittelte Adressen nur an, wenn sie privat sind (oder auf `.local` enden); eine selbst eingetragene darf auch ein anderer Name sein, nie aber `localhost`, Tailscale (`100.64.…`–`100.127.…`, `….ts.net`) oder eine `169.254.…`-Adresse.
+**Heimnetz-Adresse (ab 3.82.1).** Die Adresse, mit der die App verbunden ist, darf eine andere sein: **Tailscale-Nutzer** lassen in der App die Tailscale-Adresse (`https://…ts.net`) stehen und sind so auch unterwegs verbunden; die Fotos für den Fernseher gehen trotzdem über die **Heimnetz-Adresse des Servers**, zum Beispiel `http://192.168.178.230:8000`. Der Server ermittelt sie selbst (seine Adresse im privaten Heimnetz `192.168.…`, `10.…` oder `172.16.…`–`172.31.…`, bevorzugt die an der Standardroute, nie Tailscale oder Docker-Netze) und nimmt den Port, auf dem die App wirklich lauscht. Stimmt das nicht, trägst du sie selbst ein unter **Verwaltung → Fotos → Fernseher (Diashow) → Heimnetz-Adresse für den Fernseher** (leer = automatisch; Form `http://Adresse:Port`, ohne Pfad). **Adresse für den Fernseher prüfen** zeigt die Adresse, die benutzt wird, und fragt den Server unter dieser Adresse grob selbst an. Das beweist nur, dass der Server dort antwortet, nicht, dass der Fernseher ihn erreicht. Läuft der Server in **Docker**, sieht er nur die interne Adresse des Containers: dort die Adresse des Rechners eintragen. Die App nimmt automatisch ermittelte Adressen nur an, wenn sie privat sind (oder auf `.local` enden); eine selbst eingetragene darf auch ein anderer Name sein, nie aber `localhost`, Tailscale (`100.64.…`–`100.127.…`, `….ts.net`) oder eine `169.254.…`-Adresse.
 
 **Geräteauswahl ohne Ergebnis (ab 3.89.2).** Beendet Chrome die Auswahl von selbst (typisch bei einem Lautsprecher wie dem Google Home Mini) oder schließt du den Dialog, steht kurz „Kein Fernseher verbunden. Wähle ein Gerät mit Bildschirm.“; welcher der beiden Fälle es war, kann die App nicht unterscheiden.
 
@@ -889,13 +889,24 @@ Der Baustein lässt sich mehrfach einfügen (z. B. oben „Beste“ als Show, we
 
 ## 11. Statistik, Bestwerte, Puls und Auswertung
 
-**Zweck:** Zahlen und Diagramme über alle deine Touren. Menü **Statistik**, vier Reiter: **Übersicht**, **Auswertung**, **Bestwerte**, **Puls**.
+**Zweck:** Zahlen und Diagramme über alle deine Touren. Menü **Statistik**, **drei Reiter** (ab 3.99.0; vorher vier bis fünf): **Zahlen**, **Leistung**, **Orte**. „Zahlen“ hieß bis 3.98.0 „Übersicht“ und heißt jetzt anders, damit es nicht wie der Hauptmenüpunkt „Übersicht“ klingt.
 
-### 11.1 Übersicht
+| Bis 3.98.0 | Ab 3.99.0 |
+| --- | --- |
+| Reiter „Übersicht“ (alle Bausteine) | **Zahlen** (`#/stats`) |
+| „Bestwerte“ (Reiter) | **Leistung** (`#/records`), erster Abschnitt „Bestwerte“ |
+| „Orte & Ausrüstung“: „Leistung über die Jahre“ (Tempo, Aufstieg pro Stunde) | **Leistung**, Abschnitt „Leistung über die Jahre“ |
+| Reiter „Puls“ (`#/pulse`, nur mit Pulsdaten) | **Leistung**, Abschnitt „Puls“ (`#/records?sec=puls`; `#/pulse` leitet dorthin) |
+| „Orte & Ausrüstung“: Häufigste Startorte, Gipfel & Pässe, Neuland (Je Jahr, Größte Entdeckungen), Wetter (Temperatur, Extreme & Regen), Ausrüstung | **Orte** (`#/places`), in dieser Reihenfolge |
+| „Orte & Ausrüstung“: Verweiskarte „Wanderführer“ und Reiter „Wanderführer“ | entfällt: Wanderführer stehen bei den **Touren** ([Abschnitt 4.7](#k4)) |
+
+Alte Adressen und Lesezeichen (`#/pulse`, `#/stats?tab=bestwerte` u. a.) führen auf den neuen Reiter, wenn nötig mit Sprung zum Abschnitt (`?sec=…`).
+
+### 11.1 Zahlen
 
 Oben steht der **globale Filter**, der für alle Bausteine der Seite gilt:
 
-* **Gesamt** oder ein einzelnes Jahr (2026, 2025 …),
+* **Gesamte Zeit** oder ein einzelnes Jahr (2026, 2025 …),
 * Zeitraum: **Laufendes Jahr**, **Letzte 12 Monate**, **Letzte 90 Tage**, **Vorjahr**, **Von–bis …**,
 * Sportart: **Alle Sportarten**, **Wandern**, **Radtour** …
 
@@ -908,37 +919,37 @@ Daneben **Jahresrückblick 2026** ([Kapitel 12](#k12)). Die Bausteine:
 * **Dein typisches Tempo** (bergauf, eben, bergab; mit **Schätzen** für eine Tour, die du planst),
 * **Erinnerungen**.
 
-![Statistik, Übersicht](handbuch/bilder/23-statistik.png)
+![Statistik, Zahlen](handbuch/bilder/23-statistik.png)
 
-*Abbildung 38: Statistik → Übersicht. Der globale Filter (rot) wirkt auf alle Bausteine.*
+*Abbildung 38: Statistik → Zahlen (Bild von vor 3.99.0, Reiter hießen „Übersicht“ …). Der globale Filter (rot) wirkt auf alle Bausteine.*
 
-### 11.2 Auswertung
+### 11.2 Orte
 
-Die Auswertung zeigt Orte, Gipfel, Leistung, Wetter und Neuland: **Häufigste Startorte** (braucht „Regionen bestimmen“ in der Verwaltung), **Gipfel & Pässe** („Gipfel bestimmen“), **Wanderführer-Fortschritt**, **Leistung über die Jahre** (Tempo, Aufstieg pro Stunde), **Wetter** („Wetter für alle Touren laden“) und **Neuland** (Anteil der Strecke, der auf keiner früheren Tour lag; „Größte Entdeckungen“). Einige Bausteine sind leer, bis du die genannten Auswertungen gestartet hast – sie brauchen Internet (Ortsnamen, Gipfel, Wetter).
+Der Reiter **Orte** zeigt, wo du unterwegs warst, vom Wichtigsten zum Speziellen: **Häufigste Startorte** (braucht „Regionen bestimmen“ in der Verwaltung), **Gipfel & Pässe** („Gipfel bestimmen“), **Neuland** (Anteil der Strecke, der auf keiner früheren Tour lag; „Je Jahr“ und „Größte Entdeckungen“), **Wetter** (Temperatur, „Extreme & Regen“; „Wetter für alle Touren holen“) und **Ausrüstung** (Rad, Schuhe, Ski … mit Kilometerstand und Wechsel-Hinweis). Einige Abschnitte sind leer, bis du die genannten Auswertungen gestartet hast – sie brauchen Internet (Ortsnamen, Gipfel, Wetter).
 
-![Statistik, Auswertung](handbuch/bilder/24-statistik-auswertung.png)
+![Statistik, Orte](handbuch/bilder/24-statistik-auswertung.png)
 
-*Abbildung 39: Auswertung. In dieser Demo wurden Regionen, Gipfel und Wetter noch nicht bestimmt; die Bausteine bieten deshalb die entsprechenden Knöpfe an.*
+*Abbildung 39: Orte (Bild von vor 3.99.0, damals „Auswertung“). In dieser Demo wurden Regionen, Gipfel und Wetter noch nicht bestimmt; die Abschnitte bieten deshalb die entsprechenden Knöpfe an.*
 
-### 11.3 Bestwerte
+### 11.3 Leistung
 
-Bestwerte mit Vergleichen („um die Erde“, „Mount Everest bergauf“), **Bestwerte gesamt** (längste Strecke, größter Aufstieg, längste Dauer), **Höchste Punkte**, **Nach Wochentag** und **Je Sportart**. Oben wählst du die Sportart.
+Der Reiter **Leistung** (bis 3.98.0 „Bestwerte“) beginnt mit den **Bestwerten**: Vergleiche („um die Erde“, „Mount Everest bergauf“), **Bestwerte gesamt** (längste Strecke, größter Aufstieg, längste Dauer), **Höchste Punkte**, **Nach Wochentag** und **Je Sportart**; oben wählst du die Sportart. Darunter steht **Leistung über die Jahre** (Tempo, Aufstieg pro Stunde; nur Jahre mit mindestens 2 Touren der Sportart).
 
 ![Statistik, Bestwerte](handbuch/bilder/25-statistik-rekorde.png)
 
-*Abbildung 40: Bestwerte.*
+*Abbildung 40: Leistung, Abschnitt Bestwerte (Bild von vor 3.99.0).*
 
 ### 11.4 Puls
 
-Wenn deine Touren Pulsdaten haben: **Zeit in den Pulszonen** je Jahr, **Durchschnittspuls je Tour** (ein Punkt je Tour, Antippen öffnet sie) und **Die anstrengendsten Touren** (Anteil der Zeit in Zone 4 und 5). Der Maximalpuls für die Zonen steht in der Verwaltung ([Abschnitt 15.1](#k15)).
+Wenn deine Touren Pulsdaten haben, steht am Ende des Reiters **Leistung** der Abschnitt **Puls** (kein eigener Reiter mehr; `#/pulse` führt dorthin): **Zeit in den Pulszonen** je Jahr (Jahr wählen wie bisher), **Durchschnittspuls je Tour** (ein Punkt je Tour, Antippen öffnet sie) und **Die anstrengendsten Touren** (Anteil der Zeit in Zone 4 und 5). Der Maximalpuls für die Zonen steht in der Verwaltung ([Abschnitt 15.1](#k15)).
 
 ![Statistik, Puls](handbuch/bilder/26-statistik-puls.png)
 
-*Abbildung 41: Puls mit Pulszonen und den anstrengendsten Touren.*
+*Abbildung 41: Puls mit Pulszonen und den anstrengendsten Touren (Bild von vor 3.99.0).*
 
 ### 11.5 Statistik anpassen
 
-Die Statistik besteht aus Bausteinen wie die anderen Seiten: **Seite anpassen** und **Ansichten** ([Kapitel 13](#k13)). Neuere Bausteine wie „Jahreszeiten und Wetter“, die Wochenansicht von „Belastung und Erholung“ und „Ausrüstung“ stehen in [Abschnitt 13.12](#k13).
+Die Seite **Zahlen** besteht aus Bausteinen wie die anderen Seiten: **Seite anpassen** und **Ansichten** ([Kapitel 13](#k13)). Neuere Bausteine wie „Jahreszeiten und Wetter“, die Wochenansicht von „Belastung und Erholung“ und „Ausrüstung“ stehen in [Abschnitt 13.12](#k13).
 
 **Ab 3.98.0 hat die Statistik oben eine Zeile mit zwei Auswahlfeldern:** **Zeitraum** (Gesamte Zeit, die Jahre – das laufende als „Laufendes Jahr“, das vorige als „Vorjahr“ –, Letzte 12 Monate, Letzte 90 Tage, **Von–bis …**) und **Sportart** (Alle Sportarten, Statistik-Gruppen, einzelne Sportarten). Die Jahres-Reiter und die Chip-Zeilen darunter entfallen; die erste Kennzahl steht am Handy ohne Rollen im Bild. Adressen mit `?y=`, `?z=`, `von`, `bis` und `?s=` gelten weiter; der **Jahresrückblick** bleibt rechts neben der Überschrift.
 
@@ -1265,16 +1276,14 @@ Damit Empfänger ohne Konto einen Link öffnen können, muss deine Installation 
 
 ## 15. Die Verwaltung
 
-**Zweck:** Einrichtung, Wartung und Sicherung. Öffne sie mit dem **Zahnrad** oben (auf dem Handy: **Mehr → Verwaltung**). Die Verwaltung hat neun Reiter (ab 3.60.0, mit „Daten & Pflege“ ab 3.90.1; den früheren zehnten Link „Prüfen & Aufräumen“ gibt es seit 3.96.0 nicht mehr, alles davon steht im Reiter „Daten & Pflege“; am Handy wischst du die Reiterleiste seitlich; ein Verlauf am rechten Rand zeigt, dass es weitergeht, und der gewählte Reiter ist in Sicht – ab 3.72.0 wieder so, in 3.71.0 gab es kurz zwei Zeilen) und oben die Knöpfe **Freigegebene Links verwalten** und – rechts oben – die Versionsangabe („Version: 3.37.0“).
+**Zweck:** Einrichtung, Wartung und Sicherung. Öffne sie mit dem **Zahnrad** oben (auf dem Handy: **Mehr → Verwaltung**). Die Verwaltung hat **sieben Reiter** (ab 3.99.0; vorher neun: „Hochladen & Planen“ ist in „Touren holen“ aufgegangen, „Automatik & Meldungen“ in „Allgemein“, „Fernseher (Diashow)“ steht bei „Fotos“; mit „Daten & Pflege“ ab 3.90.1; den früheren zehnten Link „Prüfen & Aufräumen“ gibt es seit 3.96.0 nicht mehr). Am Handy stehen die Reiter in zwei Zeilen, alle sofort sichtbar (bis 3.98.0 wischtest du die Leiste seitlich) und oben die Knöpfe **Freigegebene Links verwalten** und – rechts oben – die Versionsangabe („Version: 3.37.0“).
 
 | Reiter | Inhalt |
 |---|---|
-| **Allgemein** (bis 3.60.1 „Übersicht“) | Zustand, Updates, Heimatort und Puls, Protokoll, Entwicklermodus |
+| **Allgemein** (bis 3.60.1 „Übersicht“) | Zustand, Updates, Automatik, Benachrichtigung, E-Mail-Versand, Heimatort und Puls, Protokoll, Entwicklermodus |
 | **Sportarten** | Sportarten-Katalog, Favoriten-Sportarten (für „Tour aufzeichnen“), Statistik-Gruppen (ab 3.60.0) |
-| **Touren holen** | Meine Geräte, Komoot, Zepp, Garmin/Suunto/andere Uhren, Wanderführer ([Kapitel 4](#k4)) |
-| **Hochladen & Planen** | Strava und Komoot (Upload), Tourplanung |
-| **Fotos** | Fotobibliothek, Import, Foto-Eingang, Fotoeinstellungen |
-| **Automatik & Meldungen** | tägliche Aktualisierung, Benachrichtigung (Webhook/ntfy), E-Mail-Versand |
+| **Touren holen** | Meine Geräte, Komoot, Zepp, Garmin/Suunto/andere Uhren, Wanderführer ([Kapitel 4](#k4)); darunter Portale (Upload: Strava und Komoot) und Tourplanung |
+| **Fotos** | Fotobibliothek, Import, Foto-Eingang, Fotoeinstellungen, Fernseher (Diashow) |
 | **Handy & App** | Standort teilen, App auf dem Startbildschirm, Android-App |
 | **Daten & Pflege** (ab 3.90.1) | alle Prüfungen deiner Daten an einem Ort (ab 3.96.0, [15.7](#k157)): Liste mit Zahl und Detailansicht je Prüfung, „Alles Sinnvolle beheben“, Werkzeuge (Kamerauhr, Umbenennen nach Regeln, Ausgeblendete Touren), Letzte Läufe |
 | **Sicherung & Zugang** | Sicherung, Umzugspaket, Zugriffsschutz, Offline-Nutzung |
@@ -1312,19 +1321,19 @@ Verwaltung → **Sportarten** (`#/admin?tab=sportarten`; die ältere Adresse `?t
 
 *Abbildung 65: „Allgemein“ (im Bild noch „Übersicht“): Zustand, Updates, Protokoll, Heimatort und Puls. Der gelbe Hinweis oben erscheint nur im Demo-Modus.*
 
-### 15.2 Hochladen & Planen
+### 15.2 Portale und Tourplanung (Reiter „Touren holen“; bis 3.98.0 eigener Reiter „Hochladen & Planen“)
 
 **Portale (Upload):** Strava (Client-ID und -Secret aus strava.com/settings/api, „Mit Strava verbinden“) und Komoot. Unter **Komoot: Sichtbarkeit, Notiz und Pins** (ab 3.58.0): Schalter „Notiz und Pins mitsenden“ und **Sichtbarkeit bei Komoot prüfen …** – siehe [Abschnitt 4.8](#k4). **Tourplanung:** Funktion an/aus und wo der Routing-Dienst BRouter läuft (öffentlich über brouter.de – dann werden die Koordinaten der geplanten Punkte dorthin gesendet –, auf dem eigenen Server oder im Netz).
 
-![Verwaltung, Reiter „Hochladen & Planen“](handbuch/bilder/46-verwaltung-hochladen.png)
+![Verwaltung, Portale und Tourplanung](handbuch/bilder/46-verwaltung-hochladen.png)
 
-*Abbildung 66: Portale und Tourplanung.*
+*Abbildung 66: Portale und Tourplanung (Bild von vor 3.99.0, damals als eigener Reiter „Hochladen & Planen“).*
 
 ### 15.3 Fotos
 
-Siehe [Abschnitt 10.1](#k10).
+Siehe [Abschnitt 10.1](#k10). Seit 3.99.0 steht hier auch **Fernseher (Diashow)** mit der Heimnetz-Adresse für den Fernseher (vorher unter „Handy & App“).
 
-### 15.4 Automatik & Meldungen
+### 15.4 Automatik und Benachrichtigung (Reiter „Allgemein“; bis 3.98.0 eigener Reiter „Automatik & Meldungen“)
 
 * **Täglich aktualisieren** (Komoot, Routen, Fotos) an oder aus, dazu die Uhrzeit.
 * **Benachrichtigung (optional):** Trage eine Webhook-Adresse ein (z. B. ntfy oder Gotify). Bei Warnungen (Zepp-Token, Sicherung, Job-Fehler, Speicher) wird dort eine Textnachricht abgeliefert; optional auch bei neuen Touren. **Testnachricht senden** prüft die Adresse.

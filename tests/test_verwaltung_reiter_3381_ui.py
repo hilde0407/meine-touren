@@ -19,13 +19,11 @@ TL = 15000
 
 # Reiterkennung -> Karten (Kennung: #id oder deutscher Titel der Überschrift)
 ERWARTET = {
-    "allgemein": ["#hlt", "#upd", "Selbsttest", "Protokoll", "#homep", "#slfacp", "Entwicklermodus"],
+    "allgemein": ["#hlt", "#upd", "Automatik", "Benachrichtigung (optional)", "Selbsttest", "Protokoll", "#homep", "#slfacp", "Entwicklermodus"],         # 3.99.0: „Automatik & Meldungen“ aufgegangen
     "sportarten": ["#katp", "#favp", "#sgp"],                                       # 3.60.0: eigener Reiter (Katalog, Favoriten, Statistik-Gruppen); 3.60.1 „Sportarten“
-    "quellen": ["#devsec", "Komoot (optional)", "Zepp-Import (optional)", "Garmin, Suunto & andere Uhren (Import)", "Wanderführer (z. B. Rother)"],
-    "weitergabe": ["Portale (Upload)", "#brpanel"],
-    "fotos": ["Fotos", "Foto-Eingang"],
-    "auto": ["Automatik", "Benachrichtigung (optional)"],
-    "handy": ["#livebox", "#castbox", "#rescue", "#handy"],
+    "quellen": ["#devsec", "Komoot (optional)", "Zepp-Import (optional)", "Garmin, Suunto & andere Uhren (Import)", "Wanderführer (z. B. Rother)", "Portale (Upload)", "#brpanel"],      # 3.99.0: „Hochladen & Planen“ aufgegangen
+    "fotos": ["Fotos", "Foto-Eingang", "#castbox"],                                 # 3.99.0: Fernseher (Diashow) gehört zu den Fotos
+    "handy": ["#livebox", "#rescue", "#handy"],
     "pflege": ["#dpfp", "#dpfwp", "#dpfhp"],                                       # 3.90.1: Reiter „Daten & Pflege“; 3.96.0: Karten „Datenpflege“, „Werkzeuge“, „Letzte Läufe“
     "sicher": ["Sicherung", "#uipw", "#offprep"],
 }
@@ -36,7 +34,7 @@ TITEL = {
     "es": {"Sicherung": "Copia de seguridad", "Fotos": "Fotos", "Automatik": "Automatización", "Selbsttest": "Autodiagnóstico", "Protokoll": "Registro"},
 }
 KARTEN = """() => [...document.querySelectorAll('.atab')].map(s => [s.dataset.t, [...s.querySelectorAll(':scope > .gbody > *')].map(e => e.id ? '#' + e.id : (() => { const h = e.querySelector(':scope > h2'); return h ? (h.dataset.de || h.textContent).trim() : '?'; })())])"""
-VOLL = """(erw) => { const t = document.querySelectorAll('.atab'); if (t.length !== 9) return false; const have = new Set([...document.querySelectorAll('.atab > .gbody > *')].map(e => e.id ? '#' + e.id : (((e.querySelector(':scope > h2') || {}).dataset || {}).de || ((e.querySelector(':scope > h2') || {}).textContent || '')).trim())); return erw.every(k => have.has(k)); }"""
+VOLL = """(erw) => { const t = document.querySelectorAll('.atab'); if (t.length !== 7) return false; const have = new Set([...document.querySelectorAll('.atab > .gbody > *')].map(e => e.id ? '#' + e.id : (((e.querySelector(':scope > h2') || {}).dataset || {}).de || ((e.querySelector(':scope > h2') || {}).textContent || '')).trim())); return erw.every(k => have.has(k)); }"""
 
 
 @pytest.fixture(scope="module")
@@ -93,7 +91,7 @@ def test_jede_karte_im_erwarteten_reiter(pw, app, lang):
     try:
         ist = {t: sorted(k) for t, k in pg.evaluate(KARTEN)}
         assert ist == {t: sorted(k) for t, k in ERWARTET.items()}, (lang, ist)
-        assert pg.locator("#atabs button").count() == 9 and pg.locator("#atabs button.on").count() == 1
+        assert pg.locator("#atabs button").count() == 7 and pg.locator("#atabs button.on").count() == 1
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -108,8 +106,8 @@ def test_ueberschriften_uebersetzt_und_reiter_beschriftet(pw, app, lang):
             expect(h).to_have_text(fremd, timeout=TL)
         # Reiternamen sind übersetzt (nicht mehr deutsch), und Karten sind nicht unübersetzt deutsch
         namen = pg.locator("#atabs button").all_inner_texts()
-        assert "Übersicht" not in namen and "Fotos" not in namen[:1] and len(set(namen)) == 9, namen
-        assert pg.locator('.atab[data-t="weitergabe"] h2[data-de="Portale (Upload)"]').inner_text().startswith(("Portals", "Portails", "Portales")), lang
+        assert "Übersicht" not in namen and "Fotos" not in namen[:1] and len(set(namen)) == 7, namen
+        assert pg.locator('.atab[data-t="quellen"] h2[data-de="Portale (Upload)"]').inner_text().startswith(("Portals", "Portails", "Portales")), lang
     finally:
         pg.browser_.close()
 
@@ -132,9 +130,9 @@ def test_sicherung_englisch_sichtbar_im_reiter_sicherung(pw, app):
 
 
 # 3.61.0 Reiterleiste: nie senkrecht scrollbar; am Computer (1500 px) alle Reiter ohne Scrollen sichtbar (notfalls zweite Zeile);
-# 3.96.0: genau neun Reiter, der frühere zehnte Link „Prüfen & Aufräumen“ ist im Reiter „Daten & Pflege“ aufgegangen;
-# am Handy (390 px) waagerecht wischbar mit Verlauf am Rand, der aktive Reiter ist in Sicht. Dieselbe Regel für alle waagerechten Leisten der Seite.
-NEUN = "() => document.querySelectorAll('#atabs > button').length === 9 && document.querySelectorAll('#atabs > *').length === 9 && !document.querySelector('#atabs .atlink')"
+# 3.99.0: genau sieben Reiter (3.96.0: neun, der frühere zehnte Link „Prüfen & Aufräumen“ ist im Reiter „Daten & Pflege“ aufgegangen;
+# am Handy (390 px) in zwei Zeilen, alle Reiter sichtbar, keiner halb abgeschnitten. Dieselbe Regel für alle waagerechten Leisten der Seite.
+NEUN = "() => document.querySelectorAll('#atabs > button').length === 7 && document.querySelectorAll('#atabs > *').length === 7 && !document.querySelector('#atabs .atlink')"
 LEISTE = """() => { const n = document.querySelector('#atabs'), r = n.getBoundingClientRect(), last = n.lastElementChild.getBoundingClientRect(),
   on = n.querySelector('button.on').getBoundingClientRect(), cs = getComputedStyle(n);
   const bars = [...document.querySelectorAll('nav, .chips, .segtabs, .years, .tlchips, .atabs')].filter(e => e.offsetParent !== null)
@@ -158,22 +156,19 @@ def test_reiterleiste_computer_alles_sichtbar(pw, app, lang):
         pg.browser_.close()
 
 
-def test_reiterleiste_handy_wischen(pw, app):
-    """3.72.0 (N-07): am Handy wieder seitlich wischbar (Verlauf am Rand, aktiver Reiter in Sicht), nie senkrecht; Touch-Ziele mindestens 44 px, die Seite scrollt nicht seitlich."""
-    pg = _admin(pw, app, "de", "sicher", width=390, height=800)
+@pytest.mark.parametrize("breite", [360, 390, 430])
+def test_reiterleiste_handy_zwei_zeilen(pw, app, breite):
+    """3.99.0: sieben Reiter stehen am Handy in zwei Zeilen (statt waagerecht zu wischen): alle sofort sichtbar, keiner halb abgeschnitten, nie senkrecht scrollbar; Touch-Ziele mindestens 44 px, die Seite scrollt nicht seitlich."""
+    pg = _admin(pw, app, "de", "sicher", width=breite, height=800)
     try:
         pg.wait_for_function(NEUN, timeout=TL)
         r = pg.evaluate(LEISTE)
-        assert r["sh"] <= r["ch"] + 1 and r["oy"] == "hidden", r                # waagerecht wischen, nie senkrecht
-        assert r["sw"] > r["cw"] and r["onIn"], r                                # der aktive Reiter („Sicherung & Zugang“) ist in Sicht gerollt
-        assert r["bars"] == [], r
-        m = pg.evaluate("() => ({minh: Math.min(...[...document.querySelectorAll('#atabs button, #atabs .atlink')].map(e => e.getBoundingClientRect().height)), doc: document.documentElement.scrollWidth, win: window.innerWidth})")
-        assert m["minh"] >= 44 and m["doc"] <= m["win"], m
-        pg.evaluate("() => { const n = document.querySelector('#atabs'); n.scrollLeft = 0; n.dispatchEvent(new Event('scroll')); }")
-        r = pg.evaluate(LEISTE)
-        assert not r["end"] and r["mask"] != "none", r                           # Verlauf am Rand: es geht weiter
-        pg.evaluate("() => { const n = document.querySelector('#atabs'); n.scrollLeft = n.scrollWidth; n.dispatchEvent(new Event('scroll')); }")
-        pg.wait_for_function("() => document.querySelector('#atabs').hasAttribute('data-end')", timeout=TL)
+        assert r["sh"] <= r["ch"] + 1 and r["sw"] <= r["cw"] + 1, r              # nichts zum Wischen, nie senkrecht
+        assert r["lastIn"] and r["onIn"] and r["mask"] == "none" and r["bars"] == [], r
+        z = pg.evaluate(ZEILEN)
+        assert 2 <= z["rows"] <= 3, z
+        m = pg.evaluate("() => ({minh: Math.min(...[...document.querySelectorAll('#atabs button')].map(e => e.getBoundingClientRect().height)), doc: document.documentElement.scrollWidth, win: window.innerWidth, out: [...document.querySelectorAll('#atabs button')].filter(e => { const a = e.getBoundingClientRect(), n = document.querySelector('#atabs').getBoundingClientRect(); return a.left < n.left - 1 || a.right > n.right + 1; }).length})")
+        assert m["minh"] >= 44 and m["doc"] <= m["win"] and m["out"] == 0, m
     finally:
         pg.browser_.close()
 
@@ -196,7 +191,7 @@ def test_reiterleiste_eine_zeile(pw, app, breite):
 
 
 def test_reiterleiste_schmal_gleichmaessiger_umbruch(pw, app):
-    pg = _admin(pw, app, "de", "allgemein", width=900, height=900)                  # 3.96.0: ohne den zehnten Link passen die neun Reiter bei 1024 px in eine Zeile, der Umbruch beginnt darunter
+    pg = _admin(pw, app, "fr", "allgemein", width=900, height=900)                  # 3.99.0: sieben Reiter passen auf Deutsch schon ab ca. 700 px in eine Zeile; die längeren französischen Namen brechen bei 900 px gleichmäßig um
     try:
         pg.wait_for_function(NEUN, timeout=TL)
         r = pg.evaluate(ZEILEN)

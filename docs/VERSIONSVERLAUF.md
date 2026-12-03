@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.99.0 – Wanderführer bei den Touren, Statistik in drei Reitern, Verwaltung in sieben Reitern
+
+- Wanderführer: neutraler Knopf „Wanderführer“ neben „Tour planen“ in der Tourenliste; die Seite hat „‹ Alle Touren“ und markiert „Touren“ im Hauptmenü; Statistik-Reiter, Verweiskarte und Eintrag im Handy-„Mehr“ entfallen
+- Statistik: drei Reiter „Zahlen“ (bisher „Übersicht“), „Leistung“ (Bestwerte, Leistung über die Jahre, Puls) und „Orte“ (Startorte, Gipfel & Pässe, Neuland, Wetter, Ausrüstung); `#/pulse` und alte Adressen leiten weiter, `?sec=` springt zum Abschnitt
+- Verwaltung: sieben statt neun Reiter – „Hochladen & Planen“ in „Touren holen“, „Automatik & Meldungen“ in „Allgemein“, „Fernseher (Diashow)“ in „Fotos“; alte Adressen (`?tab=weitergabe`, `?tab=auto`) springen zum Abschnitt; am Handy zwei Zeilen statt Wischen; Wegangaben und Übersetzungen nachgezogen
+- Leitfaden: Regeln 30–32
+
 ## Version 3.98.0 – Filterzeile der Tourenliste, kompakter Kopf der Statistik
 
 - Tourenliste (Handy und Computer gleich): eine Zeile mit Suche, Sportart, Sortierung und „Filter“ (Zähler der aktiven Zusatzfilter); Zeitraum, Jahreszeit, Bewertung, Region, Gebiet und Schlagwort öffnen sich als Popover (Computer) bzw. unter der Zeile (Handy); aktive Filter stehen als entfernbare Chips mit „Alle zurücksetzen“; Escape und Fokusrückgabe

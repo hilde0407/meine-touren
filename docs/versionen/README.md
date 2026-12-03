@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.99.0](3.99.0.md) – Oberfläche: Wanderführer bei den Touren (Knopf neben „Tour planen“), Statistik in drei Reitern (Zahlen, Leistung, Orte), Verwaltung in sieben Reitern („Hochladen & Planen“, „Automatik & Meldungen“ und „Fernseher“ aufgegangen), alte Adressen springen zum Abschnitt
 - [3.98.0](3.98.0.md) – Oberfläche: Tourenliste mit einer Filterzeile (Suche, Sportart, Sortierung, „Filter“ mit Zähler, Chips der aktiven Filter) für Handy und Computer; Statistik mit einer Zeile aus Zeitraum- und Sportart-Auswahl
 - [3.97.0](3.97.0.md) – Oberfläche: „Seite anpassen“/„Ansichten“ als Symbol in der Kopfzeile (Handy: Mehr → Diese Seite), Tourseite (Kennzahlen einzeilig, Notiz eingeklappt, Sterne in der Kopfzeile), Knöpfe einheitlich (Text mittig, ein gelber Hauptknopf)
 - [3.96.0](3.96.0.md) – Eine Seite „Daten & Pflege“: alle Prüfungen einmal mit Detailansicht und Einzelaktionen, „Werkzeuge“, „Letzte Läufe“; `#/check` leitet weiter, „Prüfen & Aufräumen“ entfällt

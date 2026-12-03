@@ -840,7 +840,7 @@ const NAV = [
   ["map", "Karte"],
   ["tours", "Touren"],
   ["trips", "Reisen"],
-  ["places", "Orte & Ausrüstung"],
+  ["places", "Orte"],
   ["photos", "Fotos"],
   ["admin", "Verwaltung"],
 ];
@@ -909,6 +909,13 @@ async function route() {
     const m = /^#\/?([^/?]+)(.*)$/.exec(location.hash || "");
     if (m && ROUTE_ALIAS[m[1]]) history.replaceState(null, "", "#/" + ROUTE_ALIAS[m[1]] + m[2]);
     if (m && m[1] === "check") history.replaceState(null, "", "#/admin?tab=pflege");       // 3.96.0: „Prüfen & Aufräumen“ ist in Verwaltung → Daten & Pflege aufgegangen; alte Lesezeichen und Links bleiben gültig
+    if (m && m[1] === "pulse") history.replaceState(null, "", "#/records?" + (new URLSearchParams(m[2].replace(/^\?/, "")).get("y") ? "py=" + new URLSearchParams(m[2].replace(/^\?/, "")).get("y") + "&" : "") + "sec=puls");       // 3.99.0: „Puls“ ist ein Abschnitt der Seite „Leistung“
+    if (m && m[1] === "stats" && /[?&]tab=/.test(m[2])) {                                                                      // 3.99.0: Statistik hat drei Reiter (Zahlen, Leistung, Orte); Kennungen der Reiter führen auf die jeweilige Seite
+      const u = new URLSearchParams(m[2].replace(/^\?/, "")),
+        z = {zahlen: "stats", uebersicht: "stats", leistung: "records", bestwerte: "records", puls: "records?sec=puls", orte: "places", ausruestung: "places?sec=ausruestung", wanderfuehrer: "wanderfuehrer"}[u.get("tab")] || "stats";
+      u.delete("tab");
+      history.replaceState(null, "", "#/" + z + (u.toString() ? (z.includes("?") ? "&" : "?") + u : ""));
+    }
     if (m && m[1] === "places" && /[?&]w[foq]=/.test(m[2])) history.replaceState(null, "", "#/wanderfuehrer" + m[2]);       // 3.75.0: alte Adressen der Wanderführer (Lesezeichen, geteilte Links) bleiben gültig
   }
   const [path, qs] = (location.hash || "#/dash").replace(/^#\/?/, "").split("?");

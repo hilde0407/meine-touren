@@ -20,7 +20,7 @@ def test_reiter_inhalt_und_link(pw, app, width, scheme, lang, tag):
     pg = _page(pw, app, width=width, height=844 if width == 390 else 1000, scheme=scheme, lang=lang)
     try:
         pg.goto(app["url"] + "#/admin")
-        expect(pg.locator("#atabs button")).to_have_count(9, timeout=TL)
+        expect(pg.locator("#atabs button")).to_have_count(7, timeout=TL)          # 3.99.0: sieben Reiter
         ids = [t[0] for t in _tabs(pg)]
         assert ids[-3:] == ["handy", "pflege", "sicher"], ids                 # vor „Sicherung & Zugang“
         assert dict(_tabs(pg))["pflege"] == NAMEN[lang]

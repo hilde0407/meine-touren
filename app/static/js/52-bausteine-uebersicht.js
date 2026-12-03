@@ -462,7 +462,7 @@ Object.assign(window.SL_WT, {
         return `<li${cls ? ` class="slgw gw-${cls}"` : ""}><div class="slr1"><span>${ic}${esc(g.name)}</span><b>${lim ? `${nf(g.km, 0)} von ${slKm(lim)} (${pct}\u00a0%)` : slKm(g.km)}</b></div>${slBr(lim ? (g.km / lim) * 100 : 0, cls)}` +
           `<p class="mut slr2">${line}</p></li>`;
       });
-      b.innerHTML = slRows(rows) + '<p><a href="#/places">Ausrüstung verwalten ›</a></p>';
+      b.innerHTML = slRows(rows) + '<p><a href="#/places?sec=ausruestung">Ausrüstung verwalten ›</a></p>';
       const due = L.filter(g => g.status === "over" || g.status === "soon").length;
       slBadge(c, due ? (due === 1 ? "1 bald fällig" : `${due} bald fällig`) : "");
     },

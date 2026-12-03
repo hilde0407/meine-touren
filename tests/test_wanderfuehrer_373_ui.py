@@ -528,7 +528,8 @@ def test_seite_wanderfuehrer_laedt_keine_statistik_und_aktionen_laden_nur_bueche
     assert not [r for r in reqs if r.startswith(STAT_API) or r == "/api/stats"], reqs
     assert "/api/guides/progress" in reqs and "/api/guides/folders" in reqs
     expect(pg.locator("#main > .sec h2").first).to_have_text("Wanderführer")
-    expect(pg.locator(".segtabs a.on")).to_have_text("Wanderführer")                          # Statistik-Reiter, aber ohne Statistik zu laden
+    assert pg.locator(".segtabs").count() == 0 and pg.locator(".wfback a").inner_text() == "‹ Alle Touren"          # 3.99.0: kein Statistik-Reiter mehr, „‹ Alle Touren“
+    assert pg.locator('#nav a[data-k="tours"]').get_attribute("class") == "on" and pg.locator('#nav a[data-k="stats"]').get_attribute("class") in (None, "")          # Hauptmenü „Touren“ markiert
     # Aktion: neuer Ordner -> nur Bücher und Ordner neu lesen, Seite bleibt stehen (kein Neuaufbau, keine Statistik)
     mark = pg.evaluate("() => { const m = document.querySelector('#main > .sec'); m.dataset.stay = '1'; return 1; }")
     reqs.clear()
@@ -538,13 +539,13 @@ def test_seite_wanderfuehrer_laedt_keine_statistik_und_aktionen_laden_nur_bueche
     _msg(pg, "Ordner „Messordner“ gespeichert")
     assert pg.evaluate("() => document.querySelector('#main > .sec').dataset.stay") == "1"
     assert reqs and all(r.startswith("/api/guides") or r.startswith("/api/wishlist") for r in reqs), reqs
-    # alte Adresse (Lesezeichen) leitet um und behält den Zustand; Orte & Ausrüstung zeigt nur einen Verweis
+    # alte Adresse (Lesezeichen) leitet um und behält den Zustand; Orte hat keine Verweiskarte mehr (3.99.0)
     pg.goto(app["url"] + "/#/places?wf=offen&wo=laenge")
     pg.wait_for_function("() => location.hash === '#/wanderfuehrer?wf=offen&wo=laenge'", timeout=T)
     pg.wait_for_selector("#gfl details.gfb", timeout=T)
     pg.goto(app["url"] + "/#/places")
-    expect(pg.locator("#gfgo")).to_have_attribute("href", "#/wanderfuehrer", timeout=T)
-    assert pg.locator("#gfl").count() == 0
+    expect(pg.locator(".segtabs a.on")).to_have_text("Orte", timeout=T)
+    assert pg.locator("#gfgo").count() == 0 and pg.locator("#gfl").count() == 0
     b.close()
 
 

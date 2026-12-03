@@ -1,7 +1,7 @@
-/* =====================  Orte & Gipfel, Wanderführer  ===================== */
+/* =====================  Statistik → Orte (Startorte, Gipfel, Neuland, Wetter, Ausrüstung), Wanderführer  ===================== */
 VIEWS.places = async (...a) => {
   $("#main").innerHTML =
-    `<div class="sec mt0"><h2>Orte & Ausrüstung</h2><span class="sub">Orte, Gipfel, Leistung, Wetter, Neuland</span></div><div id="plb" class="mut">Wird geladen …</div>`;
+    `<div class="sec mt0"><h2>Orte</h2><span class="sub">Startorte, Gipfel, Neuland, Wetter, Ausrüstung</span></div><div id="plb" class="mut">Wird geladen …</div>`;
   const p = await api("/api/places"),
     box = $("#plb");
   box.className = "";
@@ -22,8 +22,7 @@ VIEWS.places = async (...a) => {
        : '<p class="mut">Noch keine Gipfel bestimmt.</p>'
    }
     <div class="row mt12"><button class="btn alt" id="pkb">Gipfel bestimmen${p.pending_peaks ? ` (${fmtAnzahl(p.pending_peaks, "Tour", "Touren")} offen)` : ""}</button><span id="pkm" class="mut"></span></div></div></div>
-   <div class="sec"><h2>Wanderführer</h2></div>
-   <div class="panel"><p class="mut">Bücher, Buchtouren, Ordner, Wunschliste und „Gewandert“-Abgleich haben eine eigene Seite.</p><div class="row"><a class="btn alt" href="#/wanderfuehrer" id="gfgo">Zu den Wanderführern</a></div></div>`;
+`;
   $("#pkb").onclick = async e => {
     e.target.disabled = true;
     try {
@@ -384,12 +383,10 @@ function yearChart(series, xs, unit) {
     .join("");
   return `<svg viewBox="0 0 ${W} ${H}" class="w100 mw640">${g}</svg><div class="chips chwrap">${series.map(s => `<span class="chip" style="cursor:default"><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}<span class="mut fs13 ml6">${unit}</span></div>`;
 }
-const _plA = VIEWS.places;
-VIEWS.places = async (...a) => {
-  await _plA(...a);
-  const box = $("#plb");
-  if (!box) return;
-  const [ng, wx] = await Promise.all([api("/api/newground").catch(() => null), api("/api/weather/stats").catch(() => null)]);
+/* 3.99.0: Seite „Leistung“ (#/records, Aufbau in 06-erweiterungen.js „Bestwerte“): darunter „Leistung über die Jahre“ (Tempo, Aufstieg pro Stunde) und, wenn Touren mit Puls da sind, „Puls“ (38-puls.js) */
+async function lstDraw() {
+  const main = $("#main");
+  if (!main || main.querySelector(".empty") || main.querySelector("#lstj")) return;
   const ys = years().slice().reverse(),
     sp = [...new Set(TOURS.map(t => t.sport))]
       .map(s => [s, TOURS.filter(t => t.sport === s).length])
@@ -406,15 +403,34 @@ VIEWS.places = async (...a) => {
       }),
     }));
   const sm = (a, f) => a.reduce((c, t) => c + f(t), 0);
-  let h = `<div class="sec"><h2>Leistung über die Jahre</h2><span class="sub">nur Jahre mit mindestens 2 Touren der Sportart</span></div><div class="grid g2"><div class="panel"><h2>Tempo</h2>${yearChart(
-    perf(a => sm(a, t => t.km) / sm(a, t => t.h)),
-    ys,
-    "km/h im Schnitt"
-  )}</div><div class="panel"><h2>Aufstieg pro Stunde</h2>${yearChart(
-    perf(a => sm(a, t => t.up_m || 0) / sm(a, t => t.h)),
-    ys,
-    "m Aufstieg pro Stunde"
-  )}</div></div>`;
+  main.insertAdjacentHTML(
+    "beforeend",
+    `<div id="lstj" data-sec="leistung"><div class="sec"><h2>Leistung über die Jahre</h2><span class="sub">nur Jahre mit mindestens 2 Touren der Sportart</span></div><div class="grid g2"><div class="panel"><h2>Tempo</h2>${yearChart(
+      perf(a => sm(a, t => t.km) / sm(a, t => t.h)),
+      ys,
+      "km/h im Schnitt"
+    )}</div><div class="panel"><h2>Aufstieg pro Stunde</h2>${yearChart(
+      perf(a => sm(a, t => t.up_m || 0) / sm(a, t => t.h)),
+      ys,
+      "m Aufstieg pro Stunde"
+    )}</div></div></div>${TOURS.some(t => t.has_hr) ? '<div id="lstp"></div>' : ""}`
+  );
+  const ph = $("#lstp");
+  if (ph && !(await pulsDraw(ph, +new URLSearchParams(location.hash.split("?")[1] || "").get("py") || 0))) ph.remove();
+}
+/* 3.99.0: Statistik hat drei Reiter. „Orte“ (diese Seite): Startorte, Gipfel & Pässe, Neuland, Wetter, Ausrüstung (25-ausruestung.js).
+   „Leistung über die Jahre“ (Tempo, Aufstieg pro Stunde) und „Puls“ wohnen jetzt auf der Seite „Leistung“ (#/records, lstDraw unten). */
+const _plA = VIEWS.places;
+VIEWS.places = async (...a) => {
+  await _plA(...a);
+  const box = $("#plb");
+  if (!box) return;
+  const [ng, wx] = await Promise.all([api("/api/newground").catch(() => null), api("/api/weather/stats").catch(() => null)]);
+  const panels = box.querySelectorAll(":scope > .grid > .panel");
+  if (panels[0]) panels[0].dataset.sec = "startorte";
+  if (panels[1]) panels[1].dataset.sec = "gipfel";
+  let h = "",
+    hw = "";
   if (wx) {
     const r = wx.rows,
       bins = [
@@ -429,7 +445,7 @@ VIEWS.places = async (...a) => {
       hot = top((a, b) => b.tmax - a.tmax),
       cold = top((a, b) => a.tmin - b.tmin),
       wet = top((a, b) => b.precip - a.precip);
-    h += `<div class="sec"><h2>Wetter</h2><span class="sub">${fmtAnzahl(r.length, "Tour", "Touren")} mit Wetterdaten</span></div><div class="grid g2"><div class="panel"><h2>Bei welcher Temperatur bist du unterwegs?</h2><div class="rows">${bins
+    hw += `<div class="sec" data-sec="wetter"><h2>Wetter</h2><span class="sub">${fmtAnzahl(r.length, "Tour", "Touren")} mit Wetterdaten</span></div><div class="grid g2"><div class="panel"><h2>Bei welcher Temperatur bist du unterwegs?</h2><div class="rows">${bins
       .map(b => {
         const n = r.filter(b[1]).length;
         return `<div class="r"><span>${b[0]}<div class="stack mnw2 mt4" style="width:${(100 * n) / mxn}%"><div class="w100" style="background:var(--yellow)"></div></div></span><b>${n}</b></div>`;
@@ -449,7 +465,7 @@ VIEWS.places = async (...a) => {
       tops = Object.entries(ng.tours)
         .sort((a, b) => b[1].new_km - a[1].new_km)
         .slice(0, 8);
-    h += `<div class="sec"><h2>Neuland</h2><span class="sub">Anteil der Strecke, der auf keiner früheren Tour lag</span></div><div class="grid g2"><div class="panel"><h2>Je Jahr</h2><div class="rows">${Object.entries(
+    h += `<div class="sec" data-sec="neuland"><h2>Neuland</h2><span class="sub">Anteil der Strecke, der auf keiner früheren Tour lag</span></div><div class="grid g2"><div class="panel"><h2>Je Jahr</h2><div class="rows">${Object.entries(
       ng.years
     )
       .reverse()
@@ -460,7 +476,7 @@ VIEWS.places = async (...a) => {
       .join("")}</div></div>
      <div class="panel"><h2>Größte Entdeckungen</h2><div class="rows">${tops.map(([id, v]) => `<div class="r"><span><a href="#/tour/${id}">${esc(BY[id]?.name || id)}</a><small>${BY[id] ? fmtDatumKurz(BY[id].date) : ""} · ${v.pct}\u00a0% neu</small></span><b>${fmtKm(v.new_km)}</b></div>`).join("")}</div></div></div>`;
   }
-  box.insertAdjacentHTML("beforeend", h);
+  box.insertAdjacentHTML("beforeend", h + hw);                       // Neuland vor Wetter (Wichtiges zuerst)
   if ($("#wxb"))
     $("#wxb").onclick = async e => {
       e.target.disabled = true;

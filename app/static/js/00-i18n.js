@@ -127,7 +127,7 @@ Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entst
 Anfang und Ende (300 m) ausblenden – schützt deinen Wohnort|Hide start and end (300 m) – protects your home location
 weiße Umrandung (besser sichtbar auf Satellit/Topo)|white outline (more visible on satellite/topo)
 Zugang fehlt (Verwaltung)|Access missing (Admin)
-nicht verbunden (Verwaltung → Hochladen & Planen → Portale)|not connected (Admin → Portals)
+nicht verbunden (Verwaltung → Touren holen → Portale)|not connected (Admin → Get tours → Portals)
 Mehrtagestouren|Multi-day tours
 erkannt an Namen wie „… Tag 3“ oder „… Etappe 2“|detected from names like “… Day 3” or “… Stage 2”
 Gesamtansicht|Overall view
@@ -288,8 +288,6 @@ Verbinden|Connect
 ✓ verbunden|✓ connected
 Automatik|Automation
 Touren holen|Get tours
-Hochladen & Planen|Upload & planning
-Automatik & Meldungen|Automation & alerts
 Handy & App|Phone & app
 Zustand der App, Updates, Selbsttest und Protokoll.|App status, updates, self-test and log.
 Woher deine Touren kommen: Komoot, Zepp, Uhren und Dateien, dazu Wanderführer.|Where your tours come from: Komoot, Zepp, watches and files, plus hiking guides.

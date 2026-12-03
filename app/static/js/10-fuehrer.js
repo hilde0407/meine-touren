@@ -1,5 +1,5 @@
 /* =====================  3.74.0 Wanderführer: Ordner, Umbenennen, Verschieben, Übertragen, Tournamen angleichen  =====================
-   Gehört zur Seite „Orte & Ausrüstung“ (gfMount/gfDraw in 10-auswertung.js) und folgt dem Tagebuch (Wanderführer ab 2.4.0, Ordner ab 2.25.0, Datei ab 2.13.0):
+   Gehört seit 3.99.0 zu den Touren (Knopf „Wanderführer“ in der Tourenliste; vorher Statistik → Orte & Ausrüstung; gfMount/gfDraw in 10-auswertung.js) und folgt dem Tagebuch (Wanderführer ab 2.4.0, Ordner ab 2.25.0, Datei ab 2.13.0):
    - Ordner enthalten Bücher (anlegen, umbenennen, löschen – nie Bücher; Bücher in Ordner verschieben oder aus dem Ordner entfernen)
    - Buch: umbenennen, GPX-Dateien hinzufügen, löschen; Buchtour: umbenennen, in ein anderes Buch verschieben, löschen
    - Übertragen: Wanderführer exportieren (GET /api/guides/export, Format „tourentagebuch-wanderfuehrer“) und importieren (Vorschau, nichts wird überschrieben)

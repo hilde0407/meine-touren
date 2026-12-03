@@ -27,21 +27,22 @@ async function boot() {
 }
 
 /* ---- Verwaltung: nach Aufgaben geordnet in Reitern (statt einer langen Seite) ----
-   3.60.0 Gliederung: Allgemein (3.61.0, vorher „Übersicht“; Zustand und Grundeinstellungen) · Sportarten (Katalog, Favoriten, Statistik-Gruppen; 3.60.1: Begriff „Sportart“, Schlüssel „sportarten“,
-   die Adresse ?tab=aktivitaeten aus 3.60.0 bleibt als Alias) · Touren holen · Hochladen & Planen · Fotos ·
-   Automatik & Meldungen · Handy & App · Daten & Pflege (3.90.1) · Sicherung & Zugang. Jeder Bereich ist eine gleich gestaltete Karte (Titel h2, Erklärung, Inhalt; Unterabschnitte h3). */
+   3.60.0 Gliederung, seit 3.99.0 sieben Reiter: Allgemein (Zustand, Updates, Automatik, Benachrichtigung, Heimatort und Puls, Protokoll) · Sportarten (Katalog, Favoriten, Statistik-Gruppen; 3.60.1: Begriff „Sportart“,
+   Schlüssel „sportarten“, die Adresse ?tab=aktivitaeten aus 3.60.0 bleibt als Alias) · Touren holen (Geräte, Komoot, Zepp, Uhren, Wanderführer, darunter Portale/Upload und Tourplanung) · Fotos (Fotos, Foto-Eingang, Fernseher) ·
+   Handy & App · Daten & Pflege (3.90.1) · Sicherung & Zugang. Jeder Bereich ist eine gleich gestaltete Karte (Titel h2, Erklärung, Inhalt; Unterabschnitte h3). Die Reihenfolge der Schlüssel ist die Reihenfolge der Karten
+   im Reiter: Häufiges zuerst. Bis 3.98.0 gab es neun Reiter; „Hochladen & Planen“ (weitergabe) und „Automatik & Meldungen“ (auto) sind aufgegangen (ADM_TAB_ALIAS). */
 const ADM_TABS = [
-  ["allgemein", "Allgemein", "Zustand der App, Updates, Heimatort und Puls sowie Protokoll und Fehlersuche.", ["#hlt", "#upd", "#homep", "Protokoll", "Selbsttest"]],
+  ["allgemein", "Allgemein", "Zustand der App, Updates, tägliche Aktualisierung und Benachrichtigungen, Heimatort und Puls sowie Protokoll und Fehlersuche.", ["#hlt", "#upd", "Automatik", "Benachrichtigung", "E-Mail-Versand", "#homep", "Protokoll", "Selbsttest"]],
   ["sportarten", "Sportarten", "Welche Sportarten es gibt, welche beim Aufzeichnen einer Tour zuerst erscheinen und wie die Statistik sie zusammenfasst.", ["#katp", "#favp", "#sgp"]],
-  ["quellen", "Touren holen", "Woher deine Touren kommen: Komoot, Zepp, Uhren und Dateien, dazu Wanderführer.", ["Komoot", "Zepp-Import", "Garmin", "Wanderführer"]],
-  ["weitergabe", "Hochladen & Planen", "Wohin Touren hochgeladen werden dürfen (nur auf deinen Wunsch) und wie Touren geplant werden.", ["Portale", "Tourplanung"]],
-  ["fotos", "Fotos", "Fotobibliothek, Import und Eingangsordner.", ["Fotos", "Foto-Eingang"]],
-  ["auto", "Automatik & Meldungen", "Tägliche Aktualisierung und Benachrichtigungen.", ["Automatik", "Benachrichtigung", "E-Mail-Versand"]],
-  ["handy", "Handy & App", "Android-App, Standort teilen und die App auf dem Startbildschirm.", ["Android-App", "Standort teilen", "Fernseher", "Verlorene", "Auf dem Handy"]],
+  ["quellen", "Touren holen", "Woher deine Touren kommen: Komoot, Zepp, Uhren und Dateien, dazu Wanderführer. Darunter: wohin Touren hochgeladen werden dürfen (nur auf deinen Wunsch) und wie Touren geplant werden.", ["Komoot", "Zepp-Import", "Garmin", "Wanderführer", "Portale", "Tourplanung"]],
+  ["fotos", "Fotos", "Fotobibliothek, Import, Eingangsordner und Diashow auf dem Fernseher.", ["Fotos", "Foto-Eingang", "Fernseher"]],
+  ["handy", "Handy & App", "Android-App, Standort teilen und die App auf dem Startbildschirm.", ["Android-App", "Standort teilen", "Verlorene", "Auf dem Handy"]],
   ["pflege", "Daten & Pflege", "Wo deine Daten Pflege brauchen, und was sich sicher beheben lässt.", ["#dpfp"]],
   ["sicher", "Sicherung & Zugang", "Sicherungen, Zugriffsschutz und Offline-Nutzung.", ["Sicherung", "Zugriffsschutz", "Offline-Nutzung"]],
 ];
-const ADM_TAB_ALIAS = {aktivitaeten: "sportarten", uebersicht: "allgemein", datenpflege: "pflege", daten: "pflege"};   // ältere Links und gemerkter Reiter (3.60.0 „aktivitaeten“; bis 3.60.1 hieß „Allgemein“ „Übersicht“)
+/* ältere Links und gemerkter Reiter: 3.60.0 „aktivitaeten“; bis 3.60.1 hieß „Allgemein“ „Übersicht“; 3.99.0: „weitergabe“ → Touren holen (Abschnitt Portale), „auto“ → Allgemein (Abschnitt Automatik) */
+const ADM_TAB_ALIAS = {aktivitaeten: "sportarten", uebersicht: "allgemein", datenpflege: "pflege", daten: "pflege", weitergabe: "quellen", auto: "allgemein"};
+const ADM_SEC_ALIAS = {weitergabe: "Portale", auto: "Automatik"};          // Sprung zum Abschnitt (Anfang des deutschen Titels), wenn der alte Reiter gerufen wird; „&sec=“ in der Adresse geht ebenso
 const _admG = VIEWS.admin;
 VIEWS.admin = async (...a) => {
   await _admG(...a);
@@ -86,8 +87,12 @@ VIEWS.admin = async (...a) => {
   main.querySelectorAll(":scope > .grid, :scope > .panel").forEach(g => {
     if (!g.children.length || (!g.querySelector(".panel") && !g.matches(".panel") && !g.textContent.trim())) g.remove();
   });
-  let tab = (q && q.get && q.get("tab")) || "";
-  if (!tab && q && q.get) tab = q.get("strava") ? "weitergabe" : q.get("suunto") ? "quellen" : "";
+  let tab = (q && q.get && q.get("tab")) || "",
+    sec = (q && q.get && q.get("sec")) || ADM_SEC_ALIAS[tab] || "";        // alter Reiter oder „&sec=“: nach dem Umschalten zu diesem Abschnitt springen
+  if (!tab && q && q.get) {
+    tab = q.get("strava") ? "quellen" : q.get("suunto") ? "quellen" : "";
+    if (q.get("strava")) sec = "Portale";
+  }
   try {
     if (!tab) tab = localStorage.getItem("admtab") || "";
   } catch (e) {}
@@ -111,6 +116,10 @@ VIEWS.admin = async (...a) => {
   nav.addEventListener("scroll", () => admTabsEnd(nav), {passive: true});
   window.addEventListener("resize", () => nav.isConnected && admTabsView(nav));
   show(tab);
+  if (sec) {
+    const p = panels.find(x => title(x).startsWith(sec) && x.closest(".atab"));
+    if (p) setTimeout(() => p.scrollIntoView({block: "start"}), 50);
+  }
 };
 
 /* 3.61.0 Reiterleiste: am Handy waagerecht wischbar – der aktive Reiter wird in Sicht gerollt, data-end blendet den Verlauf am rechten Rand aus, wenn nichts mehr folgt */

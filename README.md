@@ -31,7 +31,7 @@ Alle Bilder stammen aus dem **Demo-Modus** (`MT_DEMO=1 python3 -m app.demo`), er
 | ![Übersicht](docs/bilder/uebersicht.png) **Übersicht** – letzte Tour, Dein Jahr, Erinnerungen | ![Seite anpassen](docs/bilder/bausteine-bearbeiten.png) **Seite anpassen** – Bausteine verschieben, entfernen, Breite wählen |
 | ![Touren](docs/bilder/touren.png) **Touren** – Liste mit Filtern und Streckenform | ![Tourdetail](docs/bilder/tour-ganz.png) **Tourdetail** – Höhenprofil mit Foto-Punkten |
 | ![Karte](docs/bilder/karte.png) **Karte** – alle Touren auf einen Blick | ![Statistik](docs/bilder/statistik.png) **Statistik** – Bausteine mit globalem Filter |
-| ![Bestwerte](docs/bilder/rekorde.png) **Bestwerte** (Statistik → Bestwerte) | ![Jahresrückblick](docs/bilder/jahresrueckblick.png) **Jahresrückblick** – auch als Link teilbar |
+| ![Bestwerte](docs/bilder/rekorde.png) **Bestwerte** (Statistik → Leistung) | ![Jahresrückblick](docs/bilder/jahresrueckblick.png) **Jahresrückblick** – auch als Link teilbar |
 | ![Reisen](docs/bilder/reisen.png) **Reisen** – automatisch erkannt, anpassbar | ![Reise](docs/bilder/reise.png) **Reise** – Kennzahlen, Karte, Fotos, Touren |
 | ![Tourblatt](docs/bilder/tourblatt.png) **Tourblatt** – druckbares Blatt einer Tour | ![Verwaltung](docs/bilder/verwaltung.png) **Verwaltung** – übersichtlich in Reitern |
 
@@ -307,7 +307,7 @@ bash deploy/brouter/install-brouter.sh                 # Standard: Deutschland/A
 bash deploy/brouter/install-brouter.sh E5_N45 W20_N25  # oder eigene 5°×5°-Kacheln
 ```
 
-Das Skript installiert Java, lädt BRouter 1.7.7 und die Kartenkacheln (je ca. 100–400 MB, nur die, die du brauchst – Kachelname = untere linke Ecke, z. B. `W20_N25` für die Kanaren) und richtet den Dienst `brouter` auf Port 17777 ein. Danach unter Verwaltung → Hochladen & Planen → Tourplanung eintragen: `http://<Server-IP>:17777/brouter`. Weitere Kacheln später mit `install-brouter.sh --nur-kacheln …`. Es verlassen dann keine Koordinaten mehr das Heimnetz.
+Das Skript installiert Java, lädt BRouter 1.7.7 und die Kartenkacheln (je ca. 100–400 MB, nur die, die du brauchst – Kachelname = untere linke Ecke, z. B. `W20_N25` für die Kanaren) und richtet den Dienst `brouter` auf Port 17777 ein. Danach unter Verwaltung → Touren holen → Tourplanung eintragen: `http://<Server-IP>:17777/brouter`. Weitere Kacheln später mit `install-brouter.sh --nur-kacheln …`. Es verlassen dann keine Koordinaten mehr das Heimnetz.
 
 ## Für Entwickler
 

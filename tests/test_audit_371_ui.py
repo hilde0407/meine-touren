@@ -1,6 +1,6 @@
 """3.71.0 – Umsetzung des Prüfberichts (Browser, Chromium): kein seitliches Überlaufen bei 360/390/430 px hell und dunkel auf den behobenen Seiten, Touch-Ziele am Handy,
 Kontrast (WCAG AA) der Farben-Token, klebender Dialogfuß, Deep Link nach der Anmeldung, gemeinsame Fehlerkarte mit Rückweg, Leerzustände, Sicherungs-Banner.
-Eigener Server mit den Reisen aus test_reise_seiten_ui plus Touren aus dem Vorjahr (damit „Tempo“ und „Aufstieg pro Stunde“ der Seite „Orte & Ausrüstung“ erscheinen)."""
+Eigener Server mit den Reisen aus test_reise_seiten_ui plus Touren aus dem Vorjahr (damit „Tempo“ und „Aufstieg pro Stunde“ der Seite „Leistung“ erscheinen)."""
 import json
 import os
 import socket
@@ -106,12 +106,12 @@ def test_h01_statistik_jahresrueckblick_knopf_nicht_abgeschnitten(pw, app, w, sc
 
 @pytest.mark.parametrize("scheme", SCHEMES)
 @pytest.mark.parametrize("w", WIDTHS)
-def test_h02_orte_leistungsdiagramme_passen_auf_den_bildschirm(pw, app, w, scheme):
-    pg = _page(pw, app, "places", w, scheme, "#plb")
+def test_h02_leistungsdiagramme_passen_auf_den_bildschirm(pw, app, w, scheme):          # 3.99.0: „Tempo“ und „Aufstieg pro Stunde“ stehen auf der Seite „Leistung“ (#/records)
+    pg = _page(pw, app, "records", w, scheme, "#lstj")
     try:
         pg.wait_for_function("() => [...document.querySelectorAll('h2')].some(h => h.textContent.trim() === 'Tempo')", timeout=T)
         settled(pg)
-        _kein_ueberlauf(pg, f"places {w} {scheme}")
+        _kein_ueberlauf(pg, f"records {w} {scheme}")
         for t in ("Tempo", "Aufstieg pro Stunde"):
             r = pg.evaluate("(t) => { const h = [...document.querySelectorAll('h2')].find(h => h.textContent.trim() === t); const p = h.closest('.panel').getBoundingClientRect(); return [p.left, p.right]; }", t)
             assert r[0] >= 0 and r[1] <= w, (t, r)
@@ -593,14 +593,16 @@ def test_n06_ansichten_knopf_oeffnet_bei_einer_ansicht_direkt_den_dialog(pw, app
 
 
 @pytest.mark.parametrize("w", (360, 430))
-def test_n07_admin_tabs_wischbar_am_handy(pw, app, w):
+def test_n07_admin_tabs_am_handy_in_zwei_zeilen(pw, app, w):
+    """3.99.0: sieben Reiter stehen am Handy in zwei Zeilen (vorher wischbar, 3.72.0): nichts zum Wischen, nichts halb abgeschnitten, die Seite scrollt nicht seitlich."""
     pg = _browser(pw, app, width=w, height=844, devs=None)
     try:
         pg.goto(f"{app}/#/admin")
         pg.wait_for_selector(".atabs", timeout=T)
         _ready(pg)
-        r = pg.evaluate("""() => { const t = document.querySelector('.atabs'); return {sw: t.scrollWidth, cw: t.clientWidth, dw: document.documentElement.scrollWidth, iw: innerWidth}; }""")
-        assert r["sw"] > r["cw"] and r["dw"] <= r["iw"] + 1, r                  # 3.72.0: Leiste wischbar (breiter als sichtbar), die Seite selbst scrollt nicht seitlich
+        r = pg.evaluate("""() => { const t = document.querySelector('.atabs'), n = t.getBoundingClientRect(), k = [...t.children].map(e => e.getBoundingClientRect());
+          return {sw: t.scrollWidth, cw: t.clientWidth, dw: document.documentElement.scrollWidth, iw: innerWidth, n: k.length, rows: new Set(k.map(q => Math.round(q.top))).size, in: k.every(q => q.left >= n.left - 1 && q.right <= n.right + 1)}; }""")
+        assert r["n"] == 7 and r["rows"] == 2 and r["in"] and r["sw"] <= r["cw"] + 1 and r["dw"] <= r["iw"] + 1, r
     finally:
         pg.browser_.close()
 

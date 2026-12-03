@@ -266,11 +266,11 @@ def test_keine_heimnetz_adresse_meldung(pw, app):
 
 
 def test_verwaltung_heimnetz_adresse_pruefen(pw, app):
-    """3.82.1: Verwaltung → Handy & App → „Fernseher (Diashow)“: Eingabe speichern und „Adresse für den Fernseher prüfen“ (der Server fragt sich selbst unter dieser Adresse an)."""
+    """3.82.1: Verwaltung → Fotos → „Fernseher (Diashow)“ (bis 3.98.0 unter „Handy & App“): Eingabe speichern und „Adresse für den Fernseher prüfen“ (der Server fragt sich selbst unter dieser Adresse an)."""
     for width in (390, 1280):
         setze_basis(app, "")
         pg = browser(pw, app, width=width, height=900, wait=False)
-        pg.goto(app + "/#/admin?tab=handy")
+        pg.goto(app + "/#/admin?tab=fotos")
         pg.wait_for_selector("#castbox", timeout=T)
         assert pg.locator("#castbox").is_visible() and pg.locator("#castb-in").input_value() == ""
         assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth")

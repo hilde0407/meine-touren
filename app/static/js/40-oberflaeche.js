@@ -26,7 +26,7 @@ $("#nav").innerHTML = NAV.map(([k, l]) => `<a href="#/${k}" data-k="${k}">${l}</
   a.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`;
   $(".top").insertBefore(a, $("#busy"));
 }
-const NAV_OF = {tour: "tours", story: "tours", flight: "tours", plan: "tours", sheet: "tours", compare: "tours", series: "tours", trip: "trips", tripsheet: "trips", album: "photos", shared: "photos", records: "stats", recap: "stats", places: "stats", wanderfuehrer: "stats", pulse: "stats"};
+const NAV_OF = {tour: "tours", story: "tours", flight: "tours", plan: "tours", sheet: "tours", compare: "tours", series: "tours", trip: "trips", tripsheet: "trips", album: "photos", shared: "photos", records: "stats", recap: "stats", places: "stats", wanderfuehrer: "tours", pulse: "stats"};
 function navFix() {
   const h = (location.hash || "#/dash").replace(/^#\/?/, "");
   let k = h.split(/[/?]/)[0] || "dash";
@@ -50,13 +50,24 @@ if (typeof MORE !== "undefined") {
   if (!dbgOn()) drop("apptest");
 }
 
-/* ---- Statistik: Auswertung und Rekorde unter einem Menüpunkt, umschaltbar ---- */
+/* ---- Statistik: drei Reiter (3.99.0): „Zahlen“ (#/stats), „Leistung“ (#/records: Bestwerte, Leistung über die Jahre, Puls), „Orte“ (#/places) ----
+   Die Adressen der Reiter bleiben die bisherigen; #/pulse leitet auf Leistung (Abschnitt Puls) um (01-grundlagen.js, route). „?sec=<Kennung>“ springt zu einem Abschnitt (Zeile mit data-sec). */
+const ST_TABS = [["stats", "Zahlen"], ["records", "Leistung"], ["places", "Orte"]];
+/* „Leistung“ heißt in den Wörterbüchern „Power“ (Watt in den Tourdiagrammen); als Reiter bedeutet es Leistung im Sinn von Performance: eigene Übersetzung, vom Wörterbuch ausgenommen (data-notr) */
+const ST_LEISTUNG = {en: "Performance", fr: "Performance", es: "Rendimiento"};
 function statTabs(cur) {
   const main = $("#main");
   if (!main || main.querySelector(".segtabs") || main.querySelector(".empty")) return;
   const inner = cur === "stats" ? main.querySelector(".inner") : null,
     wb = inner ? null : main.querySelector(":scope > .warnbar");
-  (wb || inner || main).insertAdjacentHTML(wb ? "afterend" : "afterbegin", `<div class="segtabs" role="tablist"><a role="tab" href="#/stats" class="${cur === "stats" ? "on" : ""}">Übersicht</a><a role="tab" href="#/places" class="${cur === "places" ? "on" : ""}">Orte & Ausrüstung</a><a role="tab" href="#/wanderfuehrer" class="${cur === "wanderfuehrer" ? "on" : ""}">Wanderführer</a><a role="tab" href="#/records" class="${cur === "records" ? "on" : ""}">Bestwerte</a>${TOURS.some(t => t.has_hr) ? `<a role="tab" href="#/pulse" class="${cur === "pulse" ? "on" : ""}">Puls</a>` : ""}</div>`);
+  (wb || inner || main).insertAdjacentHTML(wb ? "afterend" : "afterbegin", `<div class="segtabs st3" role="tablist">${ST_TABS.map(([k, l]) => `<a role="tab" href="#/${k}" class="${cur === k ? "on" : ""}" aria-selected="${cur === k}"${k === "records" && ST_LEISTUNG[window.LANG] ? ` data-notr>${ST_LEISTUNG[window.LANG]}` : `>${l}`}</a>`).join("")}</div>`);
+  stSprung();
+}
+/* Sprung zu einem Abschnitt: #/records?sec=puls, #/places?sec=ausruestung (Abschnitte tragen data-sec) */
+function stSprung() {
+  const m = /[?&]sec=([a-z0-9_-]+)/i.exec(location.hash || ""),
+    el = m && document.querySelector(`#main [data-sec="${m[1]}"]`);
+  if (el) setTimeout(() => el.scrollIntoView({block: "start"}), 50);
 }
 {
   const p0 = VIEWS.places,
@@ -65,14 +76,31 @@ function statTabs(cur) {
     await p0(...a);
     statTabs("places");
   };
+  VIEWS.records = async (...a) => {
+    await r0(...a);
+    if (typeof lstDraw === "function") await lstDraw();             // 10-auswertung.js: Leistung über die Jahre, Puls
+    statTabs("records");
+  };
+  /* Wanderführer: gehört zu den Touren (3.99.0), nicht mehr zur Statistik: „‹ Alle Touren“ oben, Hauptmenü „Touren“ markiert */
   const w0 = VIEWS.wanderfuehrer;
   VIEWS.wanderfuehrer = async (...a) => {
     await w0(...a);
-    statTabs("wanderfuehrer");
+    const main = $("#main");
+    if (!main || main.querySelector(".wfback")) return;
+    const wb = main.querySelector(":scope > .warnbar"), h = `<div class="row wfback"><a class="back" href="#/tours">‹ Alle Touren</a></div>`;
+    if (wb) wb.insertAdjacentHTML("afterend", h);
+    else main.insertAdjacentHTML("afterbegin", h);
   };
-  VIEWS.records = async (...a) => {
-    await r0(...a);
-    statTabs("records");
+  /* Tourenliste: fester Platz für die Wanderführer – neutraler Knopf neben „Tour planen“ */
+  const t0 = VIEWS.tours;
+  VIEWS.tours = async (...a) => {
+    await t0(...a);
+    const h = document.querySelector("#main .sec");
+    if (h && !$("#wflink")) {
+      const pl = $("#plink");
+      if (pl) pl.insertAdjacentHTML("afterend", `<a class="btn alt sm" id="wflink" href="#/wanderfuehrer">📖 Wanderführer</a>`);
+      else h.insertAdjacentHTML("beforeend", `<span class="sp"></span><a class="btn alt sm" id="wflink" href="#/wanderfuehrer">📖 Wanderführer</a>`);
+    }
   };
 }
 

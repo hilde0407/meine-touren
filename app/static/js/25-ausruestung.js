@@ -65,7 +65,7 @@ VIEWS.places = async (...a) => {
   await _places25(...a);
   const host = $("#plb") || $("#main");
   if (!host || $("#gearsec")) return;
-  host.insertAdjacentHTML("beforeend", `<div id="gearsec"></div>`);
+  host.insertAdjacentHTML("beforeend", `<div id="gearsec" data-sec="ausruestung"></div>`);
   gearPanel().catch(() => {});
 };
 

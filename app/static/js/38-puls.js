@@ -127,19 +127,14 @@ function profileHr(h) {
   if (pc && !pc.querySelector(".phrl")) pc.insertAdjacentHTML("beforeend", `<div class="mut fs13 phrl"><span class="hrink">━</span> Puls</div>`);
 }
 
-/* =====================  Statistik → Puls: Belastung über alle Touren mit Pulsdaten  ===================== */
-VIEWS.pulse = async (_, q) => {
-  const main = $("#main");
-  main.className = "";
+/* =====================  Statistik → Leistung → Puls: Belastung über alle Touren mit Pulsdaten  =====================
+   3.99.0: kein eigener Reiter mehr; der Abschnitt „Puls“ steht auf der Seite „Leistung“ (#/records?sec=puls). #/pulse?y=2025 leitet auf #/records?py=2025&sec=puls um (01-grundlagen.js).
+   pulsDraw(host, Y) zeichnet den Abschnitt in host (Y = Jahr oder 0 = gesamte Zeit) und liefert false, wenn keine Pulsdaten da sind. */
+async function pulsDraw(main, Y) {
   const r = await api("/api/hr/stats").catch(() => ({tours: []}));
   const rows = r.tours.map(x => ({...x, t: BY[x.id], sec: x.zones.reduce((a, b) => a + b, 0)})).filter(x => x.t && x.sec > 0);
-  if (!rows.length) {
-    main.innerHTML = `<h1>Puls</h1><div class="empty"><h2>Noch keine Pulsdaten</h2><p class="mut">Touren mit Herzfrequenz erkennst du am Herzsymbol in der Tourenliste. Der Zepp-Import und FIT-, GPX- oder TCX-Dateien mit Puls bringen die Werte mit.</p></div>`;
-    statTabs("pulse");
-    return;
-  }
+  if (!rows.length) return false;
   const ys = [...new Set(rows.map(x => x.t.y))].sort((a, b) => b - a),
-    Y = +q.get("y") || 0,
     sel = Y ? rows.filter(x => x.t.y === Y) : rows,
     hh = s => s / 3600,
     tot = sel.reduce((a, x) => a + x.sec, 0),
@@ -182,8 +177,8 @@ VIEWS.pulse = async (_, q) => {
   const hard = [...sel].map(x => ({...x, hs: (x.zones[3] + x.zones[4]) / x.sec})).sort((a, b) => b.hs - a.hs || b.avg - a.avg).slice(0, 8),
     zbar = `<div class="zbar">${zs.map((s, i) => `<span style="flex:${Math.max(s, 0.001)};background:${HR_ZC[i]}" title="Z${i + 1} ${HR_ZN[i]}: ${fmtDauer(s)}"></span>`).join("")}</div>
       <div class="mut zleg">${zs.map((s, i) => `<span><i style="background:${HR_ZC[i]}"></i>Z${i + 1} ${HR_ZN[i]}: ${fmtDauer(s)} (${Math.round((s / (tot || 1)) * 100)}\u00a0%)</span>`).join("")}</div>`;
-  main.innerHTML = `<div class="sec mt0"><h2>Puls</h2><span class="sub">${fmtAnzahl(sel.length, "Tour", "Touren")} mit Herzfrequenz</span></div>
-    <div class="chips mb12"><a class="chip ${Y ? "" : "on"}" href="#/pulse">Gesamte Zeit</a>${ys.map(y => `<a class="chip ${Y === y ? "on" : ""}" href="#/pulse?y=${y}">${y}</a>`).join("")}</div>
+  main.innerHTML = `<div class="sec" data-sec="puls"><h2>Puls</h2><span class="sub">${fmtAnzahl(sel.length, "Tour", "Touren")} mit Herzfrequenz</span></div>
+    <div class="chips mb12" role="group" aria-label="Zeitraum: Puls"><button type="button" class="chip ${Y ? "" : "on"}" data-py="0" aria-pressed="${!Y}">Gesamte Zeit</button>${ys.map(y => `<button type="button" class="chip ${Y === y ? "on" : ""}" data-py="${y}" aria-pressed="${Y === y}">${y}</button>`).join("")}</div>
     <div class="figs"><div class="fig"><div class="v">${nf(hh(tot), 0)}<span class="u">h</span></div><div class="l">mit Pulsmessung</div></div>
       <div class="fig"><div class="v">${avg}<span class="u">bpm</span></div><div class="l">Puls im Schnitt</div></div>
       <div class="fig"><div class="v">${top.max}<span class="u">bpm</span></div><div class="l">höchster Puls${top.t ? ` – <a href="#/tour/${top.id}">${esc(top.t.name)}</a>` : ""}</div></div>
@@ -193,5 +188,15 @@ VIEWS.pulse = async (_, q) => {
       <div class="mut fs13">Zonen nach ${r.hrmax}\u00a0bpm Maximalpuls (einstellbar unter Verwaltung → Allgemein → Heimatort und Puls). ${Y ? "Je Monat." : "Je Jahr."}</div></div>
     <div class="panel gap"><h2>Durchschnittspuls je Tour</h2><svg class="chart" viewBox="0 0 ${W} ${H}">${dots}</svg><div class="mut fs13">Ein Punkt je Tour, eingefärbt nach Sportart. Antippen öffnet die Tour.</div></div>
     <div class="panel gap"><h2>Die anstrengendsten Touren</h2><div class="rows">${hard.map(x => `<a class="r" href="#/tour/${x.id}"><span>${esc(x.t.name)} <span class="mut">${fmtDatumKurz(x.t.date)}</span></span><b>${Math.round(x.hs * 100)}\u00a0%</b><span class="mut">in Zone 4–5, Ø ${x.avg}\u00a0bpm</span></a>`).join("")}</div></div>`;
-  statTabs("pulse");
-};
+  main.querySelectorAll("[data-py]").forEach(b => (b.onclick = async () => {
+    const y = +b.dataset.py, u = new URLSearchParams((location.hash.split("?")[1]) || "");
+    if (y) u.set("py", y);
+    else u.delete("py");
+    history.replaceState(null, "", "#/records" + (u.toString() ? "?" + u : ""));
+    await pulsDraw(main, y);
+    const c = main.querySelector(`[data-py="${y}"]`);
+    if (c) c.focus({preventScroll: true});
+  }));
+  return true;
+}
+

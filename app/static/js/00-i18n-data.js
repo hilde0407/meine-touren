@@ -82,7 +82,7 @@ Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entst
 Anfang und Ende (300 m) ausblenden – schützt deinen Wohnort|Masquer le début et la fin (300 m) – protège votre domicile
 weiße Umrandung (besser sichtbar auf Satellit/Topo)|contour blanc (plus visible sur satellite/topo)
 Zugang fehlt (Verwaltung)|Accès manquant (Administration)
-nicht verbunden (Verwaltung → Hochladen & Planen → Portale)|non connecté (Administration → Portails)
+nicht verbunden (Verwaltung → Touren holen → Portale)|non connecté (Administration → Récupérer des parcours → Portails)
 Mehrtagestouren|Parcours de plusieurs jours
 erkannt an Namen wie „… Tag 3“ oder „… Etappe 2“|détectés d’après des noms comme « … Jour 3 » ou « … Étape 2 »
 Gesamtansicht|Vue d’ensemble
@@ -722,7 +722,7 @@ Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entst
 Anfang und Ende (300 m) ausblenden – schützt deinen Wohnort|Ocultar inicio y final (300 m): protege tu domicilio
 weiße Umrandung (besser sichtbar auf Satellit/Topo)|borde blanco (más visible en satélite/topo)
 Zugang fehlt (Verwaltung)|Falta el acceso (Administración)
-nicht verbunden (Verwaltung → Hochladen & Planen → Portale)|no conectado (Administración → Portales)
+nicht verbunden (Verwaltung → Touren holen → Portale)|no conectado (Administración → Obtener rutas → Portales)
 Mehrtagestouren|Rutas de varios días
 erkannt an Namen wie „… Tag 3“ oder „… Etappe 2“|detectadas por nombres como «… Día 3» o «… Etapa 2»
 Gesamtansicht|Vista general

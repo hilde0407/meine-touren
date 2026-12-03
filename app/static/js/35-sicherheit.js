@@ -123,7 +123,7 @@ VIEWS.account = async (...a) => {
     };
 };
 
-/* Verwaltung → Automatik & Meldungen: E-Mail-Versand (SMTP) */
+/* Verwaltung → Allgemein: E-Mail-Versand (SMTP) */
 const _adm35 = VIEWS.admin;
 VIEWS.admin = async (...a) => {
   await _adm35(...a);

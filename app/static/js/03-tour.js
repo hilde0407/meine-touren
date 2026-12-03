@@ -72,7 +72,7 @@ async function uploadDialog(t) {
         ? "Die Tour stammt von Komoot"
         : !p.connected
           ? p.id === "strava"
-            ? "nicht verbunden (Verwaltung → Hochladen & Planen → Portale)"
+            ? "nicht verbunden (Verwaltung → Touren holen → Portale)"
             : "Zugang fehlt (Verwaltung)"
           : done
             ? UPST[s.status] +
