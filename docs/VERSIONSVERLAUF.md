@@ -2,10 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.94.4 – Fehlerbehebung: Kommentarbereich im Foto-Viewer folgt in der Android-App dem Dunkelmodus
+
+- Ursache: Die App-Hülle hatte ein festes helles Theme, die WebView meldete deshalb auch bei dunklem Handy „hell“; neu: Theme hell/dunkel nach Handy-Einstellung (neue App-Version nötig)
+- Kommentarbereich nutzt nur noch die globalen App-Farben (kein eigener Hell/Dunkel-Block, kein festes `color-scheme:light`), folgt also immer dem Rest der Seite
+
 ## Version 3.94.3 – „Fotos ohne Ort“ nur noch als Hinweis
 
 - Datenpflege: „Fotos ohne Ort“ ist kein Fehler mehr (Zahl nicht rot, nicht in „n Vorschläge“), neuer Text in vier Sprachen, „Nicht mehr melden“ / „Wieder anzeigen“ (global gespeichert)
-
 ## Version 3.94.2 – Foto-Viewer: Kommentarbereich dunkel
 
 - Knopf, aufgeklappte Box, Eingabefeld, Zähler, Hinweis, Speichern/Löschen und die Kommentaransicht (Betrachter, Gast-Kommentare) im Foto-Viewer sind jetzt immer dunkel, passend zum Viewer, auch im hellen App-Thema; Kontrast Text mindestens 4,5, Rahmen und Fokusring mindestens 3

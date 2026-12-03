@@ -8,7 +8,7 @@ from tests.test_fotokommentar_393_ui import _komm, _req, leer, aktuelle_id  # no
 from tests.test_fotokommentar_3941_ui import handy, geo
 
 JS = """() => {
-  const rgb = s => { const m = s.match(/[\\d.]+/g).map(Number); return {r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1}; };
+  const rgb = s => { const sr = /^color\\(srgb/.test(s), m = s.match(/[\\d.]+/g).map(Number), k = sr ? 255 : 1; return {r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1}; };   // 3.94.4: color-mix liefert color(srgb 0..1)
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c.r) + .7152 * f(c.g) + .0722 * f(c.b); };
   const over = (fg, bg) => ({r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a + bg.g * (1 - fg.a), b: fg.b * fg.a + bg.b * (1 - fg.a), a: 1});
   const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -80,3 +80,57 @@ def test_betrachter_und_gast_folgen_thema(pw, app, schema):
         if k in z:
             assert z[k]["kontrast"] >= 4.5, (k, z[k])
     b.close()
+
+
+# ---- 3.94.4: Kommentarbereich hängt nur an den globalen Farben, nicht an einem eigenen prefers-color-scheme ----
+GLOBAL_JS = """() => { const cs = e => getComputedStyle(document.querySelector(e)), r = getComputedStyle(document.documentElement);
+  return {surface: r.getPropertyValue('--surface').trim(), bg: r.getPropertyValue('--bg').trim(), ink: r.getPropertyValue('--ink').trim(),
+          box: cs('#lbk').backgroundColor, feld: cs('#lbkt').backgroundColor, schema: cs('#lbk').colorScheme}; }"""
+
+
+@pytest.mark.parametrize("schema", ["light", "dark"])
+def test_kommentarbereich_nutzt_globale_farben(pw, app, schema):
+    b, pg = handy(pw, app, schema)
+    pg.locator("#lbkb").click()
+    pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'lbkt'", timeout=T)
+    g = pg.evaluate(GLOBAL_JS)
+    assert pg.evaluate("(c) => { const d = document.createElement('i'); d.style.color = c; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; }", g["surface"]) == g["box"]
+    assert pg.evaluate("(c) => { const d = document.createElement('i'); d.style.color = c; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; }", g["bg"]) == g["feld"]
+    assert g["schema"] != "light"                                     # kein festes color-scheme:light mehr (hielt den Kasten bei erzwungenem Dunkel hell)
+    b.close()
+
+
+def test_folgt_dem_thema_auch_ohne_prefers_color_scheme(pw, app):
+    """WebView-Szenario: Die Seite meldet prefers-color-scheme: light, das Dunkel kommt nur über die globalen Variablen
+    (z. B. andere Mechanik der Hülle). Der Kommentarbereich muss trotzdem dunkel sein, weil er nur --surface/--bg/--ink/--mut/--soft nutzt."""
+    b, pg = handy(pw, app, "light")
+    pg.locator("#lbkb").click()
+    pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'lbkt'", timeout=T)
+    assert pg.evaluate("() => matchMedia('(prefers-color-scheme: dark)').matches") is False
+    z = pg.evaluate(JS)
+    assert ok("light", z["box"]) and ok("light", z["knopf"]) and ok("light", z["feld"])
+    pg.add_style_tag(content=":root{--bg:#0b1718;--surface:#10272a;--ink:#e3ece8;--mut:#8aa5a1;--rule:#25403f;--soft:#183234}")
+    pg.wait_for_timeout(400)
+    z = pg.evaluate(JS)
+    for k in ("box", "knopf", "feld", "speichern", "loeschen"):
+        assert ok("dark", z[k]), (k, z[k])
+    for k in ("knopf", "feld", "zaehler", "hinweis", "label", "speichern", "loeschen", "platzhalter"):
+        assert z[k]["kontrast"] >= 4.5, (k, z[k])
+    assert z["rahmen"]["kontrast"] >= 3, z["rahmen"]
+    pg.screenshot(path="/home/claude/mt-tmp-wv/szenario_vars_dunkel.png")
+    b.close()
+
+
+def test_css_ohne_festes_hell_und_huelle_folgt_dunkelmodus():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    css = (root / "app/static/style.css").read_text(encoding="utf-8")
+    teil = css[css.index("/* 3.94.4 Kommentarbereich"):css.index("#lbbar{")]
+    assert "color-scheme:light" not in teil and "--lk-ph" not in teil and "#fff" not in teil.lower() and "white" not in teil
+    assert "var(--surface)" in teil and "var(--bg)" in teil and "var(--ink)" in teil
+    res = root / "android/app/src/main"
+    assert 'android:theme="@style/MTTheme"' in (res / "AndroidManifest.xml").read_text(encoding="utf-8")
+    assert "Theme.Material.Light.NoActionBar" in (res / "res/values/styles.xml").read_text(encoding="utf-8")
+    assert 'parent="android:Theme.Material.NoActionBar"' in (res / "res/values-night/styles.xml").read_text(encoding="utf-8")
+    sw = (root / "app/static/sw.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v222"' in sw and "netFirst" in sw and "fetch(e.request).then(r =>" in sw      # App-Dateien (style.css) zuerst vom Netz, Cache nur Rückfall

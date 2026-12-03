@@ -7,4 +7,8 @@
         <item name="colorPrimaryDark">#0E2A2B</item>
         <item name="colorAccent">#17494A</item>
     </style>
+
+    <!-- 3.94.4 Theme der Activity: hell, bei eingeschaltetem Dunkelmodus des Handys (values-night) dunkel. Die WebView meldet prefers-color-scheme nach dem Theme der App
+         (nicht nach dem System): mit fest hellem Theme sah die App-Oberfläche in der Hülle immer hell aus, auch bei dunklem Handy. -->
+    <style name="MTTheme" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

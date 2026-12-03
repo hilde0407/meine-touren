@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.94.4](3.94.4.md) – Fehlerbehebung: Kommentarbereich im Foto-Viewer folgt in der Android-App dem Dunkelmodus (Hülle: Theme hell/dunkel, CSS nur mit globalen Farben)
 - [3.94.3](3.94.3.md) – „Fotos ohne Ort“ in der Datenpflege nur noch als Hinweis (nicht rot, nicht gezählt), „Nicht mehr melden“
 - [3.94.2](3.94.2.md) – Foto-Viewer: Kommentarbereich (Knopf, Box, Eingabefeld) folgt dem App-Thema (hell/dunkel), Kontrast geprüft
 - [3.94.1](3.94.1.md) – Foto-Viewer: Kommentar standardmäßig nur als kleiner Knopf (Sprechblase), Druck klappt Liste und Eingabe auf/zu

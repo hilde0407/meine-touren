@@ -106,16 +106,16 @@ input:focus,select:focus{border-color:var(--ink);outline:0}
 #lbk .lbkr{display:flex;align-items:center;gap:8px;flex:none}#lbk .lbkr .sp{flex:1}#lbkn{font-size:13px;color:var(--mut)}#lbkh{margin:0;font-size:13px;line-height:1.3;color:var(--mut);height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
 #lbk.ro .lbkr,#lbk.ro #lbkt{display:none}#lbk:not(.ro) #lbkv{display:none}
 @media (max-width:430px){#lb{--lbkh:206px}#lbk .lbkr .sbtn.sb-pill{padding:0 14px}}
-/* 3.94.2 Kommentarbereich im Foto-Viewer folgt dem App-Thema (hell/dunkel) mit prüfbarem Kontrast: Text >= 4.5, Feldrahmen/Fokus >= 3 (vorher: Platzhalter dunkel 3.4, Rahmen kaum sichtbar). */
-#lbk{--lk-bd:#66797a;--lk-ph:#51615f;--lk-dis-bg:#dde4de;--lk-dis-fg:#485a58;--lk-fok:#0e2a2b;color-scheme:light}
-#lbk .sbtn:focus-visible,#lbk textarea:focus-visible{outline:2px solid var(--lk-fok);outline-offset:2px}
-#lbk textarea{background:var(--card,var(--surface));color:var(--ink);border:1px solid var(--lk-bd);caret-color:var(--ink)}
-#lbk textarea::placeholder{color:var(--lk-ph);opacity:1}
-#lbk textarea:focus{border-color:var(--lk-fok);outline:2px solid var(--lk-fok);outline-offset:1px}
+/* 3.94.4 Kommentarbereich im Foto-Viewer nur aus den globalen Farben der App (--surface, --bg, --ink, --mut, --soft): folgt damit immer genau dem Thema, das der Rest der Seite zeigt (Kontrast Text >= 4.5, Rahmen/Fokus >= 3).
+   Kein eigenes prefers-color-scheme mehr und kein festes helles color-scheme auf dem Kasten (hielt ihn bei erzwungenem Dunkel der Android-WebView hell). */
+#lbk{--lk-bd:color-mix(in srgb,var(--ink) 58%,var(--surface));--lk-dis-bg:var(--soft);--lk-dis-fg:color-mix(in srgb,var(--ink) 72%,var(--soft))}
+#lbk .sbtn:focus-visible,#lbk textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#lbk textarea{background:var(--bg);color:var(--ink);border:1px solid var(--lk-bd);caret-color:var(--ink)}
+#lbk textarea::placeholder{color:color-mix(in srgb,var(--ink) 72%,var(--bg));opacity:1}
+#lbk textarea:focus{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:1px}
 #lbk textarea:disabled{color:var(--lk-dis-fg);-webkit-text-fill-color:var(--lk-dis-fg);opacity:1}
 #lbk .sbtn:disabled{opacity:1;--sb-bg:var(--lk-dis-bg);--sb-bg-h:var(--lk-dis-bg);--sb-bg-a:var(--lk-dis-bg);--sb-fg:var(--lk-dis-fg)}
-@media (prefers-color-scheme:dark){#lbk{--lk-bd:#7f9a96;--lk-ph:#a3b9b5;--lk-dis-bg:#1b3235;--lk-dis-fg:#a3b9b5;--lk-fok:#f2c230;color-scheme:dark}
-#lbk .sbtn.sb-pill:not(.sb-ui):not(:disabled){--sb-bg:var(--yellow);--sb-bg-h:#f7cf52;--sb-bg-a:#d9a91c;--sb-fg:var(--yellow-ink)}}
+@media (prefers-color-scheme:dark){#lbk .sbtn.sb-pill:not(.sb-ui):not(:disabled){--sb-bg:var(--yellow);--sb-bg-h:#f7cf52;--sb-bg-a:#d9a91c;--sb-fg:var(--yellow-ink)}}
 #lbbar{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));max-width:calc(100vw - 20px);justify-content:flex-end}#lbc{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fffd;text-shadow:0 1px 3px #000;font-size:16px;pointer-events:none}
 .pgroup{margin:0 0 38px}.pgroup .ph{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;flex-wrap:wrap}.pgroup h3{font-size:24px}.pgroup h3 a{text-decoration:none}.pgroup .ph span{color:var(--mut)}
 /* Verwaltung */
