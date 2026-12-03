@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.94.2](3.94.2.md) – Foto-Viewer: Kommentarbereich (Knopf, Box, Eingabefeld) folgt dem App-Thema (hell/dunkel), Kontrast geprüft
 - [3.94.1](3.94.1.md) – Foto-Viewer: Kommentar standardmäßig nur als kleiner Knopf (Sprechblase), Druck klappt Liste und Eingabe auf/zu
 - [3.94.0](3.94.0.md) – Kommentare zu Fotos mit „Mein Tourentagebuch“ abgleichen (neue Schnittstelle, Konfliktregel, Gast-Kommentare bleiben hier)
 - [3.93.1](3.93.1.md) – Fehlerbehebung: Komoot-Hinweise auf der Tourseite am Handy brechen nicht mehr buchstabenweise um

@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.94.2 – Foto-Viewer: Kommentarbereich dunkel
+
+- Knopf, aufgeklappte Box, Eingabefeld, Zähler, Hinweis, Speichern/Löschen und die Kommentaransicht (Betrachter, Gast-Kommentare) im Foto-Viewer sind jetzt immer dunkel, passend zum Viewer, auch im hellen App-Thema; Kontrast Text mindestens 4,5, Rahmen und Fokusring mindestens 3
+- Nur Darstellung (CSS), keine Funktionsänderung
+
 ## Version 3.94.1 – Foto-Viewer: Kommentar nur noch als kleiner Knopf
 
 - Im Foto-Viewer (Handy und Desktop gleich) ist standardmäßig nur ein schmaler Knopf mit Sprechblase sichtbar: neuester Kommentar einzeilig (sonst „Kommentar hinzufügen“, für Betrachter „Kein Kommentar“), ab 2 Kommentaren mit Zähler
