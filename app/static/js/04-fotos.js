@@ -22,9 +22,24 @@ function showLb() {
    Der Viewer bearbeitet EINEN: den neuesten eigenen (nicht von einem Gast) – das ist der, der als Untertitel auf dem Fernseher erscheint, solange kein Gast einen neueren schreibt.
    Betrachter sehen den neuesten Kommentar nur. Tippt jemand und blättert weiter oder schließt, wird der Text gespeichert (leer löscht nie: dafür gibt es „Löschen“). */
 const lbT = s => (typeof window.TL === "function" ? window.TL(s) : s);
-const LBK = {id: 0, own: null, newest: null, seq: 0, busy: false, max: 500};
+const LBK = {id: 0, own: null, newest: null, n: 0, open: false, fokus: false, seq: 0, busy: false, max: 500};
 const lbkGast = c => / \(Gast\)$/.test((c && c.author) || "");
 const lbkHint = t => { const h = $("#lbkh"); if (h) { h.textContent = t; h.title = t; } };
+/* 3.94.1 Standard: nur ein schmaler Knopf (Sprechblase, neuester Kommentar einzeilig, Zähler ab 2). Erst Druck klappt Liste/Eingabe auf, erneuter Druck zu (speichert einen getippten Text). */
+function lbkPreview() {
+  const ro = isViewer(), t = LBK.newest ? LBK.newest.text.replace(/\s+/g, " ") : "", b = $("#lbkb"), p = $("#lbkp"), c = $("#lbkc");
+  p.textContent = t || lbT(ro ? "Kein Kommentar" : "Kommentar hinzufügen"); p.classList.toggle("leer", !t);
+  c.hidden = LBK.n < 2; c.textContent = LBK.n;
+  const a = lbT(LBK.open ? "Kommentar ausblenden" : "Kommentar anzeigen") + (t ? ": " + t : "");
+  b.title = lbT(LBK.open ? "Kommentar ausblenden" : "Kommentar anzeigen"); b.setAttribute("aria-label", a.length > 120 ? a.slice(0, 120) + "…" : a);
+  b.setAttribute("aria-expanded", LBK.open ? "true" : "false");
+}
+function lbkOpen(on, fokus) {
+  if (!on && LBK.open) lbkFlush();
+  LBK.open = on; $("#lb").classList.toggle("ko", on); lbkPreview();
+  if (on && fokus !== false && !isViewer()) { if ($("#lbkt").disabled) LBK.fokus = true; else $("#lbkt").focus(); }
+  if (!on && document.activeElement === $("#lbkt")) $("#lbkt").blur();
+}
 function lbkRender() {
   const ta = $("#lbkt"), v = ta.value.trim(), own = LBK.own;
   $("#lbkn").textContent = `${ta.value.length}/${LBK.max}`;
@@ -35,19 +50,22 @@ function lbkShow(p) {
   const lb = $("#lb"), box = $("#lbk"), ok = !!(p && p.id && !p.src);
   lb.classList.toggle("mk", ok);
   box.hidden = !ok;
-  LBK.id = ok ? +p.id : 0; LBK.own = LBK.newest = null;
+  LBK.id = ok ? +p.id : 0; LBK.own = LBK.newest = null; LBK.n = 0; LBK.fokus = false;
+  lb.classList.toggle("ko", ok && LBK.open);
   if (!ok) return;
   const ro = isViewer(), ta = $("#lbkt"), seq = ++LBK.seq;
   box.classList.toggle("ro", ro);
   ta.placeholder = lbT("Kommentar schreiben …"); ta.value = ""; ta.disabled = true; $("#lbkv").textContent = ""; $("#lbkv").dataset.leer = lbT("Kein Kommentar");
-  lbkHint(""); lbkRender();
+  lbkHint(""); lbkRender(); lbkPreview();
   api(`/api/photos/${p.id}/comments`).then(l => {
     if (seq !== LBK.seq) return;                                    // inzwischen anderes Foto
-    l = Array.isArray(l) ? l : [];
+    l = Array.isArray(l) ? l : []; LBK.n = l.length;
     LBK.newest = l[l.length - 1] || null;
     LBK.own = l.filter(c => !lbkGast(c)).pop() || null;
+    lbkPreview();
     if (ro) { $("#lbkv").textContent = LBK.newest ? LBK.newest.text : ""; return; }
     ta.value = LBK.own ? LBK.own.text : ""; ta.disabled = false;
+    if (LBK.fokus) { LBK.fokus = false; ta.focus(); }          // nur direkt nach dem Aufklappen, nicht beim Blättern (Pfeiltasten)
     lbkHint(LBK.newest && lbkGast(LBK.newest) ? "Auf dem Fernseher steht der neuere Kommentar eines Gastes." : "Der neueste Kommentar erscheint als Untertitel auf dem Fernseher.");
     lbkRender();
   }).catch(() => { if (seq === LBK.seq && !ro) { ta.disabled = false; lbkRender(); } });
@@ -60,7 +78,7 @@ async function lbkSave(manuell) {
   LBK.busy = true; lbkRender();
   try {
     const r = own ? await api(`/api/comments/${own.id}`, {method: "PUT", body: JSON.stringify({text: v})}) : await api(`/api/photos/${id}/comments`, {method: "POST", body: JSON.stringify({text: v})});
-    if (LBK.id === id) { LBK.own = r; if (!LBK.newest || LBK.newest.id === r.id || !lbkGast(LBK.newest)) LBK.newest = r; ta.value = r.text; lbkHint(lbT("Kommentar gespeichert")); }
+    if (LBK.id === id) { if (!own) LBK.n++; LBK.own = r; if (!LBK.newest || LBK.newest.id === r.id || !lbkGast(LBK.newest)) LBK.newest = r; ta.value = r.text; lbkHint(lbT("Kommentar gespeichert")); lbkPreview(); }
   } catch (e) { if (manuell) uiAlert({title: lbT("Kommentar nicht gespeichert"), text: e.message || "Fehler"}); }
   LBK.busy = false;
   if (LBK.id === id) lbkRender();
@@ -73,12 +91,14 @@ async function lbkDel() {
   try { await api(`/api/comments/${own.id}`, {method: "DELETE"}); } catch (e) { uiAlert({title: lbT("Kommentar nicht gelöscht"), text: e.message || "Fehler"}); return; }
   if (LBK.id !== id) return;
   LBK.own = null; $("#lbkt").value = ""; if (LBK.newest && LBK.newest.id === own.id) LBK.newest = null;
+  LBK.n = Math.max(0, LBK.n - 1); lbkPreview();
   lbkHint(lbT("Kommentar gelöscht")); lbkRender();
 }
-function closeLb() { lbkFlush(); LBK.id = 0; LBK.seq++; $("#lb").classList.remove("on"); }
+function closeLb() { lbkFlush(); LBK.id = 0; LBK.seq++; LBK.open = false; $("#lb").classList.remove("on", "ko"); }
 {
   const ta = $("#lbkt");
   ta.oninput = lbkRender;
+  $("#lbkb").onclick = () => lbkOpen(!LBK.open);
   $("#lbks").onclick = () => lbkSave(true);
   $("#lbkd").onclick = lbkDel;
 }

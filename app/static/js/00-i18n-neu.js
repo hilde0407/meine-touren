@@ -4423,4 +4423,7 @@ Kommentar nicht gelöscht || Comment not deleted || Commentaire non supprimé ||
 Kommentar löschen? || Delete comment? || Supprimer le commentaire ? || ¿Eliminar el comentario?
 Der Kommentar zu diesem Foto wird gelöscht. Das lässt sich nicht rückgängig machen. || The comment on this photo will be deleted. This cannot be undone. || Le commentaire de cette photo sera supprimé. Cette action est irréversible. || Se eliminará el comentario de esta foto. No se puede deshacer.
 Kein Kommentar || No comment || Aucun commentaire || Sin comentario
+Kommentar hinzufügen || Add a comment || Ajouter un commentaire || Añadir un comentario
+Kommentar anzeigen || Show comment || Afficher le commentaire || Mostrar comentario
+Kommentar ausblenden || Hide comment || Masquer le commentaire || Ocultar comentario
 `;

@@ -35,6 +35,8 @@ def leer(app):
 def lb_oeffnen(pg, n=0):
     pg.locator("#hmemsec .erg img").nth(n).click()
     pg.wait_for_function("() => document.querySelector('#lb').classList.contains('on') && !document.querySelector('#lbkt').disabled", timeout=T)
+    if not pg.evaluate("() => document.querySelector('#lb').classList.contains('ko')"):          # 3.94.1: Bereich ist standardmäßig zu
+        pg.locator("#lbkb").click()
 
 
 def aktuelle_id(pg):
@@ -113,6 +115,8 @@ def test_laenge_500_und_maskierung(pw, app):
 def lb_oeffnen_ro(pg, n=0):
     pg.locator("#hmemsec .erg img").nth(n).click()
     pg.wait_for_function("() => document.querySelector('#lb').classList.contains('on') && document.querySelector('#lbk').classList.contains('ro') && !!document.querySelector('#lbkv').textContent", timeout=T)
+    if not pg.evaluate("() => document.querySelector('#lb').classList.contains('ko')"):
+        pg.locator("#lbkb").click()
 
 
 def test_betrachter_liest_nur(pw, app):
@@ -133,6 +137,8 @@ def test_betrachter_liest_nur(pw, app):
     pg.locator("#hmemsec .erg img").first.click()
     pg.wait_for_function("() => document.querySelector('#lb').classList.contains('on')", timeout=T)
     pg.wait_for_timeout(300)
+    if not pg.evaluate("() => document.querySelector('#lb').classList.contains('ko')"):
+        pg.locator("#lbkb").click()
     assert pg.locator("#lbkv").evaluate("e => getComputedStyle(e, '::before').content") == '"Kein Kommentar"'
     close(pg)
 
@@ -169,6 +175,7 @@ def test_handy_390_hell_dunkel(pw, app):
         pg.wait_for_function("() => document.querySelectorAll('#hmemsec .erb img, #hmemsec .erg img').length > 0", timeout=T)
         pg.locator("#hmemsec .erg img").first.click()
         pg.wait_for_function("() => document.querySelector('#lb').classList.contains('on') && !document.querySelector('#lbkt').disabled", timeout=T)
+        pg.locator("#lbkb").click()
         pg.locator("#lbkt").fill("Ein Kommentar für das Handy")
         m = pg.evaluate("""() => { const r = e => { const x = document.querySelector(e).getBoundingClientRect(); return {l: x.left, r: x.right, t: x.top, b: x.bottom, w: x.width, h: x.height}; };
             return {vw: innerWidth, vh: innerHeight, over: document.documentElement.scrollWidth - innerWidth, k: r('#lbk'), ta: r('#lbkt'), s: r('#lbks'), d: r('#lbkd'), img: r('#lbi'), cap: r('#lbc'),

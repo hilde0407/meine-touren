@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.94.1 – Foto-Viewer: Kommentar nur noch als kleiner Knopf
+
+- Im Foto-Viewer (Handy und Desktop gleich) ist standardmäßig nur ein schmaler Knopf mit Sprechblase sichtbar: neuester Kommentar einzeilig (sonst „Kommentar hinzufügen“, für Betrachter „Kein Kommentar“), ab 2 Kommentaren mit Zähler
+- Druck auf den Knopf klappt Eingabe (Fokus ins Feld), Speichern und Löschen auf, erneuter Druck klappt zu und speichert einen getippten Text; Betrachter sehen den Kommentar nur als Text
+- Sprachen DE/EN/FR/ES; Foto bekommt mehr Platz, der Rahmen springt beim Blättern nicht
+
 ## Version 3.94.0 – Kommentare zu Fotos mit dem Tagebuch abgleichen
 
 - Neu `POST /api/tours/<id>/kommentare` (Abgleich mit „Mein Tourentagebuch“ ab 2.42.0); `GET /api/tours/<id>/tagebuch` liefert je Foto `kommentar` und das Merkmal `kommentare: 1`, der „stand“ der Übersicht enthält den eigenen Kommentar der Fotos
