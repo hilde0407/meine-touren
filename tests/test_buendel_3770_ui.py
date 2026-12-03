@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import filter_oeffnen, quiet, waehle  # noqa: E402,F401
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -137,13 +137,13 @@ def test_vier_laeufe_eine_zeile_aufklappen_umschalter(pw, url):
 def test_filter_zaehlt_nur_sichtbare_touren(pw, url):
     pg = _page(pw, url)
     try:
-        pg.select_option("#fy", "2024")                                                      # w2 + w3
+        waehle(pg, "#fy", "2024")                                                      # w2 + w3
         expect(pg.locator("#tl .trg")).to_have_count(1)
         expect(pg.locator("#tl .trgb")).to_contain_text("2×")
         expect(pg.locator("#tl .trgb .repl")).to_have_text("(2 weitere nicht in der Liste)")      # 3.77.1: w1 und w4 sind per Jahresfilter ausgeblendet
         expect(pg.locator("#tl .trgl a.tr")).to_have_count(2)
         expect(pg.locator("#cnt")).to_contain_text("2 Touren")                               # die Kopfzeile zählt Touren, nicht Zeilen
-        pg.select_option("#fy", "0")
+        waehle(pg, "#fy", "0")
         pg.fill("#q", "Herbstflug")                                                          # nur w3: normale Zeile mit Badge wie bisher
         expect(pg.locator("#tl .trg")).to_have_count(0)
         expect(pg.locator("#tl > a.tr")).to_have_count(1)

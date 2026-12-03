@@ -150,10 +150,10 @@ def test_anzeige_statistik_und_sportart_aendern_mit_rueckfall(pw, app):
         assert len(r["opts"]) == len(set(r["opts"])) and "golf" not in r["opts"] and "dogwalk" not in r["opts"] and "other" in r["opts"]
         # Statistik: Sportarten-Chips ohne entfernte Schlüssel und ohne doppeltes „Sonstiges“
         pg.goto(app + "/#/stats")
-        pg.wait_for_selector("#sch [data-s]", timeout=TL)
+        pg.wait_for_selector("#sts", timeout=TL)
         quiet(pg, 3000)
-        chips = pg.eval_on_selector_all("#sch [data-s]", "l => l.map(x => x.dataset.s)")
-        names = pg.eval_on_selector_all("#sch [data-s]", "l => l.map(x => x.textContent.trim())")
+        chips = pg.eval_on_selector_all("#sts option", "l => l.map(x => x.value)")
+        names = pg.eval_on_selector_all("#sts option", "l => l.map(x => x.textContent.trim())")
         assert "golf" not in chips and "sup" not in chips and "commute" not in chips and names.count("Sonstiges") == 1, (chips, names)
         # Sportart ändern: bei „Golf“ ist der Rückfall „Sonstiges“ vorgewählt; Übernehmen speichert einen Schlüssel des Katalogs
         pg.goto(app + "/#/tour/g1")

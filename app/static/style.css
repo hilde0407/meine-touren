@@ -1436,7 +1436,7 @@ html.mob main.home{gap:26px 20px}
 .stx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 16px;margin-top:22px}
 .stx>*{grid-column:span 12}
 .stf .sec{margin-top:0}
-.stz{margin-top:12px}
+.stfl{margin:12px 0 0}.stfl select{min-width:200px}html.mob .stfl select{min-width:0}
 .stfc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:12px 0 0}
 .stfc[hidden]{display:none}
 .stfc label{display:flex;flex-direction:column;gap:4px;font:600 14px var(--b)}
@@ -2138,7 +2138,6 @@ html.mob .zlrow select,html.mob .zlrow input{flex:1 1 100%;width:100%}
 .wbar .btn{min-height:30px;white-space:nowrap}
 html.mob .wbar{padding:6px 16px}html.mob .wbar .wba{width:100%;justify-content:flex-end}html.mob .wbar .btn{min-height:36px;padding:6px 14px}
 /* 3.48.0 Tourenliste am Handy (html.mob): ruhige Karte je Tour und kompakte Filter (nur Suche, Sportart, Sortierung; der Rest hinter „Filter“). Desktop unverändert. */
-.fxtra{display:contents}.fmore,.fclear{display:none}
 html.mob .tl .tr{grid-template-columns:68px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 12px;align-items:start;padding:12px 14px;min-height:44px}
 html.mob .tr svg.mini{width:68px;height:44px;grid-row:1/span 2;grid-column:1;align-self:start;margin-top:2px}
 html.mob .tr>span:not(.n){grid-column:2;min-width:0}
@@ -2151,12 +2150,31 @@ html.mob .tr .n span+span::before{content:"·";color:var(--mut);margin:0 8px;fon
 html.mob .tr:has(.n){grid-template-rows:auto auto}
 html.mob #flt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 html.mob #flt #q{grid-column:1/-1;order:0}html.mob #flt #fs{order:1}html.mob #flt #so{order:2}
-html.mob #flt .fmore{grid-column:1/-1;order:3;display:inline-flex;gap:8px}
-html.mob #flt .fcnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--yellow);color:var(--yellow-ink);font:700 13px var(--d)}
-html.mob #flt .fcnt[hidden]{display:none}
-html.mob #flt .fxtra{display:none}html.mob #flt.fxo .fxtra{display:contents}
-html.mob #flt.fxo select#fy,html.mob #flt.fxo select#fz,html.mob #flt.fxo select#fb,html.mob #flt.fxo select#fr,html.mob #flt.fxo select#ft{grid-column:1/-1;order:4;text-overflow:ellipsis}
-html.mob #flt .fclear:not([hidden]){grid-column:1/-1;order:5;display:inline-flex}
+html.mob #flt .fmore{grid-column:1/-1;order:3}
+html.mob #flt .fxtra{grid-column:1/-1;order:4}
+html.mob #flt.fxo .fxtra{display:grid;grid-template-columns:1fr;gap:8px;position:static;width:auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+html.mob #flt .fxk{display:none}
+html.mob #flt .fxtra select{text-overflow:ellipsis}
+html.mob .fchips{margin:-4px 0 12px}
+/* 3.98.0 Filterzeile der Tourenliste (Handy und Computer): Suche, Sportart, Sortierung, „Filter“; Zusatzfilter als Popover (Computer) bzw. unter der Zeile (Handy); aktive als Chips */
+#flt{position:relative;margin-bottom:18px}
+#flt .fmore{display:inline-flex;gap:8px;align-items:center}
+#flt .fcnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--yellow);color:var(--yellow-ink);font:700 13px var(--d)}
+#flt .fcnt[hidden]{display:none}
+#flt #q{flex:1 1 260px}
+#flt .fxtra{display:none}
+#flt.fxo .fxtra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;position:absolute;z-index:30;top:calc(100% + 6px);right:0;width:min(520px,100%);padding:16px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-l);box-shadow:0 12px 32px rgba(0,0,0,.18)}
+#flt .fxf{display:flex;flex-direction:column;gap:4px;min-width:0}
+#flt .fxk{font:600 13px var(--b);color:var(--mut)}
+#flt .fxf select{width:100%;min-width:0}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-8px 0 18px}
+.fchips[hidden]{display:none}
+.fchip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px 4px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:500 14px var(--b);cursor:pointer}
+.fchip .fck{color:var(--mut)}
+.fchip svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.fchip:hover{border-color:var(--ink)}
+html.mob .fchip{min-height:44px;padding:6px 12px 6px 14px}
+html.mob .fchips .fclear{min-height:44px}
 html.mob #flt select{font-size:15px;padding:6px 8px}
 html.mob #flt [hidden]{display:none!important}
 .rbh{font:600 16px var(--d);margin:14px 0 2px}.rbv{margin:0 0 6px}

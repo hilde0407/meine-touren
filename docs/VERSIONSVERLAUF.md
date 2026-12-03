@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.98.0 – Filterzeile der Tourenliste, kompakter Kopf der Statistik
+
+- Tourenliste (Handy und Computer gleich): eine Zeile mit Suche, Sportart, Sortierung und „Filter“ (Zähler der aktiven Zusatzfilter); Zeitraum, Jahreszeit, Bewertung, Region, Gebiet und Schlagwort öffnen sich als Popover (Computer) bzw. unter der Zeile (Handy); aktive Filter stehen als entfernbare Chips mit „Alle zurücksetzen“; Escape und Fokusrückgabe
+- Statistik: eine Zeile mit zwei Auswahlfeldern (Zeitraum mit allen Optionen, Sportart) statt Jahres-Reiter, Chip-Zeile und Sportart-Chips; die erste Kennzahl steht am Handy ohne Rollen im Bild; Adress-Parameter, Jahresrückblick und Gruppen unverändert
+- Leitfaden: Regeln 28 (Filterzeile) und 29 (Kopf der Statistik)
+
 ## Version 3.97.0 – Oberfläche aufgeräumt: Seitenmenü in der Kopfzeile, Tourseite, einheitliche Knöpfe
 
 - „Seite anpassen“ und „Ansichten“ stehen nicht mehr als Knopf-Block über dem Inhalt: am Computer ein Symbol (Schieberegler) neben dem Zahnrad mit kleinem Menü, am Handy unter „Mehr → Diese Seite“; der Schnell-Knopf „Touren holen“ der Übersicht steht daneben in der Kopfzeile (Handy: erster Eintrag unter „Diese Seite“); auf der Karte entfallen die zwei Knöpfe aus der Kartenleiste

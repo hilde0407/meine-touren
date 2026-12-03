@@ -244,8 +244,8 @@ def test_reiter_allgemein_mit_alias():
 
 def test_gemeinsame_sportart_auswahl():
     """Leitfaden 2.6: je Muster EINE Funktion – Filtern (sportFilterHtml/sportFilterOptions) und Zuweisen (sportWahlHtml)."""
-    nutzer = {"sportFilterHtml": {"02-uebersicht.js", "06-erweiterungen.js", "53-filter.js", "56-statistik.js"},
-              "sportFilterOptions": {"02-uebersicht.js"},
+    nutzer = {"sportFilterHtml": {"02-uebersicht.js", "06-erweiterungen.js", "53-filter.js"},                                   # 3.98.0: die Statistik filtert über ein Auswahlfeld (sportFilterOptions)
+              "sportFilterOptions": {"02-uebersicht.js", "56-statistik.js"},
               "sportWahlHtml": {"27-planung.js", "30-aufzeichnen.js", "34-tourmenue.js", "52-bausteine-uebersicht.js"}}
     for fn, dateien in nutzer.items():
         for d in dateien:

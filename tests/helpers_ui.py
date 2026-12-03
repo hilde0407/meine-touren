@@ -215,3 +215,17 @@ def seite_menue(pg, was="edit", timeout=T):
         if pg.locator("#slpgmenu").is_hidden():
             pg.locator("#slpgbtn").click(timeout=timeout)
         pg.locator("#slopen" if was == "edit" else "#slviews").click(timeout=timeout)
+
+
+def filter_oeffnen(pg, timeout=T):
+    """3.98.0: Die Zusatzfilter der Tourenliste (Zeitraum, Jahreszeit, Bewertung, Region, Gebiet, Schlagwort) stehen hinter dem Knopf „Filter“ (Computer: Popover, Handy: unter der Zeile)."""
+    if pg.get_attribute("#fmore", "aria-expanded") != "true":
+        pg.locator("#fmore").click()
+    pg.wait_for_selector("#fxtra", state="visible", timeout=timeout)
+
+
+def waehle(pg, selector, wert, timeout=T):
+    """3.98.0: Wert in einem Zusatzfilter der Tourenliste setzen (öffnet „Filter“, falls das Feld verborgen ist; am Computer schließt ein Klick außerhalb das Popover wieder)."""
+    if not pg.locator(selector).is_visible():
+        filter_oeffnen(pg, timeout)
+    pg.select_option(selector, wert, timeout=timeout)

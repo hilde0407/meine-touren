@@ -119,9 +119,9 @@ def test_karte_kategorien_gruppen_und_farben(pw, app):
             return [[...d.querySelectorAll('.flcat')].map(x => x.textContent), [...d.querySelectorAll('input[value]')].map(x => x.value)]; }""")
         assert flf[0] == ["Statistik-Gruppen", "Zu Fuß", "Rad", "Winter", "Wasser", "Outdoor und Sonstige"] and flf[1] == auswahl
         pg.goto(app + "/#/stats")
-        pg.wait_for_selector("#sch [data-s]", timeout=TL)
+        pg.wait_for_selector("#sts", timeout=TL)
         quiet(pg, 2000)
-        assert [s for s in pg.eval_on_selector_all("#sch [data-s]", "l => l.map(x => x.dataset.s)") if s] == auswahl
+        assert [s for s in pg.eval_on_selector_all("#sts option", "l => l.map(x => x.value)") if s] == auswahl
         pg.goto(app + "/#/records?s=")
         pg.wait_for_selector('a.chip[href^="#/records?s="]', timeout=TL)
         quiet(pg, 2000)

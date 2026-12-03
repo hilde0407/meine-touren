@@ -1,7 +1,9 @@
 """3.48.0 – Tourenliste am Handy (Browser, Chromium): 390 px ruhige Karte je Tour (feste Miniatur, Titel höchstens zwei Zeilen, Kennzahlen linksbündig zur Titelspalte, keine Überläufe, auch mit
 130 % Zoom), kompakte Filter (nur Suche, Sportart, Sortierung; Jahr, Jahreszeit, Bewertung, Region, Tags hinter „Filter“ mit Zähler und Zurücksetzen), Filter wirken, Englisch;
-Desktop (1280) unverändert. Screenshots mit TS_SHOTS=<Ordner>."""
+Desktop (1280): seit 3.98.0 dieselbe Filterzeile (Popover statt Handy-Aufklappen; Näheres in test_filterzeile_398_ui.py). Screenshots mit TS_SHOTS=<Ordner>."""
 import pytest
+
+from tests.helpers_ui import filter_oeffnen, waehle  # noqa: F401
 from playwright.sync_api import expect
 
 from tests.test_bausteine_ui import T, _browser, _shot  # noqa: F401
@@ -24,14 +26,15 @@ def _anzahl(pg):
     return int(pg.evaluate("() => (document.querySelector('#cnt').textContent.match(/^(\\d+)/) || [0, -1])[1]"))
 
 
-def test_desktop_unveraendert(pw, app):
+def test_desktop_filterzeile(pw, app):
     pg = _liste(pw, app, width=1280, height=900)
     try:
-        for i in ("q", "fy", "fs", "fz", "fb", "fr", "fg", "ft", "so"):
+        for i in ("q", "fs", "so", "fmore"):                                                            # 3.98.0: auch am Computer eine Zeile: Suche, Sportart, Sortierung, „Filter“
             expect(pg.locator("#" + i)).to_be_visible(timeout=T)
-        expect(pg.locator("#fmore")).to_be_hidden()
+        for i in EXTRA_IDS + ("fg",):
+            expect(pg.locator("#" + i)).to_be_hidden()
         order = pg.evaluate("() => [...document.querySelectorAll('#flt select, #flt input')].map(e => e.id)")
-        assert order == ["q", "fy", "fs", "fz", "fb", "fr", "fg", "ft", "so"], order                    # gleiche Reihenfolge wie bisher, dazu (3.64.0) „Gebiet“ hinter „Region“
+        assert order == ["q", "fs", "so", "fy", "fz", "fb", "fr", "fg", "ft"], order                    # Zusatzfilter (Zeitraum, Jahreszeit, Bewertung, Region, Gebiet, Schlagwort) hinter dem Knopf
         r = pg.evaluate("""() => { const t = document.querySelector('.tr'), n = t.querySelector('.n').getBoundingClientRect(), m = t.querySelector('.nm').getBoundingClientRect();
           return {nRight: n.left > m.left + 200, fs: parseFloat(getComputedStyle(t.querySelector('.nm')).fontSize), nfs: parseFloat(getComputedStyle(t.querySelector('.n span')).fontSize)}; }""")
         assert r["nRight"] and r["fs"] == 22 and r["nfs"] == 24, r                                    # Kennzahlen rechts, Schriftgrößen wie bisher
@@ -58,9 +61,9 @@ def test_mobile_filter_hinter_knopf_zaehler_zuruecksetzen(pw, app):
         assert pg.get_attribute("#fmore", "aria-expanded") == "true"
         sel = pg.evaluate("() => [...document.querySelectorAll('#flt select')].filter(s => s.getBoundingClientRect().width > 0).map(s => [s.id, Math.round(s.getBoundingClientRect().height), s.scrollWidth <= s.clientWidth + 1])")
         assert all(h >= 40 for _, h, _ in sel), sel
-        pg.select_option("#fz", "winter")
+        waehle(pg, "#fz", "winter")
         pg.wait_for_function("() => !document.querySelector('#fcnt').hidden && document.querySelector('#fcnt').textContent === '1'", timeout=T)
-        pg.select_option("#fb", "4")
+        waehle(pg, "#fb", "4")
         pg.wait_for_function("() => document.querySelector('#fcnt').textContent === '2'", timeout=T)
         assert _anzahl(pg) <= total
         expect(pg.locator("#fclear")).to_be_visible()
@@ -74,7 +77,7 @@ def test_mobile_filter_hinter_knopf_zaehler_zuruecksetzen(pw, app):
         pg.wait_for_function("(n) => +document.querySelector('#cnt').textContent.split(' ')[0] < n", arg=total, timeout=T) if sport != "hike" else None
         pg.select_option("#fs", "")
         y = pg.evaluate("() => [...document.querySelectorAll('#fy option')].map(o => o.value).filter(v => v !== '0')[0]")
-        pg.select_option("#fy", y)
+        waehle(pg, "#fy", y)
         pg.wait_for_function("() => document.querySelector('#fcnt').textContent === '1'", timeout=T)
         assert pg.evaluate("(y) => [...document.querySelectorAll('#tl .tr')].length > 0 && document.querySelector('#cnt').textContent.length > 0", y)
         pg.locator("#fclear").click()
@@ -82,13 +85,13 @@ def test_mobile_filter_hinter_knopf_zaehler_zuruecksetzen(pw, app):
         expect(pg.locator("#tl .empty")).to_be_visible(timeout=T)
         pg.fill("#q", "")
         pg.wait_for_selector("#tl a.tr", timeout=T)
-        # gemerkter Filter: nach dem Neuladen ist der Bereich offen und der Zähler stimmt (nie unsichtbar aktiv)
+        # gemerkter Filter: nach dem Neuladen stehen Zähler und Chip da (3.98.0: nie unsichtbar aktiv, der Bereich selbst bleibt zu)
         pg.locator("#fmore").click() if pg.get_attribute("#fmore", "aria-expanded") != "true" else None
-        pg.select_option("#fz", "sommer")
+        waehle(pg, "#fz", "sommer")
         pg.wait_for_function("() => document.querySelector('#fcnt').textContent === '1'", timeout=T)
         pg.reload()
         pg.wait_for_selector("#tl a.tr, #tl .empty", timeout=T)
-        expect(pg.locator("#fz")).to_be_visible(timeout=T)
+        expect(pg.locator('#fchips .fchip[data-f="fz"]')).to_be_visible(timeout=T)
         assert pg.inner_text("#fcnt") == "1"
         assert not pg.errors, pg.errors
     finally:
@@ -135,10 +138,10 @@ def test_englisch(pw, app):
         pg.wait_for_selector("#tl a.tr", timeout=T)
         assert pg.inner_text("#fmore").strip() == "Filter"
         pg.locator("#fmore").click()
-        pg.select_option("#fz", "winter")
+        waehle(pg, "#fz", "winter")
         pg.wait_for_function("() => document.querySelector('#fcnt').textContent === '1'", timeout=T)
         assert pg.get_attribute("#fmore", "aria-label") == "Filter (1 active)"
-        assert pg.inner_text("#fclear").strip() == "Reset filter"
+        assert pg.inner_text("#fclear").strip() == "Reset all"
         pg.evaluate("() => localStorage.setItem('lang', 'de')")
     finally:
         pg.browser_.close()

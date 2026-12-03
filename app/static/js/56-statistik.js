@@ -118,14 +118,17 @@ function stFilterBar(F, R, n, inRange) {
   const sports = sportOrder(Object.keys(km).filter(k => !isSg(k)));             // 3.60.1: wie Karte und Baustein-Filter (Gruppen, dann Katalog-Reihenfolge)
   F.sports.forEach(s => !sports.includes(s) && sports.push(s));
   const title = (F.kind === "y" ? "Das Jahr " + F.yr : F.kind === "all" ? "Alle Touren" : R.label) + (F.sports.length ? ", " + stSportsTxt(F) : ""),
-    Z = [["year", "Laufendes Jahr", F.kind === "y" && F.yr === cy], ["12m", "Letzte 12 Monate", F.kind === "12m"], ["90d", "Letzte 90 Tage", F.kind === "90d"], ["prev", "Vorjahr", F.kind === "y" && F.yr === cy - 1], ["c", "Von–bis …", F.kind === "c"]],
-    sum = [F.sports.length ? stSportsTxt(F) : "", F.kind === "all" ? "" : R.label].filter(Boolean).join(", ");
+    sum = [F.sports.length ? stSportsTxt(F) : "", F.kind === "all" ? "" : R.label].filter(Boolean).join(", "),
+    yl = [...new Set(ys.concat([cy, cy - 1], F.kind === "y" ? [F.yr] : []))].sort((a, b) => b - a),                       // 3.98.0: laufendes Jahr und Vorjahr stehen immer in der Liste
+    zo = (v, l, on) => `<option value="${v}"${on ? " selected" : ""}>${esc(l)}</option>`,
+    sp = sportFilterOptions(sports.filter(s => !isSg(s)), F.sports.length === 1 ? F.sports[0] : "");
+  /* 3.98.0: eine Zeile, zwei Auswahlen (wie Karte und Tourenliste): Zeitraum (alle Optionen in einer Liste, Regel 7) und Sportart (am Handy das Sportart-Blatt data-spsheet). Mehrere Sportarten aus der Adresse
+     (?s=hike,mtb) bleiben gültig und stehen als „n Sportarten“ im Feld; gewählt werden Gruppen oder einzelne Sportarten. */
   return `<section class="stf" id="stf" aria-label="Filter der Statistik">
   <div class="sec"><h2>${esc(title)}</h2><span class="sub">${fmtAnzahl(n, "Tour", "Touren")}</span></div>
-  <div class="years" role="group" aria-label="Zeitraum: Jahr"><button type="button" data-y="0" aria-pressed="${F.kind === "all"}" class="${F.kind === "all" ? "on" : ""}">Gesamte Zeit</button>${ys.map(y => `<button type="button" data-y="${y}" aria-pressed="${F.kind === "y" && F.yr === y}" class="${F.kind === "y" && F.yr === y ? "on" : ""}">${y}</button>`).join("")}</div>
-  <div class="chips mt14 stz" role="group" aria-label="Zeitraum: weitere">${Z.map(([k, l, on]) => `<button type="button" class="chip${on ? " on" : ""}" data-z="${k}" aria-pressed="${on}"${k === "c" ? ' aria-controls="stfc"' : ""}>${l}</button>`).join("")}</div>
+  <div class="filters stfl" id="stfl"><select id="stz" aria-label="Zeitraum" aria-controls="stfc">${zo("all", "Gesamte Zeit", F.kind === "all")}${yl.map(y => zo("y" + y, y === cy ? `${y} · Laufendes Jahr` : y === cy - 1 ? `${y} · Vorjahr` : String(y), F.kind === "y" && F.yr === y)).join("")}${zo("12m", "Letzte 12 Monate", F.kind === "12m")}${zo("90d", "Letzte 90 Tage", F.kind === "90d")}${zo("c", F.kind === "c" ? R.label : "Von–bis …", F.kind === "c")}</select>
+  <select data-spsheet id="sts" aria-label="Sportart">${F.sports.length > 1 ? `<option value="__multi" selected>${esc(stSportsTxt(F))}</option>` + sp.replace('<option value="" selected>', '<option value="">') : sp}</select></div>
   <form class="stfc" id="stfc"${F.kind === "c" ? "" : " hidden"} novalidate><label>Von <input type="date" name="von" value="${F.von}"></label><label>Bis <input type="date" name="bis" value="${F.bis}"></label><button class="btn sm" type="submit">Anzeigen</button><span class="stfe" role="alert"></span></form>
-  <div class="chips mt14" id="sch" role="group" aria-label="Sportart">${sportFilterHtml(sports.filter(s => !isSg(s)), F.sports, (k, l, x) => `<button type="button" class="chip ${x.on ? "on" : ""}" data-s="${esc(k)}" aria-pressed="${x.on}"${x.title ? ` title="${esc(x.title)}" aria-label="${esc(x.title)}"` : ""}>${x.all ? "" : `<i style="background:${x.color}"></i>`}${esc(l)}</button>`)}</div>
   ${stDefault(F) || (!stDirty() && !stDefault(stSaved())) ? "" : `<p class="stfs mut"><span>Filter aktiv: ${esc(sum)}.</span> <a href="#/stats" id="stfr">${stDirty() ? "Auf den gespeicherten Filter zurücksetzen" : "Filter zurücksetzen"}</a></p>`}</section>`;
 }
 function stFilterBind(F) {
@@ -140,33 +143,25 @@ function stFilterBind(F) {
     e.preventDefault();
     SLF.statistik.discard("");
   });
-  bar.addEventListener("click", e => {
-    const y = e.target.closest(".years [data-y]"), z = e.target.closest("[data-z]"), s = e.target.closest("#sch [data-s]");
-    if (y) go({...F, kind: +y.dataset.y ? "y" : "all", yr: +y.dataset.y, von: "", bis: ""}, `.years [data-y="${y.dataset.y}"]`);
-    else if (z) {
-      const k = z.dataset.z;
-      if (k === "c") {
-        const f = bar.querySelector("#stfc");
-        f.hidden = F.kind === "c" ? false : !f.hidden;
-        if (!f.hidden) {
-          const i = f.querySelector('[name="von"]'), j = f.querySelector('[name="bis"]');
-          if (!i.value) i.value = `${new Date().getFullYear()}-01-01`;
-          if (!j.value) j.value = slIso(new Date());
-          i.focus();
-        }
-      } else go(k === "year" ? {...F, kind: "y", yr: new Date().getFullYear(), von: "", bis: ""} : k === "prev" ? {...F, kind: "y", yr: new Date().getFullYear() - 1, von: "", bis: ""} : {...F, kind: k, yr: 0, von: "", bis: ""}, `[data-z="${k}"]`);
-    } else if (s) {
-      const v = s.dataset.s, cur = F.sports,
-        next = !v ? [] : cur.includes(v) ? cur.filter(x => x !== v) : cur.concat([v]);
-      go({...F, sports: next}, `#sch [data-s="${CSS.escape(v)}"]`);
-    }
+  bar.addEventListener("change", e => {
+    const z = e.target.closest("#stz"), s = e.target.closest("#sts");
+    if (z) {
+      const v = z.value, f = bar.querySelector("#stfc");
+      if (v === "c") {                                                                                 // „Von–bis …“: erst die Daten abfragen, dann gilt der Zeitraum
+        f.hidden = false;
+        const i = f.querySelector('[name="von"]'), j = f.querySelector('[name="bis"]');
+        if (!i.value) i.value = `${new Date().getFullYear()}-01-01`;
+        if (!j.value) j.value = slIso(new Date());
+        i.focus();
+      } else go({...F, kind: v === "all" ? "all" : /^y\d{4}$/.test(v) ? "y" : v, yr: /^y\d{4}$/.test(v) ? +v.slice(1) : 0, von: "", bis: ""}, "#stz");
+    } else if (s) go({...F, sports: s.value && s.value !== "__multi" ? [s.value] : s.value ? F.sports : []}, "#sts");
   });
   bar.querySelector("#stfc").addEventListener("submit", e => {
     e.preventDefault();
     const f = e.target, von = f.von.value, bis = f.bis.value, er = f.querySelector(".stfe");
     if (!ST_DATE.test(von) || !ST_DATE.test(bis)) return (er.textContent = "Bitte beide Daten angeben."), f.von.focus();
     if (von > bis) return (er.textContent = "„Von“ darf nicht nach „Bis“ liegen."), f.von.focus();
-    go({...F, kind: "c", yr: 0, von, bis}, '[data-z="c"]');
+    go({...F, kind: "c", yr: 0, von, bis}, "#stz");
   });
   if (ST.focus) {
     const el = bar.querySelector(ST.focus);

@@ -154,10 +154,10 @@ def test_pruefen_laeufe_von_der_uhr(pw, app):
 
 def test_sportart_schneeschuh_in_filter_und_auswahl(pw, app):
     pg = _page(pw, app, "#/stats?s=snowshoe")
-    pg.wait_for_selector("#sch", timeout=T)
-    on = pg.eval_on_selector_all("#sch .chip.on", "l => l.map(x => x.textContent.trim())")
+    pg.wait_for_selector("#sts", timeout=T)
+    on = pg.eval_on_selector_all("#sts option:checked", "l => l.map(x => x.textContent.trim())")
     assert on == ["Schneeschuhwandern"]
-    chips = pg.eval_on_selector_all("#sch .chip", "l => l.map(x => x.dataset.s)")
+    chips = pg.eval_on_selector_all("#sts option", "l => l.map(x => x.value)")
     assert "snowshoe" in chips and "jogging" in chips
     r = pg.evaluate("""() => ({name: sName('snowshoe'), col: sCol('snowshoe') === sCol('hike'), keys: Object.keys(SPORT), grp: sportGrp('snowshoe'),
         fl: flSport({sport: 'hike'}, {sports: ['snowshoe']}), fl2: flSport({sport: 'jogging'}, {sports: ['snowshoe']}),
@@ -202,13 +202,13 @@ def test_pruefen_mobil(pw, app, scheme):
         Path(d).mkdir(parents=True, exist_ok=True)
         box.screenshot(path=str(Path(d) / f"pruefen-laeufe-390-{scheme}.png"))
     pg.goto(app["url"] + "/#/stats")
-    pg.wait_for_selector("#sch", timeout=T)
+    pg.wait_for_selector("#sts", timeout=T)
     settled(pg)
-    chips = pg.eval_on_selector_all("#sch .chip", "l => l.map(x => x.textContent.trim())")
+    chips = pg.eval_on_selector_all("#sts option", "l => l.map(x => x.textContent.trim())")
     assert "Laufen" in chips and "Schneeschuhwandern" in chips                          # 3.59.0: Schneeschuh ist wieder eigene Sportart
     assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
     if d:
-        pg.locator("#sch").screenshot(path=str(Path(d) / f"statistik-sportarten-390-{scheme}.png"))
+        pg.locator("#stfl").screenshot(path=str(Path(d) / f"statistik-sportarten-390-{scheme}.png"))
     pg.goto(app["url"] + "/#/tour/s1")
     expect(pg.locator("#sfigs")).to_contain_text("über 30°", timeout=T)
     settled(pg)

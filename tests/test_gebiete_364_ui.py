@@ -1,6 +1,8 @@
 """3.64.0 – Filter „Gebiet“ (Browser, Chromium): Auswahl mit Suchfeld und Liste nach Typ mit Anzahl Touren (nur Gebiete mit Touren) in der Tourenliste und in „Umbenennen nach Regeln“,
 Filter kombinierbar, gemerkt wie die übrigen Filter, Adresse #/tours?g=<Kennung>, Tastatur, Baustein „Meistbesuchte Orte“ nach Gebiet, Handy 390 px ohne Überlauf. Die Gebietsgrenzen sind Näherungen."""
 import pytest
+
+from tests.helpers_ui import filter_oeffnen, waehle  # noqa: F401
 expect = pytest.importorskip("playwright.sync_api").expect
 
 from tests.test_seitenlayout_ui import T, _browser, pw  # noqa: F401
@@ -20,8 +22,8 @@ def _namen(pg):
 
 
 def _oeffnen(pg, mobil=False):
-    if mobil and pg.locator("#fg").is_hidden():
-        pg.click("#fmore")
+    if pg.locator("#fg").is_hidden():                                                      # 3.98.0: auch am Computer hinter „Filter“
+        filter_oeffnen(pg)
     pg.click("#fg")
     pg.wait_for_selector(".gbl", timeout=T)
 
@@ -82,18 +84,18 @@ def test_blatt_suche_waehlen_und_filtern(pw, app):
     assert sorted(_namen(pg)) == ["Gipfeltour Beta", "Seerunde Theta"]
     assert pg.inner_text("#fcnt") == "1"
     # kombinierbar mit Sportart und Jahr: weniger oder gleich viele, nie mehr
-    pg.select_option("#fg", "kanaren")
+    waehle(pg, "#fg", "kanaren")
     n_k = len(_namen(pg))
     assert n_k >= 8
     pg.select_option("#fs", "touringbicycle")
     n_r = len(_namen(pg))
     assert 0 < n_r < n_k
     pg.select_option("#fs", "")
-    pg.select_option("#fr", "c|Spanien")
+    waehle(pg, "#fr", "c|Spanien")
     assert len(_namen(pg)) == n_k                                                       # Land und Gebiet zusammen
     assert pg.inner_text("#fcnt") == "2"
-    pg.select_option("#fr", "")
-    pg.select_option("#fg", "")
+    waehle(pg, "#fr", "")
+    waehle(pg, "#fg", "")
     assert len(_namen(pg)) == alle
     assert not pg.errors
     pg.browser_.close()
@@ -102,7 +104,7 @@ def test_blatt_suche_waehlen_und_filtern(pw, app):
 def test_filter_wird_gemerkt_und_adresse(pw, app):
     pg = _browser(pw, app, devs=None)
     _liste(pg, app)
-    pg.select_option("#fg", "mafate")
+    waehle(pg, "#fg", "mafate")
     assert _namen(pg) == ["Talweg Epsilon"]
     pg.goto(f"{app}/#/dash")
     pg.wait_for_function("() => location.hash === '#/dash' && !document.querySelector('#fg')", timeout=T)
@@ -111,7 +113,7 @@ def test_filter_wird_gemerkt_und_adresse(pw, app):
     pg.wait_for_function("() => document.querySelector('#fg').value === 'mafate'", timeout=T)       # wie die übrigen Filter: für diese Sitzung gemerkt
     assert _namen(pg) == ["Talweg Epsilon"]
     # Adresse: #/tours?g=<Kennung> startet mit genau diesem Filter (die übrigen Filter leer)
-    pg.select_option("#fy", "2020") if pg.locator("#fy option[value='2020']").count() else None
+    waehle(pg, "#fy", "2020") if pg.locator("#fy option[value='2020']").count() else None
     pg.goto(f"{app}/#/tours?g=lungau")
     pg.wait_for_function("() => document.querySelector('#fg') && document.querySelector('#fg').value === 'lungau'", timeout=T)
     assert sorted(_namen(pg)) == ["Gipfeltour Beta", "Seerunde Theta"] and pg.input_value("#fr") == "" and pg.input_value("#fy") == "0"
@@ -126,6 +128,7 @@ def test_filter_wird_gemerkt_und_adresse(pw, app):
 def test_tastatur(pw, app):
     pg = _browser(pw, app, devs=None)
     _liste(pg, app)
+    filter_oeffnen(pg)                                                                  # 3.98.0: Gebiet steht hinter „Filter“
     pg.focus("#fg")
     pg.keyboard.press("Enter")
     pg.wait_for_selector(".gbl", timeout=T)

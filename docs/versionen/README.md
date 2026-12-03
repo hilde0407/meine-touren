@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.98.0](3.98.0.md) – Oberfläche: Tourenliste mit einer Filterzeile (Suche, Sportart, Sortierung, „Filter“ mit Zähler, Chips der aktiven Filter) für Handy und Computer; Statistik mit einer Zeile aus Zeitraum- und Sportart-Auswahl
 - [3.97.0](3.97.0.md) – Oberfläche: „Seite anpassen“/„Ansichten“ als Symbol in der Kopfzeile (Handy: Mehr → Diese Seite), Tourseite (Kennzahlen einzeilig, Notiz eingeklappt, Sterne in der Kopfzeile), Knöpfe einheitlich (Text mittig, ein gelber Hauptknopf)
 - [3.96.0](3.96.0.md) – Eine Seite „Daten & Pflege“: alle Prüfungen einmal mit Detailansicht und Einzelaktionen, „Werkzeuge“, „Letzte Läufe“; `#/check` leitet weiter, „Prüfen & Aufräumen“ entfällt
 - [3.94.4](3.94.4.md) – Fehlerbehebung: Kommentarbereich im Foto-Viewer folgt in der Android-App dem Dunkelmodus (Hülle: Theme hell/dunkel, CSS nur mit globalen Farben)

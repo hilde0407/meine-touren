@@ -210,16 +210,16 @@ def test_statistik_filter_aufteilung_und_rekorde_mit_gruppe(pw, clean):
     b, pg, errs = _page(pw, url)
     try:
         pg.goto(url + "/#/stats")
-        chip = pg.locator(f'#sch [data-s="sgrp:{gid}"]')
+        chip = pg.locator(f'#sts option[value="sgrp:{gid}"]')
         expect(chip).to_have_text("Bergwandern", timeout=TL)
-        expect(pg.locator('#sch [data-s="hike"]')).to_be_visible()                       # die einzelnen Sportarten bleiben wählbar
+        expect(pg.locator('#sts option[value="hike"]')).to_have_count(1)                       # die einzelnen Sportarten bleiben wählbar
         rows = pg.locator('[data-st="sportarten"] .rows, #stc-sportarten .rows').first
         expect(rows).to_contain_text("Bergwandern")
         assert "Bergsteigen" not in rows.inner_text() and "Wandern\n" not in rows.inner_text() and " = " not in rows.inner_text()      # 3.61.3: nur der Gruppenname („Bergwandern“), die Zusammensetzung steht im Tooltip
-        chip.click()
+        pg.select_option("#sts", f"sgrp:{gid}")                                          # 3.98.0: Auswahlfeld statt Chip
         pg.wait_for_function("() => location.hash.includes('sgrp')", timeout=TL)
         quiet(pg, 4000)
-        expect(pg.locator(f'#sch [data-s="sgrp:{gid}"]')).to_have_attribute("aria-pressed", "true")
+        expect(pg.locator("#sts")).to_have_value(f"sgrp:{gid}")
         expect(pg.locator("#stf .sub")).to_have_text("4 Touren")
         # Rekorde: Gruppe als Auswahl und als eine Zeile „Je Sportart“
         pg.goto(url + "/#/records?s=")
@@ -231,7 +231,7 @@ def test_statistik_filter_aufteilung_und_rekorde_mit_gruppe(pw, clean):
         pg.goto(url + "/#/dash")
         pg.goto(url + f"/#/stats?s=sgrp:{gid}")
         pg.reload()
-        expect(pg.locator('#sch [data-s=""]')).to_have_attribute("aria-pressed", "true", timeout=TL)
+        expect(pg.locator("#sts")).to_have_value("", timeout=TL)
         expect(pg.locator("#stf .sub")).to_have_text("7 Touren")
         assert not errs, errs
     finally:
@@ -252,7 +252,7 @@ def test_englisch_und_handy(pw, clean):
         box = sec.bounding_box()
         assert box["x"] >= 0 and box["x"] + box["width"] <= 391
         pg.goto(url + "/#/stats")
-        expect(pg.locator(f'#sch [data-s="sgrp:{gid}"]')).to_have_text("Bergwandern", timeout=TL)
+        expect(pg.locator(f'#sts option[value="sgrp:{gid}"]')).to_have_text("Bergwandern", timeout=TL)
         assert not errs, errs
     finally:
         b.close()

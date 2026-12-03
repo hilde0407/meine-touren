@@ -467,18 +467,20 @@ VIEWS.tours = async (_name, qp) => {
   const ys = years(),
     sp = [...new Set(TOURS.map(t => t.sport))];
   $("#main").innerHTML = `<div class="sec mt0"><h2>Alle Touren</h2><span class="sub" id="cnt"></span><a class="gblink" id="gbsee" hidden>Gebiet ansehen ›</a></div>
-   ${xf ? tourXfBar(xf) : ""}<div class="filters" id="flt"><input id="q" placeholder="Name suchen" class="mnw230"><span class="fxtra"><select id="fy"><option value="0">Gesamte Zeit</option>${ys.map(y => `<option>${y}</option>`).join("")}</select></span>
+   ${xf ? tourXfBar(xf) : ""}<div class="filters" id="flt"><input id="q" placeholder="Name suchen" class="mnw230" aria-label="Name suchen">
    <select data-spsheet id="fs" aria-label="Sportart">${sportFilterOptions(sp)}</select>
-   <span class="fxtra"><select id="fz" title="Jahreszeit"><option value="">Ganzjährig</option><option value="sommer">Sommerhalbjahr (Mai–Okt)</option><option value="winter">Winterhalbjahr (Nov–Apr)</option></select>
-   <select id="fb" title="Meine Bewertung"><option value="">Alle Bewertungen</option><option value="5">★★★★★</option><option value="4">ab ★★★★</option><option value="3">ab ★★★</option></select>
-   <select id="fr" title="Region"><option value="">Alle Regionen</option>${regionOpts()}</select>
-   <select data-gsheet id="fg" title="Gebiet" aria-label="Gebiet">${gebietOpts()}</select>
-   <select id="ft" title="Schlagwort / Album"><option value="">Alle Schlagwörter</option>${allTags()
+   <select id="so" aria-label="Sortierung"><option value="date">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="km">Längste Strecke</option><option value="up">Größter Aufstieg</option><option value="h">Längste Dauer</option></select>
+   <button type="button" class="btn alt fmore" id="fmore" aria-expanded="false" aria-controls="fxtra" aria-haspopup="true"><span>Filter</span><b class="fcnt" id="fcnt" hidden></b></button>
+   <div class="fxtra" id="fxtra" role="group" aria-label="Weitere Filter">
+   <div class="fxf"><span class="fxk">Zeitraum</span><select id="fy" title="Zeitraum" aria-label="Zeitraum"><option value="0">Gesamte Zeit</option>${ys.map(y => `<option>${y}</option>`).join("")}</select></div>
+   <div class="fxf"><span class="fxk">Jahreszeit</span><select id="fz" title="Jahreszeit" aria-label="Jahreszeit"><option value="">Ganzjährig</option><option value="sommer">Sommerhalbjahr (Mai–Okt)</option><option value="winter">Winterhalbjahr (Nov–Apr)</option></select></div>
+   <div class="fxf"><span class="fxk">Bewertung</span><select id="fb" title="Meine Bewertung" aria-label="Meine Bewertung"><option value="">Alle Bewertungen</option><option value="5">★★★★★</option><option value="4">ab ★★★★</option><option value="3">ab ★★★</option></select></div>
+   <div class="fxf"><span class="fxk">Region</span><select id="fr" title="Region" aria-label="Region"><option value="">Alle Regionen</option>${regionOpts()}</select></div>
+   <div class="fxf"><span class="fxk">Gebiet</span><select data-gsheet id="fg" title="Gebiet" aria-label="Gebiet">${gebietOpts()}</select></div>
+   <div class="fxf"><span class="fxk">Schlagwort</span><select id="ft" title="Schlagwort / Album" aria-label="Schlagwort / Album"><option value="">Alle Schlagwörter</option>${allTags()
      .map(x => `<option value="${esc(x)}">${esc(x)}</option>`)
-     .join("")}</select></span>
-   <select id="so"><option value="date">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="km">Längste Strecke</option><option value="up">Größter Aufstieg</option><option value="h">Längste Dauer</option></select>
-   <button type="button" class="btn alt fmore" id="fmore" aria-expanded="false"><span>Filter</span><b class="fcnt" id="fcnt" hidden></b></button>
-   <button type="button" class="btn ghost fclear" id="fclear" hidden>Filter zurücksetzen</button></div>
+     .join("")}</select></div></div></div>
+   <div class="fchips" id="fchips" role="group" aria-label="Aktive Filter" hidden></div>
    <div class="tlbd" id="tlbd" hidden></div><div class="tl" id="tl"></div><div class="row jcc mt20"><button class="btn ghost" id="more">Mehr anzeigen</button></div>`;
   let lim = 80;
   const KEY = "tf",
@@ -537,29 +539,59 @@ VIEWS.tours = async (_name, qp) => {
     }, 250);
   };
   if (f0.lim) lim = f0.lim;
-  const XF = ["fy", "fz", "fb", "fr", "fg", "ft"],                                                     // 3.48.0 (Handy): diese Filter stehen hinter dem Knopf „Filter“
-    xCount = () => XF.filter(i => $("#" + i).value && $("#" + i).value !== "0").length,
+  /* 3.98.0: eine Filterzeile für Handy und Computer – Suche, Sportart, Sortierung, „Filter“. Der Knopf öffnet die Zusatzfilter (Zeitraum, Jahreszeit, Bewertung, Region, Gebiet, Schlagwort):
+     am Handy klappen sie unter der Zeile auf, am Computer als Popover (nur CSS-Unterschied). Aktive Zusatzfilter stehen als entfernbare Chips unter der Zeile, dazu „Alle zurücksetzen“. */
+  const XF = ["fy", "fz", "fb", "fr", "fg", "ft"],
+    XL = {fy: "Zeitraum", fz: "Jahreszeit", fb: "Bewertung", fr: "Region", fg: "Gebiet", ft: "Schlagwort"},
+    tl = t => (typeof window.TL === "function" ? window.TL(t) : t),
+    isOn = i => !!$("#" + i).value && $("#" + i).value !== "0",
+    xCount = () => XF.filter(isOn).length,
+    xVal = i => {
+      const e = $("#" + i), o = e.options[e.selectedIndex];
+      return o ? (o.dataset.name || o.textContent).replace(/\s*\(\d+\)\s*$/, "").trim() : e.value;
+    },
+    X_ICO = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     xPaint = () => {
       const n = xCount(),
-        b = $("#fcnt");
+        b = $("#fcnt"), box = $("#fchips");
       b.hidden = !n;
       b.textContent = n || "";
-      $("#fmore").setAttribute("aria-label", (t => (typeof window.TL === "function" ? window.TL(t) : t))(n ? `Filter (${n} aktiv)` : "Filter"));
-      $("#fclear").hidden = !n;
+      $("#fmore").setAttribute("aria-label", tl(n ? `Filter (${n} aktiv)` : "Filter"));
+      box.hidden = !n;
+      box.innerHTML = n ? XF.filter(isOn).map(i => `<button type="button" class="fchip" data-f="${i}" aria-label="${esc(tl(XL[i]) + ": " + xVal(i) + " – " + tl("Filter entfernen"))}"><span class="fck">${XL[i]}:</span> <span>${esc(xVal(i))}</span>${X_ICO}</button>`).join("") +
+        `<button type="button" class="btn ghost sm fclear" id="fclear">Alle zurücksetzen</button>` : "";
+    },
+    xOpen = (o, o2 = {}) => {
+      const f = $("#flt");
+      if (f.classList.contains("fxo") === o) return;
+      f.classList.toggle("fxo", o);
+      $("#fmore").setAttribute("aria-expanded", o ? "true" : "false");
+      if (o && o2.focus) $("#fy").focus();                                                          // Tastatur: Fokus in das erste Feld
+      if (!o && o2.back) $("#fmore").focus();                                                       // Escape: Fokus zurück an den Knopf
     };
-  $("#fmore").onclick = () => {
-    const o = $("#flt").classList.toggle("fxo");
-    $("#fmore").setAttribute("aria-expanded", o ? "true" : "false");
+  $("#fmore").onclick = e => xOpen(!$("#flt").classList.contains("fxo"), {focus: e.detail === 0});
+  $("#flt").addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("#flt").classList.contains("fxo")) {
+      e.preventDefault();
+      xOpen(false, {back: true});
+    }
+  });
+  const xOut = e => {                                                                              // Klick daneben schließt das Popover (nicht am Handy: dort steht der Bereich in der Seite)
+    if (!$("#fmore")) return document.removeEventListener("pointerdown", xOut, true);
+    if (document.documentElement.classList.contains("mob") || !$("#flt").classList.contains("fxo")) return;
+    if (!e.target.closest("#flt, .uimod")) xOpen(false);
   };
-  $("#fclear").onclick = () => {
-    XF.forEach(i => ($("#" + i).value = i === "fy" ? "0" : ""));
+  document.addEventListener("pointerdown", xOut, true);
+  $("#fchips").onclick = e => {
+    const c = e.target.closest(".fchip"), all = e.target.closest("#fclear");
+    if (!c && !all) return;
+    const nx = c && (c.nextElementSibling && c.nextElementSibling.classList.contains("fchip") ? c.nextElementSibling.dataset.f : c.previousElementSibling && c.previousElementSibling.classList.contains("fchip") ? c.previousElementSibling.dataset.f : "");
+    (c ? [c.dataset.f] : XF).forEach(i => ($("#" + i).value = i === "fy" ? "0" : ""));
     lim = 80;
     draw();
+    const f = nx && $(`.fchip[data-f="${nx}"]`);
+    (f || $("#fmore")).focus();                                                                     // Fokus geht an den Nachbar-Chip, sonst an „Filter“
   };
-  if (xCount()) {
-    $("#flt").classList.add("fxo");                                                              // gemerkte Filter sind sichtbar, nie unsichtbar aktiv
-    $("#fmore").setAttribute("aria-expanded", "true");
-  }
   const draw = () => {
     sv();
     urlSync();

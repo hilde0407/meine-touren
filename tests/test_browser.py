@@ -3,7 +3,7 @@ import os, socket, subprocess, sys, time, urllib.request
 from pathlib import Path
 import pytest
 
-from tests.helpers_ui import open_details, quiet, tours_bereit
+from tests.helpers_ui import open_details, quiet, tours_bereit, waehle
 ROOT = Path(__file__).parent.parent
 VIEWS = ["dash", "map", "tours", "records", "records?s=hike", "recap/2024", "trips", "places", "photos", "check", "admin", "account",
          "search?q=Runde", "tour/g1717225200", "compare"]
@@ -464,7 +464,7 @@ def test_gear_row_and_season_filter(page):
     assert "Testschuhe" in page.inner_text("#gearsec") and "Wechsel fällig" in page.inner_text("#gearsec")
     page.goto(base + "#/tours"); quiet(page, 1200)
     n_all = page.evaluate("TOURS.length")
-    page.select_option("#fz", "winter"); page.wait_for_timeout(300)
+    waehle(page, "#fz", "winter"); page.wait_for_timeout(300)
     cnt = page.evaluate("TOURS.filter(t => seasonOf(t.date) === 'winter').length")
     assert page.locator(".tr").count() == cnt < n_all
     assert not page.errors, page.errors
@@ -527,7 +527,7 @@ def test_stars_safety_compare_and_note_size(page):
     # Liste: Bewertungsfilter
     page.evaluate("sessionStorage.clear()")
     page.goto(base + "#/tours"); quiet(page, 1200)
-    page.select_option("#fb", "4"); page.wait_for_timeout(300)
+    waehle(page, "#fb", "4"); page.wait_for_timeout(300)
     assert page.locator(".tr").count() == 1 and "★" in page.inner_text(".tr")
     assert not page.errors, page.errors
 
@@ -1140,7 +1140,7 @@ def test_startseite_und_statistik_uebersicht(page, app_url):
     page.evaluate("() => location.hash = '#/stats'"); quiet(page, 1800)
     assert page.locator(".segtabs a.on").inner_text() == "Übersicht" and page.locator(".figs .fig").count() >= 4
     assert page.locator('#nav a[data-k="stats"]').get_attribute("class") == "on"
-    page.locator(".years button").nth(1).click(); quiet(page, 1500)   # Jahr wählen bleibt in der Statistik
+    page.select_option("#stz", index=1); quiet(page, 1500)   # Jahr wählen bleibt in der Statistik (3.98.0: Auswahlfeld statt Jahres-Reiter; Eintrag 0 = Gesamte Zeit)
     assert "y=" in page.url and page.locator(".segtabs a.on").inner_text() == "Übersicht"
     assert page.locator('#nav a[data-k="stats"]').get_attribute("class") == "on"
     assert not page.errors, page.errors

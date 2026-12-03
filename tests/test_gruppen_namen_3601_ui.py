@@ -117,12 +117,11 @@ def test_beschriftung_name_gleich_aktivitaeten(pw, app):
     b, pg, errs = _page(pw, app)
     try:
         pg.goto(app + "/#/stats")
-        chip = pg.locator('#sch [data-s="sgrp:rad"]')
+        chip = pg.locator('#sts option[value="sgrp:rad"]')
         expect(chip).to_have_text("Rad fahren", timeout=TL)
-        assert chip.get_attribute("aria-label") == chip.get_attribute("title")
         assert chip.get_attribute("title") == "Rad fahren = Radtour + Rennrad + Mountainbike + Gravelbike"
-        expect(pg.locator('#sch [data-s="sgrp:berg"]')).to_have_text("Bergwandern")
-        assert pg.locator('#sch [data-s="sgrp:berg"]').get_attribute("title") == "Bergwandern = Wandern + Bergsteigen"
+        expect(pg.locator('#sts option[value="sgrp:berg"]')).to_have_text("Bergwandern")
+        assert pg.locator('#sts option[value="sgrp:berg"]').get_attribute("title") == "Bergwandern = Wandern + Bergsteigen"
         expect(pg.locator('[data-st="sportarten"] .rows, #stc-sportarten .rows').first).to_contain_text("Rad fahren")
         # Ziel-Auswahl und Zielname
         opt = pg.locator('.zlsp [data-sp="sgrp:rad"]')                                  # 3.61.0: Muster „Zuweisen“ (Knöpfe statt Auswahlfeld)
@@ -144,8 +143,8 @@ def test_englisch(pw, app):
     b, pg, errs = _page(pw, app, lang="en", w=390)
     try:
         pg.goto(app + "/#/stats")
-        expect(pg.locator('#sch [data-s="sgrp:berg"]')).to_have_text("Bergwandern", timeout=TL)
-        assert pg.locator('#sch [data-s="sgrp:berg"]').get_attribute("title") == "Bergwandern = Hiking + Mountaineering"
+        expect(pg.locator('#sts option[value="sgrp:berg"]')).to_have_text("Bergwandern", timeout=TL)
+        assert pg.locator('#sts option[value="sgrp:berg"]').get_attribute("title") == "Bergwandern = Hiking + Mountaineering"
         pg.goto(app + "/#/admin?tab=sportarten")
         pg.wait_for_selector("#sgp .sgg", timeout=TL)
         quiet(pg, 3000)

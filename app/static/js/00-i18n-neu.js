@@ -4454,4 +4454,17 @@ Kommentar ausblenden || Hide comment || Masquer le commentaire || Ocultar coment
 Diese Seite || This page || Cette page || Esta página
 Notiz hinzufügen || Add a note || Ajouter une note || Añadir una nota
 Notiz zur Tour bearbeiten || Edit the note on this tour || Modifier la note du parcours || Editar la nota de la ruta
+Bewertung || Rating || Note || Valoración
+Schlagwort || Keyword || Mot-clé || Etiqueta
+Bewertung: || Rating: || Note : || Valoración:
+Jahreszeit: || Season: || Saison : || Estación:
+Region: || Region: || Région : || Región:
+Gebiet: || Area: || Zone : || Zona:
+Schlagwort: || Keyword: || Mot-clé : || Etiqueta:
+Weitere Filter || More filters || Autres filtres || Más filtros
+Aktive Filter || Active filters || Filtres actifs || Filtros activos
+Filter entfernen || Remove filter || Retirer le filtre || Quitar filtro
+Alle zurücksetzen || Reset all || Tout réinitialiser || Restablecer todo
+{} · Laufendes Jahr || {} · Current year || {} · Année en cours || {} · Año en curso
+{} · Vorjahr || {} · Previous year || {} · Année précédente || {} · Año anterior
 `;

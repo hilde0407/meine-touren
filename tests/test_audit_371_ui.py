@@ -90,15 +90,15 @@ def _page(pw, url, h, w, scheme, wait="main"):
 @pytest.mark.parametrize("scheme", SCHEMES)
 @pytest.mark.parametrize("w", WIDTHS)
 def test_h01_statistik_jahresrueckblick_knopf_nicht_abgeschnitten(pw, app, w, scheme):
-    pg = _page(pw, app, "stats", w, scheme, "#stf .years")
+    pg = _page(pw, app, "stats", w, scheme, "#stf #stz")
     try:
         _kein_ueberlauf(pg, f"stats {w} {scheme}")
         b = pg.locator("#stf .recaplink")
         assert b.count() == 1 and b.get_attribute("href").startswith("#/recap/")
         r = b.bounding_box()
         assert r["x"] >= 0 and r["x"] + r["width"] <= w, r                      # ganz im Bild, nicht in der scrollenden Jahresleiste
-        assert pg.evaluate("() => !document.querySelector('.years .recaplink')")
-        assert pg.evaluate("() => { const y = document.querySelector('.years'); return y.scrollWidth <= y.clientWidth + 1 || getComputedStyle(y).overflowX === 'auto'; }")
+        assert pg.evaluate("() => !document.querySelector('#stfl .recaplink')")                  # 3.98.0: Zeile mit den zwei Auswahlfeldern, der Knopf steht rechts neben der Überschrift
+        assert pg.evaluate("() => { const y = document.querySelector('#stfl'); return y.scrollWidth <= y.clientWidth + 1; }")
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()

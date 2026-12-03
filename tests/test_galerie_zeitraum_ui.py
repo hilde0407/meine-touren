@@ -241,10 +241,10 @@ def test_statistics_keeps_its_filters_and_has_the_previous_year(pw, app):
     pg = _browser(pw, app, devs=None)
     try:
         pg.goto(f"{app}/#/stats", timeout=TL)
-        pg.wait_for_function("() => !!document.querySelector('#stfb, .stfb, [data-z]') && typeof SL === 'object'", timeout=TL)
-        labels = pg.evaluate("() => [...document.querySelectorAll('[data-z]')].map(b => b.textContent.trim())")
-        assert "Vorjahr" in labels and "Letzte 12 Monate" in labels and "Laufendes Jahr" in labels, labels
-        pg.locator('[data-z="prev"]').click()
+        pg.wait_for_function("() => !!document.querySelector('#stz') && typeof SL === 'object'", timeout=TL)
+        labels = pg.evaluate("() => [...document.querySelectorAll('#stz option')].map(b => b.textContent.trim())")          # 3.98.0: ein Auswahlfeld statt Jahres-Reiter und Chips
+        assert any("Vorjahr" in x for x in labels) and "Letzte 12 Monate" in labels and any("Laufendes Jahr" in x for x in labels), labels
+        pg.select_option("#stz", "y%d" % (CY - 1))
         pg.wait_for_function("(y) => /[?&]y=" + str(CY - 1) + "/.test(location.hash) || /" + str(CY - 1) + "/.test(location.hash)", arg=CY - 1, timeout=T)
         assert pg.locator("#zrbar").count() == 0                                                       # die Statistik hat ihren eigenen Filter, keine zweite Leiste
         assert not pg.errors, pg.errors

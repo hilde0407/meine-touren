@@ -130,8 +130,8 @@ def test_chip_zeigt_nur_den_namen_mit_tooltip_und_aria_label(pw, app):
     pg = b.new_context(locale="de-DE", viewport={"width": 1280, "height": 900}, service_workers="block").new_page()
     try:
         pg.goto(f"{app}/#/stats")
-        chip = pg.locator('#sch [data-s="sgrp:wg"]')
+        chip = pg.locator('#sts option[value="sgrp:wg"]')
         expect(chip).to_have_text("Wandern (gesamt)", timeout=TL)
-        assert chip.get_attribute("title") == "Wandern (gesamt) = Wandern + Bergsteigen + Schneeschuhwandern" and chip.get_attribute("aria-label") == chip.get_attribute("title")
+        assert chip.get_attribute("title") == "Wandern (gesamt) = Wandern + Bergsteigen + Schneeschuhwandern"
     finally:
         b.close()

@@ -103,8 +103,9 @@ def test_default_layout_is_unchanged_and_sections_fold(pw, app):
         assert secs[:7] == STD and secs[-1] == "erinn" or secs[-1] == "tag" or "erinn" not in secs, secs
         assert pg.locator("#slpgbtn").is_visible() and pg.locator(".slit").count() == 0 and pg.locator("#slbar").count() == 0
         # alle bisherigen Steuerungen sind da
-        assert pg.locator(".years button").count() == 1 + len(pg.evaluate("years()")) and pg.locator(".years button.on").inner_text() == "Gesamte Zeit"        # 3.61.0: Leitfaden 2.7
-        assert pg.locator("#sch [data-s='']").inner_text() == "Alle Sportarten" and pg.locator("#sch [data-s]").count() == 1 + 3
+        # 3.98.0: eine Zeile mit zwei Auswahlfeldern (Leitfaden 2.7, 2.29): Zeitraum mit allen Jahren, Sportart mit „Alle Sportarten“ + drei Sportarten
+        assert pg.locator("#stz option:checked").inner_text() == "Gesamte Zeit" and pg.locator("#stz option").count() >= 1 + len(pg.evaluate("years()")) + 3
+        assert pg.locator("#sts option[value='']").inner_text() == "Alle Sportarten" and pg.locator("#sts option[value]").count() == 1 + 3 and pg.locator(".years, #sch").count() == 0
         assert pg.locator("#tlsb-kpi .fig").count() == 5 and pg.locator("#tls-kmmonat .chart").count() == 1 and pg.locator("#tls-kmverlauf .chart").count() == 1
         expect(pg.locator("#tlw-bestwerte .utile")).to_have_count(5, timeout=T)                  # 3.45.0: Abschnitt „Bestwerte“ ist der Baustein (Strecke, Aufstieg, Dauer, Tempo, Monat)
         assert pg.locator("#tls-heat svg.heat").count() == 1
@@ -151,14 +152,13 @@ def test_global_filter_changes_several_blocks_keeps_own_filter_and_survives_relo
         assert _vals(pg)["n"] == "10 Touren"
         before = pg.locator("#tlw-wa .slcmpn").inner_text()
         # Aktivität: Mehrfachauswahl Wandern + Radtour
-        pg.locator("#sch [data-s='hike']").click()
+        pg.select_option("#sts", "hike")                                                          # 3.98.0: Auswahlfeld, eine Sportart je Wahl
         _wait_n(pg, "5 Touren")
-        pg.wait_for_selector("#sch [data-s='hike'][aria-pressed='true']", timeout=T)             # Chips sind neu gezeichnet, erst dann der nächste Klick (sonst trifft er die alte Zeile)
-        quiet(pg, 3000)
-        pg.locator("#sch [data-s='touringbicycle']").click()
+        pg.wait_for_function("() => document.querySelector('#sts').value === 'hike'", timeout=T)
+        quiet(pg, 1000)
+        _go(pg, "?s=hike,touringbicycle")                                                         # Mehrfachauswahl bleibt über die Adresse möglich und steht als „Wandern und Radtour“ (ab drei: „3 Sportarten“) im Feld
         _wait_n(pg, "8 Touren")
-        pg.wait_for_selector("#sch [data-s='hike'][aria-pressed='true']", timeout=T)
-        assert "s=hike,touringbicycle" in pg.url and pg.locator("#sch [data-s='touringbicycle'][aria-pressed='true']").count() == 1
+        assert "s=hike,touringbicycle" in pg.url and pg.locator("#sts option:checked").inner_text() == "Wandern und Radtour"
         assert pg.locator("#stf h2").inner_text() == "Alle Touren, Wandern und Radtour"
         assert pg.locator("#tlk-kpi").inner_text().startswith("8 Touren")
         assert pg.locator("#tlw-wa .slcmpn").inner_text() != before                        # Baustein übernimmt den Filter
@@ -172,14 +172,14 @@ def test_global_filter_changes_several_blocks_keeps_own_filter_and_survives_relo
         # Neuladen behält den Filter
         pg.reload()
         _wait_n(pg, "8 Touren")
-        assert pg.locator("#sch [data-s='hike'][aria-pressed='true']").count() == 1
+        assert pg.locator("#sts option:checked").inner_text() == "Wandern und Radtour"
         # Zeitraum: Jahr, 12 Monate, 90 Tage, frei
         pg.locator("#stf a#stfr").click()
         _wait_n(pg, "10 Touren")
         n = {}
-        for lab, sel, want in (("12m", "[data-z='12m']", "6 Touren"), ("90d", "[data-z='90d']", "3 Touren")):
-            pg.locator(sel).click()
-            pg.wait_for_selector(f"{sel}[aria-pressed='true']", timeout=T)
+        for lab, sel, want in (("12m", "12m", "6 Touren"), ("90d", "90d", "3 Touren")):
+            pg.select_option("#stz", sel)
+            pg.wait_for_function("(v) => document.querySelector('#stz').value === v", arg=sel, timeout=T)
             _wait_n(pg, want)                                                              # Zahl erst lesen, wenn die Seite neu gezeichnet ist
             n[lab] = pg.locator("#stf .sub").inner_text()
         assert n["12m"] == "6 Touren" and n["90d"] == "3 Touren", n                       # 10, 30, 60, 120, 200, 260 d zurück bzw. 10, 30, 60 d
@@ -193,9 +193,9 @@ def test_global_filter_changes_several_blocks_keeps_own_filter_and_survives_relo
         pg.locator("#stfc button").click()
         pg.wait_for_function("() => document.querySelector('.stfe').textContent.includes('nicht nach')", timeout=T)
         yr = pg.evaluate("years()[0]")
-        pg.locator(f".years [data-y='{yr}']").click()
+        pg.select_option("#stz", f"y{yr}")
         pg.wait_for_function("y => location.hash.includes('y=' + y)", arg=yr, timeout=T)
-        pg.wait_for_selector(f".years [data-y='{yr}'].on", timeout=T)
+        pg.wait_for_function("y => document.querySelector('#stz').value === 'y' + y", arg=yr, timeout=T)
         assert pg.locator("#stf h2").inner_text() == f"Das Jahr {yr}" and not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -340,7 +340,7 @@ def test_mobile_390_no_horizontal_scroll_and_filter_usable(pw, app):
     try:
         pg.wait_for_selector("#tlw-wc .sllist", timeout=T)
         assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), pg.evaluate("document.documentElement.scrollWidth")
-        wide = pg.evaluate("() => [...document.querySelectorAll('#main *')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1 && !e.closest('.years, .chart, svg, a.btn')).map(e => e.className || e.tagName).slice(0, 5)")
+        wide = pg.evaluate("() => [...document.querySelectorAll('#main *')].filter(e => e.getBoundingClientRect().right > window.innerWidth + 1 && !e.closest('.chart, svg, a.btn')).map(e => e.className || e.tagName).slice(0, 5)")
         assert not wide, wide
         _shot(pg, "statistik-390-hell.png")
         _edit(pg)
@@ -392,10 +392,9 @@ def test_contrast_and_screenshots_light_and_dark(pw, app, scheme):
 def test_keyboard_filter_focus_and_english(pw, app):
     pg = _stats(pw, app, locale="en-US")
     try:
-        pg.locator("#sch [data-s='hike']").focus()
-        pg.keyboard.press("Enter")
+        pg.select_option("#sts", "hike")                                                              # 3.98.0: Auswahlfeld (Tastaturbedienung ist die des Browsers)
         _wait_n(pg, "5 tours")
-        pg.wait_for_function("() => document.activeElement && document.activeElement.dataset.s === 'hike'", timeout=T)        # Fokus bleibt auf dem Filter
+        pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'sts'", timeout=T)        # Fokus bleibt auf dem Filter
         assert pg.evaluate("getComputedStyle(document.activeElement).outlineStyle") != "none"
         txt = pg.locator("#stf").inner_text()
         assert "All sports" in txt and "Last 12 months" in txt and "Reset to the saved filter" in txt, txt
@@ -429,7 +428,7 @@ def test_filter_belongs_to_view_save_here_discard_and_new_view(pw, app):
     pg = _stats(pw, app)
     try:
         assert pg.locator("#slsave").count() == 0                                         # unverändert: kein Knopf
-        pg.locator("#sch [data-s='hike']").click()
+        pg.select_option("#sts", "hike")
         _wait_n(pg, "5 Touren")
         pg.wait_for_selector("#slsave", timeout=T)
         expect(pg.locator("#slfchg")).to_have_text("geändert", timeout=T)
@@ -445,9 +444,9 @@ def test_filter_belongs_to_view_save_here_discard_and_new_view(pw, app):
         pg.wait_for_function("() => /Ansicht gespeichert/.test((document.querySelector('.slok') || {}).textContent || '')", timeout=T)
         _go(pg, "")                                                                       # ohne Angabe gilt der gespeicherte Filter
         _wait_n(pg, "5 Touren")
-        expect(pg.locator("#sch [data-s='hike'][aria-pressed='true']")).to_have_count(1, timeout=T)
+        expect(pg.locator("#sts")).to_have_value("hike", timeout=T)
         expect(pg.locator("#slsave")).to_have_count(0, timeout=T)
-        pg.locator("#sch [data-s='']").click()                                           # ausdrücklich „alle“ weicht vom Gespeicherten ab
+        pg.select_option("#sts", "")                                           # ausdrücklich „alle“ weicht vom Gespeicherten ab
         _wait_n(pg, "10 Touren")
         pg.wait_for_selector("#slsave", timeout=T)
         pg.locator("#slsave").click()
@@ -455,9 +454,9 @@ def test_filter_belongs_to_view_save_here_discard_and_new_view(pw, app):
         _wait_n(pg, "5 Touren")
         pg.wait_for_selector("#slsave", state="detached", timeout=T)
         # als neue Ansicht: Original bleibt
-        pg.locator("#sch [data-s='']").click()
+        pg.select_option("#sts", "")
         _wait_n(pg, "10 Touren")
-        pg.locator("#sch [data-s='jogging']").click()
+        pg.select_option("#sts", "jogging")
         _wait_n(pg, "2 Touren")
         pg.locator("#slsave").click()
         pg.locator(f"{DLG} [data-m=new]").click()
