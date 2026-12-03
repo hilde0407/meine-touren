@@ -11,7 +11,7 @@ const DPF_TEXT = {
   namen: ["Noch mit Standardname", "Der Name ist noch das Datum. Namen vergibst du je Tour, Vorschläge gibt es unter „Prüfen & Aufräumen“."],
   ohne_strecke: ["Touren ohne gespeicherte Strecke", "Die Strecke fehlt lokal. Holen: Verwaltung → Touren holen → Komoot → „Fehlende Strecken holen“."],
   fotos_ohne_tour: ["Fotos ohne Tour", "Kein Foto wird gelöscht. Unbenutzte Fotos räumst du auf der Seite „Fotos“ auf."],
-  fotos_ohne_ort: ["Fotos ohne Ort", "In diesen Aufnahmen steckt keine GPS-Position."],
+  fotos_ohne_ort: ["Fotos ohne Ort", "Keine GPS-Position in diesen Fotos. Das lässt sich nachträglich nicht ergänzen; die Fotos werden trotzdem normal verwendet."],
 };
 const DPF_MASSNAHME = {
   ausreisser: ["Ausreißer angleichen", "Original bleibt, Wiederherstellen möglich."],
@@ -29,11 +29,12 @@ function dpfZeile(k, z, j) {
   const [titel, text] = DPF_TEXT[k.id];
   const offen = k.id === "ausreisser" && !j.zuletzt && j.ungeprueft > 0;       // noch nie geprüft: ehrlich „–“ statt „0“
   const n = offen ? "–" : fmtZahl(k.n, 0);
-  const klasse = offen ? "mut" : k.n ? "bad" : "ok";
+  const klasse = offen || k.info ? "mut" : k.n ? "bad" : "ok";     // 3.94.3: Hinweise (info) nie rot/grün
   const knoepfe = [];
   if (k.liste && k.n) knoepfe.push(`<button class="btn alt sm" type="button" data-dpf-ans="${k.id}" aria-expanded="false" aria-controls="dpfl-${k.id}">Ansehen</button>`);
   if (k.link && k.n) knoepfe.push(`<a class="btn alt sm" href="${k.link}">${k.link === "#/photos" ? "Zu den Fotos" : "Zu Prüfen &amp; Aufräumen"}</a>`);
-  return `<div class="dpfr" data-k="${k.id}">
+  if (k.info && k.n) knoepfe.push(`<button class="btn alt sm" type="button" data-dpf-aus="${k.id}">Nicht mehr melden</button>`);
+  return `<div class="dpfr${k.info ? " dpfinfo" : ""}" data-k="${k.id}">
     <div class="dpfk"><b class="dpfn ${klasse}">${n}</b><span class="dpft">${titel}</span></div>
     <p class="mut fs13 dpfe">${text}</p>
     ${offen ? `<p class="mut fs13 dpfe">Noch nicht geprüft: „Neu prüfen“ liest dazu einmal alle Strecken, im Hintergrund.</p>` : ""}
@@ -81,7 +82,7 @@ async function dpfKurz(host) {
     return;
   }
   if (host.querySelector(".dpfkurz")) return;
-  const n = j.kategorien.reduce((c, k) => c + (k.n || 0), 0);
+  const n = j.kategorien.reduce((c, k) => c + (k.info ? 0 : k.n || 0), 0);     // Hinweise (info) sind keine Vorschläge
   const offen = !j.zuletzt && j.ungeprueft > 0;
   const text = n ? fmtAnzahl(n, "Vorschlag", "Vorschläge") : offen ? "noch nicht geprüft" : "nichts zu tun";
   const el = document.createElement("div");
@@ -106,11 +107,23 @@ async function dpfLoad(box, keep) {
     <div class="dpfst"><span class="mut">${j.zuletzt ? `<span>Zuletzt geprüft:</span> <b>${fmtDatumKurz(j.zuletzt, {zeit: true})}</b>` : `<span>Noch nicht geprüft</span>`}${j.ungeprueft && j.zuletzt ? ` · <span>${fmtAnzahl(j.ungeprueft, "Tour", "Touren")} noch nicht geprüft</span>` : ""}</span>
      <button class="btn alt sm" type="button" id="dpfnew">Neu prüfen</button></div>
     <div id="dpfjob" class="dvjob" hidden></div><p id="dpfmsg" class="fs13" role="status" aria-live="polite"></p>
-    <div class="dpfrows">${j.kategorien.map(k => dpfZeile(k, null, j)).join("")}</div>
+    <div class="dpfrows">${j.kategorien.filter(k => !k.aus).map(k => dpfZeile(k, null, j)).join("")}</div>
+    ${j.kategorien.filter(k => k.aus).map(k => `<p class="mut fs13 dpfaus" data-k="${k.id}"><span>${DPF_TEXT[k.id][0]}: nicht mehr gemeldet.</span> <button class="btn alt sm" type="button" data-dpf-ein="${k.id}">Wieder anzeigen</button></p>`).join("")}
     <div class="row g8 mt8"><button class="btn" type="button" id="dpfgo" ${fix ? "" : "disabled"}>Alles Sinnvolle beheben …</button>${fix ? "" : `<span class="mut fs13">Nichts zu beheben</span>`}</div>
     ${dpfProtokoll(j.protokoll)}`;
   box.querySelector("#dpfnew").onclick = () => dpfStart(box, "/api/datenpflege/pruefen");
   box.querySelector("#dpfgo").onclick = () => dpfVorschau(box);
+  box.querySelectorAll("[data-dpf-aus],[data-dpf-ein]").forEach(b => (b.onclick = async () => {
+    b.disabled = true;
+    try {
+      await api("/api/datenpflege/hinweis", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({id: b.dataset.dpfAus || b.dataset.dpfEin, aus: !!b.dataset.dpfAus})});
+    } catch (e) {
+      b.disabled = false;
+      box.querySelector("#dpfmsg").innerHTML = `<span class="bad">Speichern nicht möglich: ${esc(e.message || e)}</span>`;
+      return;
+    }
+    dpfLoad(box);
+  }));
   box.querySelectorAll("[data-dpf-ans]").forEach(b => (b.onclick = () => dpfAnsehen(box, b)));
   box.querySelectorAll("[data-dpf-undo]").forEach(b => (b.onclick = () => dpfUndo(box, b)));
   open.forEach(k => { const b = box.querySelector(`[data-dpf-ans="${k}"]`); if (b) dpfAnsehen(box, b); });

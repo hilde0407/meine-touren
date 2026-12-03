@@ -126,13 +126,24 @@ KATEGORIEN = [
 ]
 
 
+INFO_KATEGORIEN = ("fotos_ohne_ort",)     # 3.94.3: nichts zu beheben, nur ein Hinweis (GPS lässt sich in Fotos nicht nachtragen)
+
+
+def _aus_key(k):
+    return f"datenpflege_hinweis_aus_{k}"     # global in den Einstellungen (wie die übrigen Einstellungen der Verwaltung)
+
+
 def uebersicht():
     ensure()
     _tours, by, lage = _lage()
     zeilen = []
     for k, fix, link, liste in KATEGORIEN:
         d = lage[k]
-        zeilen.append({"id": k, "n": len(d["ids"]) if "ids" in d else d["n"], "fix": fix, "link": link, "liste": liste})
+        z = {"id": k, "n": len(d["ids"]) if "ids" in d else d["n"], "fix": fix, "link": link, "liste": liste}
+        if k in INFO_KATEGORIEN:        # 3.94.3: reiner Hinweis, kein Problem (zählt nicht als Vorschlag); darf ausgeblendet werden
+            z["info"] = True
+            z["aus"] = bool(db.get_int(_aus_key(k), 0))
+        zeilen.append(z)
     total = db.one("SELECT COUNT(*) n FROM tours")["n"]
     ungeprueft = db.one("SELECT COUNT(*) n FROM tours t WHERE t.id NOT IN (SELECT tour_id FROM datenpflege_scan) AND t.id NOT IN (SELECT id FROM track_fix)")["n"]
     ts = db.get_int("datenpflege_scan_ts", 0)
@@ -365,6 +376,15 @@ def rueckgaengig(batch):
 @router.get("/api/datenpflege")
 def api_datenpflege():
     return uebersicht()
+
+
+@router.post("/api/datenpflege/hinweis")
+def api_hinweis(body: dict):
+    k = body.get("id")
+    if k not in INFO_KATEGORIEN:
+        raise HTTPException(404, "Unbekannter Hinweis")
+    db.put(_aus_key(k), 1 if body.get("aus") else 0)
+    return {"id": k, "aus": bool(body.get("aus"))}
 
 
 @router.get("/api/datenpflege/liste/{kat}")

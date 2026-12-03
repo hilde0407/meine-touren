@@ -4351,7 +4351,9 @@ Die Strecke fehlt lokal. Holen: Verwaltung → Touren holen → Komoot → „Fe
 Fotos ohne Tour || Photos without a tour || Photos sans parcours || Fotos sin ruta
 Kein Foto wird gelöscht. Unbenutzte Fotos räumst du auf der Seite „Fotos“ auf. || No photo is deleted. You tidy up unused photos on the “Photos” page. || Aucune photo n’est supprimée. Vous rangez les photos inutilisées sur la page « Photos ». || No se borra ninguna foto. Las fotos sin usar las ordenas en la página «Fotos».
 Fotos ohne Ort || Photos without a place || Photos sans lieu || Fotos sin lugar
-In diesen Aufnahmen steckt keine GPS-Position. || These shots contain no GPS position. || Ces prises de vue ne contiennent aucune position GPS. || Estas fotos no contienen posición GPS.
+Keine GPS-Position in diesen Fotos. Das lässt sich nachträglich nicht ergänzen; die Fotos werden trotzdem normal verwendet. || No GPS position in these photos. This cannot be added afterwards; the photos are still used as normal. || Aucune position GPS dans ces photos. Impossible de l’ajouter après coup ; les photos sont quand même utilisées normalement. || Sin posición GPS en estas fotos. No se puede añadir después; las fotos se usan igualmente con normalidad.
+Nicht mehr melden || Stop reporting || Ne plus signaler || No avisar más
+Fotos ohne Ort: nicht mehr gemeldet. || Photos without a place: no longer reported. || Photos sans lieu : plus signalées. || Fotos sin lugar: ya no se avisa.
 Ansehen || View || Voir || Ver
 Zu den Fotos || To the photos || Vers les photos || A las fotos
 Zu Prüfen & Aufräumen || To Check & tidy up || Vers Vérifier et ranger || A Revisar y ordenar

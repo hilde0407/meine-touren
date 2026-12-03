@@ -2782,4 +2782,5 @@ html.mob .trgl{margin-left:8px}
 .dpfpr{margin-top:14px}.dpfpr>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .dpfpl{max-height:none}
 .dpf .row .btn,.dpfst .btn,.dpfkurz .btn{min-height:44px}
+.dpfaus{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin:10px 0 0}.dpfaus .btn{min-height:44px}/* 3.94.3: Hinweiszeile „nicht mehr gemeldet“ */
 .dpfkurz{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:10px}/* 3.90.1: Zeile im Zustand */
