@@ -476,6 +476,9 @@ def api_guides_export(cover: int = 0, download: int = 0):
         books.setdefault(g["book"] or "", []).append(g)
     out = {"format": EXPORT_FORMAT, "version": EXPORT_VERSION, "app": "Meine Touren " + config.VERSION.split(" ")[0],
            "erstellt": datetime.now(TZ).isoformat(timespec="seconds"), "buecher": []}
+    liste = folder_list()
+    if liste:
+        out["ordnerListe"] = liste                         # 3.100.2: alle Ordner, auch leere (das Tagebuch kennt Ordner ohne Buch); Version bleibt 1, ältere Leser ignorieren das Feld
     for key, gs in books.items():
         e = {"id": _book_id(key), "key": key, "name": key or "(ohne Buch)", "cover_v": cv.get(key), "touren": []}
         if ordner.get(key):
@@ -675,6 +678,7 @@ def api_guide_tour_edit(gid: int, body: dict):
 # zählt als „schon da“; gleicher Titel mit anderer Länge bleibt draußen (Unterschied), ebenso ein zweites Titelbild und ein anderer Ordner. „Gewandert“ rechnet Meine Touren selbst neu.
 IMPORT_MAX_BYTES = 80 * 1024 * 1024
 IMPORT_MAX_BUECHER, IMPORT_MAX_TOUREN = 200, 500
+IMPORT_MAX_ORDNER = 200                                       # 3.100.2: Ordnernamen aus „ordnerListe“
 IMPORT_COVER_MAX = 2_000_000             # Zeichen der Daten-Adresse (das Tagebuch schickt höchstens 200 000; hier großzügiger, das Bild wird ohnehin neu kodiert)
 
 
@@ -704,7 +708,7 @@ def _gleich(a_title, a_km, b_title, b_km):
 
 
 def _datei_lesen(d):
-    """Datei prüfen. Wirft HTTPException(400) mit verständlicher Meldung; gibt (Bücher, Zahl nicht lesbarer Einträge) zurück."""
+    """Datei prüfen. Wirft HTTPException(400) mit verständlicher Meldung; gibt (Bücher, Zahl nicht lesbarer Einträge, Ordnernamen aus „ordnerListe“) zurück."""
     if not isinstance(d, dict) or d.get("format") != EXPORT_FORMAT:
         _fehler(400, "Das ist keine Wanderführer-Datei.")
     v = d.get("version")
@@ -738,10 +742,29 @@ def _datei_lesen(d):
         if _key(ordner) == _key(OHNE_ORDNER):
             ordner = ""
         books.append({"name": name, "touren": touren, "cover": cover, "ordner": ordner})
-    return books, defekt
+    return books, defekt, _ordnerliste_lesen(d.get("ordnerListe"))
 
 
-def _plane(books):
+def _ordnerliste_lesen(raw):
+    """3.100.2: „ordnerListe“ (Ordnernamen, auch leere) – nur Texte, gekürzt, ohne „Ohne Ordner“, ohne Doppelte (nach Schlüssel), höchstens 200. Fehlt das Feld: leer."""
+    out, seen = [], set()
+    if not isinstance(raw, list):
+        return out
+    for x in raw:
+        if not isinstance(x, str):
+            continue
+        n = _clean(x)[:MAX_FOLDER]
+        k = _key(n)
+        if not n or k == _key(OHNE_ORDNER) or k in seen:
+            continue
+        seen.add(k)
+        out.append(n)
+        if len(out) >= IMPORT_MAX_ORDNER:
+            break
+    return out
+
+
+def _plane(books, ordnerliste=()):
     """Was der Import täte (ohne etwas zu schreiben): Zahlen, Unterschiede und die Zeilen, die eingefügt würden."""
     local = {}
     for r in db.query("SELECT id,COALESCE(book,'') b,title,km,pts FROM guide_tours"):
@@ -753,8 +776,11 @@ def _plane(books):
                 km = 0
         local.setdefault(_key(r["b"]), {"name": r["b"], "touren": []})["touren"].append({"title": r["title"], "km": km})
     has_cover = {r["book"] for r in db.query("SELECT book FROM guide_cover")}
-    out = {"nNeu": 0, "nTouren": 0, "nErgaenzt": 0, "schon": 0, "cover": 0, "konflikte": [], "buecher": [], "insert": [], "covers": [], "ordner": {}}
+    out = {"nNeu": 0, "nTouren": 0, "nErgaenzt": 0, "schon": 0, "cover": 0, "konflikte": [], "buecher": [], "insert": [], "covers": [], "ordner": {}, "ordnerNamen": [], "nOrdnerNeu": 0, "nOrdnerZugeordnet": 0}
     seen_new = {}
+    vorhanden = set(_folder_names())                        # Ordner, die es schon gibt (Schlüssel); ihr Name bleibt
+    hat_ordner = {_key(r["book"]) for r in db.query("SELECT book FROM guide_book_folder")}
+    gewollt = {}                                            # Schlüssel -> Name: Ordner aus der Liste und von Büchern, die einen Ordner bekommen
     for fb in books:
         k = _key(fb["name"])
         lb = local.get(k) or seen_new.get(k)
@@ -781,6 +807,9 @@ def _plane(books):
                 out["ordner"][lb["name"]] = fb["ordner"]
         else:
             out["nErgaenzt"] += len(add)
+            if fb["ordner"] and k not in hat_ordner and lb["name"] not in out["ordner"]:
+                out["ordner"][lb["name"]] = fb["ordner"]    # 3.100.2: vorhandenes Buch ohne Ordner bekommt den Ordner aus der Datei; ein Buch in einem Ordner bleibt dort
+                out["nOrdnerZugeordnet"] += 1
         if fb["cover"]:
             if lb["name"] not in has_cover and lb["name"] not in {c[0] for c in out["covers"]}:
                 out["covers"].append((lb["name"], fb["cover"]))
@@ -788,12 +817,16 @@ def _plane(books):
             else:
                 out["konflikte"].append(("cover", lb["name"] or "(ohne Buch)"))
         out["buecher"].append({"name": lb["name"] or "(ohne Buch)", "neu": neu_buch, "neueTouren": len(add)})
+    for n in list(ordnerliste) + list(out["ordner"].values()):
+        gewollt.setdefault(_key(n), n)
+    out["ordnerNamen"] = list(gewollt.values())
+    out["nOrdnerNeu"] = sum(1 for k in gewollt if k not in vorhanden)
     return out
 
 
 def _plan_antwort(pl, defekt):
     return {"neueBuecher": pl["nNeu"], "neueTourenInNeuenBuechern": pl["nTouren"], "neueTourenInVorhandenen": pl["nErgaenzt"], "schon": pl["schon"], "titelbilder": pl["cover"],
-            "defekt": defekt, "buecher": pl["buecher"],
+            "neueOrdner": pl["nOrdnerNeu"], "ordnerZugeordnet": pl["nOrdnerZugeordnet"], "defekt": defekt, "buecher": pl["buecher"],
             "konflikte": [{"art": k[0], "titel": k[1], "buch": k[2], "km_datei": k[3], "km_hier": k[4]} if k[0] == "laenge" else {"art": "cover", "buch": k[1]} for k in pl["konflikte"]]}
 
 
@@ -809,14 +842,14 @@ async def _import_body(request):
 
 @router.post("/api/guides/import/preview")
 async def api_guides_import_preview(request: Request):
-    books, defekt = _datei_lesen(await _import_body(request))
-    return _plan_antwort(_plane(books), defekt)
+    books, defekt, liste = _datei_lesen(await _import_body(request))
+    return _plan_antwort(_plane(books, liste), defekt)
 
 
 @router.post("/api/guides/import")
 async def api_guides_import(request: Request):
-    books, defekt = _datei_lesen(await _import_body(request))
-    pl = _plane(books)                                      # erst jetzt, auf dem aktuellen Stand: nie ein Plan vom Client
+    books, defekt, liste = _datei_lesen(await _import_body(request))
+    pl = _plane(books, liste)                                      # erst jetzt, auf dem aktuellen Stand: nie ein Plan vom Client
     covers = []
     for book, data in pl["covers"]:
         try:
@@ -831,9 +864,10 @@ async def api_guides_import(request: Request):
         now = int(time.time())
         for book, img in covers:
             c.execute("INSERT OR REPLACE INTO guide_cover(book,img,v,ts) VALUES(?,?,?,?)", (book, img, hashlib.sha1(img).hexdigest()[:12], now))
+        for n in pl["ordnerNamen"]:                          # 3.100.2: auch Ordner ohne Buch; gleicher Schlüssel = vorhandener Name bleibt
+            c.execute("INSERT OR IGNORE INTO guide_folders(k,name) VALUES(?,?)", (_key(n), n))
         for book, fname in pl["ordner"].items():
             n = _clean(fname)
-            c.execute("INSERT OR IGNORE INTO guide_folders(k,name) VALUES(?,?)", (_key(n), n))
             c.execute("INSERT OR IGNORE INTO guide_book_folder(book,fk) VALUES(?,?)", (book, _key(n)))
     return _plan_antwort(pl, defekt)
 

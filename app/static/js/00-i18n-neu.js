@@ -4096,6 +4096,10 @@ Export nicht möglich: {} || Export not possible: {} || Exportation impossible :
 {} Buchtouren sind schon da || {} guide tours are already there || {} parcours du livre sont déjà là || {} rutas del libro ya están
 1 Titelbild || 1 cover image || 1 couverture || 1 portada
 {} Titelbilder || {} cover images || {} couvertures || {} portadas
+1 neuer Ordner || 1 new folder || 1 nouveau dossier || 1 carpeta nueva
+{} neue Ordner || {} new folders || {} nouveaux dossiers || {} carpetas nuevas
+1 vorhandenes Buch kommt in einen Ordner || 1 existing book goes into a folder || 1 livre existant est placé dans un dossier || 1 libro existente pasa a una carpeta
+{} vorhandene Bücher kommen in einen Ordner || {} existing books go into a folder || {} livres existants sont placés dans un dossier || {} libros existentes pasan a una carpeta
 Nichts Neues in der Datei || Nothing new in the file || Rien de nouveau dans le fichier || Nada nuevo en el archivo
 Titelbild von „{}“: deines bleibt. || Cover of “{}”: yours stays. || Couverture de « {} » : la vôtre est conservée. || Portada de «{}»: la tuya se conserva.
 „{}“ in „{}“: in der Datei {}, bei dir {} – nicht übernommen. || “{}” in “{}”: {} in the file, {} for you – not imported. || « {} » dans « {} » : {} dans le fichier, {} chez vous – non importé. || «{}» en «{}»: {} en el archivo, {} en tu caso – no importado.

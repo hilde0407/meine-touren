@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.100.2 – Wanderführer: Ordnerliste beim Austausch mit dem Tagebuch
+
+- Der Export enthält zusätzlich `ordnerListe` (alle Ordner, auch leere); der Import legt fehlende Ordner an (Schreibweise-Duplikate bleiben bei deinem Namen)
+- Ein vorhandenes Buch ohne Ordner bekommt den Ordner aus der Datei; Bücher in einem Ordner bleiben dort. Die Vorschau nennt „n neue Ordner“
+- Format bleibt Version 1; Dateien ohne Ordnerliste funktionieren wie bisher
+
 ## Version 3.100.1 – Wanderführer: Ordner lassen sich wieder einklappen
 
 - Fehler behoben: Ordner auf der Wanderführer-Seite ließen sich nicht einklappen (der Pfeil wechselte, die Bücher blieben sichtbar; `display:flex` schlug `hidden`)

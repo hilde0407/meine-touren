@@ -412,6 +412,8 @@ function gfPlanText(p) {
   if (erg) t.push(erg === 1 ? "1 neue Buchtour in einem vorhandenen Buch" : `${erg} neue Buchtouren in vorhandenen Büchern`);
   if (p.schon) t.push(p.schon === 1 ? "1 Buchtour ist schon da" : `${p.schon} Buchtouren sind schon da`);
   if (p.titelbilder) t.push(p.titelbilder === 1 ? "1 Titelbild" : `${p.titelbilder} Titelbilder`);
+  if (p.neueOrdner) t.push(p.neueOrdner === 1 ? "1 neuer Ordner" : `${p.neueOrdner} neue Ordner`);
+  if (p.ordnerZugeordnet) t.push(p.ordnerZugeordnet === 1 ? "1 vorhandenes Buch kommt in einen Ordner" : `${p.ordnerZugeordnet} vorhandene Bücher kommen in einen Ordner`);
   return t.length ? t.join(" · ") : "Nichts Neues in der Datei";
 }
 const gfKm = km => fmtKm(km);
@@ -460,7 +462,7 @@ async function gfImport() {
           kon.slice(0, 30).forEach(k => ul.append(Object.assign(document.createElement("li"), {textContent: gfKonflikt(k)})));
           if (kon.length > 30) ul.append(Object.assign(document.createElement("li"), {className: "mut", textContent: `… und ${kon.length - 30} weitere.`}));
         }
-        bOk.disabled = !(plan.neueBuecher || plan.neueTourenInVorhandenen || plan.titelbilder);
+        bOk.disabled = !(plan.neueBuecher || plan.neueTourenInVorhandenen || plan.titelbilder || plan.neueOrdner || plan.ordnerZugeordnet);
       };
     },
   });
