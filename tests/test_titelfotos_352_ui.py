@@ -13,7 +13,7 @@ import pytest
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import T, quiet, settled  # noqa: E402
+from tests.helpers_ui import T, quiet, ruhig, settled  # noqa: E402
 from tests.test_tourseite_ui import _wait  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -131,11 +131,12 @@ def test_bildanfragen_begrenzt_und_beim_zweiten_mal_keine(pw, app):
     pg.goto(app["url"] + "/#/dash")
     pg.wait_for_function("() => { try { return TOURS.length > 0 && COVERS !== null } catch (e) { return false } }", timeout=T)
     quiet(pg, 3000)
-    n1 = len(hits(app, VPIC))
+    n1 = ruhig(lambda: len(hits(app, VPIC)))                                  # Nachzügler der Übersicht abwarten (Bilder zählen nicht zu quiet, die Protokollzeile kommt nach der Antwort)
     pg.evaluate("() => { window.__t0 = performance.now(); location.hash = '#/tours'; }")
     pg.wait_for_selector("#tl a.tr", timeout=T)
     build = pg.evaluate("() => performance.now() - window.__t0")
     _list_ready(pg)
+    ruhig(lambda: len(hits(app, VPIC)))
     first = hits(app, VPIC)[n1:]
     rows = pg.locator("#tl a.tr").count()
     with_photo = pg.locator("#tl a.tr .trimg").count()
@@ -147,19 +148,23 @@ def test_bildanfragen_begrenzt_und_beim_zweiten_mal_keine(pw, app):
     assert all(re.fullmatch(r"/pic/\d+\?size=300&v=[0-9a-f]{12}", s) for s in srcs)
     assert pg.eval_on_selector_all("#tl img.trimg", "l => l.every(i => i.loading === 'lazy' && i.decoding === 'async')")
     pg.mouse.wheel(0, 3000)                                                   # beim Scrollen kommt nach, was in die Nähe des Sichtbereichs rückt
+    pg.wait_for_function("() => window.scrollY > 500 || (document.scrollingElement && document.scrollingElement.scrollTop > 500)", timeout=T)      # erst wenn die Liste wirklich gescrollt ist (das Rad wirkt asynchron)
     _list_ready(pg)
+    ruhig(lambda: len(hits(app, VPIC)))
     scrolled = hits(app, VPIC)[n1:]
     assert len(first) < len(scrolled) <= 64
-    n2 = len(hits(app, VPIC))
+    n2 = ruhig(lambda: len(hits(app, VPIC)))
     pg.evaluate("() => { location.hash = '#/dash'; }")
     pg.wait_for_function("() => location.hash === '#/dash'")
     quiet(pg, 2000)
     pg.evaluate("() => { location.hash = '#/tours'; }")
     _list_ready(pg)
+    ruhig(lambda: len(hits(app, VPIC)))
     assert [h for h in hits(app, VPIC)[n2:] if h[1] == "300"] == []                   # erneut öffnen: keine Bildanfrage
     n3, c3 = len(hits(app, VPIC)), len(hits(app, r"/api/tour-covers"))
     pg.reload()
     _list_ready(pg)
+    ruhig(lambda: len(hits(app, VPIC)))
     assert [h for h in hits(app, VPIC)[n3:] if h[1] == "300"] == []                   # neu laden: keine Bildanfrage
     assert len(hits(app, r"/api/tour-covers")) - c3 == 1
     print(f"\n[Messung 3.52.0] {N} Touren, Liste mit 80 Zeilen ({with_photo} mit Foto): erstes Öffnen {len(first)} Bildanfragen, nach Scrollen {len(scrolled)}, "

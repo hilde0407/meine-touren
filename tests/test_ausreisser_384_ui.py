@@ -155,8 +155,8 @@ def test_hint_in_english_and_french(pw, app_ids):
         try:
             note = pg.locator("#ausnote")
             expect(note).to_be_visible(timeout=20000)
-            expect(note).to_contain_text(word, timeout=10000)
-            expect(note.locator("#ausfix")).to_contain_text(btn, timeout=10000)
+            expect(note).to_contain_text(word, timeout=15000)
+            expect(note.locator("#ausfix")).to_contain_text(btn, timeout=15000)
             _no_hscroll(pg)
         finally:
             pg.browser_.close()

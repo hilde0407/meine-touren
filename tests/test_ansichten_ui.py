@@ -13,7 +13,7 @@ import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 from tests.test_seitenlayout_ui import (ROOT, T, _api, _browser, _dash, _edit, _saved, pw)  # noqa: F401
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, SEED, _shot, _wait
-from tests.helpers_ui import entferne, seite_menue  # noqa: E402
+from tests.helpers_ui import entferne, quiet, seite_menue  # noqa: E402
 
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht")
 SEED2 = SEED + "\ndb.execute(\"UPDATE tours SET sport='bike' WHERE id='s0'\")\n"          # zweite Sportart für die Regel „Sportart → Ansicht“
@@ -84,6 +84,21 @@ def _goto_tour(pg, url, tid):
 
 def _view_is(pg, name, fam="tour"):
     pg.wait_for_function("([f, n]) => { try { return slViewName(f, SL.view[f]) === n; } catch (e) { return false; } }", arg=[fam, name], timeout=T)
+
+
+def _taste_bis(pg, fokus, key, erfolg, tries=5):
+    """Fokus setzen, Taste drücken, auf den Erfolg (JS-Ausdruck) warten – und wiederholen, wenn die Seite den Knopf zwischendurch neu gezeichnet hat (Fokus weg, Taste verpufft).
+    Mehrfach drücken ist hier harmlos: nach dem Erfolg wird nicht noch einmal gedrückt, und vorher hat die Taste nichts bewirkt."""
+    from playwright.sync_api import TimeoutError as PWTimeout
+    for _ in range(tries):
+        fokus()
+        pg.keyboard.press(key)
+        try:
+            pg.wait_for_function("() => !!(%s)" % erfolg, timeout=2500)
+            return
+        except PWTimeout:
+            quiet(pg, 2000)
+    raise AssertionError((key, erfolg))
 
 
 def _open_views(pg):
@@ -457,20 +472,19 @@ def test_keyboard_and_dialog_focus(pw, app):
     _put_both(app, [("standard", "Standard", {"v": 1}), ("vw", "Wandern", {"v": 1, "hidden": ["photos"]})])
     pg = _tour_page(pw, app)
     try:
-        pg.focus("#slview")
-        pg.keyboard.press("ArrowDown")                                                   # eine Auswahl per Tastatur schaltet um
+        quiet(pg, 2000, 500)                                                             # Seite fertig aufgebaut: ein späterer Neuaufbau nähme dem Feld den Fokus und verschluckte die Taste
+        _taste_bis(pg, lambda: pg.focus("#slview"), "ArrowDown", "(() => { try { return slViewName('tour', SL.view.tour) === 'Wandern'; } catch (e) { return false; } })()")   # eine Auswahl per Tastatur schaltet um
         _view_is(pg, "Wandern")
         _edit(pg)
-        pg.locator("#slbar [data-a=views]").focus()
-        pg.keyboard.press("Enter")
+        _taste_bis(pg, lambda: pg.locator("#slbar [data-a=views]").focus(), "Enter", "document.querySelector('.slvws .slvr')")
         pg.wait_for_selector(".slvws .slvr", timeout=T)
         assert pg.evaluate("document.activeElement.closest('.slvws') !== null")          # Fokus im Dialog
         for _ in range(40):                                                              # Tab bleibt im Dialog
             pg.keyboard.press("Tab")
             assert pg.evaluate("document.activeElement.closest('.slvws') !== null")
-        _btn(pg, "Umbenennen: Wandern").focus()
-        pg.keyboard.press("Enter")
+        _taste_bis(pg, lambda: _btn(pg, "Umbenennen: Wandern").focus(), "Enter", "document.querySelector('#slvname')")
         pg.wait_for_selector("#slvname", timeout=T)
+        pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'slvname'", timeout=T)
         assert pg.evaluate("document.activeElement.id") == "slvname"
         pg.keyboard.press("Escape")                                                      # Esc schließt nur den obersten Dialog, der Fokus kehrt zurück
         pg.wait_for_function("() => !document.querySelector('#slvname')", timeout=T)

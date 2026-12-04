@@ -3,7 +3,7 @@ import os, socket, subprocess, sys, time, urllib.request
 from pathlib import Path
 import pytest
 
-from tests.helpers_ui import open_details, quiet, tours_bereit, waehle
+from tests.helpers_ui import open_details, quiet, settled, tours_bereit, waehle
 ROOT = Path(__file__).parent.parent
 VIEWS = ["dash", "map", "tours", "records", "records?s=hike", "recap/2024", "trips", "places", "photos", "check", "admin", "account",
          "search?q=Runde", "tour/g1717225200", "compare"]
@@ -265,7 +265,7 @@ def test_trackfix_dialog_opens(page):
     page.goto(page.url.split("#")[0] + "#/dash"); page.wait_for_timeout(300)
     tid = _tour_id(page)
     page.goto(page.url.split("#")[0] + f"#/tour/{tid}"); quiet(page, 1200)
-    page.evaluate("document.querySelector(\"#etfix\").click()"); page.wait_for_selector("#tfb #tfno", timeout=8000)
+    page.evaluate("document.querySelector(\"#etfix\").click()"); page.wait_for_selector("#tfb #tfno", timeout=15000)
     assert "Track" in page.inner_text(".uimod .uibox")
     page.click("#tfno")
     assert not page.errors, page.errors
@@ -365,25 +365,45 @@ def test_best_photos_button(page):
     assert not page.errors, page.errors
 
 
+ADMIN_REITER = ["Allgemein", "Sportarten", "Touren holen", "Fotos", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"]
+
+
+def admin_bereit(page, timeout=15000):
+    """Verwaltung ist aufgebaut: sieben Reiterknöpfe und sieben Bereiche, genau ein Bereich sichtbar (13-start.js baut Knöpfe und Bereiche auf und blendet dann alle außer dem gewählten aus) –
+    statt nach einer festen Ruhezeit zu lesen (unter Last war die Liste der Reiter bzw. der sichtbaren Bereiche dann noch leer)."""
+    page.wait_for_function("(n) => { const b = document.querySelectorAll('#atabs button'), t = [...document.querySelectorAll('.atab')]; return b.length === n && t.length >= n && t.some(s => s.style.display !== 'none'); }",
+                           arg=len(ADMIN_REITER), timeout=timeout)
+
+
+def admin_sichtbar(page, erwartet, timeout=15000):
+    """Wartet, bis genau die Bereiche `erwartet` (data-t) sichtbar sind, und gibt die Liste zurück (bei Abweichung zeigt der assert die echte Liste)."""
+    js = "() => [...document.querySelectorAll('.atab')].filter(s => s.style.display !== 'none').map(s => s.dataset.t)"
+    try:
+        page.wait_for_function("(w) => { const v = (" + js + ")(); return v.length === w.length && v.every((x, i) => x === w[i]); }", arg=erwartet, timeout=timeout)
+    except Exception:  # noqa: BLE001 - der assert des Aufrufers nennt die tatsächliche Liste
+        pass
+    return page.evaluate(js)
+
+
 @pytest.mark.kern                     # Stichprobe im schnellen Kern (tests/README.md)
 def test_admin_tabs(page):
     base = page.url.split("#")[0]
     page.goto(base + "#/dash"); page.wait_for_timeout(300)
     page.evaluate("localStorage.removeItem('admtab')")
-    page.goto(base + "#/admin"); quiet(page, 2500)
+    page.goto(base + "#/admin"); admin_bereit(page)
     tabs = page.evaluate("[...document.querySelectorAll('#atabs button')].map(b => b.textContent)")
-    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Fotos", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"], tabs
-    vis = lambda: page.evaluate("[...document.querySelectorAll('.atab')].filter(s => s.style.display !== 'none').map(s => s.dataset.t)")
-    assert vis() == ["allgemein"]
+    assert tabs == ADMIN_REITER, tabs
+    vis = lambda erwartet: admin_sichtbar(page, erwartet)
+    assert vis(["allgemein"]) == ["allgemein"]
     for t, word in (("sportarten", "Sportarten-Katalog"), ("quellen", "Komoot"), ("quellen", "Portale"), ("allgemein", "Automatik"), ("fotos", "Fotos importieren"), ("fotos", "Fernseher"), ("handy", "Auf dem Handy"), ("pflege", "Datenpflege"), ("sicher", "Sicherung")):
         page.click(f"#atabs [data-t={t}]")
-        assert vis() == [t] and word in page.inner_text(f".atab[data-t={t}]"), (t, word)
+        assert vis([t]) == [t] and word in page.inner_text(f".atab[data-t={t}]"), (t, word)
     assert "tab=sicher" in page.url
     assert page.locator("#save").is_visible()                      # Speichern-Leiste bleibt auf jedem Reiter erreichbar
-    page.goto(base + "#/admin?strava=ok"); quiet(page, 1500)
-    assert vis() == ["quellen"]                                     # 3.99.0: „Hochladen & Planen“ ist in „Touren holen“ aufgegangen
-    page.goto(base + "#/admin?tab=auto"); quiet(page, 1500)          # alte Adresse: Allgemein (Abschnitt Automatik)
-    assert vis() == ["allgemein"] and "Automatik" in page.inner_text('.atab[data-t="allgemein"]')
+    page.goto(base + "#/admin?strava=ok"); admin_bereit(page)
+    assert vis(["quellen"]) == ["quellen"]                                     # 3.99.0: „Hochladen & Planen“ ist in „Touren holen“ aufgegangen
+    page.goto(base + "#/admin?tab=auto"); admin_bereit(page)          # alte Adresse: Allgemein (Abschnitt Automatik)
+    assert vis(["allgemein"]) == ["allgemein"] and "Automatik" in page.inner_text('.atab[data-t="allgemein"]')
     assert not page.errors, page.errors
 
 
@@ -503,7 +523,7 @@ def test_stars_safety_compare_and_note_size(page):
     assert "gespeichert" in page.inner_text("#smsg")
     assert page.evaluate("api('/api/tours/%s/safety').then(s => [s.level, s.gear, s.note])" % tid) == [3, ["lvs"], "Triebschnee am Grat"]
     # Vergleich derselben Strecke: steht seit 3.16.0 auf der Unterseite Auswertung
-    page.goto(base + "#/tour/" + tid + "/auswertung"); page.wait_for_selector("#cmpseg", timeout=10000)
+    page.goto(base + "#/tour/" + tid + "/auswertung"); page.wait_for_selector("#cmpseg", timeout=15000)
     assert page.locator("#cmpseg").count() == 1 and "schnellste von" in page.inner_text("#cmpseg")
     page.goto(base + "#/tour/" + tid); page.wait_for_selector("#starrow", timeout=20000)
     # Größe der Notizbox wird gemerkt (3.97.0: die Notiz ist eingeklappt, „Notiz hinzufügen“ klappt das Feld auf)
@@ -670,14 +690,22 @@ def test_pdf_photo_choice(page):
     page.evaluate("api('/api/settings', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({pdf_photos: '1', pdf_photo_n: '6'})})")
 
 
+def text_da(page, sel, *teile, timeout=15000):
+    """Wartet, bis der Text von `sel` alle `teile` enthält (nach quiet kann die Seite unter Last noch den Platzhalter zeigen); bei Zeitüberschreitung prüft der assert des Aufrufers und nennt den echten Text."""
+    try:
+        page.wait_for_function("([s, t]) => { const e = document.querySelector(s); return !!e && t.every(x => e.innerText.includes(x)); }", arg=[sel, list(teile)], timeout=timeout)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def test_share_result_and_handy_panel(page):
     base = page.url.split("#")[0]
-    page.goto(base + "#/shared?t=1&d=0&a=1&p=2&x=1"); quiet(page, 1200)
+    page.goto(base + "#/shared?t=1&d=0&a=1&p=2&x=1"); quiet(page, 1200); text_da(page, "main", "1 Tour importiert", "2 Fotos empfangen", "nicht unterstützt")
     txt = page.inner_text("main")
     assert "1 Tour importiert" in txt and "2 Fotos empfangen" in txt and "nicht unterstützt" in txt
-    page.goto(base + "#/shared?t=0&d=1&a=1"); quiet(page, 800)
+    page.goto(base + "#/shared?t=0&d=1&a=1"); quiet(page, 800); text_da(page, "main", "schon vorhanden")
     assert "schon vorhanden" in page.inner_text("main")
-    page.goto(base + "#/admin?tab=handy"); quiet(page, 1500)
+    page.goto(base + "#/admin?tab=handy"); admin_bereit(page); quiet(page, 1500); text_da(page, "#handy", "Teilen-Menü")
     assert page.locator("#handy").count() == 1 and page.is_visible("#handy")
     assert "Teilen-Menü" in page.inner_text("#handy")
 
@@ -687,10 +715,10 @@ def test_offline_banner(page):
     page.goto(base + "#/tours"); quiet(page, 800)
     assert page.locator("#offbar").count() == 0
     page.context.set_offline(True)
-    page.evaluate("window.dispatchEvent(new Event('offline'))"); page.wait_for_timeout(300)
+    page.evaluate("window.dispatchEvent(new Event('offline'))"); page.wait_for_selector("#offbar", state="attached", timeout=15000)
     assert page.locator("#offbar").count() == 1 and "Offline" in page.inner_text("#offbar")
     page.context.set_offline(False)
-    page.evaluate("window.dispatchEvent(new Event('online'))"); page.wait_for_timeout(300)
+    page.evaluate("window.dispatchEvent(new Event('online'))"); page.wait_for_selector("#offbar", state="detached", timeout=15000)
     assert page.locator("#offbar").count() == 0
 
 
@@ -757,7 +785,7 @@ def test_record_route_guidance(page):
     page.goto(base + "#/dash"); page.reload(); quiet(page, 800)
     page.goto(base + "#/record"); quiet(page, 800)
     assert page.locator("#rroute").count() == 1
-    page.wait_for_function("() => document.querySelectorAll('#rroute option').length > 1", timeout=5000)
+    page.wait_for_function("() => document.querySelectorAll('#rroute option').length > 1", timeout=15000)
     opts = page.eval_on_selector_all("#rroute option", "o => o.map(x => x.textContent)")
     assert any("Gipfelrunde" in o for o in opts), opts
     page.select_option("#rroute", label=[o for o in opts if "Gipfelrunde" in o][0]); quiet(page, 700)
@@ -788,8 +816,9 @@ def test_share_send_button(page):
     page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.evaluate("window._sent = null; window.MTApp = {shareText: t => { window._sent = t; }, hasPermission: () => true, status: () => '{}', version: () => '2.3.0', serverUrl: () => ''}")
     page.goto(base + "#/tour/" + page.evaluate("TOURS[0].id")); quiet(page, 1200)
-    page.evaluate("document.querySelector('#esnd').click()"); page.wait_for_selector(".uidlg .shrdlg", timeout=8000)
-    page.locator(".uifoot .btn", has_text="Link erstellen").click(); page.wait_for_function("() => window._sent", timeout=8000)
+    page.wait_for_selector("#esnd", state="attached", timeout=15000)      # „Senden“ wird von der Teilen-Erweiterung nachgereicht (unter Last erst spät): sonst ist querySelector(...) null
+    page.evaluate("document.querySelector('#esnd').click()"); page.wait_for_selector(".uidlg .shrdlg", timeout=15000)
+    page.locator(".uifoot .btn", has_text="Link erstellen").click(); page.wait_for_function("() => window._sent", timeout=15000)
     sent = page.evaluate("window._sent")
     assert "/s/" in sent and "km" in sent
     page.set_viewport_size({"width": 1280, "height": 900})
@@ -800,7 +829,7 @@ def test_3d_flug_fuer_lokale_tour(page):
     base = page.url.split("#")[0]
     page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     tid = _tour_id(page)
-    page.goto(base + "#/tour/" + tid); page.wait_for_selector("#e3d", state="attached", timeout=8000)
+    page.goto(base + "#/tour/" + tid); page.wait_for_selector("#e3d", state="attached", timeout=15000)
     assert page.get_attribute("#e3d", "href") == "#/flight/" + tid
 
 
@@ -809,14 +838,14 @@ def test_links_overview(page):
     base = page.url.split("#")[0]
     page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.evaluate("async () => { const id = TOURS[0].id; for (const b of [{days: 7}, {show: true}]) await api('/api/tours/' + id + '/share', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(b)}); }")
-    page.goto(base + "#/links"); page.wait_for_selector("[data-rv]", timeout=8000)
+    page.goto(base + "#/links"); page.wait_for_selector("[data-rv]", timeout=15000)
     assert page.locator("[data-rv]").count() >= 2 and "Diashow" in page.inner_text("#lkb")
     page.locator("[data-d]").first.select_option("0"); page.wait_for_selector("text=unbegrenzt gültig")
     n = page.locator("[data-rv]").count()
     page.locator("[data-rv]").first.click()
     page.wait_for_selector(".uidlg .uibox"); page.locator(".uidlg .uifoot button", has_text="Widerrufen").click()
-    page.wait_for_function("n => document.querySelectorAll('[data-rv]').length === n - 1", arg=n, timeout=8000)
-    page.goto(base + "#/admin"); page.wait_for_selector("#lklink", timeout=8000)
+    page.wait_for_function("n => document.querySelectorAll('[data-rv]').length === n - 1", arg=n, timeout=15000)
+    page.goto(base + "#/admin"); page.wait_for_selector("#lklink", timeout=15000)
 
 
 def test_share_slideshow_button(page):
@@ -826,25 +855,26 @@ def test_share_slideshow_button(page):
     page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     page.evaluate("window._sent = null; window.MTApp = {shareText: t => { window._sent = t; }, hasPermission: () => true, status: () => '{}', version: () => '2.5.0', serverUrl: () => ''}")
     page.goto(base + "#/tour/" + page.evaluate("TOURS[0].id")); quiet(page, 1200)
+    page.wait_for_selector("#eshow", state="attached", timeout=15000)
     page.evaluate("document.querySelector('#eshow').click()")
     page.wait_for_selector("#sh_go, .uidlg:not(.uimod) .uibox")
     if page.locator(".uidlg:not(.uimod) .uibox").count():                # falls die Tour keine Fotos hat: Rückfrage im gemeinsamen Dialog bestätigen
         page.locator(".uidlg:not(.uimod) .uifoot button").last.click()
     page.wait_for_selector("#sh_go"); page.select_option("#sh_d", "7"); page.click("#sh_go")
-    for _ in range(40):                                      # ohne Fotos fragt der Dialog erst nach „Senden“ (Link trotzdem erstellen?)
-        if page.evaluate("window._sent") or page.locator(".uidlg:not(.uimod) .uibox").count():
-            break
-        page.wait_for_timeout(200)
+    try:                                                     # ohne Fotos fragt der Dialog erst nach „Senden“ (Link trotzdem erstellen?)
+        page.wait_for_function("() => window._sent || document.querySelector('.uidlg:not(.uimod) .uibox')", timeout=15000)
+    except Exception:  # noqa: BLE001 - der wait_for_function unten meldet den Fehler
+        pass
     if page.locator(".uidlg:not(.uimod) .uibox").count():
         page.locator(".uidlg:not(.uimod) .uifoot button").last.click()
-    page.wait_for_function("() => window._sent", timeout=8000)
+    page.wait_for_function("() => window._sent", timeout=15000)
     sent = page.evaluate("window._sent")
     assert "Diashow" in sent and "/s/" in sent
     link = sent.split()[-1]
     ctx2 = page.context.browser.new_context()             # frischer Browser = kein Konto, keine Cookies
     p2 = ctx2.new_page(); errs = []
     p2.on("pageerror", lambda e: errs.append(str(e)))
-    p2.goto(link); p2.wait_for_selector("#h:not(:empty)", timeout=8000)
+    p2.goto(link); p2.wait_for_selector("#h:not(:empty)", timeout=15000)
     assert p2.is_visible("#pl") and p2.is_visible("#nx") and not errs
     ctx2.close()
     page.set_viewport_size({"width": 1280, "height": 900})
@@ -855,11 +885,11 @@ def test_mobile_tour_menus(page):
     base = page.url.split("#")[0]
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
-    page.goto(base + "#/tour/" + page.evaluate("TOURS.find(t => t.source === 'local').id")); page.wait_for_selector(".tact .tk", timeout=8000)
+    page.goto(base + "#/tour/" + page.evaluate("TOURS.find(t => t.source === 'local').id")); page.wait_for_selector(".tact .tk", timeout=15000)
     vis = page.evaluate("[...document.querySelectorAll('#main .tact > *')].filter(e => e.offsetParent && e.textContent.trim()).map(e => e.className)")
     assert len(vis) <= 2 and page.is_visible("#main .tact-bar")                  # nur Menüleiste (und ggf. „lokal gespeichert“)
     assert page.locator(".tk").count() == 3          # Ansehen, Teilen & Export, Bearbeiten
-    page.wait_for_selector("#esnd", state="attached", timeout=8000)      # „Senden“ wird von der Teilen-Erweiterung nachgereicht
+    page.wait_for_selector("#esnd", state="attached", timeout=15000)      # „Senden“ wird von der Teilen-Erweiterung nachgereicht
     page.click(".tk[data-g=share]"); page.wait_for_selector(".tactl")
     assert {"esnd", "eshow", "eshr", "egpx"} <= set(page.evaluate("[...document.querySelectorAll('.tactl [data-e]')].map(b => b.dataset.e)"))
     page.click(".tactl [data-e=eshr]"); page.wait_for_selector("#shn")            # „Links verwalten“ öffnet den Link-Dialog
@@ -914,7 +944,7 @@ def test_viewer_ui(page):
     page.goto(base + "#/admin"); page.wait_for_timeout(500)
     assert page.evaluate("location.hash") == "#/dash"
     page.goto(base + "#/map"); quiet(page, 1200)
-    page.wait_for_selector("#mloc", state="attached", timeout=8000)          # 3.71.1: warten statt nur 1,2 s ruhen (gelegentlich zu knapp)
+    page.wait_for_selector("#mloc", state="attached", timeout=15000)          # 3.71.1: warten statt nur 1,2 s ruhen (gelegentlich zu knapp)
 
 
 def test_viewer_tour_page_readonly(page):
@@ -985,9 +1015,9 @@ def test_record_live_values_and_photos(page):
 def test_admin_tabs_uniform(page):
     """Verwaltung: sieben Reiter (3.60.0/3.60.1: „Sportarten“, 3.90.1: „Daten & Pflege“, 3.99.0: „Hochladen & Planen“ und „Automatik & Meldungen“ aufgegangen), jeder Bereich liegt in genau einem Reiter und ist eine gleich gestaltete Karte."""
     base = page.url.split("#")[0]
-    page.goto(base + "#/admin?tab=uebersicht"); page.reload(); page.wait_for_selector("#atabs button", timeout=15000); quiet(page, 1800)
+    page.goto(base + "#/admin?tab=uebersicht"); page.reload(); admin_bereit(page); quiet(page, 1800)
     tabs = page.evaluate("[...document.querySelectorAll('#atabs button')].map(b=>b.textContent)")
-    assert tabs == ["Allgemein", "Sportarten", "Touren holen", "Fotos", "Handy & App", "Daten & Pflege", "Sicherung & Zugang"]
+    assert tabs == ADMIN_REITER, tabs
     where = page.evaluate("Object.fromEntries([...document.querySelectorAll('.atab')].map(s=>[s.dataset.t,[...s.querySelectorAll(':scope > .gbody > *')].map(c=>(c.querySelector('h2')||{}).textContent||'').map(t=>t.trim().split(' ')[0])]))")
     assert "Zustand" in where["allgemein"] and "Updates" in where["allgemein"] and "Komoot" in where["quellen"]
     assert "Portale" in where["quellen"] and "Tourplanung" in where["quellen"] and "Standort" in where["handy"]
@@ -1050,7 +1080,7 @@ def test_waypoints_and_story(page, app_url):
     page.wait_for_selector("#stl .stev", timeout=20000)
     page.goto(base + f"#/story/{tid}")
     page.wait_for_selector("#stl .stev", timeout=20000)
-    page.wait_for_function("() => document.querySelectorAll('#sm .leaflet-marker-icon').length >= 3", timeout=10000)
+    page.wait_for_function("() => document.querySelectorAll('#sm .leaflet-marker-icon').length >= 3", timeout=15000)
     t = page.inner_text("#stl")
     assert "Rast am Bach" in t and "Start" in t and "Ziel" in t, t
     assert page.locator("#sm .leaflet-marker-icon").count() >= 3
@@ -1114,19 +1144,21 @@ def test_nav_statistik_und_entwicklermodus(page, app_url):
     assert page.locator('#nav a[data-k="stats"]').get_attribute("class") == "on"
     page.locator(".segtabs a", has_text="Orte").click(); quiet(page, 1200)
     assert page.locator(".segtabs a.on").inner_text() == "Orte"
-    page.locator("#hadm").click(); quiet(page, 1800)
+    page.locator("#hadm").click(); admin_bereit(page); quiet(page, 1800)
     assert page.locator("#atabs .atlink").count() == 0 and page.locator("#atabs > *").count() == 7          # 3.99.0: sieben Reiter (3.96.0: kein grauer zehnter)
     assert page.locator("#atabs > *").last.get_attribute("data-t") == "sicher" and page.locator('#atabs [data-t="pflege"]').inner_text() == "Daten & Pflege"
     assert not page.locator("#stest").is_visible()                     # Selbsttest: nur im Entwicklermodus
     page.locator('#atabs [data-t="allgemein"]').click()
-    page.locator("#dbgsw").check(); page.wait_for_timeout(2500)        # lädt neu
-    page.evaluate("() => location.hash = '#/admin'"); quiet(page, 1800)
+    with page.expect_event("domcontentloaded", timeout=15000):          # lädt neu (statt 2,5 s feste Pause: auf das Neuladen warten)
+        page.locator("#dbgsw").check()
+    page.evaluate("() => location.hash = '#/admin'"); admin_bereit(page); quiet(page, 1800)
     page.locator('#atabs [data-t="allgemein"]').click()
+    page.wait_for_selector("#stest", state="visible", timeout=15000)
     assert page.locator("#stest").is_visible()
-    page.locator('#atabs [data-t="pflege"]').click(); quiet(page, 1200)
+    page.locator('#atabs [data-t="pflege"]').click(); admin_sichtbar(page, ["pflege"]); quiet(page, 1200)
     assert page.locator(".backl").count() == 0 and page.locator('.atab[data-t="pflege"]').is_visible()
     assert page.locator('.atab[data-t="pflege"] .gbody > .panel > h2').all_inner_texts() == ["Datenpflege", "Werkzeuge", "Letzte Läufe"]
-    page.evaluate("() => location.hash = '#/check'"); quiet(page, 1500)         # alte Adresse: derselbe Reiter
+    page.evaluate("() => location.hash = '#/check'"); page.wait_for_function("() => location.hash === '#/admin?tab=pflege'", timeout=15000); quiet(page, 1500)         # alte Adresse: derselbe Reiter
     assert page.evaluate("location.hash") == "#/admin?tab=pflege" and page.locator('#atabs button.on').get_attribute("data-t") == "pflege"
     page.evaluate("() => localStorage.setItem('mt_debug', '0')")
     assert not page.errors, page.errors
@@ -1174,7 +1206,7 @@ def test_messwerte_and_meine_geraete(page):
     tid = page.evaluate("async () => { for (const t of TOURS.filter(t => t.source === 'local')) { const m = await api('/api/tours/' + t.id + '/metrics').catch(() => null); if (m && m.channels && m.channels.speed && m.src) return [t.id, m.src]; } return null; }")
     assert tid, "keine lokale Tour mit Messwerten gefunden"
     tid, kind = tid
-    page.goto(base + "#/tour/" + tid + "/auswertung"); page.wait_for_selector("#metcard .chip", timeout=10000)
+    page.goto(base + "#/tour/" + tid + "/auswertung"); page.wait_for_selector("#metcard .chip", timeout=15000)
     chips = page.locator("#metchips [data-k]").all_inner_texts()
     assert any("Tempo" in c for c in chips) and any("Pace" in c for c in chips), (tid, chips)
     assert not any("Leistung" in c or "Atem" in c or "Temperatur" in c for c in chips)          # nichts anzeigen, was nicht vorhanden ist
@@ -1182,29 +1214,29 @@ def test_messwerte_and_meine_geraete(page):
     page.locator("#metcard svg.metsvg").first.scroll_into_view_if_needed()
     box = page.locator("#metcard svg.metsvg").first.bounding_box()
     page.mouse.move(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.5)
-    page.wait_for_function("() => { const t = document.querySelector('#mettip'); return t && !t.hidden && /km\\/h/.test(t.textContent); }", timeout=4000)
+    page.wait_for_function("() => { const t = document.querySelector('#mettip'); return t && !t.hidden && /km\\/h/.test(t.textContent); }", timeout=15000)
     n = page.locator("#metcard svg.metsvg").count()
     page.locator("#metchips [data-k='pace']").click()                                             # Auswahl umschalten und merken
-    page.wait_for_function("n => document.querySelectorAll('#metcard svg.metsvg').length !== n", arg=n, timeout=4000)
+    page.wait_for_function("n => document.querySelectorAll('#metcard svg.metsvg').length !== n", arg=n, timeout=15000)
     assert page.evaluate("() => localStorage.getItem('mt_met_sel')") is not None
     # Meine Geräte: leerer Zustand -> Dialog -> Kartenliste -> Tourseite zeigt den Namen -> Menü -> Löschen verweigert (Touren hängen daran)
-    page.goto(base + "#/admin?tab=quellen"); page.wait_for_selector("#devsec .dvempty", timeout=10000)
+    page.goto(base + "#/admin?tab=quellen"); page.wait_for_selector("#devsec .dvempty", timeout=15000)
     assert page.locator("#dvzepp").count() == 1 and page.locator("#dvnew2").count() == 1          # einladender leerer Zustand mit beiden Wegen
     page.click("#dvnew2"); page.wait_for_selector("#dvn")
     assert "Modell (optional)" in page.inner_text(".dvbox") and "An der Auswertung ändert es nichts" in page.inner_text(".dvbox")   # Hilfetext zum Modell
     page.fill("#dvn", "Test-Uhr alt"); page.select_option("#dvk", kind); page.fill("#dvm", "Modell X"); page.fill("#dvs", "2020-01-01")
     page.click("#dvsave")
-    page.wait_for_selector("#devsec .dvcard", timeout=6000)
+    page.wait_for_selector("#devsec .dvcard", timeout=15000)
     card = page.inner_text("#devsec .dvcard")
     assert "Test-Uhr alt" in card and "Modell X" in card and "seit 01/2020" in card and "aktuell" in card and "Aktiv" in card, card
     assert page.locator("#devsec .dvcard .dvav svg").count() == 1                                 # Symbol statt Foto
-    page.goto(base + "#/tour/" + tid + "/auswertung"); page.wait_for_selector("#devrow", timeout=8000)
-    page.wait_for_function("() => /Test-Uhr alt/.test(document.querySelector('#devrow').textContent)", timeout=6000)
+    page.goto(base + "#/tour/" + tid + "/auswertung"); page.wait_for_selector("#devrow", timeout=15000)
+    page.wait_for_function("() => /Test-Uhr alt/.test(document.querySelector('#devrow').textContent)", timeout=15000)
     assert "Aufgezeichnet mit" in page.inner_text("#devrow")
-    page.goto(base + "#/admin?tab=quellen"); page.wait_for_selector("#devsec .dvcard", timeout=8000)
+    page.goto(base + "#/admin?tab=quellen"); page.wait_for_selector("#devsec .dvcard", timeout=15000)
     page.locator("#devsec .dvcard").first.click(); page.wait_for_selector("#dvn")                 # Karte öffnet den Dialog
     page.fill("#dvn", "Test-Uhr neu"); page.click("#dvsave")
-    page.wait_for_function("() => /Test-Uhr neu/.test(document.querySelector('#devsec').textContent)", timeout=6000)
+    page.wait_for_function("() => /Test-Uhr neu/.test(document.querySelector('#devsec').textContent)", timeout=15000)
     page.locator("#devsec .dvmore").first.scroll_into_view_if_needed(); page.wait_for_timeout(200)    # 3.71.1: erst in den Blick, dann klicken – das Menü schließt beim Scrollen (ein spätes Scroll-Ereignis nach dem Klick schloss es sofort)
     page.locator("#devsec .dvmore").first.click(); page.wait_for_selector(".dvmenu")
     assert {"Bearbeiten", "Touren zuordnen …", "Deaktivieren", "Löschen …"} <= set(page.locator(".dvmenu button").all_inner_texts()) | {"Löschen …"}
@@ -1218,7 +1250,7 @@ def test_messwerte_and_meine_geraete(page):
     assert page.locator("#devsec .dvcard").count() == 1                                           # Touren hängen daran: nicht gelöscht
     page.locator("#devsec .dvmore").first.click()                                                  # Deaktivieren über das Menü
     page.locator(".dvmenu button", has_text="Deaktivieren").click()
-    page.wait_for_function("() => /Deaktiviert/.test(document.querySelector('#devsec .dvcard').textContent)", timeout=6000)
+    page.wait_for_function("() => /Deaktiviert/.test(document.querySelector('#devsec .dvcard').textContent)", timeout=15000)
     assert page.locator("#devsec .dvcard.off").count() == 1
     assert not page.errors, page.errors
 
@@ -1234,36 +1266,43 @@ def test_meine_geraete_foto_zepp_dialog_und_handy(page, tmp_path):
         {"zsrc": "run.46.huami.com", "n": 12, "first": "2021-05-02", "last": "2024-02-20", "sports": [{"sport": "hike", "label": "Wandern", "n": 12}], "device": None, "overlaps": []},
         {"zsrc": "watch.52.huami.com", "n": 30, "first": "2024-03-01", "last": "2026-11-10", "sports": [{"sport": "hike", "label": "Wandern", "n": 30}], "device": None, "overlaps": []}],
         "total": 42, "without_source": 0, "sample_keys": ["dis", "source", "trackid"]}
-    page.goto(base + "#/dash"); page.goto(base + "#/admin?tab=quellen"); page.wait_for_selector("#devsec .dvcard", timeout=10000)
-    page.locator("#devsec .dvcard").first.click(); page.wait_for_selector("#dvfile", state="attached")
+    page.goto(base + "#/dash"); page.goto(base + "#/admin?tab=quellen"); page.wait_for_selector("#devsec .dvcard, #devsec .dvempty", timeout=15000)
+    quiet(page, 3000, 600)                                                                         # erst die Geräteliste vom Server abwarten: davor zeigt die Seite kurz den leeren Zustand, obwohl Karten kommen
+    if not page.locator("#devsec .dvcard").count() and page.locator("#dvnew2").count():                                                # allein ausgeführt (-k, Neustart eines Tests): die Karte, die test_messwerte_and_meine_geraete davor anlegt, selbst anlegen
+        page.click("#dvnew2"); page.wait_for_selector("#dvn"); page.fill("#dvn", "Test-Uhr foto"); page.select_option("#dvk", "garmin"); page.click("#dvsave")
+        page.wait_for_selector("#devsec .dvcard", timeout=15000); page.wait_for_selector("#dvn", state="detached", timeout=15000)
+    quiet(page, 1500)                                                                              # Kartenliste fertig gezeichnet, dann erst die Karte anklicken (ein Neuaufbau nähme den Klick mit)
+    page.locator("#devsec .dvcard .dvn").first.click()
+    page.wait_for_selector("#dvfile", state="attached")
     page.set_input_files("#dvfile", str(png))
-    page.wait_for_selector("#dvpv img", timeout=4000)                                              # Vorschau
+    page.wait_for_selector("#dvpv img", timeout=15000)                                              # Vorschau
     page.click("#dvsave")
-    page.wait_for_selector("#devsec .dvcard .dvav img", timeout=8000)
+    page.wait_for_selector("#devsec .dvcard .dvav img", timeout=15000)
     assert page.evaluate("async () => (await fetch(document.querySelector('#devsec .dvav img').src)).headers.get('content-type')") == "image/jpeg"
-    page.locator("#devsec .dvcard").first.click(); page.wait_for_selector("#dvpclr:not([hidden])")
+    page.locator("#devsec .dvcard .dvn").first.click(); page.wait_for_selector("#dvpclr:not([hidden])")
     page.click("#dvpclr"); page.click("#dvsave")                                                   # Foto wieder entfernen
-    page.wait_for_function("() => !document.querySelector('#devsec .dvcard .dvav img')", timeout=8000)
+    page.wait_for_function("() => !document.querySelector('#devsec .dvcard .dvav img')", timeout=15000)
     # Zepp ermitteln (gemockt): zwei Kennungen, Name/Seit/Bis vorgeschlagen, Anlegen erst nach Bestätigung
     page.route("**/api/devices/zepp-probe", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(probe)))
-    page.click("#dvzepp"); page.wait_for_selector(".dvpr .znm", timeout=6000)
+    page.click("#dvzepp"); page.wait_for_selector(".dvpr .znm", timeout=15000)
     assert page.locator(".dvpr").count() == 2 and "run.46.huami.com" in page.inner_text(".dvprobe")
     assert page.locator(".dvpr .znm").first.input_value() == "Zepp-Uhr 1" and page.locator(".dvpr .zs").first.input_value() == "2021-05-02"
     assert page.locator(".dvpr .zu").first.input_value() == "2024-02-20" and page.locator(".dvpr .zu").nth(1).input_value() == ""   # neueste Uhr: „aktuell“
     n0 = page.locator("#devsec .dvcard").count()
     page.locator(".dvpr .zon").nth(1).uncheck()
-    page.click("#zok"); page.wait_for_function("n => document.querySelectorAll('#devsec .dvcard').length === n + 1", arg=n0, timeout=8000)
+    page.click("#zok"); page.wait_for_function("n => document.querySelectorAll('#devsec .dvcard').length === n + 1", arg=n0, timeout=15000)
     assert "Zepp meldet: run.46.huami.com" in page.inner_text("#devsec")                         # kein Modell geraten, Kennung als Hinweis
     page.unroute("**/api/devices/zepp-probe")
     page.route("**/api/devices/zepp-probe", lambda r: r.fulfill(status=422, content_type="application/json", body=json.dumps({"detail": "Zepp ist nicht erreichbar: Token abgelaufen"})))
-    page.click("#dvzepp"); page.wait_for_selector(".dvbox .bad", timeout=6000)
+    page.click("#dvzepp"); page.wait_for_selector(".dvbox .bad", timeout=15000)
     assert "Token abgelaufen" in page.inner_text(".dvbox")
     page.click("#zclose")
     page.unroute("**/api/devices/zepp-probe")
     # Handybreite: nichts läuft über den Rand
-    page.set_viewport_size({"width": 390, "height": 800}); page.reload(); page.wait_for_selector("#devsec .dvcard", timeout=10000)
+    page.set_viewport_size({"width": 390, "height": 800}); page.reload(); page.wait_for_selector("#devsec .dvcard", timeout=15000)
+    settled(page)                                                                                  # Schriften/Layout fertig, dann messen
     assert page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
-    page.locator("#devsec .dvcard").first.click(); page.wait_for_selector("#dvn")
+    page.locator("#devsec .dvcard .dvn").first.click(); page.wait_for_selector("#dvn")
     assert page.evaluate("() => { const b = document.querySelector('.dvbox').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth + 1; }")
     page.click("#dvcancel")
     page.set_viewport_size({"width": 1280, "height": 900})

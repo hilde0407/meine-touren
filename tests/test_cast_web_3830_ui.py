@@ -5,6 +5,7 @@ import re
 
 from tests.test_erinnerungen_ui import T, app, browser, close  # noqa: F401
 from tests.test_bausteine_ui import pw  # noqa: F401
+from tests.helpers_ui import ruhig, standbild
 from tests.test_cast_3810_ui import ON_ID, klick, setze_basis
 
 BASIS = "http://192.168.178.230:8000"
@@ -60,11 +61,16 @@ def log(pg, art=None):
 
 
 def warte(pg, art, n):
-    for _ in range(120):
-        if len(log(pg, art)) >= n:
-            return log(pg, art)
+    """Wartet bis zu T ms (Wanduhr) auf n Einträge `art` im Protokoll der Cast-Brücke (früher 120 Runden zu 50 ms: unter Last dauert jede Runde länger, das Ende kam aber nicht später)."""
+    import time
+    end = time.time() + T / 1000
+    while True:
+        l = log(pg, art)
+        if len(l) >= n:
+            return l
+        if time.time() > end:
+            raise AssertionError((art, n, log(pg)))
         pg.wait_for_timeout(50)
-    raise AssertionError((art, n, log(pg)))
 
 
 def gstatic(pg):
@@ -103,6 +109,7 @@ def test_foto_senden_blaettern_ersetzen_beenden(pw, app):
     pg = seite(pw, app, fake="{ladeZeit: 250}")
     assert log(pg, "load") == []
     verbinden(pg)
+    pg.wait_for_function("() => document.getElementById('castb').textContent.trim() === 'Fernseher: Wohnzimmer'", timeout=T)
     assert "Wohnzimmer" in pg.locator("#bcast").get_attribute("title") and pg.inner_text("#castb") == "Fernseher: Wohnzimmer" and pg.locator("#castb").is_visible()
     s = warte(pg, "load", 1)[0]
     m = URLRE.match(s[1])
@@ -113,7 +120,8 @@ def test_foto_senden_blaettern_ersetzen_beenden(pw, app):
     for _ in range(4):                                                           # schnelles Weiterschalten: nur das letzte wird noch geschickt, keine Fehlermeldung
         pg.keyboard.press("ArrowRight")
     pg.wait_for_function("() => /\\(5\\//.test(document.getElementById('cap').textContent)", timeout=T)
-    pg.wait_for_timeout(900)
+    pg.wait_for_function("(js) => { const l = ((window.__fake && window.__fake.log) || []).filter(a => a[0] === 'load'); const m = l.length && /\\/cast\\/(\\d+)\\.jpg/.exec(l[l.length - 1][1]); return !!m && +m[1] === (%s)(); }" % ON_ID, timeout=T)       # das letzte Foto ist am Fernseher angekommen (statt fest 0,9 s zu warten)
+    ruhig(lambda: len(log(pg, "load")), 500)                                    # und es kommt nichts mehr nach
     l = log(pg, "load")
     letzt = int(URLRE.match(l[-1][1]).group(1))
     assert [int(URLRE.match(x[1]).group(1)) for x in l].count(letzt) == 1
@@ -121,6 +129,7 @@ def test_foto_senden_blaettern_ersetzen_beenden(pw, app):
     assert not pg.locator("#fsh").is_visible() or "erreicht" not in pg.inner_text("#fsh")
     # Tippen bei Verbindung beendet die Sitzung (session.stop)
     klick(pg, "#bcast")
+    warte(pg, "stop", 1)
     assert log(pg, "stop") == [("stop",)]
     pg.wait_for_function("() => document.getElementById('bcast').getAttribute('aria-pressed') === 'false'", timeout=T)
     assert not pg.locator("#castb").is_visible()
@@ -376,7 +385,7 @@ def test_3871_protokoll_langer_druck_rechtsklick_und_datenschutz(pw, app):
     box = pg.locator("#bcast").bounding_box()
     pg.mouse.move(box["x"] + 20, box["y"] + 20)
     pg.mouse.down()
-    pg.wait_for_timeout(1000)
+    pg.wait_for_selector("#castlog", state="attached", timeout=T)                  # langer Druck: das Protokoll öffnet sich nach 800 ms (Zeitgeber der Seite; unter Last später als eine feste Wartezeit von außen)
     pg.mouse.up()
     assert pg.locator("#castlog").is_visible()
     assert pg.locator("#bcast").get_attribute("aria-pressed") == "true" and log(pg, "stop") == []
@@ -422,6 +431,7 @@ def test_3871_protokoll_ringpuffer_390_hell_dunkel(pw, app):
         pg.evaluate("() => { for (let k = 0; k < 30; k++) window.dispatchEvent(new CustomEvent('mtcast', {detail: {zustand: 'aus'}})); }")
         t = pg.inner_text("#castlog pre")
         assert len(t.splitlines()) == 3 + 40 and "Ereignis: aus" in t
+        standbild(pg)                                         # Ken-Burns-Zoom der Folie hält an: sonst 1 px Überlauf je nach Zeitpunkt
         r = pg.evaluate("() => { const r = document.getElementById('castlog').getBoundingClientRect(); const c = getComputedStyle(document.getElementById('castlog')); return [r.left >= 0, r.right <= innerWidth, r.bottom <= innerHeight, document.documentElement.scrollWidth <= innerWidth, c.backgroundColor, c.color]; }")
         assert r[:4] == [True, True, True, True]
         assert (r[4], r[5]) == (("rgb(27, 27, 31)", "rgb(242, 242, 242)") if scheme == "dark" else ("rgb(255, 255, 255)", "rgb(17, 17, 17)"))

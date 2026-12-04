@@ -105,7 +105,7 @@ def _page(pw, app_url, width=1280, height=1000, scheme="light", dpr=1, lang="de"
     pg.on("request", lambda r: pg.posts.append((r.method, r.url)) if r.method != "GET" else None)
     pg.goto(app_url + hash_)
     if wait:
-        pg.wait_for_selector("#devsec .dvcard", timeout=10000)
+        pg.wait_for_selector("#devsec .dvcard", timeout=15000)
         pg.wait_for_timeout(300)
     pg.browser_ = b
     return pg
@@ -128,7 +128,7 @@ def _card(pg, name):
 def _open(pg, name="Balance 2"):
     c = _card(pg, name)
     c.locator("details.dvq > summary").click()
-    pg.wait_for_selector("details.dvq[open] .dvqv", timeout=8000)
+    pg.wait_for_selector("details.dvq[open] .dvqv", timeout=15000)
     return c
 
 
@@ -282,7 +282,7 @@ def test_stand_persisted_after_reload_with_bar_and_open_sentence(pw, app_url):
         # die andere Karte hat nichts offen
         g = _card(pg, "GTR 4")
         g.locator("details.dvq > summary").click()
-        pg.wait_for_selector("details.dvq[open] .dvk", timeout=5000)
+        pg.wait_for_selector("details.dvq[open] .dvk", timeout=15000)
         assert "vollständig" in g.locator("details.dvsec[data-sec=stand] summary").inner_text() and g.locator(".dvopen").count() == 0
         assert g.locator("button", has_text="Weiter auswerten").count() == 0 and g.locator("button", has_text="Genauigkeit auswerten").count() == 1
         assert not pg.errors, pg.errors
@@ -362,14 +362,14 @@ def test_progress_bar_while_the_evaluation_runs(pw, app_url):
         pg.locator("#dvqall").click()
         bar = pg.locator("#dvqjob [role=progressbar]")
         bar.wait_for(timeout=15000)
-        pg.wait_for_function("() => document.querySelector('#dvqjob .dvjobt') && /142 von 700 Touren geprüft/.test(document.querySelector('#dvqjob .dvjobt').textContent)", timeout=8000)
+        pg.wait_for_function("() => document.querySelector('#dvqjob .dvjobt') && /142 von 700 Touren geprüft/.test(document.querySelector('#dvqjob .dvjobt').textContent)", timeout=15000)
         assert bar.get_attribute("aria-valuenow") == "142" and bar.get_attribute("aria-valuemax") == "700" and bar.get_attribute("aria-valuetext") == "142 von 700 Touren geprüft"
         assert "Genauigkeit 25/700" in pg.inner_text("#dvqjob")
         assert pg.locator("#dvqjob .dvbar > span").evaluate("e => parseFloat(e.style.width)") == 20
         assert pg.locator("#dvqall").is_disabled()                                           # kein zweiter Start während des Laufs
         _shot(pg, "fortschritt-auswertung-desktop-hell.png")
-        pg.wait_for_function("() => document.querySelector('#dvqjob [role=progressbar]')?.getAttribute('aria-valuenow') === '300'", timeout=8000)
-        pg.wait_for_selector("#dvqjob", state="detached", timeout=10000)                     # nach dem Ende wird neu gezeichnet: Stand aus der Datenbank
+        pg.wait_for_function("() => document.querySelector('#dvqjob [role=progressbar]')?.getAttribute('aria-valuenow') === '300'", timeout=15000)
+        pg.wait_for_selector("#dvqjob", state="detached", timeout=15000)                     # nach dem Ende wird neu gezeichnet: Stand aus der Datenbank
         pg.wait_for_selector("#dvqstat", timeout=15000)
         assert _posts(pg, "/api/jobs/dev-quality") and not pg.errors, pg.errors
     finally:
@@ -384,7 +384,7 @@ def test_batch_dialog_preview_selection_confirm_job_and_undo(pw, app_url):
         n_flag = [d for d in _api(app_url, "/api/devices/quality")["devices"] if d["name"] == "Amazfit Balance 2"][0]["flagged_height"]
         before = [u for m, u in pg.posts]
         c.locator("button.dvbatch").click()
-        pg.wait_for_selector(".dvbatchbox .bxt", timeout=8000)
+        pg.wait_for_selector(".dvbatchbox .bxt", timeout=15000)
         rows = pg.locator(".dvbatchbox .bxt")
         pv = _api(app_url, [d for d in _api(app_url, "/api/devices/quality")["devices"] if d["name"] == "Amazfit Balance 2"][0]["id"].__str__().join(["/api/devices/", "/quality/fix-preview"]))
         assert rows.count() == pv["total"] == n_flag and all(rows.nth(i).is_checked() for i in range(rows.count()))      # alle vorgewählt
@@ -427,12 +427,12 @@ def test_batch_dialog_preview_selection_confirm_job_and_undo(pw, app_url):
         pg.click("#bxgo")
         pg.wait_for_selector(".uidlg:not(.uimod) .uibox")
         pg.locator(".uidlg:not(.uimod) .uifoot button", has_text="Korrigieren").click()
-        pg.wait_for_selector("#bxjob [role=progressbar]", timeout=5000)
+        pg.wait_for_selector("#bxjob [role=progressbar]", timeout=15000)
         assert started["body"]["method"] == "dem" and started["body"]["tours"] == want                               # genau die gewählten Touren
-        pg.wait_for_function("() => document.querySelector('#bxjob [role=progressbar]')?.getAttribute('aria-valuenow') === '5'", timeout=8000)
+        pg.wait_for_function("() => document.querySelector('#bxjob [role=progressbar]')?.getAttribute('aria-valuenow') === '5'", timeout=15000)
         assert pg.locator("#bxjob [role=progressbar]").get_attribute("aria-valuemax") == "7" and "5 von 7 Touren korrigiert" in pg.inner_text("#bxjob")
         _shot(pg, "sammel-fortschritt-desktop-hell.png")
-        pg.wait_for_selector("#bxres .dvbdone", timeout=10000)
+        pg.wait_for_selector("#bxres .dvbdone", timeout=15000)
         res = pg.inner_text("#bxres")
         assert "3 Touren korrigiert" in res and "Aufstieg zusammen −450 m" in res and "1 übersprungen" in res            # Stand aus quality_batch (vorab angelegt)
         assert pg.locator("#bxundo").count() == 1
@@ -454,7 +454,7 @@ def test_batch_dialog_preview_selection_confirm_job_and_undo(pw, app_url):
         pg.click("#bxundo")
         pg.wait_for_selector(".uidlg:not(.uimod) [role=alertdialog]")
         pg.locator(".uidlg:not(.uimod) .uifoot button", has_text="Rückgängig machen").click()
-        pg.wait_for_selector(".uidlg:not(.uimod) .uibox:has-text('3 Touren wiederhergestellt.')", timeout=5000)
+        pg.wait_for_selector(".uidlg:not(.uimod) .uibox:has-text('3 Touren wiederhergestellt.')", timeout=15000)
         assert undo["body"] == {"batch": "b1"}
         pg.keyboard.press("Enter")
         pg.wait_for_selector(".uidlg:not(.uimod)", state="detached")
@@ -587,7 +587,7 @@ def test_mobile_progress_390_and_dark_card(pw, app_url):
         run = {"running": "Genauigkeit der Uhren auswerten", "ok": None, "log": [], "started": 1, "finished": None}
         _mock_jobs(pg, [dict(run, progress="Genauigkeit 25/700", done=142, total=700)])["arm"]()
         pg.locator("#dvqall").click()
-        pg.wait_for_selector("#dvqjob [role=progressbar][aria-valuenow='142']", timeout=8000)
+        pg.wait_for_selector("#dvqjob [role=progressbar][aria-valuenow='142']", timeout=15000)
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
         pg.locator("#dvqjob").scroll_into_view_if_needed()
         _shot(pg, "fortschritt-auswertung-390-dunkel.png")

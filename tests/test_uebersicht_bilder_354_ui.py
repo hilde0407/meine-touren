@@ -16,7 +16,7 @@ import pytest
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import T, quiet, settled  # noqa: E402
+from tests.helpers_ui import T, quiet, ruhig, settled  # noqa: E402
 from tests.test_tourseite_ui import _wait  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -169,6 +169,7 @@ def test_messung_erneut_keine_bildanfrage(pw, app):
     n0 = len(hits(app))
     pg.goto(app["url"] + "/#/dash")
     _dash_ready(pg)
+    ruhig(lambda: len(hits(app)))                                                                   # Nachzügler im Zugriffsprotokoll abwarten
     first = hits(app)[n0:]
     srcs = pg.eval_on_selector_all(DASH_IMGS, "l => l.map(i => i.getAttribute('src')).filter(Boolean)")
     assert len(srcs) >= 25 and all(re.fullmatch(VPIC, x) for x in srcs), srcs                     # jede Bildadresse der Übersicht mit Version
@@ -180,14 +181,16 @@ def test_messung_erneut_keine_bildanfrage(pw, app):
     pg.evaluate("() => { location.hash = '#/tours'; }")
     pg.wait_for_selector("#tl a.tr", timeout=T)
     quiet(pg, 2000)
-    n2 = len(hits(app))
+    n2 = ruhig(lambda: len(hits(app)))                                                              # Bilder der Tourenliste noch unterwegs? Sie gehören nicht zur erneut geöffneten Übersicht
     pg.evaluate("() => { location.hash = '#/dash'; }")
     _dash_ready(pg)
+    ruhig(lambda: len(hits(app)))
     again = hits(app)[n2:]
     assert pg.eval_on_selector_all(DASH_IMGS, "l => l.map(i => i.getAttribute('src')).filter(Boolean)") == srcs      # dieselben Bilder (auch die Zufallsauswahl)
-    n3 = len(hits(app))
+    n3 = ruhig(lambda: len(hits(app)))
     pg.reload()
     _dash_ready(pg)
+    ruhig(lambda: len(hits(app)))
     reload_ = hits(app)[n3:]
     print(f"\n[Messung 3.54.0] Übersicht, {N} Touren (Kopfbereich, Zuletzt unterwegs, An diesem Tag, Erinnerungen zufällig + beste, Zuletzt aufgenommene Fotos, Wiederentdecken): "
           f"erstes Öffnen {len(first)} Bildanfragen ({len(srcs)} Bilder), erneut {len(again)}, neu geladen {len(reload_)}")

@@ -60,6 +60,13 @@ def quiet(pg, cap=2000, quiet_ms=300):
             pg.wait_for_function(_QUIET_FN, arg=quiet_ms, timeout=left, polling=50)
             return
         except PWTimeout:
+            # Zeit um, aber es läuft noch eine Anfrage (langsamer Rechner/hohe Last, nicht „Seite ändert dauernd etwas“): auf deren Ende warten, höchstens noch einmal so lange.
+            # Läuft keine Anfrage (Live-Ansicht, Animation), bleibt es bei `cap` wie bisher – ein ruhiger Rechner wird dadurch nicht langsamer.
+            try:
+                if pg.evaluate("() => !!window.__mtq && window.__mtq.pend > 0"):
+                    pg.wait_for_function("() => { const s = window.__mtq; return !s || s.pend === 0; }", timeout=cap, polling=50)
+            except (PWTimeout, PWError):
+                pass
             return
         except PWError as e:
             if "context was destroyed" not in str(e) and "navigation" not in str(e):
@@ -79,6 +86,31 @@ def settled(pg, timeout=T):
     pg.wait_for_function("() => { const h = document.documentElement.scrollHeight, w = window.__hs = window.__hs || {h: 0, n: 0}; w.n = w.h === h ? w.n + 1 : 0; w.h = h; return w.n >= 3; }",
                          timeout=timeout, polling=100)
     quiet(pg, cap=timeout)
+
+
+def ruhig(lesen, still_ms=400, timeout=T):
+    """Wartet, bis sich der Wert von `lesen()` (z. B. die Zahl der Bildanfragen im Zugriffsprotokoll des Servers) `still_ms` lang nicht mehr ändert, und gibt ihn zurück.
+    Grund: Bilder (img, lazy) zählen nicht zu den Anfragen, auf die `quiet` wartet, und der Server schreibt die Protokollzeile erst nach der Antwort – wer das Protokoll unmittelbar nach „Seite fertig“
+    liest, zählt Nachzügler (auf einem langsamen Rechner) der vorigen Ansicht zur nächsten."""
+    end = time.time() + timeout / 1000
+    last, since = lesen(), time.time()
+    while time.time() - since < still_ms / 1000:
+        time.sleep(0.05)
+        v = lesen()
+        if v != last:
+            last, since = v, time.time()
+        if time.time() > end:
+            break
+    return last
+
+
+def standbild(pg, timeout=T):
+    """Animationen und Übergänge anhalten (Endzustand), bevor Layout gemessen wird – z. B. Seitenüberlauf (`scrollWidth`) auf der Diashow.
+    Grund: Der langsame Zoom (Ken Burns, `transform: scale`) der Folie vergrößert ihren Kasten je nach Zeitpunkt der Messung um einen Bruchteil von Pixeln
+    (auf einem langsamen CI-Rechner mit 1 px Überlauf); gemessen werden soll das Layout der Leiste/des Protokolls, nicht ein Zeitpunkt der Animation."""
+    pg.add_style_tag(content="*, *::before, *::after { animation: none !important; transition: none !important; }")
+    pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+    pg.wait_for_function("() => document.getAnimations().every(a => a.playState !== 'running')", timeout=timeout)
 
 
 def stable_box(loc, timeout=T, frames=5):

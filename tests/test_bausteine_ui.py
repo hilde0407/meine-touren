@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_tourseite_ui import CONTRAST, DEV1, HR_JSON, LAUNCH, READY_SUB, SEED, WPS_JSON, WX_JSON, _ready_main, _wait, uhr_json
-from tests.helpers_ui import seite_menue
+from tests.helpers_ui import quiet, seite_menue, tours_bereit
 
 ROOT = Path(__file__).resolve().parent.parent
 T = 15000
@@ -483,6 +483,7 @@ def test_empty_states_tour_widgets(pw, app):
 def test_empty_states_dash_widgets(pw, app):
     pg = _dash(pw, app)
     try:
+        tours_bereit(pg); quiet(pg, 3000, 500)           # EMPTY leert TOURS vorübergehend: die Seite darf dabei nicht mehr nachladen (sonst überschreibt ihr Neuaufbau das Ergebnis / TOURS.slice() ist noch unvollständig)
         pg.route("**/api/my-devices", lambda r: r.fulfill(json={"devices": [], "kinds": []}))
         pg.route("**/api/bausteine/ausruestung", lambda r: r.fulfill(json=[]))
         pg.route("**/api/bausteine/geplant", lambda r: r.fulfill(json=[]))

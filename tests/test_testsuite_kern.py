@@ -1,21 +1,52 @@
 """Kern und volle Suite (tests/README.md): jeder Test liegt in genau einem Topf, Kern + Rest = alle gesammelten Tests (keine Lücke, keine Doppelung);
 jede Hauptseite hat mindestens eine Browser-Stichprobe im Kern; scripts/test.py und die Workflows benutzen die Töpfe wie beschrieben."""
+import functools
 import importlib.util
+import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WF = ROOT / ".github" / "workflows"
 
 
+_SAMMLER = """
+import json, sys
+import pytest
+
+class Sammler:
+    def pytest_collection_finish(self, session):
+        json.dump([[i.nodeid, sorted({m.name for m in i.iter_markers()})] for i in session.items], open(sys.argv[1], "w"))
+
+sys.exit(pytest.main(["--collect-only", "-q", "-p", "no:randomly", "-p", "no:cacheprovider", "tests"], plugins=[Sammler()]) and 1)
+"""
+
+
+@functools.lru_cache(maxsize=None)
+def _sammlung():
+    """Alle gesammelten Tests mit ihren Marken – EINMAL gesammelt (früher je Aufruf von `_ids` ein eigener pytest-Lauf mit `-m`: fünf Sammlungen zu je rund 4 s, zusammen 22 s)."""
+    with tempfile.TemporaryDirectory() as d:
+        ziel = Path(d) / "sammlung.json"
+        out = subprocess.run([sys.executable, "-c", _SAMMLER, str(ziel)], capture_output=True, text=True, cwd=ROOT, timeout=300)
+        assert ziel.exists(), out.stdout[-2000:] + out.stderr[-2000:]
+        daten = json.loads(ziel.read_text(encoding="utf-8"))
+    assert daten, out.stdout[-2000:] + out.stderr[-2000:]
+    return tuple((i, frozenset(m)) for i, m in daten)
+
+
 def _ids(*args):
-    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:randomly", "-p", "no:cacheprovider", *args, "tests"],
-                         capture_output=True, text=True, cwd=ROOT, timeout=300)
-    ids = [x for x in out.stdout.splitlines() if "::" in x]
-    assert ids, out.stdout[-2000:] + out.stderr[-2000:]
-    return ids
+    """Test-IDs wie `pytest --collect-only -q [-m <Ausdruck>] tests`; unterstützt wird nur, was die Tests hier brauchen: kein `-m`, `-m <marke>` und `-m "not <marke>"`."""
+    if not args:
+        return [i for i, _ in _sammlung()]
+    assert args[0] == "-m" and len(args) == 2, args
+    ausdruck = args[1].strip()
+    if ausdruck.startswith("not "):
+        marke = ausdruck[4:].strip()
+        return [i for i, m in _sammlung() if marke not in m]
+    return [i for i, m in _sammlung() if ausdruck in m]
 
 
 def test_kern_plus_rest_gleich_alle():

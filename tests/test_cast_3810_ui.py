@@ -7,6 +7,7 @@ import urllib.request
 
 from tests.test_erinnerungen_ui import T, app, browser, close  # noqa: F401
 from tests.test_bausteine_ui import pw  # noqa: F401
+from tests.helpers_ui import standbild
 
 ON_ID = "() => { const e = document.querySelector('.s.on'); const m = e && /\\/pic\\/(\\d+)/.exec(e.style.backgroundImage); return m ? +m[1] : 0; }"
 # Mock der Android-Brücke: protokolliert jeden Aufruf (überlebt das Verlassen der Seite über window.mtlog), senden() antwortet mit window.__ret
@@ -228,6 +229,7 @@ def test_handy_und_englisch(pw, app):
     box = {i: pg.locator("#" + i).bounding_box() for i in ids}
     assert all(bx["width"] >= 48 and bx["x"] >= 0 and bx["x"] + bx["width"] <= 390 for bx in box.values()), box
     assert len({round(bx["y"]) for bx in box.values()}) <= 2                            # sieben Knöpfe passten in eine Zeile, mit dem achten (Fernseher) bricht die Leiste in zwei Zeilen um – ohne Überlauf
+    standbild(pg)                                                                         # Ken-Burns-Zoom der Folie hält an: sonst 1 px Überlauf je nach Zeitpunkt (langsame CI)
     assert pg.evaluate("() => document.documentElement.scrollWidth - window.innerWidth") == 0
     verbinden(pg)
     warte_senden(pg, 1)

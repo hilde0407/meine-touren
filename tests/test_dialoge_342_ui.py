@@ -11,7 +11,7 @@ from tests.test_seitenlayout_ui import T, _browser, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_foto_karte_ui import clean  # noqa: F401
 from tests.test_tourseite_ui import _shot
-from tests.helpers_ui import press_until_gone, quiet, settled
+from tests.helpers_ui import press_until_gone, quiet, settled, stable_box
 
 TL = 30000
 JS = [f for f in sorted((Path(__file__).resolve().parent.parent / "app" / "static" / "js").glob("*.js")) if "i18n" not in f.name]
@@ -137,6 +137,7 @@ def test_hauptknopf_rechts_abbrechen_links(pw, app, clean):
     try:
         for opener, cancel, ok in (("ren", "#rcx", "#rok"), ("etag", "#tgx", "#tgs")):
             _oeffne(pg, opener)
+            stable_box(pg.locator(cancel)); stable_box(pg.locator(ok))                              # Dialog fertig aufgebaut (Einblenden/Schrift nachgeladen), erst dann messen
             a, b = pg.evaluate(POS, cancel), pg.evaluate(POS, ok)
             assert a[2] <= b[0] + 1 and abs(a[1] - b[1]) < 6, (opener, a, b)                         # Abbrechen links, gleiche Zeile
             press_until_gone(pg, "Escape", ".uimod")

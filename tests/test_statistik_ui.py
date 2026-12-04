@@ -415,13 +415,16 @@ def _views(app):
 
 def _srv(pg, expr):
     """Wartet (Abfrage im Sekundentakt bis 15 s), bis die Antwort des Servers j (GET /api/layout/statistik) die Bedingung erfüllt."""
+    import time
     url = pg.url.split("/#")[0]
-    for _ in range(150):
+    end = time.time() + 15                                                               # Wanduhr statt 150 Runden (unter Last dauert eine Runde länger als 100 ms)
+    while True:
         j = _api(url, "statistik")
         if eval(expr, {"j": j}):
             return j
+        if time.time() > end:
+            raise AssertionError("Server hat den Stand nicht übernommen: " + expr)
         pg.wait_for_timeout(100)
-    raise AssertionError("Server hat den Stand nicht übernommen: " + expr)
 
 
 def test_filter_belongs_to_view_save_here_discard_and_new_view(pw, app):
@@ -485,7 +488,7 @@ def test_edit_bar_marker_discard_restores_save_as_new_keeps_original_and_done_co
         pg.wait_for_function("() => !document.getElementById('slchg').hidden", timeout=T)
         assert pg.locator("#slchg").inner_text() == "Ungespeicherte Änderungen"
         _saved(pg)
-        assert "heat" in _server(app)["order"]                                            # automatisches Zwischenspeichern bleibt
+        _srv(pg, "'heat' in ((j.get('layout') or {}).get('order') or [])")                # automatisches Zwischenspeichern bleibt (Server übernimmt erst nach der Anzeige „gespeichert“)
         # Verwerfen stellt den Stand von vor dem Bearbeiten wieder her (Server und Anzeige)
         quiet(pg, 3000)                                                                  # Zwischenspeichern/Neuaufbau abwarten, dann verwerfen
         pg.locator("#slbar [data-a=discard]").click()
@@ -494,7 +497,7 @@ def test_edit_bar_marker_discard_restores_save_as_new_keeps_original_and_done_co
         pg.wait_for_function("o => JSON.stringify([...document.querySelectorAll('#stx .slit')].map(e => e.dataset.sl)) === JSON.stringify(o)", arg=order0, timeout=T)
         pg.wait_for_function("() => !SL.dirty.size", timeout=T)
         pg.wait_for_function("() => document.getElementById('slsaved').textContent.trim() === 'Ansicht gespeichert' || document.getElementById('slsaved').textContent.trim() === 'Verworfen'", timeout=T)
-        assert _server(app) is None or "order" not in _server(app)
+        _srv(pg, "j.get('layout') is None or 'order' not in j['layout']")                 # Server hat den Stand von vor dem Bearbeiten zurück (die Anzeige „Verworfen“ kommt vor der Antwort)
         # Als neue Ansicht speichern: Original bleibt auf dem Stand von vor dem Bearbeiten
         pg.locator('.slit[data-sl="kmverlauf"] [data-a=w][data-w="voll"]').click()
         pg.wait_for_selector('.slit[data-sl="kmverlauf"].w-voll', timeout=T)

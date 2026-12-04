@@ -99,7 +99,7 @@ def test_browser_admin_and_folder_upload(server, tmp_path):
         pg = b.new_page(locale="de-DE")
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/#/admin"); pg.wait_for_selector("#hlt", timeout=10000)
+        pg.goto(base + "/#/admin"); pg.wait_for_selector("#hlt", timeout=15000)
         assert "Zustand" in pg.inner_text("#hlt") or pg.locator("#hlt").count() == 0
         assert not errs
         pg.click("#atabs [data-t=fotos]")             # Fotoimport liegt auf dem Reiter „Fotos“

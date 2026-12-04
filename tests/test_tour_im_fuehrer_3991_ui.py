@@ -96,7 +96,7 @@ def _shot(pg, name):
 def test_treffer_sichtbar(app, pw, width, scheme):
     pg = _open(pw, app, "tour/z1", width, scheme)
     try:
-        pg.wait_for_selector("#imbuch", timeout=10000)
+        pg.wait_for_selector("#imbuch", timeout=15000)
         txt = pg.inner_text("#imbuch")
         assert txt.startswith("Aus dem Wanderführer: ") and " · " in txt
         assert "Seenrunde mit Gipfelblick (Rother Beispielland)" in txt and "Gipfelrunde (Zweites Beispielbuch)" in txt
@@ -112,9 +112,9 @@ def test_treffer_sichtbar(app, pw, width, scheme):
 def test_klick_fuehrt_zur_wanderfuehrer_seite(app, pw):
     pg = _open(pw, app, "tour/z1")
     try:
-        pg.wait_for_selector("#imbuch a", timeout=10000)
+        pg.wait_for_selector("#imbuch a", timeout=15000)
         pg.click("#imbuch a >> nth=0")
-        pg.wait_for_function("() => location.hash.startsWith('#/wanderfuehrer')", timeout=10000)
+        pg.wait_for_function("() => location.hash.startsWith('#/wanderfuehrer')", timeout=15000)
     finally:
         pg.browser_.close()
 
@@ -124,7 +124,7 @@ def test_englisch(app, pw):
     try:
         pg.evaluate("() => localStorage.setItem('lang','en')")
         pg.reload(); quiet(pg, 1500)
-        pg.wait_for_selector("#imbuch", timeout=10000)
+        pg.wait_for_selector("#imbuch", timeout=15000)
         txt = pg.inner_text("#imbuch")
         assert txt.startswith("From the guidebook: ") and "Seenrunde mit Gipfelblick (Rother Beispielland)" in txt
     finally:
