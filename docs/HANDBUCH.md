@@ -957,6 +957,8 @@ Die Seite **Zahlen** besteht aus Bausteinen wie die anderen Seiten: **Seite anpa
 
 **Ab 3.98.0 hat die Statistik oben eine Zeile mit zwei Auswahlfeldern:** **Zeitraum** (Gesamte Zeit, die Jahre – das laufende als „Laufendes Jahr“, das vorige als „Vorjahr“ –, Letzte 12 Monate, Letzte 90 Tage, **Von–bis …**) und **Sportart** (Alle Sportarten, Statistik-Gruppen, einzelne Sportarten). Die Jahres-Reiter und die Chip-Zeilen darunter entfallen; die erste Kennzahl steht am Handy ohne Rollen im Bild. Adressen mit `?y=`, `?z=`, `von`, `bis` und `?s=` gelten weiter; der **Jahresrückblick** bleibt rechts neben der Überschrift.
 
+**Ordner im Wanderführer ein- und ausklappen (ab 3.100.1):** Ein Tipp auf den Ordnerkopf klappt den Ordner zu oder auf (Pfeil „›“ = zu, „⌄“ = auf; mit der Tastatur Enter oder Leertaste). Der Zustand wird in diesem Browser gemerkt, auch bei „Ohne Ordner“. Bei Suche oder Filter sind Ordner mit Treffern offen, bei der Suche zeigt der Kopf die Trefferzahl.
+
 **Mehrere Sportarten gleichzeitig (ab 3.100.0):** Ein Tipp auf eine Sportart wählt weiterhin genau diese eine. Für mehrere steht am Ende der Liste **Mehrere Sportarten …**; es öffnet ein Blatt mit Häkchen („Alle Sportarten“, deine Statistik-Gruppen, die Sportarten nach Kategorie; am Handy und am Computer dasselbe Blatt). **Anzeigen** übernimmt die Auswahl (Feld „Wandern und Radtour“, ab drei „3 Sportarten“, Adresse `?s=hike,touringbicycle`), **Abbrechen** oder **Esc** ändern nichts. Steht schon eine Mehrfachauswahl im Feld, öffnet ein Tipp darauf dasselbe Blatt zum Ändern. Ohne Häkchen (nur „Alle Sportarten“) gilt keine Einschränkung.
 
 ### 11.6 Sportarten und Statistik-Gruppen (ab 3.59.0, Katalog ab 3.60.0)

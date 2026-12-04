@@ -2699,6 +2699,7 @@ button svg.ic:only-child,.btn svg.ic:only-child{margin-right:0}
 .gfoi,.gfrm{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r,6px)}
 .gfoi:hover,.gfrm:hover{background:var(--soft)}
 .gfoc{display:flex;flex-direction:column;gap:10px;padding-left:10px;border-left:2px solid var(--rule)}
+.gfoc[hidden]{display:none}   /* 3.100.1: sonst schlägt display:flex das Attribut hidden – Ordner ließen sich nicht einklappen */
 .gfleer{margin:2px 0}
 .gfend{display:inline-flex;align-items:center;gap:6px;flex:none}
 .gfrows .r{align-items:center}

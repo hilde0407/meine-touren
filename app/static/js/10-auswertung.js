@@ -697,6 +697,7 @@ VIEWS.wanderfuehrer = async (...a) => {
   }, 2000);
   const [gp, gfo] = await gfLoad().finally(() => clearTimeout(slow));
   GF.plan = gfo.plan !== false;
+  GF.fz = {};
   const box = $("#plb");
   box.className = "";
   box.innerHTML = '<div id="gfx"></div>';
@@ -714,6 +715,7 @@ function gfMount(host, gp, q, folders) {
   GF.q = (q.get("wq") || "").slice(0, 80);
   if (GF.o === "entfernung" && !GF.pos) GF.o = "";                           // ein geteilter Link holt nie den Standort: erst auf Tippen
   GF.lim = {};
+  GF.fz = GF.fz || {};                                                       // Zuklappen bei Suche/Filter bleibt beim Neuzeichnen (Verschieben …)
   GF.covers = {};
   gp.forEach(b => b.cover && (GF.covers[b.key] = gfCover(b)));
   const ic = (k, n) => symHtml(k, n || 17);
@@ -744,6 +746,7 @@ function gfMount(host, gp, q, folders) {
     c =>
       (c.onclick = () => {
         GF.f = c.dataset.gff;
+        GF.fz = {};
         host.querySelectorAll("[data-gff]").forEach(x => (x.classList.toggle("on", x === c), x.setAttribute("aria-pressed", x === c)));
         gfHash();
         gfDraw();
@@ -754,6 +757,7 @@ function gfMount(host, gp, q, folders) {
     clearTimeout(tq);
     tq = setTimeout(() => {
       GF.q = e.target.value.trim().slice(0, 80);
+      GF.fz = {};
       gfHash();
       gfDraw();
     }, 180);
@@ -799,6 +803,14 @@ function gfCard(b, i) {
         <span class="gft"><span class="gfname" translate="no">${esc(b.book)}</span><span class="gfn">${b.done} von ${b.total} gewandert</span><span class="gfz">${gfCount(b, m)}</span>${gfJetzt(b)}</span>${gfRing(b.done, b.total)}</summary>
        <div class="gfbody"></div></details>`;
 }
+/* 3.100.1 Ordner ein-/ausklappen: gemerkt je Browser (localStorage mt_gf_f_<Name>, „z“ = zu; neue Ordner sind offen). Bei Suche/Filter sind Ordner mit Treffern offen
+   (nichts unsichtbar aktiv; der Kopf zeigt die Trefferzahl); ein Zuklappen dort gilt nur, solange Suche/Filter gleich bleiben, und wird nicht gemerkt. */
+const gfFKey = name => "f_" + (name === null ? "\u0001ohne" : name);
+const gfFZu = (name, filtered) => (filtered ? (GF.fz || {})[gfFKey(name)] === true : gfLs(gfFKey(name)) === "z");
+function gfFZset(name, zu, filtered) {
+  if (filtered) (GF.fz = GF.fz || {})[gfFKey(name)] = zu;
+  else gfLs(gfFKey(name), zu ? "z" : "o");
+}
 function gfDraw() {
   const box = $("#gfl");
   if (!box) return;
@@ -813,15 +825,16 @@ function gfDraw() {
           shown = mine.filter(c => c.html);
         if (filtered && !shown.length) return "";
         if (name === null && !shown.length) return "";
-        const zu = name !== null && gfLs("f_" + name) === "z" && !filtered,
+        const zu = gfFZu(name, filtered),
           n = mine.length,
           label = name === null ? "Ohne Ordner" : name,
-          cnt = fmtAnzahl(n, "Buch", "Bücher");
-        return `<section class="gfsec${zu ? " zu" : ""}" data-fi="${i}"><div class="gfoh"><button type="button" class="gfot" aria-expanded="${!zu}"><span class="gfpf" aria-hidden="true"></span>${symHtml("ic:folder", 20)}<b translate="no">${esc(label)}</b><span class="gfanz mut" aria-label="${cnt}">${n}</span></button>${
+          hits = !!GF.q,                                                  // nur die Suche blendet Bücher aus (Treffer); der Filter wirkt innerhalb der Bücher: Zahl der Bücher
+          cnt = hits ? fmtAnzahl(shown.length, "Treffer", "Treffer") : fmtAnzahl(n, "Buch", "Bücher");
+        return `<section class="gfsec${zu ? " zu" : ""}" data-fi="${i}"><div class="gfoh"><button type="button" class="gfot" id="gfot${i + 1}" aria-expanded="${!zu}" aria-controls="gfoc${i + 1}"><span class="gfpf" aria-hidden="true"></span>${symHtml("ic:folder", 20)}<b translate="no">${esc(label)}</b><span class="gfanz mut" aria-label="${cnt}">${hits ? shown.length : n}</span></button>${
           name === null || GF.ro
             ? ""
             : `<button type="button" class="ico gfoi" data-a="ren" aria-label="Ordner „${esc(name)}“ umbenennen" title="Umbenennen">${symHtml("✎", 18)}</button><button type="button" class="ico gfoi" data-a="del" aria-label="Ordner „${esc(name)}“ löschen" title="Löschen">${symHtml("🗑", 18)}</button>`
-        }</div><div class="gfoc"${zu ? " hidden" : ""}>${shown.map(c => c.html).join("") || (n ? "" : '<p class="mut fs14 gfleer">Leer. Lege Bücher hierher mit „In Ordner verschieben …“.</p>')}</div></section>`;
+        }</div><div class="gfoc" id="gfoc${i + 1}"${zu ? " hidden" : ""}>${shown.map(c => c.html).join("") || (n ? "" : '<p class="mut fs14 gfleer">Leer. Lege Bücher hierher mit „In Ordner verschieben …“.</p>')}</div></section>`;
       };
     box.innerHTML = GF.folders.map((f, i) => sec(f, i)).join("") + sec(null, -1) || none;
     box.querySelectorAll(".gfsec").forEach(s => {
@@ -833,7 +846,7 @@ function gfDraw() {
         c.hidden = zu;
         s.classList.toggle("zu", zu);
         e.currentTarget.setAttribute("aria-expanded", String(!zu));
-        if (nm !== null) gfLs("f_" + nm, zu ? "z" : "o");
+        gfFZset(nm, zu, filtered);
       };
       s.querySelectorAll(".gfoi").forEach(b => (b.onclick = () => (b.dataset.a === "ren" ? gfFolderRename(nm) : gfFolderDelete(nm))));
     });

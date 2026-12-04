@@ -57,6 +57,8 @@ async function gfFolderRename(name) {
   if (n == null || n.trim() === name) return;
   try {
     const r = await gfJson("/api/guides/folders/rename", {name, new: n});
+    gfLs(gfFKey(r.name), gfLs(gfFKey(name)) === "z" ? "z" : "o");             // Klappzustand wandert mit dem Namen
+    gfLs(gfFKey(name), "o");
     await gfReload(`Ordner „${r.name}“ gespeichert`);
   } catch (e) {
     gfFail("Ordner umbenennen", e);
@@ -72,6 +74,7 @@ async function gfFolderDelete(name) {
   if (!(await uiConfirm({title: `Ordner „${name}“ löschen?`, text, ok: "Löschen", danger: true}))) return;
   try {
     await api("/api/guides/folders?name=" + encodeURIComponent(name), {method: "DELETE"});
+    gfLs(gfFKey(name), "o");                                                  // ein später neu angelegter Ordner gleichen Namens beginnt offen
     await gfReload("Ordner gelöscht");
   } catch (e) {
     gfFail("Löschen", e);
