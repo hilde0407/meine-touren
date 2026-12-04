@@ -105,7 +105,7 @@ def test_default_layout_is_unchanged_and_sections_fold(pw, app):
         # alle bisherigen Steuerungen sind da
         # 3.98.0: eine Zeile mit zwei Auswahlfeldern (Leitfaden 2.7, 2.29): Zeitraum mit allen Jahren, Sportart mit „Alle Sportarten“ + drei Sportarten
         assert pg.locator("#stz option:checked").inner_text() == "Gesamte Zeit" and pg.locator("#stz option").count() >= 1 + len(pg.evaluate("years()")) + 3
-        assert pg.locator("#sts option[value='']").inner_text() == "Alle Sportarten" and pg.locator("#sts option[value]").count() == 1 + 3 and pg.locator(".years, #sch").count() == 0
+        assert pg.locator("#sts option[value='']").inner_text() == "Alle Sportarten" and pg.locator("#sts option[value]:not([value='__pick'])").count() == 1 + 3 and pg.locator(".years, #sch").count() == 0
         assert pg.locator("#tlsb-kpi .fig").count() == 5 and pg.locator("#tls-kmmonat .chart").count() == 1 and pg.locator("#tls-kmverlauf .chart").count() == 1
         expect(pg.locator("#tlw-bestwerte .utile")).to_have_count(5, timeout=T)                  # 3.45.0: Abschnitt „Bestwerte“ ist der Baustein (Strecke, Aufstieg, Dauer, Tempo, Monat)
         assert pg.locator("#tls-heat svg.heat").count() == 1

@@ -4472,4 +4472,7 @@ Woher deine Touren kommen: Komoot, Zepp, Uhren und Dateien, dazu Wanderführer. 
 Fotobibliothek, Import, Eingangsordner und Diashow auf dem Fernseher. || Photo library, import, inbox folder and slideshow on the TV. || Photothèque, import, dossier d’entrée et diaporama sur le téléviseur. || Biblioteca de fotos, importación, carpeta de entrada y presentación en el televisor.
 Startorte, Gipfel, Neuland, Wetter, Ausrüstung || Start places, peaks, new ground, weather, gear || Lieux de départ, sommets, terres nouvelles, météo, équipement || Lugares de salida, cumbres, terreno nuevo, tiempo, equipo
 Aus dem Wanderführer: || From the guidebook: || Tiré du guide de randonnée : || De la guía de senderismo:
+Mehrere Sportarten … || Several sports … || Plusieurs sports … || Varios deportes …
+Filter & Ebenen ({} aktiv) || Filters & layers ({} active) || Filtres et couches ({} actif) || Filtros y capas ({} activo)
+und || and || et || y
 `;

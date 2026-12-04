@@ -121,7 +121,7 @@ def test_karte_kategorien_gruppen_und_farben(pw, app):
         pg.goto(app + "/#/stats")
         pg.wait_for_selector("#sts", timeout=TL)
         quiet(pg, 2000)
-        assert [s for s in pg.eval_on_selector_all("#sts option", "l => l.map(x => x.value)") if s] == auswahl
+        assert [s for s in pg.eval_on_selector_all("#sts option", "l => l.map(x => x.value)") if s and s != "__pick"] == auswahl
         pg.goto(app + "/#/records?s=")
         pg.wait_for_selector('a.chip[href^="#/records?s="]', timeout=TL)
         quiet(pg, 2000)

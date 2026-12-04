@@ -311,6 +311,39 @@ document.addEventListener("mousedown", e => {
     sportSheetOpen(s);
   }
 }, true);
+/* 3.100.0 Mehrere Sportarten wählen (Statistik; wiederverwendbar): ein Blatt mit Häkchen in derselben Darstellung wie der Baustein-Filter (sportFilterHtml, .flchip) – „Alle Sportarten“ (= keine Einschränkung),
+   Statistik-Gruppen, Sportarten nach Kategorie. Am Handy und am Computer dasselbe Blatt (uiModal); „Anzeigen“ übergibt die Auswahl in Listen-Reihenfolge an done(liste), „Abbrechen“/Esc ändern nichts.
+     sportMultiSheet(keys, sel, done) – keys: Sportarten, die zur Wahl stehen; sel: aktuell gewählt (Kennungen, auch Gruppen) */
+function sportMultiSheet(keys, sel, done) {
+  sel = (sel || []).filter(Boolean);
+  const body = sportFilterHtml(keys, sel, (v, l, x) => x.all
+    ? `<label class="flchip"><input type="checkbox" data-all${x.on ? " checked" : ""}><span>Alle Sportarten</span></label>`
+    : `<label class="flchip"${x.title ? ` title="${esc(x.title)}"` : ""}><input type="checkbox" value="${esc(v)}"${x.on ? " checked" : ""}><i style="background:${x.color}"></i><span>${esc(l)}</span></label>`,
+  {wrap: (id, l, h) => `<span class="flcat">${esc(l)}</span>${h}`});
+  const m = uiModal(`<h3>Sportarten</h3><div class="flchips spmulti" role="group" aria-label="Sportarten">${body}</div><div class="uifoot"><button type="button" class="btn ghost" data-x>Abbrechen</button><button type="button" class="btn" data-ok>Anzeigen</button></div>`);
+  m.classList.add("spmultifen");
+  m.addEventListener("change", e => {
+    const ch = e.target.closest && e.target.closest(".flchip input"), all = m.querySelector("[data-all]");
+    if (!ch || !all) return;
+    const some = [...m.querySelectorAll(".flchip input:not([data-all])")];
+    if (ch === all) {
+      if (all.checked) some.forEach(x => (x.checked = false));
+      else all.checked = true;                                                                     // „Alle Sportarten“ lässt sich nicht abwählen, solange nichts anderes gewählt ist
+    } else {
+      if (ch.checked) all.checked = false;
+      if (!some.some(x => x.checked)) all.checked = true;
+    }
+  });
+  m.addEventListener("click", e => {
+    if (e.target.closest("[data-x]")) m.remove();
+    else if (e.target.closest("[data-ok]")) {
+      const l = [...m.querySelectorAll(".flchip input:not([data-all]):checked")].map(x => x.value);
+      m.remove();
+      done(l);
+    }
+  });
+  return m;
+}
 /* 3.61.0 Sportart ZUWEISEN – eine Auswahl für „Sportart ändern“ (Tour), Ziele, Planung und Aufzeichnen (Leitfaden 2.6, Muster „Zuweisen“):
    die Favoriten-Sportarten als Knöpfe zuerst, darunter „Mehr …“ mit allen übrigen Sportarten nach Kategorien; die übergebene (aktuelle bzw. zuletzt benutzte) ist gewählt.
      sportWahlHtml(cur, o) -> HTML. o.id: verstecktes Feld mit dem Wert (input type=hidden, für Formulare und Tests); o.favs: Reihenfolge der Knöpfe (Standard FAV);

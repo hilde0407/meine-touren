@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.100.0 – Mehrere Sportarten in der Statistik, Zähler an „Filter & Ebenen“ der Karte
+
+- Statistik: am Ende der Sportart-Liste „Mehrere Sportarten …“ öffnet ein Blatt mit Häkchen („Alle Sportarten“, Statistik-Gruppen, Kategorien; „Abbrechen“/„Anzeigen“); setzt denselben Zustand wie `?s=a,b`; Einzelwahl bleibt ein Tipp
+- Karte (Handy): der Knopf „Filter & Ebenen“ trägt den Zähler der aktiven Einschränkungen (Jahr, abgewählte Sportarten, Heatmap, Fotos); Fotos-Seite unverändert (ein Filter)
+- Fehler behoben: „Alle Sportarten“ in der Statistik blieb nach einer Wahl auf dieser Wahl (Sitzungsfilter)
+- Statistik-Überschrift und Mehrfach-Feld in Englisch/Französisch/Spanisch übersetzt („Hiking and Running“)
+- Leitfaden: Regel 33
+
 ## Version 3.99.1 – Tourseite: „Aus dem Wanderführer“
 
 - Unter der Kopfzeile der Tour steht, wenn sie einer Buchtour folgt, ruhig „Aus dem Wanderführer: Titel (Buch)“ (bei zwei Treffern mit „ · “); ohne Treffer keine Zeile; Klick auf den Titel öffnet die Wanderführer-Seite; neu `GET /api/tours/{id}/guides`.

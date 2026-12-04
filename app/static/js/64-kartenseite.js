@@ -144,9 +144,21 @@ function kaFrame() {
   if (ui) {                                                                           // 3.43.0 Handy: ein Knopf „Filter & Ebenen“ öffnet das Blatt mit Jahr, Sportarten, Strecken, Heatmap/Fotos und Ausschnitt (am Desktop unsichtbar)
     const fw = document.createElement("div");
     fw.className = "box mfbw";
-    fw.innerHTML = `<button type="button" class="chip mfb" id="mfb" aria-expanded="false" aria-controls="mapui">Filter & Ebenen</button>`;
+    fw.innerHTML = `<button type="button" class="chip mfb" id="mfb" aria-expanded="false" aria-controls="mapui"><span>Filter & Ebenen</span><b class="fcnt" id="mfcnt" hidden></b></button>`;
     ui.appendChild(fw);
     ui.id = "mapui";
+    /* 3.100.0 (Leitfaden 28): bei zugeklapptem Blatt ist ein aktiver Filter nie unsichtbar – der Knopf trägt den Zähler (Jahr, abgewählte Sportarten, Heatmap, Fotos; `aria-label` „Filter & Ebenen (2 aktiv)“) */
+    const paint = () => {
+      const on = id => { const b = document.getElementById(id); return !!b && b.getAttribute("aria-pressed") === "true"; },
+        n = (+((document.getElementById("my") || {}).value || 0) ? 1 : 0) + (typeof mapOff === "function" && mapOff().size ? 1 : 0) + (on("mht") ? 1 : 0) + (on("mph") ? 1 : 0),
+        b = document.getElementById("mfb"), c = document.getElementById("mfcnt"), t = n ? `Filter & Ebenen (${n} aktiv)` : "Filter & Ebenen";
+      if (!b || !c) return;
+      c.hidden = !n;
+      c.textContent = n || "";
+      b.setAttribute("aria-label", typeof window.TL === "function" ? window.TL(t) : t);
+    };
+    ["click", "change"].forEach(ev => ui.addEventListener(ev, () => setTimeout(paint, 0)));
+    setTimeout(paint, 0);
     fw.firstChild.onclick = () => {
       const open = !ui.classList.contains("mfo");
       closePanels();

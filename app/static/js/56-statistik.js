@@ -97,7 +97,7 @@ const stRange = F => (F.kind === "c" ? flRange({range: "c", from: F.von, to: F.b
 const stDefault = F => F.kind === "all" && !F.sports.length;
 function stHash(F) {
   const p = [];
-  if (stDefault(F) && !stDefault(stSaved())) return "#/stats?z=all";
+  if (stDefault(F) && (!stDefault(stSaved()) || !stDefault(ST.F))) return "#/stats?z=all";      // 3.100.0: auch gegen den Sitzungsfilter: „Alle Sportarten“ nach einer Wahl blieb sonst auf der Wahl, weil die Adresse ohne Parameter den Sitzungsfilter lädt
   if (F.kind === "y") p.push("y=" + F.yr);
   else if (F.kind !== "all") {
     p.push("z=" + F.kind);
@@ -106,7 +106,8 @@ function stHash(F) {
   if (F.sports.length) p.push("s=" + F.sports.map(encodeURIComponent).join(","));
   return "#/stats" + (p.length ? "?" + p.join("&") : "");
 }
-const stSportsTxt = F => (F.sports.length <= 2 ? F.sports.map(sName).join(" und ") : `${F.sports.length} Sportarten`);      // Gruppen mit ihrem Namen (sName kennt „sgrp:<id>“)
+const stTL = t => (typeof window.TL === "function" ? window.TL(t) : t);
+const stSportsTxt = F => (F.sports.length <= 2 ? F.sports.map(k => stTL(sName(k))).join(` ${stTL("und")} `) : `${F.sports.length} Sportarten`);      // Gruppen mit ihrem Namen (sName kennt „sgrp:<id>“)
 
 /* ---------- Filterleiste (oben auf der Seite; nutzt flRange/flIn aus 53-filter.js) ---------- */
 function stFilterBar(F, R, n, inRange) {
@@ -117,17 +118,18 @@ function stFilterBar(F, R, n, inRange) {
   });
   const sports = sportOrder(Object.keys(km).filter(k => !isSg(k)));             // 3.60.1: wie Karte und Baustein-Filter (Gruppen, dann Katalog-Reihenfolge)
   F.sports.forEach(s => !sports.includes(s) && sports.push(s));
-  const title = (F.kind === "y" ? "Das Jahr " + F.yr : F.kind === "all" ? "Alle Touren" : R.label) + (F.sports.length ? ", " + stSportsTxt(F) : ""),
+  const title = F.sports.length ? stTL(F.kind === "y" ? "Das Jahr " + F.yr : F.kind === "all" ? "Alle Touren" : R.label) + ", " + stSportsTxt(F) : F.kind === "y" ? "Das Jahr " + F.yr : F.kind === "all" ? "Alle Touren" : R.label,   // 3.100.0: Teile einzeln übersetzt (die Kombination „Alle Touren, Hiking and Running“ steht in keinem Wörterbuch)
     sum = [F.sports.length ? stSportsTxt(F) : "", F.kind === "all" ? "" : R.label].filter(Boolean).join(", "),
     yl = [...new Set(ys.concat([cy, cy - 1], F.kind === "y" ? [F.yr] : []))].sort((a, b) => b - a),                       // 3.98.0: laufendes Jahr und Vorjahr stehen immer in der Liste
     zo = (v, l, on) => `<option value="${v}"${on ? " selected" : ""}>${esc(l)}</option>`,
     sp = sportFilterOptions(sports.filter(s => !isSg(s)), F.sports.length === 1 ? F.sports[0] : "");
+  ST.spKeys = sports.filter(s => !isSg(s));                                                          // 3.100.0: Sportarten für das Mehrfach-Blatt (stFilterBind)
   /* 3.98.0: eine Zeile, zwei Auswahlen (wie Karte und Tourenliste): Zeitraum (alle Optionen in einer Liste, Regel 7) und Sportart (am Handy das Sportart-Blatt data-spsheet). Mehrere Sportarten aus der Adresse
      (?s=hike,mtb) bleiben gültig und stehen als „n Sportarten“ im Feld; gewählt werden Gruppen oder einzelne Sportarten. */
   return `<section class="stf" id="stf" aria-label="Filter der Statistik">
   <div class="sec"><h2>${esc(title)}</h2><span class="sub">${fmtAnzahl(n, "Tour", "Touren")}</span></div>
   <div class="filters stfl" id="stfl"><select id="stz" aria-label="Zeitraum" aria-controls="stfc">${zo("all", "Gesamte Zeit", F.kind === "all")}${yl.map(y => zo("y" + y, y === cy ? `${y} · Laufendes Jahr` : y === cy - 1 ? `${y} · Vorjahr` : String(y), F.kind === "y" && F.yr === y)).join("")}${zo("12m", "Letzte 12 Monate", F.kind === "12m")}${zo("90d", "Letzte 90 Tage", F.kind === "90d")}${zo("c", F.kind === "c" ? R.label : "Von–bis …", F.kind === "c")}</select>
-  <select data-spsheet id="sts" aria-label="Sportart">${F.sports.length > 1 ? `<option value="__multi" selected>${esc(stSportsTxt(F))}</option>` + sp.replace('<option value="" selected>', '<option value="">') : sp}</select></div>
+  <select data-spsheet id="sts" aria-label="Sportart">${F.sports.length > 1 ? `<option value="__multi" selected>${esc(stSportsTxt(F))}</option>` + sp.replace('<option value="" selected>', '<option value="">') : sp}${sports.filter(s => !isSg(s)).length > 1 ? `<option value="__pick">Mehrere Sportarten …</option>` : ""}</select></div>
   <form class="stfc" id="stfc"${F.kind === "c" ? "" : " hidden"} novalidate><label>Von <input type="date" name="von" value="${F.von}"></label><label>Bis <input type="date" name="bis" value="${F.bis}"></label><button class="btn sm" type="submit">Anzeigen</button><span class="stfe" role="alert"></span></form>
   ${stDefault(F) || (!stDirty() && !stDefault(stSaved())) ? "" : `<p class="stfs mut"><span>Filter aktiv: ${esc(sum)}.</span> <a href="#/stats" id="stfr">${stDirty() ? "Auf den gespeicherten Filter zurücksetzen" : "Filter zurücksetzen"}</a></p>`}</section>`;
 }
@@ -154,7 +156,10 @@ function stFilterBind(F) {
         if (!j.value) j.value = slIso(new Date());
         i.focus();
       } else go({...F, kind: v === "all" ? "all" : /^y\d{4}$/.test(v) ? "y" : v, yr: /^y\d{4}$/.test(v) ? +v.slice(1) : 0, von: "", bis: ""}, "#stz");
-    } else if (s) go({...F, sports: s.value && s.value !== "__multi" ? [s.value] : s.value ? F.sports : []}, "#sts");
+    } else if (s && (s.value === "__pick" || s.value === "__multi")) {                                // 3.100.0: „Mehrere Sportarten …“ bzw. die schon gewählte Mehrfachauswahl: Blatt mit Häkchen
+      s.value = F.sports.length > 1 ? "__multi" : F.sports[0] || "";                                   // das Feld zeigt sofort wieder den gültigen Stand (auch bei Abbrechen/Esc)
+      sportMultiSheet(ST.spKeys || [], F.sports, l => go({...F, sports: sgClean(sNormList(l)).slice(0, 20)}, "#sts"));
+    } else if (s) go({...F, sports: s.value ? [s.value] : []}, "#sts");
   });
   bar.querySelector("#stfc").addEventListener("submit", e => {
     e.preventDefault();

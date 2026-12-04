@@ -321,3 +321,35 @@ def test_texte_in_vier_sprachen(pw, app, clean, lang, mein, filt):
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
+
+
+# ------------------------------------------------------------------  3.100.0: Zähler am Knopf „Filter & Ebenen“  ------------------------------------------------------------------
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("lang,label,aktiv", [("de", "Filter & Ebenen", "Filter & Ebenen (2 aktiv)"), ("en", "Filters & layers", "Filters & layers (2 active)")])
+def test_zaehler_filter_ebenen_3100(pw, app, clean, lang, label, aktiv, scheme):
+    pg = _karte(pw, app, lang=lang, width=390, height=844, scheme=scheme)
+    try:
+        expect(pg.locator("#mfcnt")).to_be_hidden(timeout=T)
+        assert pg.get_attribute("#mfb", "aria-label") == label
+        assert pg.locator("#mfb").inner_text().strip() == label
+        pg.locator("#mfb").click()
+        expect(pg.locator(".mapui.mfo")).to_have_count(1, timeout=T)
+        pg.locator("#mht").click()                                                                        # Heatmap an: 1 Einschränkung
+        pg.locator("#ms .chip[data-s]").first.click()                                                     # eine Sportart abgewählt: 2
+        pg.wait_for_function("() => document.getElementById('mfcnt').textContent === '2'", timeout=T)
+        assert pg.get_attribute("#mfb", "aria-label") == aktiv
+        _shot(pg, f"karte-3100-390-{scheme}-{lang}-offen.png")
+        pg.locator("#mfb").click()                                                                        # zugeklappt: der Zähler bleibt sichtbar
+        expect(pg.locator(".mapui.mfo")).to_have_count(0, timeout=T)
+        expect(pg.locator("#mfcnt")).to_be_visible(timeout=T)
+        assert pg.locator("#mfcnt").inner_text().strip() == "2"
+        _shot(pg, f"karte-3100-390-{scheme}-{lang}-zu.png")
+        pg.locator("#mfb").click()
+        pg.locator("#mht").click()
+        pg.locator("#ms .chip[data-s]").first.click()
+        pg.wait_for_function("() => document.getElementById('mfcnt').hidden", timeout=T)
+        assert pg.get_attribute("#mfb", "aria-label") == label
+        assert not pg.errors, pg.errors
+    finally:
+        pg.browser_.close()

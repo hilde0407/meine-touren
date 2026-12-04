@@ -640,6 +640,8 @@ Oben schwebt eine Leiste mit Bedienelementen:
 
 Der Hinweistext am Knopf **Heatmap** erklärt den Unterschied: Die Heatmap zeichnet alle Touren in einer Farbe übereinander (häufig begangene Wege leuchten stärker) und ersetzt die farbigen Tracklinien; der Knopf **Strecken** ändert deren Farbe und Breite.
 
+**Am Handy (ab 3.100.0 mit Zähler):** Die Karte bleibt groß; oben stehen nur **Mein Standort** und **Filter & Ebenen**. Der Knopf trägt eine Zahl, sobald etwas eingeschränkt oder zugeschaltet ist (ein Jahr, abgewählte Sportarten, Heatmap, Fotos; „Filter & Ebenen (2 aktiv)“), damit bei geschlossenem Blatt nichts unsichtbar wirkt. Die Fotos-Seite hat nur einen Filter (Gebiet) und bleibt wie sie ist.
+
 ![Karte mit allen Touren](handbuch/bilder/18-karte.png)
 
 *Abbildung 26: Alle Touren, nach Sportart gefärbt (Wandern grün, Radtour orange).*
@@ -954,6 +956,8 @@ Wenn deine Touren Pulsdaten haben, steht am Ende des Reiters **Leistung** der Ab
 Die Seite **Zahlen** besteht aus Bausteinen wie die anderen Seiten: **Seite anpassen** und **Ansichten** ([Kapitel 13](#k13)). Neuere Bausteine wie „Jahreszeiten und Wetter“, die Wochenansicht von „Belastung und Erholung“ und „Ausrüstung“ stehen in [Abschnitt 13.12](#k13).
 
 **Ab 3.98.0 hat die Statistik oben eine Zeile mit zwei Auswahlfeldern:** **Zeitraum** (Gesamte Zeit, die Jahre – das laufende als „Laufendes Jahr“, das vorige als „Vorjahr“ –, Letzte 12 Monate, Letzte 90 Tage, **Von–bis …**) und **Sportart** (Alle Sportarten, Statistik-Gruppen, einzelne Sportarten). Die Jahres-Reiter und die Chip-Zeilen darunter entfallen; die erste Kennzahl steht am Handy ohne Rollen im Bild. Adressen mit `?y=`, `?z=`, `von`, `bis` und `?s=` gelten weiter; der **Jahresrückblick** bleibt rechts neben der Überschrift.
+
+**Mehrere Sportarten gleichzeitig (ab 3.100.0):** Ein Tipp auf eine Sportart wählt weiterhin genau diese eine. Für mehrere steht am Ende der Liste **Mehrere Sportarten …**; es öffnet ein Blatt mit Häkchen („Alle Sportarten“, deine Statistik-Gruppen, die Sportarten nach Kategorie; am Handy und am Computer dasselbe Blatt). **Anzeigen** übernimmt die Auswahl (Feld „Wandern und Radtour“, ab drei „3 Sportarten“, Adresse `?s=hike,touringbicycle`), **Abbrechen** oder **Esc** ändern nichts. Steht schon eine Mehrfachauswahl im Feld, öffnet ein Tipp darauf dasselbe Blatt zum Ändern. Ohne Häkchen (nur „Alle Sportarten“) gilt keine Einschränkung.
 
 ### 11.6 Sportarten und Statistik-Gruppen (ab 3.59.0, Katalog ab 3.60.0)
 

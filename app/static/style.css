@@ -2085,6 +2085,8 @@ html.mob #mloc .lbl{display:none}
 html.mob #mloc{min-width:44px}
 html.mob .mapui:not(.mfo)>.box:not(.mfbw):not(#mn):not(:has(#mloc)){display:none}      /* vor dem Einordnen (kaFrame) schon zu: kein Höhensprung der Leiste */
 html.mob .mapui .mfb{white-space:nowrap}
+.mapui .mfb .fcnt{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;margin-left:8px;border-radius:11px;background:var(--yellow);color:var(--yellow-ink);font:700 13px var(--d)}
+.mapui .mfb .fcnt[hidden]{display:none}
 html.mob .mapui .mfb[aria-expanded="true"]{background:#ffffff2e;border-color:#fff}
 html.mob .mapui:not(.mfo) .kapw:not([data-kp=standort])>.box,html.mob .mapui:not(.mfo) .kapw:not([data-kp=standort])>.kapt{display:none}
 html.mob .mapui.mfo{max-height:calc(100% - 12px);overflow-y:auto;overscroll-behavior:contain}
@@ -2458,6 +2460,12 @@ html.mob .fig .v{font-size:min(24px,23cqw)}html.mob .figs.sm .fig .v{font-size:m
 #ms .mscl{font:600 12px var(--b);color:#fff;opacity:.8;white-space:nowrap}
 #ms .chip.msg{border-style:dashed}
 .flchips .flcat{flex-basis:100%;font:600 12px var(--b);color:var(--mut);margin:6px 0 0}
+/* 3.100.0 Mehrfach-Auswahl der Sportarten (sportMultiSheet): Häkchen-Chips wie im Baustein-Filter, die Liste rollt im Blatt, Fuß mit „Abbrechen“ und „Anzeigen“ bleibt sichtbar */
+.spmulti{max-height:min(56vh,460px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;margin:0 0 4px}
+.spmulti .flchip{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.spmulti .flchip i{flex:none;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.spmulti .flchip:has(input:checked) i{box-shadow:0 0 0 1px var(--yellow-ink)}
+.spmulti .flcat:first-child{margin-top:0}
 .uiplbl{display:block}.uipin{display:block;width:100%;margin-top:6px}
 .spkat{flex-basis:100%;font:600 12px var(--b);color:var(--mut);margin:6px 0 0}
 :is(.uibox,.plsp,.zlsp) .spwahl .recsports{margin:0 0 8px}:is(.uibox,.plsp,.zlsp) .spwahl .recset{margin-top:8px}
