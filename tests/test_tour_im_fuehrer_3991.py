@@ -38,7 +38,9 @@ def test_treffer_und_kein_treffer():
     _tour("t1"); _tour("t2", lat0=49.5, lng0=9.0)
     _buch("Rother Testland", "Gipfelrunde")
     c = _client()
-    assert c.get("/api/tours/t1/guides").json() == {"guides": [{"book": "Rother Testland", "title": "Gipfelrunde"}]}
+    g = c.get("/api/tours/t1/guides").json()["guides"]
+    assert len(g) == 1 and g[0]["book"] == "Rother Testland" and g[0]["title"] == "Gipfelrunde"
+    assert g[0]["id"] == db.one("SELECT id FROM guide_tours")["id"] and g[0]["d"] == 0          # 3.101.0: Kennung der Buchtour und „hat Beschreibung/Bilder“ für den Link der Tourseite
     assert c.get("/api/tours/t2/guides").json() == {"guides": []}
 
 
@@ -67,6 +69,6 @@ def test_tour_ohne_strecke_leer():
 
 
 def test_version_3991():
-    assert config.VERSION.startswith("3.100.2 · Meine Touren")
-    assert 'SL_APPV = "3.100.2"' in (ROOT / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
-    assert '"mt-v231"' in (ROOT / "app/static/sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.101.0 · Meine Touren")
+    assert 'SL_APPV = "3.101.0"' in (ROOT / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
+    assert '"mt-v232"' in (ROOT / "app/static/sw.js").read_text(encoding="utf-8")

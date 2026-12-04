@@ -4479,4 +4479,62 @@ Aus dem Wanderführer: || From the guidebook: || Tiré du guide de randonnée : 
 Mehrere Sportarten … || Several sports … || Plusieurs sports … || Varios deportes …
 Filter & Ebenen ({} aktiv) || Filters & layers ({} active) || Filtres et couches ({} actif) || Filtros y capas ({} activo)
 und || and || et || y
+Beschreibung und Bilder bearbeiten … || Edit description and images … || Modifier la description et les images … || Editar descripción e imágenes …
+Beschreibung des Buchs bearbeiten … || Edit book description … || Modifier la description du livre … || Editar descripción del libro …
+Beschreibung des Buchs bearbeiten || Edit book description || Modifier la description du livre || Editar descripción del libro
+Beschreibung des Buchs || Book description || Description du livre || Descripción del libro
+Beschreibung des Buchs übernommen || Book description imported || Description du livre importée || Descripción del libro importada
+Beschreibung von „{}“ zeigen || Show description of “{}” || Afficher la description de « {} » || Mostrar la descripción de «{}»
+Beschreibung || Description || Description || Descripción
+Beschreibung bearbeiten … || Edit description … || Modifier la description … || Editar descripción …
+Beschreibung bearbeiten || Edit description || Modifier la description || Editar descripción
+Beschreibung öffnen nicht möglich: {} || Cannot open the description: {} || Impossible d’ouvrir la description : {} || No se puede abrir la descripción: {}
+Noch keine Beschreibung. || No description yet. || Pas encore de description. || Aún no hay descripción.
+von dir geändert || changed by you || modifié par vous || cambiado por ti
+Bild {} von {} vergrößern || Enlarge image {} of {} || Agrandir l’image {} sur {} || Ampliar la imagen {} de {}
+Bild {} von {} || Image {} of {} || Image {} sur {} || Imagen {} de {}
+Vorheriges Bild || Previous image || Image précédente || Imagen anterior
+Nächstes Bild || Next image || Image suivante || Imagen siguiente
+Strecke und Aufstieg kommen aus der GPX-Datei und gelten; Angaben im Text können abweichen. || Track and ascent come from the GPX file and apply; figures in the text may differ. || La trace et le dénivelé positif proviennent du fichier GPX et font foi ; les indications du texte peuvent différer. || El recorrido y el desnivel positivo proceden del archivo GPX y son los válidos; los datos del texto pueden diferir.
+Text und Bilder stammen aus dem Wanderführer und sind nur für deinen privaten Gebrauch. || Text and images come from the guidebook and are for your private use only. || Le texte et les images proviennent du guide de randonnée et sont réservés à votre usage privé. || El texto y las imágenes proceden de la guía de senderismo y son solo para tu uso privado.
+Aus Import wiederherstellen … || Restore from import … || Rétablir depuis l’import … || Restaurar desde la importación …
+Bilder || Images || Images || Imágenes
+Das erste Bild ist das Titelbild der Buchtour. Änderungen an den Bildern werden sofort gespeichert. || The first image is the cover image of the guide tour. Changes to the images are saved immediately. || La première image est la couverture du parcours du livre. Les modifications des images sont enregistrées immédiatement. || La primera imagen es la portada de la ruta del libro. Los cambios en las imágenes se guardan de inmediato.
+Noch keine Bilder. || No images yet. || Pas encore d’images. || Aún no hay imágenes.
+Bild hinzufügen … || Add image … || Ajouter une image … || Añadir imagen …
+Bild {} || Image {} || Image {} || Imagen {}
+Bild {} (Titelbild) || Image {} (cover image) || Image {} (couverture) || Imagen {} (portada)
+Bild {} nach vorn || Move image {} forward || Avancer l’image {} || Mover la imagen {} hacia delante
+Bild {} nach hinten || Move image {} back || Reculer l’image {} || Mover la imagen {} hacia atrás
+Bild {} entfernen || Remove image {} || Retirer l’image {} || Quitar la imagen {}
+Nach vorn || Forward || Vers l’avant || Hacia delante
+Nach hinten || Back || Vers l’arrière || Hacia atrás
+Bild entfernen? || Remove image? || Retirer l’image ? || ¿Quitar la imagen?
+Das Bild wird aus der Buchtour gelöscht. Zurückholen lässt es sich nur aus einer Sicherung oder mit der ZIP-Datei. || The image is deleted from the guide tour. It can only be restored from a backup or with the ZIP file. || L’image est supprimée du parcours du livre. Elle ne peut être récupérée qu’à partir d’une sauvegarde ou avec le fichier ZIP. || La imagen se elimina de la ruta del libro. Solo se puede recuperar desde una copia de seguridad o con el archivo ZIP.
+Bild ändern nicht möglich: {} || Cannot change the image: {} || Impossible de modifier l’image : {} || No se puede cambiar la imagen: {}
+Bild hinzufügen nicht möglich: {} || Cannot add the image: {} || Impossible d’ajouter l’image : {} || No se puede añadir la imagen: {}
+Wiederherstellen nicht möglich: {} || Restore not possible: {} || Rétablissement impossible : {} || Restauración no posible: {}
+Beschreibung wiederherstellen? || Restore description? || Rétablir la description ? || ¿Restaurar la descripción?
+Die Beschreibung aus dem Import ersetzt deinen Text. Deine Änderungen gehen verloren. || The description from the import replaces your text. Your changes are lost. || La description importée remplace votre texte. Vos modifications seront perdues. || La descripción de la importación sustituye tu texto. Tus cambios se perderán.
+Beschreibung gespeichert || Description saved || Description enregistrée || Descripción guardada
+Beschreibung wiederhergestellt || Description restored || Description rétablie || Descripción restaurada
+Treffer in der Beschreibung || Match in the description || Correspondance dans la description || Coincidencia en la descripción
+Buch, Buchtour oder Beschreibung suchen || Search book, guide tour or description || Rechercher un livre, un parcours ou une description || Buscar libro, ruta o descripción
+Speichert deine Bücher mit allen Buchtouren (Titel, Strecke, Aufstieg, Ordner, Beschreibungen) als Datei – zum Übertragen auf ein anderes Gerät oder zum Aufheben. || Saves your books with all guide tours (title, track, ascent, folder, descriptions) as a file – to transfer to another device or to keep. || Enregistre vos livres avec tous les parcours (titre, trace, dénivelé positif, dossier, descriptions) dans un fichier – pour le transférer vers un autre appareil ou le conserver. || Guarda tus libros con todas las rutas (título, recorrido, desnivel positivo, carpeta, descripciones) en un archivo, para pasarlo a otro dispositivo o conservarlo.
+Texte und Bilder aus Wanderführern sind nur für deinen privaten Gebrauch. || Texts and images from guidebooks are for your private use only. || Les textes et images des guides de randonnée sont réservés à votre usage privé. || Los textos y las imágenes de las guías de senderismo son solo para tu uso privado.
+Bilder der Buchtouren mitnehmen (klein, deutlich größere Datei) || Include images of the guide tours (small, much larger file) || Inclure les images des parcours du livre (petites, fichier nettement plus volumineux) || Incluir las imágenes de las rutas del libro (pequeñas, archivo mucho más grande)
+Vorhandenes bleibt, wie es ist: Es kommen nur neue Bücher und neue Buchtouren dazu, dazu Beschreibungen und Bilder, wo noch keine sind. Welche Buchtouren gewandert sind, rechnet Meine Touren danach selbst mit deinen Touren aus. || Existing items stay as they are: only new books and new guide tours are added, plus descriptions and images where there are none yet. Which guide tours you have hiked, Meine Touren then works out itself from your tours. || Ce qui existe reste tel quel : seuls les nouveaux livres et parcours sont ajoutés, ainsi que les descriptions et images là où il n’y en a pas encore. Les parcours effectués, Meine Touren les calcule ensuite lui-même à partir de vos tours. || Lo existente se queda como está: solo se añaden libros y rutas nuevos, además de descripciones e imágenes donde aún no hay. Las rutas ya hechas las calcula después Meine Touren con tus tours.
+1 Beschreibung || 1 description || 1 description || 1 descripción
+{} Beschreibungen || {} descriptions || {} descriptions || {} descripciones
+1 Bild || 1 image || 1 image || 1 imagen
+{} Bilder || {} images || {} images || {} imágenes
+1 Beschreibung übernommen || 1 description imported || 1 description importée || 1 descripción importada
+{} Beschreibungen übernommen || {} descriptions imported || {} descriptions importées || {} descripciones importadas
+1 Bild übernommen || 1 image imported || 1 image importée || 1 imagen importada
+{} Bilder übernommen || {} images imported || {} images importées || {} imágenes importadas
+1 Bild nicht lesbar || 1 image not readable || 1 image illisible || 1 imagen no legible
+{} Bilder nicht lesbar || {} images not readable || {} images illisibles || {} imágenes no legibles
+Wähle die GPX-Dateien des Buchs (bei Rother im Download-Bereich zum Buch) oder eine ZIP-Datei mit GPX-Dateien; ein Bild in der ZIP wird das Titelbild, wenn das Buch noch keins hat. Liegt bei jeder GPX-Datei im Ordner eine Beschreibung.txt und ein Bild (Titelbild.jpg), kommen sie zur Buchtour; vorhandene Texte und Bilder werden nie überschrieben. Du kannst mehrere auf einmal wählen. Eine Buchtour mit gleichem Titel und gleicher Länge wird nicht doppelt angelegt. || Choose the GPX files of the book (for Rother in the download area of the book) or a ZIP file with GPX files; an image in the ZIP becomes the cover if the book has none yet. If each GPX file has a Beschreibung.txt and an image (Titelbild.jpg) in its folder, they are added to the guide tour; existing texts and images are never overwritten. You can choose several at once. A guide tour with the same title and length is not added twice. || Choisissez les fichiers GPX du livre (chez Rother : zone de téléchargement du livre) ou un fichier ZIP contenant des fichiers GPX ; une image dans le ZIP devient la couverture si le livre n’en a pas encore. Si chaque fichier GPX a dans son dossier un Beschreibung.txt et une image (Titelbild.jpg), ils sont ajoutés au parcours du livre ; les textes et images existants ne sont jamais écrasés. Vous pouvez en choisir plusieurs à la fois. Un parcours du livre de même titre et de même longueur n’est pas ajouté deux fois. || Elige los archivos GPX del libro (en Rother, en el área de descargas del libro) o un archivo ZIP con archivos GPX; una imagen del ZIP pasa a ser la portada si el libro aún no tiene. Si cada archivo GPX tiene en su carpeta un Beschreibung.txt y una imagen (Titelbild.jpg), se añaden a la ruta del libro; los textos e imágenes existentes nunca se sobrescriben. Puedes elegir varios a la vez. Una ruta del libro con el mismo título y la misma longitud no se añade dos veces.
+Strecke und Aufstieg kommen aus der GPX-Datei und gelten; Angaben im Text können abweichen. Text und Bilder stammen aus dem Wanderführer und sind nur für deinen privaten Gebrauch. || Track and ascent come from the GPX file and apply; figures in the text may differ. Text and images come from the guidebook and are for your private use only. || La trace et le dénivelé positif proviennent du fichier GPX et font foi ; les indications du texte peuvent différer. Le texte et les images proviennent du guide de randonnée et sont réservés à votre usage privé. || El recorrido y el desnivel positivo proceden del archivo GPX y son los válidos; los datos del texto pueden diferir. El texto y las imágenes proceden de la guía de senderismo y son solo para tu uso privado.
+Keine Spuren deiner Touren, keine Fotos, keine Zugangsdaten. Texte und Bilder aus Wanderführern sind nur für deinen privaten Gebrauch. || No tracks of your tours, no photos, no credentials. Texts and images from guidebooks are for your private use only. || Pas de tracés de vos parcours, pas de photos, pas d’identifiants. Les textes et images des guides de randonnée sont réservés à votre usage privé. || Sin trazados de tus rutas, sin fotos, sin datos de acceso. Los textos y las imágenes de las guías de senderismo son solo para tu uso privado.
 `;

@@ -474,7 +474,7 @@ VIEWS.tour = async id => {
       put = gs => {
         const tm = $("#tmeta"), box = $("#tl");
         if (!gs || !gs.length || !tm || !box || box.dataset.tid !== String(t.id) || $("#imbuch")) return;
-        tm.insertAdjacentHTML("afterend", `<p class="mut small tguide" id="imbuch"><span>Aus dem Wanderführer: </span>${gs.map(g => `<a href="#/wanderfuehrer?wq=${encodeURIComponent(String(g.title).slice(0, 80))}" translate="no" title="${esc(g.book)}">${esc(g.title)} (${esc(g.book)})</a>`).join(" · ")}</p>`);
+        tm.insertAdjacentHTML("afterend", `<p class="mut small tguide" id="imbuch"><span>Aus dem Wanderführer: </span>${gs.map(g => `<a href="#/wanderfuehrer?wq=${encodeURIComponent(String(g.title).slice(0, 80))}${g.id ? "&wt=" + g.id : ""}" translate="no" title="${esc(g.book)}${g.d ? " · Beschreibung" : ""}">${esc(g.title)} (${esc(g.book)})</a>`).join(" · ")}</p>`);
       };
     if (G[t.id]) return put(G[t.id]);
     try {

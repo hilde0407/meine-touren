@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.101.0](3.101.0.md) – Wanderführer: Beschreibung (Text) und Bilder je Buchtour, Import aus der ZIP-Datei, Anzeige, Bearbeiten, Suche, Austausch mit optionalen Feldern
 - [3.100.2](3.100.2.md) – Wanderführer: Ordnerliste (auch leere Ordner) wandert beim Export/Import mit dem Tagebuch mit; vorhandene Bücher ohne Ordner bekommen den Ordner aus der Datei
 - [3.100.1](3.100.1.md) – Fehlerbehebung: Ordner der Wanderführer-Seite lassen sich wieder ein- und ausklappen (Klappzustand gemerkt, bei Suche/Filter offen mit Trefferzahl)
 - [3.100.0](3.100.0.md) – Oberfläche: Mehrere Sportarten in der Statistik zurück (Blatt „Mehrere Sportarten …“ mit Häkchen), Zähler am Knopf „Filter & Ebenen“ der Karte am Handy; Fotos-Seite bewusst unverändert

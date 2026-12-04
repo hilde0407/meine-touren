@@ -249,7 +249,8 @@ def api_guides_progress_get():
     cv = wanderfuehrer.cover_versions()
     fo = wanderfuehrer.book_folders()               # 3.74.0: Ordner je Buch (außerhalb des Zwischenspeichers, billige Abfrage)
     gp = wanderfuehrer.geplant_je_buchtour()          # 3.76.0: je Buchtour der Plan (Status „geplant“), nur lokal in Meine Touren (nicht in der Export-Datei)
-    return [{**b, "cover": cv.get(b["key"]), "folder": fo.get(b["key"]), "jahre": wanderfuehrer.jahre_zaehlen(b["tours"]), "tours": [{**x, "plan": gp.get(x["id"])} for x in b["tours"]]} for b in api_guides_progress()]
+    bi = {r["book"] for r in db.query("SELECT book FROM guide_bookinfo WHERE TRIM(COALESCE(text,''))<>''")}
+    return [{**b, "info": b["key"] in bi, "cover": cv.get(b["key"]), "folder": fo.get(b["key"]), "jahre": wanderfuehrer.jahre_zaehlen(b["tours"]), "tours": [{**x, "plan": gp.get(x["id"])} for x in b["tours"]]} for b in api_guides_progress()]
 
 
 def _match_sig():
@@ -370,7 +371,7 @@ def _guide_match_alle():
 def api_guides_progress():
     """Fortschritt je Buch. Der Abgleich kommt aus _guide_match() (zwischengespeichert, nur bei geänderten Buchtouren/Strecken neu); Titel, Buchnamen, Längen
     werden jedes Mal frisch gelesen (billig), damit Umbenennen und Verschieben sofort stimmen."""
-    gs = db.query("SELECT id,book,title,km,up FROM guide_tours ORDER BY book,id")
+    gs = db.query("SELECT id,book,title,km,up,(beschr IS NOT NULL AND beschr<>'') d,(SELECT COUNT(*) FROM guide_images i WHERE i.gid=guide_tours.id) nb FROM guide_tours ORDER BY book,id")
     if not gs:
         return []
     m = _guide_match()
@@ -379,7 +380,7 @@ def api_guides_progress():
         done, s = m.get(g["id"], (None, None))
         books.setdefault(g["book"] or "", []).append({"id": g["id"], "title": g["title"], "tour": done[0] if done else None, "ts": done[1] if done else None,
                                                      "km": round(g["km"], 1) if g["km"] is not None else None, "up": round(g["up"]) if g["up"] is not None else None,
-                                                     "s": s})
+                                                     "s": s, "d": g["d"], "nb": g["nb"]})        # 3.101.0: d = hat eine Beschreibung, nb = Zahl der Bilder
     return [{"book": b or "(ohne Buch)", "key": b, "total": len(v), "done": sum(1 for x in v if x["tour"]), "tours": v} for b, v in books.items()]
 
 

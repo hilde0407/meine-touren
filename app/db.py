@@ -99,6 +99,12 @@ def migrate(conn):
         conn.execute("ALTER TABLE guide_tours ADD COLUMN km REAL")
     if "up" not in gcols:
         conn.execute("ALTER TABLE guide_tours ADD COLUMN up REAL")
+    for col, typ in (("beschr", "TEXT"), ("beschr_orig", "TEXT"), ("beschr_edit", "INTEGER DEFAULT 0")):      # 3.101.0: Beschreibung der Buchtour (Text), Stand beim Import (zum Wiederherstellen), Kennzeichen „von dir geändert“
+        if col not in gcols:
+            conn.execute(f"ALTER TABLE guide_tours ADD COLUMN {col} {typ}")
+    conn.execute("CREATE TABLE IF NOT EXISTS guide_images (id INTEGER PRIMARY KEY AUTOINCREMENT, gid INTEGER, pos INTEGER, img BLOB, v TEXT, ts INTEGER)")   # 3.101.0: Bilder je Buchtour (kleine JPEG, Reihenfolge pos, das erste ist das Titelbild der Buchtour); Teil der Datenbank und damit der Sicherung
+    conn.execute("CREATE INDEX IF NOT EXISTS guide_images_g ON guide_images(gid, pos)")
+    conn.execute("CREATE TABLE IF NOT EXISTS guide_bookinfo (book TEXT PRIMARY KEY, text TEXT, orig TEXT, edit INTEGER DEFAULT 0)")   # 3.101.0: Beschreibung des Buchs (z. B. 00-Übersicht.txt aus der ZIP)
     conn.execute("CREATE TABLE IF NOT EXISTS guide_cover (book TEXT PRIMARY KEY, img BLOB, v TEXT, ts INTEGER)")   # 3.53.0: Titelbild je Wanderführer (kleines JPEG, vom Benutzer gewählt; Teil der Datenbank und damit der Sicherung)
     conn.execute("CREATE TABLE IF NOT EXISTS guide_folders (k TEXT PRIMARY KEY, name TEXT)")           # 3.74.0: Ordner für Wanderführer-Bücher (k = Name ohne Groß-/Kleinschreibung und doppelte Leerzeichen; auch leere Ordner bleiben)
     conn.execute("CREATE TABLE IF NOT EXISTS guide_book_folder (book TEXT PRIMARY KEY, fk TEXT)")      # 3.74.0: in welchem Ordner ein Buch liegt (fehlt = „Ohne Ordner“); Teil der Datenbank und damit der Sicherung

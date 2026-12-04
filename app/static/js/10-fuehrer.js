@@ -147,12 +147,14 @@ async function gfBookUnfolder(b) {
 async function gfBookMenu(b) {
   const k = await gfMenu(gfBuch(b), [
     ["ren", "✎", "Umbenennen …"],
+    ["binfo", "ic:text", "Beschreibung des Buchs bearbeiten …"],
     ["mv", "ic:folder", "In Ordner verschieben …"],
     b.folder ? ["un", "✕", "Aus Ordner entfernen"] : null,
     ["add", "ic:plus", "GPX-Dateien hinzufügen …"],
     ["del", "🗑", "Buch löschen …", true],
   ]);
   if (k === "ren") return gfBookRename(b);
+  if (k === "binfo") return gfBookInfoEdit(b);
   if (k === "mv") return gfBookMove(b);
   if (k === "un") return gfBookUnfolder(b);
   if (k === "add") return gfBookAdd(b);
@@ -269,7 +271,7 @@ async function gfBookAdd(b) {
     files = null;
   const html = `${b ? `<p class="mut" translate="no">${esc(gfBuch(b))}</p>` : `<label class="uiplbl">Name des Buchs<input class="uipin" id="gfbn" maxlength="80" autocomplete="off" placeholder="z. B. Rother Wanderführer Gran Canaria"></label>`}
     <label class="uiplbl">GPX- oder ZIP-Dateien<input class="uipin" id="gfbf" type="file" accept=".gpx,.zip,application/gpx+xml,text/xml,application/zip" multiple></label>
-    <p class="mut fs14">Wähle die GPX-Dateien des Buchs (bei Rother im Download-Bereich zum Buch) oder eine ZIP-Datei mit GPX-Dateien; ein Bild in der ZIP wird das Titelbild, wenn das Buch noch keins hat. Du kannst mehrere auf einmal wählen. Eine Buchtour mit gleichem Titel und gleicher Länge wird nicht doppelt angelegt.</p>`;
+    <p class="mut fs14">Wähle die GPX-Dateien des Buchs (bei Rother im Download-Bereich zum Buch) oder eine ZIP-Datei mit GPX-Dateien; ein Bild in der ZIP wird das Titelbild, wenn das Buch noch keins hat. Liegt bei jeder GPX-Datei im Ordner eine Beschreibung.txt und ein Bild (Titelbild.jpg), kommen sie zur Buchtour; vorhandene Texte und Bilder werden nie überschrieben. Du kannst mehrere auf einmal wählen. Eine Buchtour mit gleichem Titel und gleicher Länge wird nicht doppelt angelegt.</p>`;
   const ok = await uiConfirm({
     title: b ? "GPX-Dateien hinzufügen" : "Buch anlegen",
     html,
@@ -293,6 +295,10 @@ async function gfBookAdd(b) {
     schon = 0,
     cover = 0,
     covbad = 0,
+    beschr = 0,
+    bilder = 0,
+    bilderBad = 0,
+    buchtext = false,
     bad = [];
   try {
     for (let i = 0; i < gpxs.length; i += 25) {
@@ -313,6 +319,10 @@ async function gfBookAdd(b) {
       bad = bad.concat(r.failed || []);
       if (r.cover === true) cover++;
       else if (r.cover === false) covbad++;
+      beschr += r.beschreibungen || 0;
+      bilder += r.bilder || 0;
+      bilderBad += r.bilderDefekt || 0;
+      buchtext = buchtext || !!r.buchtext;
     }
   } catch (e) {
     gfMsg(`${b ? "GPX-Dateien hinzufügen" : "Buch anlegen"} nicht möglich: ${e.message}`, true);
@@ -322,6 +332,10 @@ async function gfBookAdd(b) {
   if (schon) teile.push(`${schon} schon vorhanden`);
   if (cover) teile.push("Titelbild übernommen");
   if (covbad) teile.push("Titelbild nicht lesbar");
+  if (beschr) teile.push(fmtAnzahl(beschr, "Beschreibung", "Beschreibungen") + " übernommen");
+  if (bilder) teile.push(fmtAnzahl(bilder, "Bild", "Bilder") + " übernommen");
+  if (bilderBad) teile.push(bilderBad === 1 ? "1 Bild nicht lesbar" : `${bilderBad} Bilder nicht lesbar`);
+  if (buchtext) teile.push("Beschreibung des Buchs übernommen");
   if (bad.length) teile.push(`${bad.length} nicht lesbar (${bad.slice(0, 2).map(x => x.split(":")[0]).join(", ")}${bad.length > 2 ? " …" : ""})`);
   await gfReload(added || b || schon ? teile.join(" · ") : `Keine Buchtour gefunden: ${bad.length ? bad[0] : "die Dateien enthalten keine Strecke"}`);
 }
@@ -330,8 +344,9 @@ async function gfBookAdd(b) {
 async function gfTourMenu(b, x) {
   if (!x) return;
   const plan = GF.plan ? (x.plan ? [["pop", "🗺", "Planung öffnen"], ["prm", "🗺", "Planung entfernen …"]] : x.tour ? [["ptz", "🗺", "Trotzdem planen …"]] : [["plan", "🗺", "Als Planung übernehmen"]]) : [];
-  const k = await gfMenu(x.title, [...plan, ["ren", "✎", "Umbenennen …"], ["mv", "ic:folder", "In ein anderes Buch verschieben …"], ["del", "🗑", "Buchtour löschen …", true]]);
+  const k = await gfMenu(x.title, [...plan, ["desc", "ic:text", "Beschreibung und Bilder bearbeiten …"], ["ren", "✎", "Umbenennen …"], ["mv", "ic:folder", "In ein anderes Buch verschieben …"], ["del", "🗑", "Buchtour löschen …", true]]);
   if (k === "plan") return gfPlanTours([x]);
+  if (k === "desc") return gfDescEdit(b, x);
   if (k === "pop") return void (location.hash = "#/plan/" + x.plan);
   if (k === "prm") return gfPlanRemove([x]);
   if (k === "ptz") {
@@ -381,24 +396,29 @@ async function gfTourMenu(b, x) {
 
 /* ---------- Übertragen: exportieren und importieren ---------- */
 async function gfExport() {
-  let cover = false;
+  let cover = false,
+    bilder = false;
   const ok = await uiConfirm({
     title: "Wanderführer exportieren",
-    html: `<p>Speichert deine Bücher mit allen Buchtouren (Titel, Strecke, Aufstieg, Ordner) als Datei – zum Übertragen auf ein anderes Gerät oder zum Aufheben.</p>
-      <p class="mut fs14">Keine Spuren deiner Touren, keine Fotos, keine Zugangsdaten.</p>
-      <label class="chk"><input type="checkbox" id="gfexc"> Titelbilder mitnehmen (deine eigenen Bilder, größere Datei)</label>`,
+    html: `<p>Speichert deine Bücher mit allen Buchtouren (Titel, Strecke, Aufstieg, Ordner, Beschreibungen) als Datei – zum Übertragen auf ein anderes Gerät oder zum Aufheben.</p>
+      <p class="mut fs14">Keine Spuren deiner Touren, keine Fotos, keine Zugangsdaten. Texte und Bilder aus Wanderführern sind nur für deinen privaten Gebrauch.</p>
+      <label class="chk"><input type="checkbox" id="gfexc"> Titelbilder mitnehmen (deine eigenen Bilder, größere Datei)</label>
+      <label class="chk"><input type="checkbox" id="gfexb"> Bilder der Buchtouren mitnehmen (klein, deutlich größere Datei)</label>`,
     ok: "Exportieren",
-    onOpen: box => (box.querySelector("#gfexc").onchange = e => (cover = e.target.checked)),
+    onOpen: box => {
+      box.querySelector("#gfexc").onchange = e => (cover = e.target.checked);
+      box.querySelector("#gfexb").onchange = e => (bilder = e.target.checked);
+    },
   });
   if (!ok) return;
   try {
-    const d = await api("/api/guides/export" + (cover ? "?cover=1" : ""));
+    const d = await api("/api/guides/export?cover=" + (cover ? 1 : 0) + "&bilder=" + (bilder ? 1 : 0));
     if (!d.buecher || !d.buecher.length) return gfMsg("Noch kein Buch angelegt.");
     const t = new Date(),
       p2 = n => String(n).padStart(2, "0"),
       name = `Meine-Touren-Wanderfuehrer-${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}.json`;
     // 3.75.2: echte Adresse mit Dateinamen vom Server (Content-Disposition) statt blob:-Adresse – so lädt sie auch die Android-App (DownloadManager mit Sitzungs-Cookie)
-    saveUrl("/api/guides/export?download=1" + (cover ? "&cover=1" : ""), name);
+    saveUrl("/api/guides/export?download=1" + (cover ? "&cover=1" : "") + (bilder ? "&bilder=1" : ""), name);
     gfMsg(`Wanderführer exportiert: ${name}${isApp() ? " · Ordner „Downloads“" : ""}`);
   } catch (e) {
     gfMsg(`Export nicht möglich: ${e.message}`, true);
@@ -412,6 +432,8 @@ function gfPlanText(p) {
   if (erg) t.push(erg === 1 ? "1 neue Buchtour in einem vorhandenen Buch" : `${erg} neue Buchtouren in vorhandenen Büchern`);
   if (p.schon) t.push(p.schon === 1 ? "1 Buchtour ist schon da" : `${p.schon} Buchtouren sind schon da`);
   if (p.titelbilder) t.push(p.titelbilder === 1 ? "1 Titelbild" : `${p.titelbilder} Titelbilder`);
+  if (p.beschreibungen) t.push(p.beschreibungen === 1 ? "1 Beschreibung" : `${p.beschreibungen} Beschreibungen`);
+  if (p.bilder) t.push(p.bilder === 1 ? "1 Bild" : `${p.bilder} Bilder`);
   if (p.neueOrdner) t.push(p.neueOrdner === 1 ? "1 neuer Ordner" : `${p.neueOrdner} neue Ordner`);
   if (p.ordnerZugeordnet) t.push(p.ordnerZugeordnet === 1 ? "1 vorhandenes Buch kommt in einen Ordner" : `${p.ordnerZugeordnet} vorhandene Bücher kommen in einen Ordner`);
   return t.length ? t.join(" · ") : "Nichts Neues in der Datei";
@@ -426,7 +448,7 @@ async function gfImport() {
   const html = `<p>Wähle eine Wanderführer-Datei (aus Meine Touren oder aus Mein Tourentagebuch). Vor dem Importieren siehst du, was dazukommt.</p>
     <label class="uiplbl">Datei<input class="uipin" id="gfif" type="file" accept=".json,application/json"></label>
     <div id="gfip" role="status" aria-live="polite"></div>
-    <p class="mut fs14">Vorhandenes bleibt, wie es ist: Es kommen nur neue Bücher und neue Buchtouren dazu. Welche Buchtouren gewandert sind, rechnet Meine Touren danach selbst mit deinen Touren aus.</p>`;
+    <p class="mut fs14">Vorhandenes bleibt, wie es ist: Es kommen nur neue Bücher und neue Buchtouren dazu, dazu Beschreibungen und Bilder, wo noch keine sind. Welche Buchtouren gewandert sind, rechnet Meine Touren danach selbst mit deinen Touren aus.</p>`;
   const ok = await uiConfirm({
     title: "Wanderführer importieren",
     html,
@@ -462,7 +484,7 @@ async function gfImport() {
           kon.slice(0, 30).forEach(k => ul.append(Object.assign(document.createElement("li"), {textContent: gfKonflikt(k)})));
           if (kon.length > 30) ul.append(Object.assign(document.createElement("li"), {className: "mut", textContent: `… und ${kon.length - 30} weitere.`}));
         }
-        bOk.disabled = !(plan.neueBuecher || plan.neueTourenInVorhandenen || plan.titelbilder || plan.neueOrdner || plan.ordnerZugeordnet);
+        bOk.disabled = !(plan.neueBuecher || plan.neueTourenInVorhandenen || plan.titelbilder || plan.neueOrdner || plan.ordnerZugeordnet || plan.beschreibungen || plan.bilder);
       };
     },
   });
@@ -673,4 +695,239 @@ async function gfLogOpen(parent) {
     });
     body.append(sec);
   });
+}
+
+/* =====================  3.101.0 Beschreibung und Bilder der Buchtouren  =====================
+   Je Buchtour: Beschreibung (Text mit Abschnitten, vom Server geteilt) und Bilder (Liste, das erste ist das Titelbild der Buchtour). Anzeige als einklappbarer Abschnitt unter der Zeile
+   der Buchtour (Knopf „Beschreibung“), Bild antippen = vergrößern. Bearbeiten im Dialog „Beschreibung bearbeiten“ (Text, Bilder hinzufügen/entfernen/Reihenfolge;
+   Kennzeichen „von dir geändert“; „Aus Import wiederherstellen“ nur auf ausdrücklichen Knopf). Strecke und Aufstieg kommen aus der GPX-Datei und gelten; der Text ist eine Beigabe.
+   Nur für den privaten Gebrauch: kein Freigabe-Link, keine Weitergabe außer der ausdrücklichen Austauschdatei. */
+const gfBildUrl = b => `/api/guides/bild/${b.id}?v=${encodeURIComponent(b.v || "")}`;
+/* Text -> HTML: maskiert, Web-Adressen (http/https) werden Links; Zeilenumbrüche bleiben (CSS white-space: pre-line) */
+const gfText = t =>
+  esc(t).replace(/https?:\/\/[^\s<>]+/g, m => {
+    const tail = (m.match(/(?:[.,;:!?)”“]|&quot;|&#39;)+$/) || [""])[0],
+      u = m.slice(0, m.length - tail.length);
+    return `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>${tail}`;
+  });
+function gfDescHtml(info) {
+  const ab = info.abschnitte || [];
+  if (!ab.length) return `<p class="mut gfdnone">Noch keine Beschreibung.</p>`;
+  return ab
+    .map(a =>
+      a.quellen
+        ? `<section class="gfdq"><h4>${esc(a.titel || "Quellen")}</h4><div class="gfdt">${gfText(a.text)}</div></section>`
+        : !a.titel
+          ? `<div class="gfdt gfdintro">${gfText(a.text)}</div>`
+          : `<details class="gfds"><summary>${esc(a.titel)}</summary><div class="gfdt">${gfText(a.text)}</div></details>`
+    )
+    .join("");
+}
+/* Bild vergrößern: Fenster mit dem Bild, bei mehreren Bildern Vorheriges/Nächstes (auch mit den Pfeiltasten) */
+function gfBildZeigen(bilder, i, titel) {
+  let k = i;
+  const m = uiModal(`<h3 translate="no">${esc(titel)}</h3><div class="gfbig"><img alt=""></div><p class="mut fs14 gfbn" role="status"></p>
+    <div class="uifoot">${bilder.length > 1 ? '<button type="button" class="btn ghost" data-p>Vorheriges Bild</button><button type="button" class="btn ghost" data-n>Nächstes Bild</button>' : ""}<button type="button" class="btn" data-x>Schließen</button></div>`);
+  const img = m.querySelector("img"),
+    show = () => {
+      k = (k + bilder.length) % bilder.length;
+      img.src = gfBildUrl(bilder[k]);
+      img.alt = `Bild ${k + 1} von ${bilder.length}: ${titel}`;
+      m.querySelector(".gfbn").textContent = bilder.length > 1 ? `Bild ${k + 1} von ${bilder.length}` : "";
+    };
+  m.querySelector("[data-x]").onclick = () => m.remove();
+  const p = m.querySelector("[data-p]"),
+    n = m.querySelector("[data-n]");
+  if (p) (p.onclick = () => (k--, show())), (n.onclick = () => (k++, show()));
+  m.addEventListener("keydown", e => {
+    if (bilder.length > 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) (k += e.key === "ArrowLeft" ? -1 : 1), show();
+  });
+  show();
+}
+/* Beschreibung unter der Zeile einer Buchtour zeigen oder verbergen (lädt beim ersten Öffnen) */
+async function gfDescToggle(x, b, root, open) {
+  const w = root.querySelector(`.gfdw[data-t="${x.id}"]`),
+    btn = root.querySelector(`.gfbs[data-t="${x.id}"]`);
+  if (!w || !btn) return;
+  const auf = open === undefined ? w.hidden : open;
+  w.hidden = !auf;
+  btn.setAttribute("aria-expanded", String(auf));
+  (GF.dopen = GF.dopen || new Set())[auf ? "add" : "delete"](x.id);
+  if (!auf || w.dataset.r) return;
+  w.innerHTML = '<p class="mut" role="status">Wird geladen …</p>';
+  try {
+    const info = await api(`/api/guides/tour/${x.id}/info`);
+    w.dataset.r = "1";
+    w.innerHTML = `<div class="gfdh">${info.geaendert ? '<small class="gfchg">von dir geändert</small>' : ""}</div>
+      ${info.bilder.length ? `<div class="gfimgs">${info.bilder.map((im, i) => `<button type="button" class="gfth" data-i="${i}" aria-label="Bild ${i + 1} von ${info.bilder.length} vergrößern"><img src="${gfBildUrl(im)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>` : ""}
+      <div class="gfdbody" translate="no">${gfDescHtml(info)}</div>
+      <p class="mut fs13 gfdnote">Strecke und Aufstieg kommen aus der GPX-Datei und gelten; Angaben im Text können abweichen. Text und Bilder stammen aus dem Wanderführer und sind nur für deinen privaten Gebrauch.</p>
+      ${GF.ro ? "" : '<div class="row gfdacts"><button type="button" class="btn alt sm gfdedit">Beschreibung bearbeiten …</button></div>'}`;
+    w.querySelectorAll(".gfth").forEach(t => (t.onclick = () => gfBildZeigen(info.bilder, +t.dataset.i, x.title)));
+    const eb = w.querySelector(".gfdedit");
+    if (eb) eb.onclick = () => gfDescEdit(b, x);
+  } catch (e) {
+    w.innerHTML = errCard(e);
+  }
+}
+const GF_UP = '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M6 15l6-6 6 6"/></svg>';
+const GF_DOWN = '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M6 9l6 6 6-6"/></svg>';
+/* Dialog „Beschreibung bearbeiten“: Text (Speichern) und Bilder (werden sofort gespeichert) */
+async function gfDescEdit(b, x) {
+  let info;
+  try {
+    info = await api(`/api/guides/tour/${x.id}/info`);
+  } catch (e) {
+    return gfFail("Beschreibung öffnen", e);
+  }
+  let dirty = false,
+    msg = "";
+  const m = uiModal(`<h3>Beschreibung bearbeiten</h3><p class="mut gfnlead" translate="no">${esc(x.title)}</p>
+    <label class="uiplbl">Beschreibung<textarea class="uipin gfta" id="gfdta" rows="10" maxlength="${info.textMax}" translate="no"></textarea></label>
+    <div class="row gfdrow"><button type="button" class="btn ghost sm" id="gfdrest" hidden>Aus Import wiederherstellen …</button><small class="mut" id="gfdchg"></small></div>
+    <h3 class="gfh3 sub">Bilder</h3>
+    <p class="mut fs13">Das erste Bild ist das Titelbild der Buchtour. Änderungen an den Bildern werden sofort gespeichert.</p>
+    <div class="gfbl" id="gfdbl"></div>
+    <div class="row gfdrow"><button type="button" class="btn alt sm" id="gfdadd">${symHtml("ic:plus", 17)} Bild hinzufügen …</button><input type="file" id="gfdfile" accept="image/jpeg,image/png,image/webp" hidden></div>
+    <p class="bad" id="gfderr" role="alert" hidden></p>
+    <div class="uifoot"><button type="button" class="btn ghost" data-x>Abbrechen</button><button type="button" class="btn" id="gfdsave">Speichern</button></div>`);
+  const ta = m.querySelector("#gfdta"),
+    err = t => {
+      const e = m.querySelector("#gfderr");
+      e.textContent = t || "";
+      e.hidden = !t;
+    },
+    flags = () => {
+      m.querySelector("#gfdrest").hidden = !info.importiert;
+      m.querySelector("#gfdchg").textContent = info.geaendert ? "von dir geändert" : "";
+      m.querySelector("#gfdadd").disabled = info.bilder.length >= info.max;
+    },
+    list = () => {
+      const bl = m.querySelector("#gfdbl");
+      bl.innerHTML = info.bilder.length ? "" : '<p class="mut fs14">Noch keine Bilder.</p>';
+      info.bilder.forEach((im, i) => {
+        const r = document.createElement("div");
+        r.className = "gfbr";
+        r.innerHTML = `<img src="${gfBildUrl(im)}" alt="" loading="lazy"><span class="gfbt">Bild ${i + 1}${i ? "" : " (Titelbild)"}</span>
+          <button type="button" class="ico" data-a="up" aria-label="Bild ${i + 1} nach vorn" title="Nach vorn"${i ? "" : " disabled"}>${GF_UP}</button>
+          <button type="button" class="ico" data-a="down" aria-label="Bild ${i + 1} nach hinten" title="Nach hinten"${i < info.bilder.length - 1 ? "" : " disabled"}>${GF_DOWN}</button>
+          <button type="button" class="ico" data-a="del" aria-label="Bild ${i + 1} entfernen" title="Entfernen">${symHtml("🗑", 18)}</button>`;
+        r.querySelectorAll("[data-a]").forEach(bt => (bt.onclick = () => bild(bt.dataset.a, i)));
+        bl.append(r);
+      });
+      flags();
+    },
+    bild = async (a, i) => {
+      err("");
+      try {
+        if (a === "del") {
+          if (!(await uiConfirm({title: "Bild entfernen?", text: "Das Bild wird aus der Buchtour gelöscht. Zurückholen lässt es sich nur aus einer Sicherung oder mit der ZIP-Datei.", ok: "Entfernen", danger: true}))) return;
+          info = await api(`/api/guides/bild/${info.bilder[i].id}`, {method: "DELETE"});
+        } else {
+          const ids = info.bilder.map(y => y.id),
+            j = a === "up" ? i - 1 : i + 1;
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+          info = await gfJson(`/api/guides/tour/${x.id}/bilder/reihenfolge`, {ids});
+        }
+        dirty = true;
+        list();
+      } catch (e) {
+        err(`Bild ändern nicht möglich: ${e.message}`);
+      }
+    };
+  ta.value = info.text;
+  list();
+  m.onClose = () => dirty && gfReload(msg || "Beschreibung gespeichert");
+  m.querySelector("[data-x]").onclick = () => m.remove();
+  m.querySelector("#gfdadd").onclick = () => m.querySelector("#gfdfile").click();
+  m.querySelector("#gfdfile").onchange = async e => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    err("");
+    const add = m.querySelector("#gfdadd");
+    add.disabled = true;
+    try {
+      const fd = new FormData();
+      fd.append("file", f, f.name);
+      info = await api(`/api/guides/tour/${x.id}/bilder`, {method: "POST", body: fd});
+      dirty = true;
+    } catch (e2) {
+      err(`Bild hinzufügen nicht möglich: ${e2.message}`);
+    }
+    list();
+  };
+  m.querySelector("#gfdrest").onclick = async () => {
+    if (!(await uiConfirm({title: "Beschreibung wiederherstellen?", text: "Die Beschreibung aus dem Import ersetzt deinen Text. Deine Änderungen gehen verloren.", ok: "Wiederherstellen", danger: true}))) return;
+    try {
+      info = await gfJson(`/api/guides/tour/${x.id}/beschreibung/wiederherstellen`);
+      ta.value = info.text;
+      dirty = true;
+      msg = "Beschreibung wiederhergestellt";
+      flags();
+    } catch (e) {
+      err(`Wiederherstellen nicht möglich: ${e.message}`);
+    }
+  };
+  m.querySelector("#gfdsave").onclick = async () => {
+    err("");
+    try {
+      if (ta.value !== info.text) {
+        info = await gfJson(`/api/guides/tour/${x.id}/beschreibung`, {text: ta.value});
+        dirty = true;
+        msg = "Beschreibung gespeichert";
+      }
+      m.remove();
+    } catch (e) {
+      err(`Speichern nicht möglich: ${e.message}`);
+    }
+  };
+}
+/* Beschreibung des Buchs (z. B. 00-Übersicht.txt aus der ZIP) */
+async function gfBookInfoEdit(b) {
+  let info;
+  try {
+    info = await api("/api/guides/bookinfo?book=" + encodeURIComponent(b.key));
+  } catch (e) {
+    return gfFail("Beschreibung öffnen", e);
+  }
+  let dirty = false;
+  const m = uiModal(`<h3>Beschreibung des Buchs bearbeiten</h3><p class="mut gfnlead" translate="no">${esc(gfBuch(b))}</p>
+    <label class="uiplbl">Beschreibung<textarea class="uipin gfta" id="gfbta" rows="10" translate="no"></textarea></label>
+    <div class="row gfdrow"><button type="button" class="btn ghost sm" id="gfbrest" hidden>Aus Import wiederherstellen …</button></div>
+    <p class="bad" id="gfberr" role="alert" hidden></p>
+    <div class="uifoot"><button type="button" class="btn ghost" data-x>Abbrechen</button><button type="button" class="btn" id="gfbsave">Speichern</button></div>`);
+  const ta = m.querySelector("#gfbta"),
+    err = t => {
+      const e = m.querySelector("#gfberr");
+      e.textContent = t || "";
+      e.hidden = !t;
+    };
+  ta.value = info.text;
+  m.querySelector("#gfbrest").hidden = !info.importiert;
+  m.onClose = () => dirty && gfReload("Beschreibung gespeichert");
+  m.querySelector("[data-x]").onclick = () => m.remove();
+  m.querySelector("#gfbrest").onclick = async () => {
+    if (!(await uiConfirm({title: "Beschreibung wiederherstellen?", text: "Die Beschreibung aus dem Import ersetzt deinen Text. Deine Änderungen gehen verloren.", ok: "Wiederherstellen", danger: true}))) return;
+    try {
+      info = await gfJson("/api/guides/bookinfo/wiederherstellen", {book: b.key});
+      ta.value = info.text;
+      dirty = true;
+      m.querySelector("#gfbrest").hidden = !info.importiert;
+    } catch (e) {
+      err(`Wiederherstellen nicht möglich: ${e.message}`);
+    }
+  };
+  m.querySelector("#gfbsave").onclick = async () => {
+    err("");
+    try {
+      if (ta.value !== info.text) {
+        await gfJson("/api/guides/bookinfo", {book: b.key, text: ta.value});
+        dirty = true;
+      }
+      m.remove();
+    } catch (e) {
+      err(`Speichern nicht möglich: ${e.message}`);
+    }
+  };
 }

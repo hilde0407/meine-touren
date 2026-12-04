@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.101.0 – Wanderführer: Beschreibung und Bilder je Buchtour
+
+- Neu: Jede Buchtour kann eine Beschreibung (Text, Abschnitte, Quellen) und bis zu sechs Bilder haben (das erste ist das Titelbild der Buchtour); je Buch eine Buchbeschreibung. Alles liegt in der Datenbank (Sicherung nimmt es mit)
+- ZIP-Import liest je Tourordner `Beschreibung.txt` und Bilder (`Titelbild.jpg` zuerst), `00-Übersicht.txt` wird die Buchbeschreibung; füllt nur Leeres, überschreibt nie Bearbeitetes; Bilder werden auf 600 Pixel verkleinert (30 bis 60 KB); kaputte Dateien werden übersprungen und gemeldet
+- Anzeige in der Zeile der Buchtour (einklappbar, Bild vergrößern), Link von „Aus dem Wanderführer: …“ öffnet die Beschreibung, die Suche findet auch Beschreibungstexte
+- Bearbeiten: Text, Kennzeichen „von dir geändert“, Bilder hinzufügen/entfernen/Reihenfolge, „Aus Import wiederherstellen …“ nur auf Knopf
+- Austausch: optionale Felder `beschreibung` und `bilder` (Format bleibt Version 1); Hinweis zum Urheberrecht (nur privater Gebrauch)
+
 ## Version 3.100.2 – Wanderführer: Ordnerliste beim Austausch mit dem Tagebuch
 
 - Der Export enthält zusätzlich `ordnerListe` (alle Ordner, auch leere); der Import legt fehlende Ordner an (Schreibweise-Duplikate bleiben bei deinem Namen)

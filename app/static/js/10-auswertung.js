@@ -579,7 +579,7 @@ VIEWS.admin = async (...a) => {
    Filter Alle/Offen/Gewandert, Suche über Bücher und Touren, Reihenfolge der Touren; Zustand in der Adresse (#/wanderfuehrer?wf=…&wo=…&wq=…),
    aufgeklappte Bücher je Gerät (localStorage). Titelbild wählt der Benutzer selbst (nie aus dem Netz), es wird im Browser verkleinert. */
 const GF_BLOCK = 60;
-const GF = {f: "", o: "", q: "", lim: {}, books: [], covers: {}};
+const GF = {f: "", o: "", q: "", lim: {}, books: [], covers: {}, qd: new Set(), dopen: new Set(), wt: 0};
 const GF_FILTER = [["", "Alle"], ["offen", "Offen"], ["gewandert", "Gewandert"], ["geplant", "Geplant"]];
 const GF_ORDER = [["", "Buchreihenfolge"], ["laenge", "Nach Strecke"], ["zuletzt", "Zuletzt gewandert"], ["entfernung", "Entfernung"]];
 const GF_BOOK_ICON = `<svg viewBox="0 0 24 24" class="gfico" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 7h6M9 10h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
@@ -654,7 +654,7 @@ function gfMatch(b) {
   if (!GF.q) return {all: true};
   const q = gfNorm(GF.q);
   if (gfNorm(b.book).includes(q)) return {all: true};
-  const ids = new Set(b.tours.filter(x => gfNorm(x.title).includes(q) || (x.tour && BY[x.tour] && gfNorm(BY[x.tour].name).includes(q))).map(x => x.id));
+  const ids = new Set(b.tours.filter(x => gfNorm(x.title).includes(q) || (x.tour && BY[x.tour] && gfNorm(BY[x.tour].name).includes(q)) || GF.qd.has(x.id)).map(x => x.id));     // 3.101.0: auch Treffer im Text der Beschreibung (Server, GF.qd)
   return ids.size ? {ids} : null;
 }
 const gfVisible = (b, m) => b.tours.filter(x => (!GF.f || (GF.f === "offen" ? !x.tour : GF.f === "geplant" ? !!x.plan && !x.tour : !!x.tour)) && (!m || m.all || m.ids.has(x.id)));
@@ -679,6 +679,23 @@ function gfCount(b, m) {
   if (GF.q && m && !m.all) return n === 1 ? "1 Treffer" : `${n} Treffer`;
   return GF.f === "gewandert" ? `gewandert: ${n}` : GF.f === "geplant" ? `geplant: ${n}` : `offen: ${GF.f ? n : b.total - b.done}`;
 }
+/* 3.101.0: die Suche findet auch Beschreibungstexte: der Server sucht (ohne Groß-/Kleinschreibung und Akzente), die Kennungen der Treffer stehen in GF.qd */
+let gfSq = 0;
+function gfSucheD() {
+  const q = GF.q;
+  clearTimeout(gfSq);
+  GF.qd = new Set();
+  if (q.length < 2) return;
+  gfSq = setTimeout(async () => {
+    try {
+      const r = await api("/api/guides/search?q=" + encodeURIComponent(q));
+      if (q !== GF.q || !$("#gfl")) return;
+      GF.qd = new Set(r.ids || []);
+      if (GF.qd.size) gfDraw();
+    } catch (e) {}
+  }, 250);
+}
+const gfTrefferD = x => !!(GF.q && GF.qd.has(x.id) && !gfNorm(x.title).includes(gfNorm(GF.q)));
 function gfHash() {
   const u = new URLSearchParams();
   if (GF.f) u.set("wf", GF.f);
@@ -698,6 +715,7 @@ VIEWS.wanderfuehrer = async (...a) => {
   const [gp, gfo] = await gfLoad().finally(() => clearTimeout(slow));
   GF.plan = gfo.plan !== false;
   GF.fz = {};
+  GF.dopen = new Set();
   const box = $("#plb");
   box.className = "";
   box.innerHTML = '<div id="gfx"></div>';
@@ -713,6 +731,8 @@ function gfMount(host, gp, q, folders) {
   GF.f = GF_FILTER.some(x => x[0] === q.get("wf")) ? q.get("wf") || "" : "";
   GF.o = GF_ORDER.some(x => x[0] === q.get("wo")) ? q.get("wo") || "" : "";
   GF.q = (q.get("wq") || "").slice(0, 80);
+  GF.wt = +q.get("wt") || 0;                                                 // 3.101.0: Buchtour, die geöffnet werden soll (Link „Aus dem Wanderführer“ der Tourseite)
+  GF.qd = new Set();
   if (GF.o === "entfernung" && !GF.pos) GF.o = "";                           // ein geteilter Link holt nie den Standort: erst auf Tippen
   GF.lim = {};
   GF.fz = GF.fz || {};                                                       // Zuklappen bei Suche/Filter bleibt beim Neuzeichnen (Verschieben …)
@@ -726,7 +746,7 @@ function gfMount(host, gp, q, folders) {
     ${
       gp.length
         ? `<div class="gfbar"><div class="chips" role="group" aria-label="Touren zeigen">${GF_FILTER.map(([k, l]) => `<button type="button" class="chip${GF.f === k ? " on" : ""}" data-gff="${k}" aria-pressed="${GF.f === k}">${l}</button>`).join("")}</div>
-    <input type="search" id="gfq" class="gfq" value="${esc(GF.q)}" placeholder="Buch oder Buchtour suchen" aria-label="Buch oder Buchtour suchen" autocomplete="off">
+    <input type="search" id="gfq" class="gfq" value="${esc(GF.q)}" placeholder="Buch, Buchtour oder Beschreibung suchen" aria-label="Buch, Buchtour oder Beschreibung suchen" autocomplete="off">
     <select id="gfo" class="gfo" aria-label="Reihenfolge der Buchtouren im Buch">${GF_ORDER.map(([k, l]) => `<option value="${k}"${GF.o === k ? " selected" : ""}>${l}</option>`).join("")}</select></div>
     <div id="gfl" class="gfl"></div>${gfJahreBox(gp)}`
         : `<p class="mut" id="gfempty">${GF.ro ? "Noch keine Wanderführer." : "Noch keine Wanderführer. Lege ein Buch an und wähle die GPX-Dateien dazu (bei Rother im Download-Bereich zum Buch)."}</p>`
@@ -759,6 +779,7 @@ function gfMount(host, gp, q, folders) {
       GF.q = e.target.value.trim().slice(0, 80);
       GF.fz = {};
       gfHash();
+      gfSucheD();
       gfDraw();
     }, 180);
   };
@@ -772,6 +793,8 @@ function gfMount(host, gp, q, folders) {
   };
   $("#gffile").onchange = gfCoverPick;
   gfDraw();
+  if (GF.wt) gfZiel();
+  else gfSucheD();
   if (msg) {
     gfMsg(msg);
     const mm = $("#gfmsg");
@@ -862,11 +885,38 @@ function gfDraw() {
     });
   });
 }
+/* 3.101.0: Ziel aus dem Link der Tourseite (#/wanderfuehrer?wt=<Buchtour>): Buch und Ordner aufklappen, Beschreibung öffnen, Zeile in die Mitte rollen (nur einmal je Aufruf) */
+function gfZiel() {
+  const id = GF.wt;
+  GF.wt = 0;
+  const bi = GF.books.findIndex(b => b.tours.some(x => x.id === id));
+  if (bi < 0) return;
+  const b = GF.books[bi],
+    x = b.tours.find(y => y.id === id),
+    d = $("#gfl").querySelector(`details.gfb[data-i="${bi}"]`);
+  if (!d) return;
+  const oc = d.closest(".gfoc");
+  if (oc && oc.hidden) oc.hidden = false;
+  if (oc) oc.closest(".gfsec").classList.remove("zu");
+  if (!d.open) {
+    d.dataset.sy = "1";                                                   // vom Programm geöffnet: nicht als Wunsch des Benutzers merken
+    d.open = true;
+    if (!d.dataset.r) gfBody(d);
+  }
+  const body = d.querySelector(".gfbody"),
+    row = body && body.querySelector(`.gfr[data-t="${id}"]`);
+  if (!row) return;
+  if (x.d || x.nb) gfDescToggle(x, b, body, true);
+  row.scrollIntoView({block: "center"});
+  row.classList.add("gfziel");
+  gfHash();                                                               // wt aus der Adresse nehmen: ein späteres Neuzeichnen öffnet nicht noch einmal
+}
 function gfRow(x, b) {
   const t = x.tour && BY[x.tour],
     dist = GF.o === "entfernung" ? gfDist(x) : null,
     meta = [x.km != null ? fmtKm(x.km) : "", x.up != null ? fmtAuf(x.up) : ""].filter(Boolean).join(" · ");
-  return `<div class="r gfr${x.tour ? " done" : ""}" data-t="${x.id}"><span><span class="gfst" aria-hidden="true">${x.tour ? "✓" : "○"}</span><span translate="no">${esc(x.title)}</span>${meta ? `<small>${meta}</small>` : ""}${dist != null ? `<small class="gfdist">${fmtKm(dist)} entfernt</small>` : ""}</span><span class="gfend">${
+  const hatD = !!(x.d || x.nb);
+  return `<div class="r gfr${x.tour ? " done" : ""}" data-t="${x.id}"><span><span class="gfst" aria-hidden="true">${x.tour ? "✓" : "○"}</span><span translate="no">${esc(x.title)}</span>${meta ? `<small>${meta}</small>` : ""}${gfTrefferD(x) ? '<small class="gftd">Treffer in der Beschreibung</small>' : ""}${dist != null ? `<small class="gfdist">${fmtKm(dist)} entfernt</small>` : ""}</span><span class="gfend">${
     x.tour
       ? `<a href="#/tour/${x.tour}" aria-label="Gewandert am ${t ? fmtDatumKurz(t.date) : ""}">${t ? fmtDatumKurz(t.date) : "Tour"}</a>`
       : x.plan
@@ -874,7 +924,7 @@ function gfRow(x, b) {
         : !GF.ro && GF.plan
           ? `<button type="button" class="btn sm ghost gfpl" data-t="${x.id}" aria-label="„${esc(x.title)}“ als Planung übernehmen">Planen</button>`
           : '<span class="mut">offen</span>'
-  }${GF.ro ? "" : `<button type="button" class="ico gfrm" data-t="${x.id}" aria-haspopup="dialog" aria-label="Weitere Aktionen für „${esc(x.title)}“" title="Weitere Aktionen">${symHtml("⋯", 18)}</button>`}</span></div>`;
+  }${hatD ? `<button type="button" class="ico gfbs" data-t="${x.id}" aria-expanded="false" aria-controls="gfdw${x.id}" aria-label="Beschreibung von „${esc(x.title)}“ zeigen" title="Beschreibung">${symHtml("ic:text", 18)}</button>` : ""}${GF.ro ? "" : `<button type="button" class="ico gfrm" data-t="${x.id}" aria-haspopup="dialog" aria-label="Weitere Aktionen für „${esc(x.title)}“" title="Weitere Aktionen">${symHtml("⋯", 18)}</button>`}</span></div>${hatD ? `<div class="gfdw" id="gfdw${x.id}" data-t="${x.id}" hidden></div>` : ""}`;
 }
 function gfBody(d) {
   const b = GF.books[+d.dataset.i],
@@ -888,11 +938,30 @@ function gfBody(d) {
   const empty = GF.f === "offen" ? "Alle Buchtouren dieses Buchs sind gewandert." : GF.f === "geplant" ? "Aus diesem Buch ist noch keine Buchtour geplant." : GF.f === "gewandert" ? "Aus diesem Buch ist noch keine Buchtour gewandert." : "Keine Buchtouren.";
   body.innerHTML = `<div class="row gfacts">${nTours ? `<button type="button" class="btn alt sm gfmapb" aria-expanded="false">Buchtouren auf der Karte</button>` : ""}${
     ro ? "" : `${GF.plan && b.tours.some(x => !x.tour && !x.plan) ? '<button type="button" class="btn alt sm gfplm">Mehrere planen …</button>' : ""}<button type="button" class="btn ghost sm gfcov">Titelbild wählen</button>${b.cover ? '<button type="button" class="btn ghost sm gfcovx">Titelbild entfernen</button>' : ""}<button type="button" class="btn ghost sm gfact" aria-haspopup="dialog">Aktionen …</button>`
-  }</div>${gfMapBox()}
+  }</div>${b.info ? '<details class="gfbi2"><summary>Beschreibung des Buchs</summary><div class="gfbib" translate="no"></div></details>' : ""}${gfMapBox()}
    ${ls.length ? `<div class="rows gfrows">${ls.slice(0, lim).map(x => gfRow(x, b)).join("")}</div>` : `<p class="mut">${empty}</p>`}
    ${ls.length > lim ? `<div class="row jcc gfmore"><button type="button" class="btn ghost sm gfmoreb">Mehr anzeigen</button><span class="mut fs13">${lim} von ${ls.length}</span></div>` : ""}`;
   const ab = body.querySelector(".gfact");
   if (ab) ab.onclick = () => gfBookMenu(b);
+  const bi = body.querySelector(".gfbi2");
+  if (bi)
+    bi.addEventListener("toggle", async () => {
+      const bx = bi.querySelector(".gfbib");
+      if (!bi.open || bx.dataset.r) return;
+      bx.textContent = "Wird geladen …";
+      try {
+        const inf = await api("/api/guides/bookinfo?book=" + encodeURIComponent(b.key));
+        bx.dataset.r = "1";
+        bx.innerHTML = gfDescHtml(inf);
+      } catch (e) {
+        bx.innerHTML = errCard(e);
+      }
+    });
+  body.querySelectorAll(".gfbs").forEach(bt => (bt.onclick = () => gfDescToggle(b.tours.find(x => String(x.id) === bt.dataset.t), b, body)));
+  GF.dopen.forEach(id => {
+    const x = b.tours.find(y => y.id === id);
+    if (x && body.querySelector(`.gfdw[data-t="${id}"]`)) gfDescToggle(x, b, body, true);          // beim Neuzeichnen bleiben geöffnete Beschreibungen offen
+  });
   body.querySelectorAll(".gfpl").forEach(bt => (bt.onclick = () => gfPlanTours([b.tours.find(x => String(x.id) === bt.dataset.t)])));
   const mpl = body.querySelector(".gfplm");
   if (mpl) mpl.onclick = () => gfPlanOpen(b);

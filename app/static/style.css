@@ -2922,3 +2922,31 @@ html.mob .atabs button:nth-child(-n+4){grid-column:span 3}
 .tguide{margin:6px 0 0;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
 .tguide a{color:inherit;text-decoration:underline;text-decoration-color:var(--line,currentColor);text-underline-offset:2px}
 .tguide a:hover{color:var(--text,inherit)}
+
+/* 3.101.0 Beschreibung und Bilder der Buchtouren (Wanderführer-Seite): Abschnitt unter der Zeile, Bilder antippen = vergrößern, Dialog zum Bearbeiten */
+.gfbs{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r,6px)}
+.gfbs:hover{background:var(--soft)}.gfbs[aria-expanded="true"]{background:var(--soft)}.gfbs:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
+.gfdw{margin:0 0 6px;padding:8px 12px 12px;border-left:2px solid var(--rule);background:var(--soft);border-radius:0 var(--r,6px) var(--r,6px) 0;min-width:0;overflow-wrap:anywhere}
+.gfdw[hidden]{display:none}
+.gfdh:empty{display:none}.gfchg{display:inline-block;margin:0 0 6px;padding:1px 8px;border:1px solid var(--rule);border-radius:99px;font-size:13px;color:var(--mut)}
+.gfimgs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:2px 0 10px}
+.gfth{padding:0;border:0;background:var(--card);border-radius:6px;overflow:hidden;cursor:zoom-in;min-width:44px;min-height:44px;line-height:0}
+.gfth img{display:block;width:92px;height:68px;object-fit:cover}
+.gfth:first-child{flex:1 1 100%;max-width:440px}.gfth:first-child img{width:100%;height:auto;max-height:260px;aspect-ratio:3/2}
+.gfth:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
+.gfdt{white-space:pre-line;font-size:15px;line-height:1.5;margin:6px 0}
+.gfds{border-top:1px solid var(--rule)}.gfds summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px}.gfds summary:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
+.gfdq{border-top:1px solid var(--rule);margin-top:6px;padding-top:6px}.gfdq h4{margin:4px 0 0;font:600 15px var(--b)}.gfdq .gfdt{font-size:14px;color:var(--mut)}.gfdq a,.gfdt a{overflow-wrap:anywhere}
+.gfdnote{margin:8px 0 0}.gfdacts{margin-top:8px}.gfdnone{margin:2px 0}
+.gftd{color:var(--mut)}
+.gfr.gfziel{background:var(--soft)}
+.gfbi2{margin:8px 0 0;border:1px solid var(--rule);border-radius:var(--r,6px);padding:0 12px}.gfbi2 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.gfbib{padding:0 0 10px;overflow-wrap:anywhere}
+.gfbig{display:flex;justify-content:center;background:var(--soft);border-radius:var(--r,6px);margin:8px 0}.gfbig img{display:block;max-width:100%;max-height:min(70vh,640px);height:auto;object-fit:contain}
+.gfta{min-height:180px;resize:vertical;font:15px/1.5 var(--b)}
+.gfdrow{gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.gfbl{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.gfbr{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:var(--r,6px);padding:4px 6px}.gfbr img{flex:none;width:64px;height:48px;object-fit:cover;border-radius:4px;background:var(--soft)}
+.gfbt{flex:1;min-width:0;font-size:14px}
+.gfbr .ico{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r,6px)}.gfbr .ico:disabled{opacity:.35;cursor:default}.gfbr .ico:not(:disabled):hover{background:var(--soft)}
+html.mob .gfbr{gap:2px}html.mob .gfbr img{width:52px;height:40px}html.mob .gfdw{padding:6px 10px 10px}
+.gfdrow [hidden],.uibox .bad[hidden],.gfdh:empty{display:none!important}   /* wie 3.100.1: display schlägt sonst das Attribut hidden (am Handy: html.mob .btn) */

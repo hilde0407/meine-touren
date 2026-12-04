@@ -3,6 +3,7 @@
 Ein Buch liegt als ZIP mit GPX-Dateien vor. Daraus merkt sich die App Name, Strecke und
 Streckenverlauf jeder Buchtour und erkennt später, welche eigene Tour dazu passt.
 """
+import base64
 import bisect
 import hashlib
 import io
@@ -15,7 +16,7 @@ from xml.etree import ElementTree as ET
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 
-from . import config, db
+from . import config, db, wf_beschreibung
 
 router = APIRouter()
 
@@ -216,9 +217,19 @@ def api_tour_guides(tour_id: str):
     from . import routes
     pts = routes.load(tour_id) or []
     try:
-        return {"guides": [{"book": b, "title": t} for b, t in guide_matches(pts)]}
+        return {"guides": [{"book": b, "title": t, "id": gid, "d": d} for b, t, gid, d in _guide_infos(guide_matches(pts))]}
     except Exception:  # noqa
         return {"guides": []}
+
+
+def _guide_infos(treffer):
+    """3.101.0: zu den Treffern (Buch, Titel) die Kennung der Buchtour und ob sie eine Beschreibung oder Bilder hat (für den Link der Tourseite). Eine Buchtour, die es nicht mehr gibt, entfällt."""
+    out = []
+    for b, t in treffer:
+        r = db.one("SELECT id, (beschr IS NOT NULL AND beschr<>'') + (SELECT COUNT(*)>0 FROM guide_images i WHERE i.gid=guide_tours.id) d FROM guide_tours WHERE COALESCE(book,'')=? AND title=? ORDER BY id LIMIT 1", (b or "", t))
+        if r:
+            out.append((b, t, r["id"], 1 if r["d"] else 0))
+    return out
 
 
 @router.post("/api/guides")
@@ -283,8 +294,9 @@ async def api_guides_zip(book: str = "", file: UploadFile = File(...)):
     ex_ = _existing_book(book)
     if ex_ is not None:
         book = ex_                                         # 3.74.0: wie beim GPX-Upload: vorhandenes Buch ohne Rücksicht auf Groß-/Kleinschreibung
-    have = [(_key(r["title"]), r["km"]) for r in db.query("SELECT title,km FROM guide_tours WHERE COALESCE(book,'')=?", (book,))]
+    have = [(_key(r["title"]), r["km"], r["id"]) for r in db.query("SELECT id,title,km FROM guide_tours WHERE COALESCE(book,'')=?", (book,))]
     ok, schon, bad = 0, 0, []
+    wb = {"beschreibungen": 0, "bilder": 0, "bilderDefekt": 0}                  # 3.101.0: Texte und Bilder je Tourordner (nur Leeres wird gefüllt)
     for i in sorted((i for i in infos if not i.is_dir() and i.filename.lower().endswith(".gpx") and not _zip_skip(i.filename)), key=lambda i: i.filename.lower()):
         try:
             if i.file_size > ZIP_MAX_GPX:
@@ -293,14 +305,33 @@ async def api_guides_zip(book: str = "", file: UploadFile = File(...)):
             title, pts = _guide_parse(text, i.filename.replace("\\", "/").split("/")[-1])
             title = title[:MAX_TITLE]
             km, up = guide_stats(text, pts)
-            if any(k == _key(title) and h is not None and abs(h - km) < 0.05 for k, h in have):
+            vorh = next((x for x in have if x[0] == _key(title) and x[1] is not None and abs(x[1] - km) < 0.05), None)
+            if vorh:
                 schon += 1                                 # 3.74.0: gleiche Doppel-Prüfung wie beim GPX-Upload (Titel und Länge auf 50 m)
-                continue
-            db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, title, json.dumps([[round(a, 5), round(b, 5)] for a, b in pts]), km, up))
-            have.append((_key(title), km))
-            ok += 1
+                gid = vorh[2]
+            else:
+                gid = db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, title, json.dumps([[round(a, 5), round(b, 5)] for a, b in pts]), km, up))
+                have.append((_key(title), km, gid))
+                ok += 1
         except Exception as ex:  # noqa
             bad.append(f"{i.filename}: {ex}")
+            continue
+        try:                                               # 3.101.0: Beschreibung.txt und Bilder aus dem Ordner der GPX-Datei; ein Fehler hier lässt die Buchtour stehen
+            text, roh = wf_beschreibung.zip_material(z, infos, i.filename)
+            if text or roh:
+                t_ok, n_ok, n_bad = wf_beschreibung.fuelle(gid, text, roh)
+                wb["beschreibungen"] += 1 if t_ok else 0
+                wb["bilder"] += n_ok
+                wb["bilderDefekt"] += n_bad
+        except Exception:  # noqa
+            wb["bilderDefekt"] += 1
+    buchtext = False
+    if ok or schon:
+        try:
+            t = wf_beschreibung.zip_buchtext(z, infos)
+            buchtext = bool(t) and wf_beschreibung.buchtext_fuellen(book, t)
+        except Exception:  # noqa
+            buchtext = False
     cover = None      # None: kein Bild in der ZIP · True: übernommen · False: Bild nicht lesbar · "vorhanden": das Buch hat schon ein Titelbild
     bn = _zip_bild_wahl([i.filename for i in infos if not i.is_dir()])
     if bn and (ok or schon) and db.one("SELECT 1 FROM guide_tours WHERE COALESCE(book,'')=? LIMIT 1", (book,)):
@@ -316,7 +347,7 @@ async def api_guides_zip(book: str = "", file: UploadFile = File(...)):
                 cover = True
             except Exception:  # noqa
                 cover = False
-    return {"book": book, "added": ok, "existing": schon, "schon": schon, "failed": bad, "cover": cover}
+    return {"book": book, "added": ok, "existing": schon, "schon": schon, "failed": bad, "cover": cover, "buchtext": buchtext, **wb}
 
 
 # ---------- 3.53.0: Titelbild je Buch ----------
@@ -456,7 +487,7 @@ def _book_id(key):
 
 
 @router.get("/api/guides/export")
-def api_guides_export(cover: int = 0, download: int = 0):
+def api_guides_export(cover: int = 0, download: int = 0, bilder: int = 0):
     from datetime import datetime
     from . import config, more
     from .gpxtools import TZ
@@ -472,8 +503,13 @@ def api_guides_export(cover: int = 0, download: int = 0):
     imgs = {r["book"]: r["img"] for r in db.query("SELECT book, img FROM guide_cover")} if cover else {}
     ordner = book_folders()
     books = {}
-    for g in db.query("SELECT id,book,title,pts,km,up FROM guide_tours ORDER BY book,id"):
+    for g in db.query("SELECT id,book,title,pts,km,up,beschr FROM guide_tours ORDER BY book,id"):
         books.setdefault(g["book"] or "", []).append(g)
+    bimg, zeichen = {}, 0                                 # 3.101.0: Bilder der Buchtouren nur auf Wunsch (bilder=1), klein neu kodiert (400 px)
+    if bilder:
+        for r in db.query("SELECT gid FROM guide_images GROUP BY gid"):
+            bimg[r["gid"]] = True
+    binfo = {r["book"]: r["text"] for r in db.query("SELECT book,text FROM guide_bookinfo") if (r["text"] or "").strip()}
     out = {"format": EXPORT_FORMAT, "version": EXPORT_VERSION, "app": "Meine Touren " + config.VERSION.split(" ")[0],
            "erstellt": datetime.now(TZ).isoformat(timespec="seconds"), "buecher": []}
     liste = folder_list()
@@ -494,10 +530,28 @@ def api_guides_export(cover: int = 0, download: int = 0):
             km = g["km"] if g["km"] is not None else guide_stats("<x/>", line)[0]
             t = {"id": f"t{ord_}", "ord": ord_, "mt_id": g["id"], "title": (g["title"] or "Tour")[:200], "km": round(float(km), 3),
                  "up": round(g["up"]) if g["up"] is not None else None, "f": "", "pts": _packe(_duenne(line))}
+            if (g["beschr"] or "").strip():
+                t["beschreibung"] = g["beschr"][:wf_beschreibung.TEXT_MAX]          # 3.101.0: optionales Feld (ältere Leser ignorieren es)
+            if bilder and g["id"] in bimg:
+                lst = []
+                for r in db.query("SELECT img FROM guide_images WHERE gid=? ORDER BY pos,id", (g["id"],)):
+                    try:
+                        data = wf_beschreibung.bild_jpeg(bytes(r["img"]), wf_beschreibung.EXPORT_BILD_SEITE, wf_beschreibung.EXPORT_BILD_ZIEL)
+                    except ValueError:
+                        continue
+                    uri = "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii")
+                    if zeichen + len(uri) > wf_beschreibung.EXPORT_BILDER_MAX_ZEICHEN:
+                        break                          # Dateigröße im Blick: darüber hinaus bleiben Bilder draußen
+                    zeichen += len(uri)
+                    lst.append(uri)
+                if lst:
+                    t["bilder"] = lst
             d = done.get(g["id"])
             if d and d.get("ts"):
                 t["gewandert"] = [{"datum": datetime.fromtimestamp(d["ts"], tz=TZ).strftime("%Y-%m-%d"), "name": names.get(d["tour"], "")[:200]}]
             e["touren"].append(t)
+        if binfo.get(key):
+            e["beschreibung"] = binfo[key][:wf_beschreibung.TEXT_MAX]
         if cover and key in imgs:
             c = _cover_data(imgs[key])
             if c:
@@ -563,6 +617,8 @@ def _tidy():
     db.execute("DELETE FROM guide_cover WHERE book NOT IN (SELECT DISTINCT COALESCE(book,'') FROM guide_tours)")
     db.execute("DELETE FROM guide_book_folder WHERE book NOT IN (SELECT DISTINCT COALESCE(book,'') FROM guide_tours)")
     db.execute("DELETE FROM wishlist WHERE gid NOT IN (SELECT id FROM guide_tours)")
+    from . import wf_beschreibung
+    wf_beschreibung.aufraeumen()                 # 3.101.0: Bilder gelöschter Buchtouren, Buchtext eines Buchs ohne Buchtour
 
 
 @router.get("/api/guides/folders")
@@ -645,6 +701,7 @@ def api_guide_book_rename(body: dict):
         with db.cur() as c:
             c.execute("UPDATE guide_tours SET book=? WHERE COALESCE(book,'')=?", (n, alt))
             c.execute("UPDATE guide_cover SET book=? WHERE book=?", (n, alt))
+            c.execute("UPDATE guide_bookinfo SET book=? WHERE book=?", (n, alt))
             c.execute("UPDATE guide_book_folder SET book=? WHERE book=?", (n, alt))
     return {"ok": True, "book": n}
 
@@ -679,6 +736,7 @@ def api_guide_tour_edit(gid: int, body: dict):
 IMPORT_MAX_BYTES = 80 * 1024 * 1024
 IMPORT_MAX_BUECHER, IMPORT_MAX_TOUREN = 200, 500
 IMPORT_MAX_ORDNER = 200                                       # 3.100.2: Ordnernamen aus „ordnerListe“
+_DATA_RX = wf_beschreibung._DATA_RX                          # 3.101.0: Bilder der Buchtouren (Daten-Adresse, JPEG/PNG/WebP)
 IMPORT_COVER_MAX = 2_000_000             # Zeichen der Daten-Adresse (das Tagebuch schickt höchstens 200 000; hier großzügiger, das Bild wird ohnehin neu kodiert)
 
 
@@ -735,13 +793,16 @@ def _datei_lesen(d):
                 defekt += 1
                 continue
             up = t.get("up")
+            bs = [x for x in (t.get("bilder") if isinstance(t.get("bilder"), list) else []) if isinstance(x, str) and _DATA_RX.match(x) and len(x) <= wf_beschreibung.IMPORT_BILD_ZEICHEN][:wf_beschreibung.BILD_MAX]
             touren.append({"title": _clean(t["title"])[:MAX_TITLE], "km": round(float(t["km"]), 3),
-                           "up": round(up) if isinstance(up, (int, float)) and not isinstance(up, bool) and up == up and abs(up) < 100000 else None, "pts": pts})
+                           "up": round(up) if isinstance(up, (int, float)) and not isinstance(up, bool) and up == up and abs(up) < 100000 else None, "pts": pts,
+                           "beschr": wf_beschreibung.text_sauber(t["beschreibung"]) if isinstance(t.get("beschreibung"), str) else "", "bilder": bs})
         cover = b.get("cover") if isinstance(b.get("cover"), str) and re.match(r"^data:image/(jpeg|png|webp);base64,", b["cover"]) and len(b["cover"]) <= IMPORT_COVER_MAX else None
         ordner = _clean(b.get("ordner"))[:MAX_FOLDER] if isinstance(b.get("ordner"), str) else ""
         if _key(ordner) == _key(OHNE_ORDNER):
             ordner = ""
-        books.append({"name": name, "touren": touren, "cover": cover, "ordner": ordner})
+        info = wf_beschreibung.text_sauber(b["beschreibung"]) if isinstance(b.get("beschreibung"), str) else ""
+        books.append({"name": name, "touren": touren, "cover": cover, "ordner": ordner, "info": info})
     return books, defekt, _ordnerliste_lesen(d.get("ordnerListe"))
 
 
@@ -767,16 +828,17 @@ def _ordnerliste_lesen(raw):
 def _plane(books, ordnerliste=()):
     """Was der Import täte (ohne etwas zu schreiben): Zahlen, Unterschiede und die Zeilen, die eingefügt würden."""
     local = {}
-    for r in db.query("SELECT id,COALESCE(book,'') b,title,km,pts FROM guide_tours"):
+    for r in db.query("SELECT id,COALESCE(book,'') b,title,km,pts,(beschr IS NULL OR TRIM(beschr)='') AND COALESCE(beschr_edit,0)=0 leer,(SELECT COUNT(*) FROM guide_images i WHERE i.gid=guide_tours.id) nb FROM guide_tours"):
         km = r["km"]
         if km is None:
             try:
                 km = guide_stats("<x/>", [(float(p[0]), float(p[1])) for p in json.loads(r["pts"] or "[]")])[0]
             except (TypeError, ValueError, IndexError):
                 km = 0
-        local.setdefault(_key(r["b"]), {"name": r["b"], "touren": []})["touren"].append({"title": r["title"], "km": km})
+        local.setdefault(_key(r["b"]), {"name": r["b"], "touren": []})["touren"].append({"title": r["title"], "km": km, "id": r["id"], "leer": bool(r["leer"]), "nb": r["nb"]})
     has_cover = {r["book"] for r in db.query("SELECT book FROM guide_cover")}
-    out = {"nNeu": 0, "nTouren": 0, "nErgaenzt": 0, "schon": 0, "cover": 0, "konflikte": [], "buecher": [], "insert": [], "covers": [], "ordner": {}, "ordnerNamen": [], "nOrdnerNeu": 0, "nOrdnerZugeordnet": 0}
+    out = {"nNeu": 0, "nTouren": 0, "nErgaenzt": 0, "schon": 0, "cover": 0, "konflikte": [], "buecher": [], "insert": [], "covers": [], "ordner": {}, "ordnerNamen": [], "nOrdnerNeu": 0, "nOrdnerZugeordnet": 0,
+           "nBeschr": 0, "nBilder": 0, "fuellen": [], "buchtexte": []}
     seen_new = {}
     vorhanden = set(_folder_names())                        # Ordner, die es schon gibt (Schlüssel); ihr Name bleibt
     hat_ordner = {_key(r["book"]) for r in db.query("SELECT book FROM guide_book_folder")}
@@ -791,8 +853,13 @@ def _plane(books, ordnerliste=()):
         add = []
         for t in fb["touren"]:
             da = lb["touren"] + add
-            if any(_gleich(x["title"], x["km"], t["title"], t["km"]) for x in da):
+            gl = next((x for x in da if _gleich(x["title"], x["km"], t["title"], t["km"])), None)
+            if gl:
                 out["schon"] += 1
+                if gl.get("id") and ((t["beschr"] and gl["leer"]) or (t["bilder"] and not gl["nb"])):
+                    out["fuellen"].append((gl["id"], t["beschr"] if gl["leer"] else "", t["bilder"] if not gl["nb"] else []))   # 3.101.0: nur Leeres füllen
+                    out["nBeschr"] += 1 if (t["beschr"] and gl["leer"]) else 0
+                    out["nBilder"] += len(t["bilder"]) if not gl["nb"] else 0
                 continue
             same = next((x for x in da if _key(x["title"]) == _key(t["title"])), None)
             if same:
@@ -800,6 +867,8 @@ def _plane(books, ordnerliste=()):
                 continue
             add.append({"title": t["title"], "km": t["km"]})
             out["insert"].append((lb["name"], t))
+            out["nBeschr"] += 1 if t["beschr"] else 0
+            out["nBilder"] += len(t["bilder"])
         lb["touren"] += add
         if neu_buch:
             out["nTouren"] += len(add)
@@ -810,6 +879,8 @@ def _plane(books, ordnerliste=()):
             if fb["ordner"] and k not in hat_ordner and lb["name"] not in out["ordner"]:
                 out["ordner"][lb["name"]] = fb["ordner"]    # 3.100.2: vorhandenes Buch ohne Ordner bekommt den Ordner aus der Datei; ein Buch in einem Ordner bleibt dort
                 out["nOrdnerZugeordnet"] += 1
+        if fb["info"] and lb["name"] not in {x[0] for x in out["buchtexte"]}:
+            out["buchtexte"].append((lb["name"], fb["info"]))                          # 3.101.0: gefüllt wird nur, wo das Buch noch keinen Text hat (beim Schreiben geprüft)
         if fb["cover"]:
             if lb["name"] not in has_cover and lb["name"] not in {c[0] for c in out["covers"]}:
                 out["covers"].append((lb["name"], fb["cover"]))
@@ -826,7 +897,7 @@ def _plane(books, ordnerliste=()):
 
 def _plan_antwort(pl, defekt):
     return {"neueBuecher": pl["nNeu"], "neueTourenInNeuenBuechern": pl["nTouren"], "neueTourenInVorhandenen": pl["nErgaenzt"], "schon": pl["schon"], "titelbilder": pl["cover"],
-            "neueOrdner": pl["nOrdnerNeu"], "ordnerZugeordnet": pl["nOrdnerZugeordnet"], "defekt": defekt, "buecher": pl["buecher"],
+            "neueOrdner": pl["nOrdnerNeu"], "ordnerZugeordnet": pl["nOrdnerZugeordnet"], "beschreibungen": pl["nBeschr"], "bilder": pl["nBilder"], "defekt": defekt, "buecher": pl["buecher"],
             "konflikte": [{"art": k[0], "titel": k[1], "buch": k[2], "km_datei": k[3], "km_hier": k[4]} if k[0] == "laenge" else {"art": "cover", "buch": k[1]} for k in pl["konflikte"]]}
 
 
@@ -853,14 +924,16 @@ async def api_guides_import(request: Request):
     covers = []
     for book, data in pl["covers"]:
         try:
-            import base64
             covers.append((book, _cover_jpeg(base64.b64decode(data.split(",", 1)[1], validate=False))))
         except Exception:  # noqa
             pl["cover"] -= 1                                # unlesbares Bild: Buch und Buchtouren kommen trotzdem
+    neu = []                                                       # (Kennung, Bilder-Adressen) der eingefügten Buchtouren; die Bilder folgen nach dem Schreiben
     with db.cur() as c:
         for book, t in pl["insert"]:
             pts = _duenne([[round(a, 5), round(b, 5)] for a, b in t["pts"]])
-            c.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, t["title"], json.dumps(pts), t["km"], t["up"]))
+            c.execute("INSERT INTO guide_tours(book,title,pts,km,up,beschr,beschr_orig,beschr_edit) VALUES(?,?,?,?,?,?,?,0)", (book, t["title"], json.dumps(pts), t["km"], t["up"], t["beschr"] or None, t["beschr"] or None))
+            if t["bilder"]:
+                neu.append((c.lastrowid, t["bilder"]))
         now = int(time.time())
         for book, img in covers:
             c.execute("INSERT OR REPLACE INTO guide_cover(book,img,v,ts) VALUES(?,?,?,?)", (book, img, hashlib.sha1(img).hexdigest()[:12], now))
@@ -869,6 +942,19 @@ async def api_guides_import(request: Request):
         for book, fname in pl["ordner"].items():
             n = _clean(fname)
             c.execute("INSERT OR IGNORE INTO guide_book_folder(book,fk) VALUES(?,?)", (book, _key(n)))
+    for gid, uris in neu + [(g, u) for g, _t, u in pl["fuellen"] if u]:                      # 3.101.0: Bilder (nur Leeres, klein neu kodiert); ein unlesbares Bild bleibt draußen
+        roh = []
+        for u in uris:
+            try:
+                roh.append(base64.b64decode(u.split(",", 1)[1], validate=False))
+            except Exception:  # noqa
+                pass
+        wf_beschreibung.fuelle(gid, None, roh)
+    for gid, text, _u in pl["fuellen"]:
+        if text:
+            wf_beschreibung.fuelle(gid, text, ())
+    for book, text in pl["buchtexte"]:
+        wf_beschreibung.buchtext_fuellen(book, text)
     return _plan_antwort(pl, defekt)
 
 
