@@ -2924,10 +2924,10 @@ html.mob .atabs button:nth-child(-n+4){grid-column:span 3}
 .tguide a:hover{color:var(--text,inherit)}
 
 /* 3.101.0 Beschreibung und Bilder der Buchtouren (Wanderführer-Seite): Abschnitt unter der Zeile, Bilder antippen = vergrößern, Dialog zum Bearbeiten */
-.gfbs{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r,6px)}
-.gfbs:hover{background:var(--soft)}.gfbs[aria-expanded="true"]{background:var(--soft)}.gfbs:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
-.gfdw{margin:0 0 6px;padding:8px 12px 12px;border-left:2px solid var(--rule);background:var(--soft);border-radius:0 var(--r,6px) var(--r,6px) 0;min-width:0;overflow-wrap:anywhere}
-.gfdw[hidden]{display:none}
+.gfbs,.gfnb{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r,6px)}
+.gfbs:hover,.gfnb:hover{background:var(--soft)}.gfbs[aria-expanded="true"],.gfnb[aria-expanded="true"]{background:var(--soft)}.gfbs:focus-visible,.gfnb:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
+.gfdw,.gfnw{margin:0 0 6px;padding:8px 12px 12px;border-left:2px solid var(--rule);background:var(--soft);border-radius:0 var(--r,6px) var(--r,6px) 0;min-width:0;overflow-wrap:anywhere}
+.gfdw[hidden],.gfnw[hidden]{display:none}
 .gfdh:empty{display:none}.gfchg{display:inline-block;margin:0 0 6px;padding:1px 8px;border:1px solid var(--rule);border-radius:99px;font-size:13px;color:var(--mut)}
 .gfimgs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin:2px 0 10px}
 .gfth{padding:0;border:0;background:var(--card);border-radius:6px;overflow:hidden;cursor:zoom-in;min-width:44px;min-height:44px;line-height:0}
@@ -2948,7 +2948,7 @@ html.mob .atabs button:nth-child(-n+4){grid-column:span 3}
 .gfbr{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:var(--r,6px);padding:4px 6px}.gfbr img{flex:none;width:64px;height:48px;object-fit:cover;border-radius:4px;background:var(--soft)}
 .gfbt{flex:1;min-width:0;font-size:14px}
 .gfbr .ico{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r,6px)}.gfbr .ico:disabled{opacity:.35;cursor:default}.gfbr .ico:not(:disabled):hover{background:var(--soft)}
-html.mob .gfbr{gap:2px}html.mob .gfbr img{width:52px;height:40px}html.mob .gfdw{padding:6px 10px 10px}
+html.mob .gfbr{gap:2px}html.mob .gfbr img{width:52px;height:40px}html.mob .gfdw,html.mob .gfnw{padding:6px 10px 10px}
 .gfdrow [hidden],.uibox .bad[hidden],.gfdh:empty{display:none!important}   /* wie 3.100.1: display schlägt sonst das Attribut hidden (am Handy: html.mob .btn) */
 /* 3.102.0 Eigener Wanderführer: Assistent, Foto-Auswahl, Bilder per Ziehen sortieren */
 .gfefil{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:8px 0 4px}.gfefil .uiplbl{margin:0;min-width:0}
@@ -2966,3 +2966,20 @@ html.mob .gfbr{gap:2px}html.mob .gfbr img{width:52px;height:40px}html.mob .gfdw{
 .gfgrip{flex:none;display:grid;place-items:center;width:30px;min-height:44px;color:var(--mut);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .gfbr.gfdrag{background:var(--soft);box-shadow:0 2px 8px rgba(0,0,0,.25);position:relative;z-index:2}.gfbr.gfdrag .gfgrip{cursor:grabbing}
 html.mob .gfgrip{width:28px}
+/* 3.103.0 Wanderführer: eigene Bewertung und Notiz, Buch und Tour im Vergleich, Einkehr */
+.gfms{display:block;line-height:1.2;font-size:13px;letter-spacing:1px}
+.gfnw .gfnt{margin-top:0}
+.gfmst{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px}.gfmst .starrow{margin:0;flex-wrap:wrap}
+.gfsi{margin:0 0 10px}.gfsi h4{margin:4px 0 6px;font:600 15px var(--b)}
+.gfsit{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.gfsit th,.gfsit td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+.gfsit thead th{font-size:13px;font-weight:600;color:var(--mut)}
+.gfsit tbody th{text-align:left;font-weight:600}
+.gfsit .gfsia{font-weight:600;white-space:nowrap}
+.gfebar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.gfeq{flex:1 1 180px;min-width:0}.gfef{flex:1 1 150px;min-width:0;width:auto}
+.gfel{min-width:0}
+.gfei{padding:10px 0;border-bottom:1px solid var(--rule)}.gfei:last-child{border:0}
+.gfeh{display:flex;flex-direction:column;gap:2px}.gfet{font-weight:600;font-size:15px;overflow-wrap:anywhere}.gfeh small{font-size:13px;overflow-wrap:anywhere}
+.gfes{margin:6px 0 0}.gfes .gfdt{margin:2px 0 0;font-size:14px}
+html.mob .gfebar input,html.mob .gfebar select{min-height:44px}
+.gfmtour{margin:0 0 6px;overflow-wrap:anywhere}

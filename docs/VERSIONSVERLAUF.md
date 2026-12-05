@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.103.0 – Wanderführer: Bewertung und Notiz, Vergleich mit der Tour, Einkehr
+
+- Neu: eigene **Bewertung** (Sterne) und **Notiz** je Buchtour („Parkplatz früh voll“), getrennt vom Buchtext; Sterne klein in der Zeile, Notiz einklappbar, die Suche findet sie. Mit gelaufener oder verknüpfter Tour gelten Bewertung und Notiz der Tour (Bearbeiten ändert die Tour), sonst eigene Felder der Buchtour
+- Neu: **Buch und deine Tour im Vergleich**: Länge, Aufstieg und Dauer laut Buchtext (nur eindeutige Angaben) neben deinen Werten mit Abweichung in Prozent; nur Anzeige, die GPX-Werte gelten
+- Neu: Knopf **Einkehr …** mit durchsuchbarer Liste aller Einkehr-Abschnitte aus den Beschreibungen (Filter Buch/Ordner, Link zur Buchtour; „Öffnungszeiten prüfen“)
+- Austausch: optionale Felder `meineSterne` und `meineNotiz` je Buchtour (Format bleibt Version 1); Import füllt nur Leeres. Fortschritt und Ordner unverändert
+
 ## Version 3.102.0 – Eigener Wanderführer aus den besten Touren
 
 - Neu: Knopf „Eigenen Wanderführer anlegen …“ auf der Wanderführer-Seite: Region, Sportart (auch mehrere), Mindestbewertung (4), sortierte Liste zum Abwählen und Ergänzen, Namensvorschlag „Beste <Sportart> – <Region>“, Ordnerwahl

@@ -16,7 +16,7 @@ from xml.etree import ElementTree as ET
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 
-from . import config, db, wf_beschreibung
+from . import config, db, wf_beschreibung, wf_meine
 
 router = APIRouter()
 
@@ -503,7 +503,7 @@ def api_guides_export(cover: int = 0, download: int = 0, bilder: int = 0):
     imgs = {r["book"]: r["img"] for r in db.query("SELECT book, img FROM guide_cover")} if cover else {}
     ordner = book_folders()
     books = {}
-    for g in db.query("SELECT id,book,title,pts,km,up,beschr FROM guide_tours ORDER BY book,id"):
+    for g in db.query("SELECT id,book,title,pts,km,up,beschr,my_stars,my_note FROM guide_tours ORDER BY book,id"):
         books.setdefault(g["book"] or "", []).append(g)
     bimg, zeichen = {}, 0                                 # 3.101.0: Bilder der Buchtouren nur auf Wunsch (bilder=1), klein neu kodiert (400 px)
     if bilder:
@@ -540,6 +540,10 @@ def api_guides_export(cover: int = 0, download: int = 0, bilder: int = 0):
                  "up": round(g["up"]) if g["up"] is not None else None, "f": "", "pts": _packe(_duenne(line))}
             if (g["beschr"] or "").strip():
                 t["beschreibung"] = g["beschr"][:wf_beschreibung.TEXT_MAX]          # 3.101.0: optionales Feld (ältere Leser ignorieren es)
+            if g["my_stars"]:
+                t["meineSterne"] = int(g["my_stars"])                                     # 3.103.0: optionale Felder (ältere Leser ignorieren sie): eigene Bewertung (1–5) und Notiz der Buchtour, getrennt vom Buchtext
+            if (g["my_note"] or "").strip():
+                t["meineNotiz"] = g["my_note"][:wf_meine.NOTIZ_MAX]
             if bilder and g["id"] in bimg:
                 lst = []
                 for r in db.query("SELECT img FROM guide_images WHERE gid=? ORDER BY pos,id", (g["id"],)):
@@ -806,7 +810,10 @@ def _datei_lesen(d):
                 continue
             up = t.get("up")
             bs = [x for x in (t.get("bilder") if isinstance(t.get("bilder"), list) else []) if isinstance(x, str) and _DATA_RX.match(x) and len(x) <= wf_beschreibung.IMPORT_BILD_ZEICHEN][:wf_beschreibung.BILD_MAX]
-            touren.append({"title": _clean(t["title"])[:MAX_TITLE], "km": round(float(t["km"]), 3),
+            ms = t.get("meineSterne")
+            ms = ms if isinstance(ms, int) and not isinstance(ms, bool) and 1 <= ms <= 5 else 0
+            mn = wf_beschreibung.text_sauber(t["meineNotiz"])[:wf_meine.NOTIZ_MAX] if isinstance(t.get("meineNotiz"), str) else ""
+            touren.append({"title": _clean(t["title"])[:MAX_TITLE], "km": round(float(t["km"]), 3), "ms": ms, "mn": mn,
                            "up": round(up) if isinstance(up, (int, float)) and not isinstance(up, bool) and up == up and abs(up) < 100000 else None, "pts": pts,
                            "beschr": wf_beschreibung.text_sauber(t["beschreibung"]) if isinstance(t.get("beschreibung"), str) else "", "bilder": bs})
         cover = b.get("cover") if isinstance(b.get("cover"), str) and re.match(r"^data:image/(jpeg|png|webp);base64,", b["cover"]) and len(b["cover"]) <= IMPORT_COVER_MAX else None
@@ -855,17 +862,17 @@ def _ordnerliste_lesen(raw):
 def _plane(books, ordnerliste=()):
     """Was der Import täte (ohne etwas zu schreiben): Zahlen, Unterschiede und die Zeilen, die eingefügt würden."""
     local = {}
-    for r in db.query("SELECT id,COALESCE(book,'') b,title,km,pts,(beschr IS NULL OR TRIM(beschr)='') AND COALESCE(beschr_edit,0)=0 leer,(SELECT COUNT(*) FROM guide_images i WHERE i.gid=guide_tours.id) nb FROM guide_tours"):
+    for r in db.query("SELECT id,COALESCE(book,'') b,title,km,pts,(beschr IS NULL OR TRIM(beschr)='') AND COALESCE(beschr_edit,0)=0 leer,(SELECT COUNT(*) FROM guide_images i WHERE i.gid=guide_tours.id) nb,COALESCE(my_stars,0) ms,TRIM(COALESCE(my_note,''))<>'' hn FROM guide_tours"):
         km = r["km"]
         if km is None:
             try:
                 km = guide_stats("<x/>", [(float(p[0]), float(p[1])) for p in json.loads(r["pts"] or "[]")])[0]
             except (TypeError, ValueError, IndexError):
                 km = 0
-        local.setdefault(_key(r["b"]), {"name": r["b"], "touren": []})["touren"].append({"title": r["title"], "km": km, "id": r["id"], "leer": bool(r["leer"]), "nb": r["nb"]})
+        local.setdefault(_key(r["b"]), {"name": r["b"], "touren": []})["touren"].append({"title": r["title"], "km": km, "id": r["id"], "leer": bool(r["leer"]), "nb": r["nb"], "ms": r["ms"], "hn": bool(r["hn"])})
     has_cover = {r["book"] for r in db.query("SELECT book FROM guide_cover")}
     out = {"nNeu": 0, "nTouren": 0, "nErgaenzt": 0, "schon": 0, "cover": 0, "konflikte": [], "buecher": [], "insert": [], "covers": [], "ordner": {}, "ordnerNamen": [], "nOrdnerNeu": 0, "nOrdnerZugeordnet": 0,
-           "nBeschr": 0, "nBilder": 0, "fuellen": [], "buchtexte": [], "auswahl": {}}
+           "nBeschr": 0, "nBilder": 0, "fuellen": [], "buchtexte": [], "auswahl": {}, "meine": [], "nMeine": 0}
     seen_new = {}
     vorhanden = set(_folder_names())                        # Ordner, die es schon gibt (Schlüssel); ihr Name bleibt
     hat_ordner = {_key(r["book"]) for r in db.query("SELECT book FROM guide_book_folder")}
@@ -888,6 +895,9 @@ def _plane(books, ordnerliste=()):
                     out["fuellen"].append((gl["id"], t["beschr"] if gl["leer"] else "", t["bilder"] if not gl["nb"] else []))   # 3.101.0: nur Leeres füllen
                     out["nBeschr"] += 1 if (t["beschr"] and gl["leer"]) else 0
                     out["nBilder"] += len(t["bilder"]) if not gl["nb"] else 0
+                if gl.get("id") and ((t["ms"] and not gl["ms"]) or (t["mn"] and not gl["hn"])):
+                    out["meine"].append((gl["id"], t["ms"] if not gl["ms"] else 0, t["mn"] if not gl["hn"] else ""))      # 3.103.0: eigene Bewertung/Notiz nur, wo die Buchtour noch keine hat
+                    out["nMeine"] += 1
                 continue
             same = next((x for x in da if _key(x["title"]) == _key(t["title"])), None)
             if same:
@@ -895,6 +905,7 @@ def _plane(books, ordnerliste=()):
                 continue
             add.append({"title": t["title"], "km": t["km"]})
             out["insert"].append((lb["name"], t))
+            out["nMeine"] += 1 if (t["ms"] or t["mn"]) else 0
             out["nBeschr"] += 1 if t["beschr"] else 0
             out["nBilder"] += len(t["bilder"])
         lb["touren"] += add
@@ -927,7 +938,7 @@ def _plane(books, ordnerliste=()):
 
 def _plan_antwort(pl, defekt):
     return {"neueBuecher": pl["nNeu"], "neueTourenInNeuenBuechern": pl["nTouren"], "neueTourenInVorhandenen": pl["nErgaenzt"], "schon": pl["schon"], "titelbilder": pl["cover"],
-            "neueOrdner": pl["nOrdnerNeu"], "ordnerZugeordnet": pl["nOrdnerZugeordnet"], "beschreibungen": pl["nBeschr"], "bilder": pl["nBilder"], "defekt": defekt, "buecher": pl["buecher"],
+            "neueOrdner": pl["nOrdnerNeu"], "ordnerZugeordnet": pl["nOrdnerZugeordnet"], "beschreibungen": pl["nBeschr"], "bilder": pl["nBilder"], "meine": pl["nMeine"], "defekt": defekt, "buecher": pl["buecher"],
             "konflikte": [{"art": k[0], "titel": k[1], "buch": k[2], "km_datei": k[3], "km_hier": k[4]} if k[0] == "laenge" else {"art": "cover", "buch": k[1]} for k in pl["konflikte"]]}
 
 
@@ -961,7 +972,8 @@ async def api_guides_import(request: Request):
     with db.cur() as c:
         for book, t in pl["insert"]:
             pts = _duenne([[round(a, 5), round(b, 5)] for a, b in t["pts"]])
-            c.execute("INSERT INTO guide_tours(book,title,pts,km,up,beschr,beschr_orig,beschr_edit) VALUES(?,?,?,?,?,?,?,0)", (book, t["title"], json.dumps(pts), t["km"], t["up"], t["beschr"] or None, t["beschr"] or None))
+            c.execute("INSERT INTO guide_tours(book,title,pts,km,up,beschr,beschr_orig,beschr_edit,my_stars,my_note) VALUES(?,?,?,?,?,?,?,0,?,?)",
+                      (book, t["title"], json.dumps(pts), t["km"], t["up"], t["beschr"] or None, t["beschr"] or None, t["ms"] or None, t["mn"] or None))
             if t["bilder"]:
                 neu.append((c.lastrowid, t["bilder"]))
         now = int(time.time())
@@ -983,6 +995,11 @@ async def api_guides_import(request: Request):
     for gid, text, _u in pl["fuellen"]:
         if text:
             wf_beschreibung.fuelle(gid, text, ())
+    for gid, ms, mn in pl["meine"]:                                                              # 3.103.0: nur Leeres füllen (beim Schreiben noch einmal geprüft)
+        if ms:
+            db.execute("UPDATE guide_tours SET my_stars=? WHERE id=? AND COALESCE(my_stars,0)=0", (ms, gid))
+        if mn:
+            db.execute("UPDATE guide_tours SET my_note=? WHERE id=? AND TRIM(COALESCE(my_note,''))=''", (mn, gid))
     for book, text in pl["buchtexte"]:
         wf_beschreibung.buchtext_fuellen(book, text)
     for book, a in pl["auswahl"].items():                                                       # 3.102.0: nur, wo das Buch wirklich da ist (neu angelegt oder vorhanden)

@@ -373,19 +373,25 @@ def _guide_match_alle():
 def api_guides_progress():
     """Fortschritt je Buch. Der Abgleich kommt aus _guide_match() (zwischengespeichert, nur bei geänderten Buchtouren/Strecken neu); Titel, Buchnamen, Längen
     werden jedes Mal frisch gelesen (billig), damit Umbenennen und Verschieben sofort stimmen."""
-    gs = db.query("SELECT id,book,title,km,up,tour_id,(beschr IS NOT NULL AND beschr<>'') d,(SELECT COUNT(*) FROM guide_images i WHERE i.gid=guide_tours.id) nb FROM guide_tours ORDER BY book,id")
+    gs = db.query("SELECT id,book,title,km,up,tour_id,(beschr IS NOT NULL AND beschr<>'') d,(SELECT COUNT(*) FROM guide_images i WHERE i.gid=guide_tours.id) nb,my_stars,my_note FROM guide_tours ORDER BY book,id")
     if not gs:
         return []
     m = _guide_match()
     eig = {r["id"]: r["start_ts"] for r in db.query("SELECT id,start_ts FROM tours WHERE id IN (SELECT tour_id FROM guide_tours WHERE tour_id IS NOT NULL)")}      # 3.102.0: Buchtouren eines eigenen Wanderführers kennen ihre Tour
     books = {}
+    erg = {}
     for g in gs:
         done, s = m.get(g["id"], (None, None))
         if not done and g["tour_id"] in eig:
             done = (g["tour_id"], eig[g["tour_id"]])          # 3.102.0: eigene Tour als Rückfall, wenn der Streckenabgleich (z. B. bei einer sehr verdünnten Strecke) nichts findet
+        erg[g["id"]] = (done, s)
+    from . import wf_meine
+    mw = wf_meine.werte_je_buchtour([(g["id"], g["my_stars"], g["my_note"], erg[g["id"]][0][0] if erg[g["id"]][0] else None) for g in gs])     # 3.103.0: Sterne und „hat Notiz“ (mit Tour: die der Tour, sonst die eigenen der Buchtour)
+    for g in gs:
+        done, s = erg[g["id"]]
         books.setdefault(g["book"] or "", []).append({"id": g["id"], "title": g["title"], "tour": done[0] if done else None, "ts": done[1] if done else None,
                                                      "km": round(g["km"], 1) if g["km"] is not None else None, "up": round(g["up"]) if g["up"] is not None else None,
-                                                     "s": s, "d": g["d"], "nb": g["nb"]})        # 3.101.0: d = hat eine Beschreibung, nb = Zahl der Bilder
+                                                     "s": s, "d": g["d"], "nb": g["nb"], "ms": mw[g["id"]][0], "mn": 1 if mw[g["id"]][1] else 0})        # 3.101.0: d = hat eine Beschreibung, nb = Zahl der Bilder; 3.103.0: ms = Sterne, mn = hat Notiz
     return [{"book": b or "(ohne Buch)", "key": b, "total": len(v), "done": sum(1 for x in v if x["tour"]), "tours": v} for b, v in books.items()]
 
 

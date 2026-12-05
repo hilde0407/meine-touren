@@ -4593,4 +4593,39 @@ Das Foto ist nicht lesbar || The photo cannot be read || La photo est illisible 
 Diese Buchtour gehört zu keiner eigenen Tour || This guide tour does not belong to one of your tours || Ce parcours du livre n’est lié à aucun de vos parcours || Esta ruta de la guía no pertenece a ninguna de tus rutas
 Kein Foto gewählt || No photo selected || Aucune photo sélectionnée || Ninguna foto elegida
 Das Foto gehört nicht zur Tour || The photo does not belong to the tour || La photo n’appartient pas au parcours || La foto no pertenece a la ruta
+Einkehr … || Food and rest … || Restauration et pauses … || Comida y descanso …
+Einkehr und Rast || Food and rest stops || Restauration et haltes || Comida y descanso
+Öffnungszeiten prüfen, Angaben aus dem Buch. || Check opening hours; the details are from the book. || Vérifiez les horaires d’ouverture ; indications tirées du livre. || Comprueba los horarios de apertura; datos tomados del libro.
+Einkehr suchen || Search food and rest stops || Rechercher une restauration ou une pause || Buscar comida y descanso
+Buch oder Ordner || Book or folder || Livre ou dossier || Libro o carpeta
+Alle Bücher || All books || Tous les livres || Todos los libros
+Bücher || Books || Livres || Libros
+(ohne Buch) || (no book) || (sans livre) || (sin libro)
+In den Beschreibungen steht noch keine Einkehr. Sie erscheint hier, sobald eine Beschreibung einen Abschnitt „Einkehr …“ hat. || The descriptions do not mention any food or rest stops yet. They appear here as soon as a description has a section on them. || Les descriptions ne mentionnent encore aucune restauration ni pause. Elles apparaissent ici dès qu’une description contient une section à ce sujet. || Las descripciones aún no mencionan ninguna parada para comer o descansar. Aparecerán aquí en cuanto una descripción tenga una sección sobre ello.
+Keine Einkehr zu „{}“ gefunden. || No food or rest stops found for “{}”. || Aucune restauration ni pause trouvée pour « {} ». || No se encontró comida ni descanso para «{}».
+Treffer in der Notiz || Match in the note || Correspondance dans la note || Coincidencia en la nota
+Buch, Buchtour, Beschreibung oder Notiz suchen || Search book, guide tour, description or note || Rechercher un livre, un parcours, une description ou une note || Buscar libro, ruta, descripción o nota
+Meine Bewertung: {} von 5 Sternen || My rating: {} of 5 stars || Mon évaluation : {} sur 5 étoiles || Mi valoración: {} de 5 estrellas
+Notiz zu „{}“ zeigen || Show the note for “{}” || Afficher la note de « {} » || Mostrar la nota de «{}»
+Bewertung und Notiz bearbeiten … || Edit rating and note … || Modifier l’évaluation et la note … || Editar valoración y nota …
+Bewertung und Notiz || Rating and note || Évaluation et note || Valoración y nota
+Bewertung öffnen nicht möglich: {} || The rating could not be opened: {} || L’évaluation n’a pas pu être ouverte : {} || No se pudo abrir la valoración: {}
+Einkehr laden nicht möglich: {} || The list could not be loaded: {} || La liste n’a pas pu être chargée : {} || No se pudo cargar la lista: {}
+Diese Buchtour gehört zu deiner Tour. Bewertung und Notiz gelten für die Tour und erscheinen auch dort. || This guide tour belongs to your tour. Rating and note apply to the tour and appear there too. || Ce parcours du livre correspond à votre parcours. L’évaluation et la note valent pour le parcours et y figurent aussi. || Esta ruta de la guía pertenece a una ruta tuya. La valoración y la nota valen para la ruta y también aparecen allí.
+Deine eigene Bewertung und Notiz zu dieser Buchtour. Sie stehen nicht im Buch. Wenn du die Tour gewandert bist, gelten Bewertung und Notiz deiner Tour. || Your own rating and note for this guide tour. They are not in the book. Once you have hiked the tour, the rating and note of your tour apply. || Votre propre évaluation et note pour ce parcours du livre. Elles ne figurent pas dans le livre. Une fois le parcours effectué, l’évaluation et la note de votre parcours valent. || Tu propia valoración y nota de esta ruta de la guía. No están en el libro. Cuando hayas hecho la ruta, valen la valoración y la nota de tu ruta.
+{} Sterne || {} stars || {} étoiles || {} estrellas
+{} Stern || {} star || {} étoile || {} estrella
+Bewertung entfernen || Remove rating || Supprimer l’évaluation || Quitar la valoración
+z. B. Parkplatz früh voll || e.g. car park fills up early || p. ex. parking vite complet || p. ej. el aparcamiento se llena pronto
+Bewertung und Notiz gespeichert || Rating and note saved || Évaluation et note enregistrées || Valoración y nota guardadas
+Buch und deine Tour im Vergleich || Book and your tour compared || Le livre et votre parcours comparés || El libro y tu ruta, comparados
+Laut Buch || According to the book || Selon le livre || Según el libro
+Deine Tour || Your tour || Votre parcours || Tu ruta
+Abweichung || Difference || Écart || Diferencia
+Länge || Length || Longueur || Longitud
+Die Werte deiner Tour (GPX) gelten. Die Angaben aus dem Buch sind nur ein Hinweis. || The values of your tour (GPX) apply. The details from the book are only a hint. || Les valeurs de votre parcours (GPX) font foi. Les indications du livre ne sont qu’un repère. || Valen los datos de tu ruta (GPX). Los datos del libro son solo orientativos.
+1 eigene Bewertung oder Notiz || 1 rating or note of your own || 1 évaluation ou note personnelle || 1 valoración o nota propia
+{} eigene Bewertungen oder Notizen || {} ratings or notes of your own || {} évaluations ou notes personnelles || {} valoraciones o notas propias
+Notiz aus deiner Tour: || Note from your tour: || Note de votre parcours : || Nota de tu ruta:
+Deine Notiz zu dieser Buchtour. Sie steht nicht im Buch. || Your note on this guide tour. It is not in the book. || Votre note sur ce parcours du livre. Elle ne figure pas dans le livre. || Tu nota sobre esta ruta de la guía. No está en el libro.
 `;

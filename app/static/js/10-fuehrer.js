@@ -344,9 +344,10 @@ async function gfBookAdd(b) {
 async function gfTourMenu(b, x) {
   if (!x) return;
   const plan = GF.plan ? (x.plan ? [["pop", "🗺", "Planung öffnen"], ["prm", "🗺", "Planung entfernen …"]] : x.tour ? [["ptz", "🗺", "Trotzdem planen …"]] : [["plan", "🗺", "Als Planung übernehmen"]]) : [];
-  const k = await gfMenu(x.title, [...plan, ["desc", "ic:text", "Beschreibung und Bilder bearbeiten …"], ["ren", "✎", "Umbenennen …"], ["mv", "ic:folder", "In ein anderes Buch verschieben …"], ["del", "🗑", "Buchtour löschen …", true]]);
+  const k = await gfMenu(x.title, [...plan, ["meine", "ic:stern", "Bewertung und Notiz bearbeiten …"], ["desc", "ic:text", "Beschreibung und Bilder bearbeiten …"], ["ren", "✎", "Umbenennen …"], ["mv", "ic:folder", "In ein anderes Buch verschieben …"], ["del", "🗑", "Buchtour löschen …", true]]);
   if (k === "plan") return gfPlanTours([x]);
   if (k === "desc") return gfDescEdit(b, x);
+  if (k === "meine") return gfMeineEdit(b, x);
   if (k === "pop") return void (location.hash = "#/plan/" + x.plan);
   if (k === "prm") return gfPlanRemove([x]);
   if (k === "ptz") {
@@ -434,6 +435,7 @@ function gfPlanText(p) {
   if (p.titelbilder) t.push(p.titelbilder === 1 ? "1 Titelbild" : `${p.titelbilder} Titelbilder`);
   if (p.beschreibungen) t.push(p.beschreibungen === 1 ? "1 Beschreibung" : `${p.beschreibungen} Beschreibungen`);
   if (p.bilder) t.push(p.bilder === 1 ? "1 Bild" : `${p.bilder} Bilder`);
+  if (p.meine) t.push(p.meine === 1 ? "1 eigene Bewertung oder Notiz" : `${p.meine} eigene Bewertungen oder Notizen`);
   if (p.neueOrdner) t.push(p.neueOrdner === 1 ? "1 neuer Ordner" : `${p.neueOrdner} neue Ordner`);
   if (p.ordnerZugeordnet) t.push(p.ordnerZugeordnet === 1 ? "1 vorhandenes Buch kommt in einen Ordner" : `${p.ordnerZugeordnet} vorhandene Bücher kommen in einen Ordner`);
   return t.length ? t.join(" · ") : "Nichts Neues in der Datei";
@@ -484,7 +486,7 @@ async function gfImport() {
           kon.slice(0, 30).forEach(k => ul.append(Object.assign(document.createElement("li"), {textContent: gfKonflikt(k)})));
           if (kon.length > 30) ul.append(Object.assign(document.createElement("li"), {className: "mut", textContent: `… und ${kon.length - 30} weitere.`}));
         }
-        bOk.disabled = !(plan.neueBuecher || plan.neueTourenInVorhandenen || plan.titelbilder || plan.neueOrdner || plan.ordnerZugeordnet || plan.beschreibungen || plan.bilder);
+        bOk.disabled = !(plan.neueBuecher || plan.neueTourenInVorhandenen || plan.titelbilder || plan.neueOrdner || plan.ordnerZugeordnet || plan.beschreibungen || plan.bilder || plan.meine);
       };
     },
   });
@@ -759,6 +761,7 @@ async function gfDescToggle(x, b, root, open) {
     const info = await api(`/api/guides/tour/${x.id}/info`);
     w.dataset.r = "1";
     w.innerHTML = `<div class="gfdh">${info.geaendert ? '<small class="gfchg">von dir geändert</small>' : ""}</div>
+      ${gfVergleichHtml(info.sollIst)}
       ${info.bilder.length ? `<div class="gfimgs">${info.bilder.map((im, i) => `<button type="button" class="gfth" data-i="${i}" aria-label="Bild ${i + 1} von ${info.bilder.length} vergrößern"><img src="${gfBildUrl(im)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>` : ""}
       <div class="gfdbody" translate="no">${gfDescHtml(info)}</div>
       <p class="mut fs13 gfdnote">Strecke und Aufstieg kommen aus der GPX-Datei und gelten; Angaben im Text können abweichen. Text und Bilder stammen aus dem Wanderführer und sind nur für deinen privaten Gebrauch.</p>

@@ -102,6 +102,9 @@ def migrate(conn):
     for col, typ in (("beschr", "TEXT"), ("beschr_orig", "TEXT"), ("beschr_edit", "INTEGER DEFAULT 0")):      # 3.101.0: Beschreibung der Buchtour (Text), Stand beim Import (zum Wiederherstellen), Kennzeichen „von dir geändert“
         if col not in gcols:
             conn.execute(f"ALTER TABLE guide_tours ADD COLUMN {col} {typ}")
+    for col, typ in (("my_stars", "INTEGER"), ("my_note", "TEXT")):      # 3.103.0: eigene Bewertung (Sterne 1–5, leer = keine) und Notiz der Buchtour, getrennt vom Buchtext; gelten nur ohne verknüpfte eigene Tour
+        if col not in gcols:
+            conn.execute(f"ALTER TABLE guide_tours ADD COLUMN {col} {typ}")
     conn.execute("CREATE TABLE IF NOT EXISTS guide_images (id INTEGER PRIMARY KEY AUTOINCREMENT, gid INTEGER, pos INTEGER, img BLOB, v TEXT, ts INTEGER)")   # 3.101.0: Bilder je Buchtour (kleine JPEG, Reihenfolge pos, das erste ist das Titelbild der Buchtour); Teil der Datenbank und damit der Sicherung
     conn.execute("CREATE INDEX IF NOT EXISTS guide_images_g ON guide_images(gid, pos)")
     if "tour_id" not in gcols:

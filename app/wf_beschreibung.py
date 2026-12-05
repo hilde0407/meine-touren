@@ -307,10 +307,12 @@ def _tour_or_404(gid):
 
 
 def _info(r):
+    from . import wf_meine
     text = r["beschr"] or ""
     return {"id": r["id"], "title": r["title"], "book": r["book"] or "", "text": text, "geaendert": bool(r["beschr_edit"]), "importiert": r["beschr_orig"] is not None and r["beschr_orig"] != text,
             "abschnitte": abschnitte(text, r["title"]), "bilder": bilder_von(r["id"]), "max": BILD_MAX, "textMax": TEXT_MAX,
-            "tour": r["tour_id"]}                                      # 3.102.0: verknüpfte eigene Tour (eigener Wanderführer) – dann gibt es den Foto-Dialog
+            "tour": r["tour_id"],                                      # 3.102.0: verknüpfte eigene Tour (eigener Wanderführer) – dann gibt es den Foto-Dialog
+            "sollIst": wf_meine.soll_ist(r["id"])}                     # 3.103.0: Länge, Aufstieg, Dauer laut Buch neben den echten Werten der gelaufenen Tour (nur Anzeige)
 
 
 @router.get("/api/guides/tour/{gid}/info")
@@ -396,12 +398,15 @@ def api_bild_del(bid: int):
 
 @router.get("/api/guides/search")
 def api_beschr_suche(q: str = ""):
-    """Buchtouren, in deren Beschreibung `q` vorkommt (ohne Rücksicht auf Groß-/Kleinschreibung und Akzente; mindestens 2 Zeichen)."""
+    """Buchtouren, in deren Beschreibung oder Notiz `q` vorkommt (ohne Rücksicht auf Groß-/Kleinschreibung und Akzente; mindestens 2 Zeichen).
+    3.103.0: „ids“ = Treffer in Beschreibung oder Notiz, „notiz“ = die Treffer in der Notiz (eigene Notiz der Buchtour oder Notiz der verknüpften Tour)."""
+    from . import wf_meine
     n = normal(q).strip()[:80]
     if len(n) < 2:
-        return {"ids": []}
+        return {"ids": [], "beschr": [], "notiz": []}
     ids = [r["id"] for r in db.query("SELECT id,beschr FROM guide_tours WHERE beschr IS NOT NULL AND beschr<>''") if n in normal(r["beschr"])]
-    return {"ids": ids}
+    nz = wf_meine.notiz_treffer(n)
+    return {"ids": ids + sorted(nz - set(ids)), "beschr": ids, "notiz": sorted(nz)}
 
 
 def _buch_info(book):

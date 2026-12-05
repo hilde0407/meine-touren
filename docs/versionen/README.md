@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.103.0](3.103.0.md) – Wanderführer: eigene Bewertung und Notiz je Buchtour (mit gelaufener Tour gilt die der Tour), Buch und deine Tour im Vergleich (Länge, Aufstieg, Dauer laut Buch, nur Anzeige), Einkehr-Liste über alle Bücher, Austausch mit optionalen Feldern meineSterne/meineNotiz
 - [3.102.0](3.102.0.md) – Wanderführer: Eigener Wanderführer aus den bestbewerteten Touren einer Region und Sportart, Aktualisieren mit neuen Touren, Bilder aus Tourfotos, Bilder per Ziehen sortieren
 - [3.101.0](3.101.0.md) – Wanderführer: Beschreibung (Text) und Bilder je Buchtour, Import aus der ZIP-Datei, Anzeige, Bearbeiten, Suche, Austausch mit optionalen Feldern
 - [3.100.2](3.100.2.md) – Wanderführer: Ordnerliste (auch leere Ordner) wandert beim Export/Import mit dem Tagebuch mit; vorhandene Bücher ohne Ordner bekommen den Ordner aus der Datei

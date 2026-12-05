@@ -358,7 +358,7 @@ def test_englisch_und_betrachter(pw, app):
         expect(p.locator(".gfdnote")).to_contain_text("Track and ascent come from the GPX file", timeout=T)
         expect(p.locator(".gfdnote")).to_contain_text("private use")
         expect(p.locator(".gfdedit")).to_have_text("Edit description …")
-        expect(pg.locator("#gfq")).to_have_attribute("placeholder", "Search book, guide tour or description")
+        expect(pg.locator("#gfq")).to_have_attribute("placeholder", "Search book, guide tour, description or note")
         # Betrachter: keine Bearbeiten-Knöpfe, Anzeige bleibt
         pg.evaluate("ME.user = Object.assign({}, ME.user, {role: 'viewer'}); gfMount(document.querySelector('#gfx'), GF.books, new URLSearchParams(), GF.folders)")
         quiet(pg, 3000)
