@@ -8,6 +8,7 @@ Höhenprofil, Notiz, Herkunft, Links. Nichts wird erfunden und nichts im Netz ab
 * Wetter und Lawinenlage: nur gespeicherte Links der Art „Wetter/Lawinenbericht“ (nie abgerufen) und eine Zeile „geprüft am“ zum Ausfüllen von Hand.
 * Notfall: europäische Notrufnummer 112, Hinweis zum Mobilfunk, Zeile „Kontaktperson“ zum Ausfüllen von Hand. Seit 3.89.1 dazu die Nummern des Landes der Tour; seit 3.90.0 aus dem gespeicherten Land der verknüpften Tour (Vorrang) und aus den Koordinaten
   (offline, `laender.py`: Start, Ende, Wegpunkte, Strecke; höchstens 3 Länder, nahe einer Grenze beide) und eine kleine Tabelle „Notruf in den Alpenländern“ (Daten und Quellen: `notruf.py`).
+* Seit 3.104.0: stammt die Planung aus einer Buchtour mit Beschreibung (`plans.guide_id`), hängen Seiten „Beschreibung aus dem Wanderführer“ hinten an (`wf_pdf.py`: Abschnitte, Quellen, Titelbild ≤ 400 px in Graustufen, „Nur für den privaten Gebrauch“); ohne Beschreibung unverändert.
 Bewusst nicht enthalten: QR-Code (der Server erzeugt keine; es gibt keine öffentliche Adresse der Planung), Namen für Wegpunkte (die Planung speichert keine).
 Schwarzweiß: nur Schwarz, Grau und Weiß, nichts hängt an Farbe."""
 import io
@@ -446,6 +447,10 @@ def erzeugen(plan, jetzt=None):
     if rest:
         seite2 += [Titel("Links", W)] + [Paragraph(pg._esc(f"{x['titel']}: {x['url']}"), S["klein"]) for x in rest] + [Spacer(1, 6)]
     story += seite2
+    from . import wf_pdf                                        # 3.104.0: Beschreibung der Buchtour, aus der die Planung übernommen wurde (nur wo es eine gibt), eigene Seite hinten
+    g = wf_pdf.buchtour(plan.get("guide_id"))
+    if g:
+        story += wf_pdf.blatt(g, W, lambda t: Titel(t, W), ink=INK, grau=GREY, bild_grau=True)
     return _bauen(story, name), dateiname(name, ds or datetime.fromtimestamp(plan.get("ts") or jetzt, tz=TZ).strftime("%Y-%m-%d"))
 
 

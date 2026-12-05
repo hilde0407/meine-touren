@@ -632,6 +632,10 @@ def api_tour_pdf(tour_id: str, photos_on: int = 1, n: int = 6):
     grid = _photo_grid(ids[:max(n, 1)], W) if ids else None
     if grid:
         story += [Section("Fotos", W), grid]
+    from . import wf_pdf                                    # 3.104.0: Beschreibung der Buchtour (nur wo es eine gibt), eigene Seite hinten
+    g = wf_pdf.buchtour_der_tour(tour_id, pts)
+    if g:
+        story += wf_pdf.blatt(g, W, lambda t: Section(t, W))
     star_txt = (f"  ·  Bewertung {int(stars['stars'])} von 5") if stars and stars["stars"] else ""
     hero = {"kicker": f"{_sport(t['sport'])}{star_txt}", "title": t["name"], "meta": f"{st.strftime('%d.%m.%Y')}" + (f"  ·  {where}" if where else ""), "photo": _hero_photo(ids)}
     return _pdf_response(_build(story, t["name"], hero), t["name"])

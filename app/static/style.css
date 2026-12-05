@@ -2983,3 +2983,15 @@ html.mob .gfgrip{width:28px}
 .gfes{margin:6px 0 0}.gfes .gfdt{margin:2px 0 0;font-size:14px}
 html.mob .gfebar input,html.mob .gfebar select{min-height:44px}
 .gfmtour{margin:0 0 6px;overflow-wrap:anywhere}
+/* 3.104.0 Wanderführer: Vorschläge */
+.gfvf{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.gfvo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}.gfvo b{overflow-wrap:anywhere;min-width:0}.gfvl{color:var(--mut);font-size:14px}
+.gfvoed{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--rule);border-radius:var(--r,6px);background:var(--soft)}.gfvoed[hidden]{display:none}
+.gfvr{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:8px 2px;min-height:44px;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.gfvr:hover{background:var(--soft)}.gfvr:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
+.gfvsel{display:flex;flex-wrap:wrap;gap:8px}.gfvlb{display:flex;flex-direction:column;gap:2px;flex:1 1 140px;min-width:0;font-size:14px;color:var(--mut)}.gfvlb[hidden]{display:none}.gfvlb select{width:100%;min-width:0}
+.gfvl2{min-width:0}
+.gfvi{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--rule);min-width:0}.gfvi:last-of-type{border:0}
+.gfvt{font-size:15px;overflow-wrap:anywhere}.gfvi small{font-size:13px;overflow-wrap:anywhere}.gfvh q{quotes:"\201E" "\201C"}.gfvact{margin-top:4px}
+.gfvnone,.gfvalle{padding:10px 0 0;margin:0}
+html.mob .gfvoed input,html.mob .gfvoed select,html.mob .gfvlb select,html.mob .gfvgo{min-height:44px}

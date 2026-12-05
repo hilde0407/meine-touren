@@ -4628,4 +4628,28 @@ Die Werte deiner Tour (GPX) gelten. Die Angaben aus dem Buch sind nur ein Hinwei
 {} eigene Bewertungen oder Notizen || {} ratings or notes of your own || {} évaluations ou notes personnelles || {} valoraciones o notas propias
 Notiz aus deiner Tour: || Note from your tour: || Note de votre parcours : || Nota de tu ruta:
 Deine Notiz zu dieser Buchtour. Sie steht nicht im Buch. || Your note on this guide tour. It is not in the book. || Votre note sur ce parcours du livre. Elle ne figure pas dans le livre. || Tu nota sobre esta ruta de la guía. No está en el libro.
+Vorschläge … || Suggestions … || Suggestions … || Sugerencias …
+Vorschläge || Suggestions || Suggestions || Sugerencias
+Bis zu drei Buchtouren, die du noch nicht gewandert bist. Es zählen Entfernung, Strecke, Jahreszeit und deine Bewertung. || Up to three guide tours you have not hiked yet. Distance from your starting point, route length, season and your rating count. || Jusqu’à trois parcours du livre que vous n’avez pas encore faits. Comptent la distance depuis le départ, la longueur du parcours, la saison et votre évaluation. || Hasta tres rutas de la guía que aún no has hecho. Cuentan la distancia desde el punto de partida, la longitud de la ruta, la estación y tu valoración.
+Ausgangsort || Starting point || Point de départ || Punto de partida
+Kein Ausgangsort gewählt || No starting point chosen || Aucun point de départ choisi || Ningún punto de partida elegido
+Ändern … || Change … || Modifier … || Cambiar …
+Ort oder Adresse suchen || Search place or address || Rechercher un lieu ou une adresse || Buscar lugar o dirección
+Standort wird gesucht … || Finding your location … || Recherche de votre position … || Buscando tu ubicación …
+Der Standort ist nicht erlaubt. || Location access is not allowed. || L’accès à la position n’est pas autorisé. || No se permite el acceso a la ubicación.
+Der Standort ist nicht verfügbar. || Your location is not available. || Votre position n’est pas disponible. || Tu ubicación no está disponible.
+Beliebig || Any || Peu importe || Cualquiera
+Bis 10 km || Up to 10 km || Jusqu’à 10 km || Hasta 10 km
+Bis 15 km || Up to 15 km || Jusqu’à 15 km || Hasta 15 km
+Bis 20 km || Up to 20 km || Jusqu’à 20 km || Hasta 20 km
+1 Vorschlag || 1 suggestion || 1 suggestion || 1 sugerencia
+Aus 1 passenden Buchtour || From 1 matching guide tour || Parmi 1 parcours du livre adapté || De 1 ruta de la guía adecuada
+Aus {} passenden Buchtouren || From {} matching guide tours || Parmi {} parcours du livre adaptés || De {} rutas de la guía adecuadas
+Ohne Ausgangsort zählt die Entfernung nicht. || Without a starting point the distance does not count. || Sans point de départ, la distance ne compte pas. || Sin punto de partida, la distancia no cuenta.
+Hinweis aus der Beschreibung: || Note from the description: || Remarque de la description : || Nota de la descripción:
+Beschreibung ansehen || View description || Voir la description || Ver la descripción
+Zur Buchtour || Go to the guide tour || Ouvrir le parcours du livre || Ir a la ruta de la guía
+Das sind alle passenden Buchtouren. || These are all the matching guide tours. || Ce sont tous les parcours du livre adaptés. || Estas son todas las rutas de la guía adecuadas.
+Keine Buchtour passt. Wähle eine längere Strecke oder eine andere Sportart. || No guide tour matches. Choose a longer route or another sport. || Aucun parcours du livre ne convient. Choisissez un parcours plus long ou un autre sport. || Ninguna ruta de la guía encaja. Elige una ruta más larga u otro deporte.
+Anders würfeln || Roll again || Tirer au sort à nouveau || Volver a sortear
 `;

@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.104.0 – Wanderführer: Vorschläge und Beschreibung im Tourblatt-PDF
+
+- Neu: Knopf **Vorschläge …** („Drei Touren für Samstag“): bis zu drei Buchtouren, die noch nicht gewandert sind, gewichtet nach Entfernung vom Ausgangsort, Strecke (Bis 10/15/20 km), Sportart, Jahreszeit und eigener Bewertung; Hinweise wie „nur im Sommer“ aus der Beschreibung werden nur angezeigt, nie als Filter; **Anders würfeln**; reine Berechnung, ändert nichts
+- Neu: **Tourblatt (PDF) und Plan-PDF mit Beschreibung**: hinten die Beschreibung der Buchtour mit Abschnitten, Quellen, kleinem Titelbild (höchstens 400 Pixel) und dem Hinweis „Nur für den privaten Gebrauch“; ohne Beschreibung bleibt das PDF unverändert
+- Austausch: unverändert (kein neues Feld, Format bleibt Version 1)
+
 ## Version 3.103.0 – Wanderführer: Bewertung und Notiz, Vergleich mit der Tour, Einkehr
 
 - Neu: eigene **Bewertung** (Sterne) und **Notiz** je Buchtour („Parkplatz früh voll“), getrennt vom Buchtext; Sterne klein in der Zeile, Notiz einklappbar, die Suche findet sie. Mit gelaufener oder verknüpfter Tour gelten Bewertung und Notiz der Tour (Bearbeiten ändert die Tour), sonst eigene Felder der Buchtour

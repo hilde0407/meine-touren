@@ -132,4 +132,4 @@ def test_css_ohne_festes_hell_und_huelle_folgt_dunkelmodus():
     assert "Theme.Material.Light.NoActionBar" in (res / "res/values/styles.xml").read_text(encoding="utf-8")
     assert 'parent="android:Theme.Material.NoActionBar"' in (res / "res/values-night/styles.xml").read_text(encoding="utf-8")
     sw = (root / "app/static/sw.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v234"' in sw and "netFirst" in sw and "fetch(e.request).then(r =>" in sw      # App-Dateien (style.css) zuerst vom Netz, Cache nur Rückfall
+    assert 'const V = "mt-v235"' in sw and "netFirst" in sw and "fetch(e.request).then(r =>" in sw      # App-Dateien (style.css) zuerst vom Netz, Cache nur Rückfall

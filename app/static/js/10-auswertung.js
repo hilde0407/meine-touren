@@ -615,13 +615,13 @@ function gfHav(a1, o1, a2, o2) {
 }
 /* Ausgangspunkt für „Entfernung“, nur auf Tippen: Standort des Geräts (wird nicht gespeichert, nicht gesendet, nur im Speicher dieser Seite); ohne Standort der Heimatort
    aus Verwaltung → Allgemein → Heimatort und Puls (home_lat/home_lng, schon vorhanden); sonst Meldung. → true, wenn es einen Ausgangspunkt gibt */
+const gfGeo = () =>
+  new Promise(ok => {
+    if (!navigator.geolocation || !window.isSecureContext) return ok({e: 0});
+    navigator.geolocation.getCurrentPosition(p => ok({la: p.coords.latitude, lo: p.coords.longitude}), e => ok({e: e && e.code === 1 ? 1 : 0}), {enableHighAccuracy: false, maximumAge: 300000, timeout: 15000});
+  });
 async function gfOrt() {
-  const geo = () =>
-    new Promise(ok => {
-      if (!navigator.geolocation || !window.isSecureContext) return ok({e: 0});
-      navigator.geolocation.getCurrentPosition(p => ok({la: p.coords.latitude, lo: p.coords.longitude}), e => ok({e: e && e.code === 1 ? 1 : 0}), {enableHighAccuracy: false, maximumAge: 300000, timeout: 15000});
-    });
-  const g = await geo();
+  const g = await gfGeo();
   if (g.la != null && isFinite(g.la) && isFinite(g.lo)) {
     GF.pos = {la: g.la, lo: g.lo};
     gfMsg("Entfernung vom Standort deines Geräts (wird nicht gespeichert)");
@@ -746,7 +746,7 @@ function gfMount(host, gp, q, folders) {
   GF.covers = {};
   gp.forEach(b => b.cover && (GF.covers[b.key] = gfCover(b)));
   const ic = (k, n) => symHtml(k, n || 17),
-    ek = gp.length ? `<button type="button" class="btn alt" id="gfek" aria-haspopup="dialog">${ic("ic:einkehr")} Einkehr …</button>` : "";               // 3.103.0: Liste aller Einkehr-Abschnitte (auch für Betrachter)
+    ek = gp.length ? `<button type="button" class="btn alt" id="gfvs" aria-haspopup="dialog">${ic("ic:wuerfel")} Vorschläge …</button><button type="button" class="btn alt" id="gfek" aria-haspopup="dialog">${ic("ic:einkehr")} Einkehr …</button>` : "";               // 3.103.0: Liste aller Einkehr-Abschnitte (auch für Betrachter)
   host.innerHTML = `<p class="gfmsg" id="gfmsg" role="status" aria-live="polite"></p>
     ${GF.ro ? (ek ? `<div class="row gftool">${ek}</div>` : "") : `<div class="row gftool"><button type="button" class="btn" id="gfadd" aria-haspopup="dialog">${ic("ic:plus")} Buch anlegen …</button><button type="button" class="btn alt" id="gffold" aria-haspopup="dialog">${ic("ic:folder")} Neuer Ordner …</button><button type="button" class="btn alt" id="gfeig" aria-haspopup="dialog">${ic("ic:stern")} Eigenen Wanderführer anlegen …</button>${
       gp.length ? `<button type="button" class="btn alt" id="gfnames" aria-haspopup="dialog">${ic("✎")} Tournamen angleichen …</button>` : ""
@@ -768,6 +768,7 @@ function gfMount(host, gp, q, folders) {
   on("#gfeig", () => gfeAnlegen());
   on("#gfnames", () => gfNamesOpen());
   on("#gfek", () => gfEinkehr());
+  on("#gfvs", () => gfVorschlaege());
   on("#gfexp", () => gfExport());
   on("#gfimp", () => gfImport());
   const msg = GF.msg && Date.now() - (GF.msgT || 0) < 8000 ? GF.msg : "";    // Meldung der Aktion, die die Seite neu aufgebaut hat: erst zeigen, wenn die Liste steht (bleibt bei einem zweiten Aufbau kurz erhalten)
