@@ -104,6 +104,11 @@ def migrate(conn):
             conn.execute(f"ALTER TABLE guide_tours ADD COLUMN {col} {typ}")
     conn.execute("CREATE TABLE IF NOT EXISTS guide_images (id INTEGER PRIMARY KEY AUTOINCREMENT, gid INTEGER, pos INTEGER, img BLOB, v TEXT, ts INTEGER)")   # 3.101.0: Bilder je Buchtour (kleine JPEG, Reihenfolge pos, das erste ist das Titelbild der Buchtour); Teil der Datenbank und damit der Sicherung
     conn.execute("CREATE INDEX IF NOT EXISTS guide_images_g ON guide_images(gid, pos)")
+    if "tour_id" not in gcols:
+        conn.execute("ALTER TABLE guide_tours ADD COLUMN tour_id TEXT")        # 3.102.0: eigene Tour, aus der die Buchtour eines „eigenen Wanderführers“ entstand (leer bei Büchern aus GPX/ZIP/Datei)
+    if "photo_id" not in {r["name"] for r in conn.execute("PRAGMA table_info(guide_images)")}:
+        conn.execute("ALTER TABLE guide_images ADD COLUMN photo_id INTEGER")   # 3.102.0: Tourfoto, aus dem das Bild stammt (damit der Foto-Dialog „schon dabei“ zeigen kann)
+    conn.execute("CREATE TABLE IF NOT EXISTS guide_auswahl (book TEXT PRIMARY KEY, region TEXT, region_name TEXT, sports TEXT, min_stars INTEGER, ts INTEGER, gesehen TEXT)")   # 3.102.0: Auswahlkriterien eines eigenen Wanderführers (Region, Sportarten als JSON-Liste, Mindestbewertung) für „Neue Touren hinzufügen“
     conn.execute("CREATE TABLE IF NOT EXISTS guide_bookinfo (book TEXT PRIMARY KEY, text TEXT, orig TEXT, edit INTEGER DEFAULT 0)")   # 3.101.0: Beschreibung des Buchs (z. B. 00-Übersicht.txt aus der ZIP)
     conn.execute("CREATE TABLE IF NOT EXISTS guide_cover (book TEXT PRIMARY KEY, img BLOB, v TEXT, ts INTEGER)")   # 3.53.0: Titelbild je Wanderführer (kleines JPEG, vom Benutzer gewählt; Teil der Datenbank und damit der Sicherung)
     conn.execute("CREATE TABLE IF NOT EXISTS guide_folders (k TEXT PRIMARY KEY, name TEXT)")           # 3.74.0: Ordner für Wanderführer-Bücher (k = Name ohne Groß-/Kleinschreibung und doppelte Leerzeichen; auch leere Ordner bleiben)

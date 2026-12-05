@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung
+from . import speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -1009,6 +1009,7 @@ app.include_router(komoot_paket.router)
 app.include_router(backup_check.router)
 app.include_router(wiederherstellung.router)
 app.include_router(gebiete.router)
+app.include_router(wf_eigen.router)                 # 3.102.0: Eigener Wanderführer (feste Pfade vor /api/guides/{gid})
 app.include_router(wf_beschreibung.router)          # 3.101.0: vor wanderfuehrer (feste Pfade vor /api/guides/{gid})
 app.include_router(wanderfuehrer.router)
 app.include_router(dl.router)

@@ -770,6 +770,55 @@ async function gfDescToggle(x, b, root, open) {
     w.innerHTML = errCard(e);
   }
 }
+const GF_GRIP = '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:block"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+/* 3.102.0 Bilder per Ziehen sortieren (zusätzlich zu den Pfeilen „nach vorn/hinten“, die für die Tastatur bleiben): am Griff ziehen (Maus, Finger, Stift – Pointer-Ereignisse), die Zeile
+   wandert beim Ziehen live in der Liste; beim Loslassen ruft `fertig(ids)` mit der neuen Reihenfolge auf (nur wenn sie sich geändert hat); ein Abbruch des Zeigers stellt die alte Reihenfolge wieder her. */
+function gfDrag(row, box, fertig) {
+  const grip = row.querySelector(".gfgrip");
+  if (!grip) return;
+  const ids = () => [...box.querySelectorAll(".gfbr")].map(r => +r.dataset.id);
+  grip.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    e.preventDefault();
+    const alt = ids(),
+      pid = e.pointerId;
+    box.setPointerCapture(pid);                         // Capture am Behälter: die Zeile selbst wird beim Ziehen im DOM verschoben (dabei ginge ein Capture an ihr verloren)
+    row.classList.add("gfdrag");
+    const bewegt = ev => {
+      const rest = [...box.querySelectorAll(".gfbr")].filter(r => r !== row),
+        nach = rest.find(r => {
+          const b = r.getBoundingClientRect();
+          return ev.clientY < b.top + b.height / 2;
+        });
+      if (nach) {
+        if (row.nextElementSibling !== nach) box.insertBefore(row, nach);
+      } else if (box.lastElementChild !== row) box.append(row);
+    };
+    let aus = false;
+    const ende = abbruch => {
+      if (aus) return;
+      aus = true;
+      box.removeEventListener("pointermove", bewegt);
+      box.removeEventListener("pointerup", hoch);
+      box.removeEventListener("pointercancel", abbr);
+      box.removeEventListener("lostpointercapture", abbr);
+      try { box.releasePointerCapture(pid); } catch (x) {}
+      row.classList.remove("gfdrag");
+      const neu = ids();
+      if (abbruch || neu.join() === alt.join()) {
+        if (abbruch) alt.forEach(id => box.append(box.querySelector(`.gfbr[data-id="${id}"]`)));
+        return;
+      }
+      fertig(neu);
+    };
+    const hoch = () => ende(false),
+      abbr = () => ende(true);
+    box.addEventListener("pointermove", bewegt);
+    box.addEventListener("pointerup", hoch);
+    box.addEventListener("pointercancel", abbr);
+    box.addEventListener("lostpointercapture", abbr);
+  });
+}
 const GF_UP = '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M6 15l6-6 6 6"/></svg>';
 const GF_DOWN = '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M6 9l6 6 6-6"/></svg>';
 /* Dialog „Beschreibung bearbeiten“: Text (Speichern) und Bilder (werden sofort gespeichert) */
@@ -788,7 +837,7 @@ async function gfDescEdit(b, x) {
     <h3 class="gfh3 sub">Bilder</h3>
     <p class="mut fs13">Das erste Bild ist das Titelbild der Buchtour. Änderungen an den Bildern werden sofort gespeichert.</p>
     <div class="gfbl" id="gfdbl"></div>
-    <div class="row gfdrow"><button type="button" class="btn alt sm" id="gfdadd">${symHtml("ic:plus", 17)} Bild hinzufügen …</button><input type="file" id="gfdfile" accept="image/jpeg,image/png,image/webp" hidden></div>
+    <div class="row gfdrow"><button type="button" class="btn alt sm" id="gfdadd">${symHtml("ic:plus", 17)} Bild hinzufügen …</button>${info.tour ? `<button type="button" class="btn alt sm" id="gfdfoto" aria-haspopup="dialog">${symHtml("ic:plus", 17)} Aus Tourfotos wählen …</button>` : ""}<input type="file" id="gfdfile" accept="image/jpeg,image/png,image/webp" hidden></div>
     <p class="bad" id="gfderr" role="alert" hidden></p>
     <div class="uifoot"><button type="button" class="btn ghost" data-x>Abbrechen</button><button type="button" class="btn" id="gfdsave">Speichern</button></div>`);
   const ta = m.querySelector("#gfdta"),
@@ -801,6 +850,8 @@ async function gfDescEdit(b, x) {
       m.querySelector("#gfdrest").hidden = !info.importiert;
       m.querySelector("#gfdchg").textContent = info.geaendert ? "von dir geändert" : "";
       m.querySelector("#gfdadd").disabled = info.bilder.length >= info.max;
+      const fb = m.querySelector("#gfdfoto");
+      if (fb) fb.disabled = info.bilder.length >= info.max;
     },
     list = () => {
       const bl = m.querySelector("#gfdbl");
@@ -808,11 +859,22 @@ async function gfDescEdit(b, x) {
       info.bilder.forEach((im, i) => {
         const r = document.createElement("div");
         r.className = "gfbr";
-        r.innerHTML = `<img src="${gfBildUrl(im)}" alt="" loading="lazy"><span class="gfbt">Bild ${i + 1}${i ? "" : " (Titelbild)"}</span>
+        r.dataset.id = im.id;
+        r.innerHTML = `<span class="gfgrip" title="Zum Sortieren ziehen" aria-hidden="true">${GF_GRIP}</span><img src="${gfBildUrl(im)}" alt="" loading="lazy"><span class="gfbt">Bild ${i + 1}${i ? "" : " (Titelbild)"}</span>
           <button type="button" class="ico" data-a="up" aria-label="Bild ${i + 1} nach vorn" title="Nach vorn"${i ? "" : " disabled"}>${GF_UP}</button>
           <button type="button" class="ico" data-a="down" aria-label="Bild ${i + 1} nach hinten" title="Nach hinten"${i < info.bilder.length - 1 ? "" : " disabled"}>${GF_DOWN}</button>
           <button type="button" class="ico" data-a="del" aria-label="Bild ${i + 1} entfernen" title="Entfernen">${symHtml("🗑", 18)}</button>`;
         r.querySelectorAll("[data-a]").forEach(bt => (bt.onclick = () => bild(bt.dataset.a, i)));
+        gfDrag(r, bl, async ids => {                                                // 3.102.0: Ziehen zusätzlich zu den Pfeilen
+          err("");
+          try {
+            info = await gfJson(`/api/guides/tour/${x.id}/bilder/reihenfolge`, {ids});
+            dirty = true;
+          } catch (e) {
+            err(`Bild ändern nicht möglich: ${e.message}`);
+          }
+          list();
+        });
         bl.append(r);
       });
       flags();
@@ -857,6 +919,17 @@ async function gfDescEdit(b, x) {
     }
     list();
   };
+  const fbt = m.querySelector("#gfdfoto");
+  if (fbt)
+    fbt.onclick = async () => {
+      err("");
+      const r = await gfeFotos(x, info);
+      if (r) {
+        info = r;
+        dirty = true;
+        list();
+      }
+    };
   m.querySelector("#gfdrest").onclick = async () => {
     if (!(await uiConfirm({title: "Beschreibung wiederherstellen?", text: "Die Beschreibung aus dem Import ersetzt deinen Text. Deine Änderungen gehen verloren.", ok: "Wiederherstellen", danger: true}))) return;
     try {

@@ -510,6 +510,14 @@ def api_guides_export(cover: int = 0, download: int = 0, bilder: int = 0):
         for r in db.query("SELECT gid FROM guide_images GROUP BY gid"):
             bimg[r["gid"]] = True
     binfo = {r["book"]: r["text"] for r in db.query("SELECT book,text FROM guide_bookinfo") if (r["text"] or "").strip()}
+    auswahl = {}
+    for r in db.query("SELECT book,region,region_name,sports,min_stars,ts FROM guide_auswahl"):
+        try:
+            sp = [x for x in json.loads(r["sports"] or "[]") if isinstance(x, str)]
+        except ValueError:
+            sp = []
+        auswahl[r["book"]] = {"region": r["region"] or "", "regionName": r["region_name"] or "", "sports": sp, "minSterne": r["min_stars"] or 4,
+                              "erstellt": datetime.fromtimestamp(r["ts"], tz=TZ).strftime("%Y-%m-%d") if r["ts"] else ""}
     out = {"format": EXPORT_FORMAT, "version": EXPORT_VERSION, "app": "Meine Touren " + config.VERSION.split(" ")[0],
            "erstellt": datetime.now(TZ).isoformat(timespec="seconds"), "buecher": []}
     liste = folder_list()
@@ -552,6 +560,8 @@ def api_guides_export(cover: int = 0, download: int = 0, bilder: int = 0):
             e["touren"].append(t)
         if binfo.get(key):
             e["beschreibung"] = binfo[key][:wf_beschreibung.TEXT_MAX]
+        if auswahl.get(key):
+            e["auswahl"] = auswahl[key]                    # 3.102.0: optional, Kriterien eines eigenen Wanderführers (ältere Leser ignorieren das Feld)
         if cover and key in imgs:
             c = _cover_data(imgs[key])
             if c:
@@ -618,6 +628,7 @@ def _tidy():
     db.execute("DELETE FROM guide_book_folder WHERE book NOT IN (SELECT DISTINCT COALESCE(book,'') FROM guide_tours)")
     db.execute("DELETE FROM wishlist WHERE gid NOT IN (SELECT id FROM guide_tours)")
     from . import wf_beschreibung
+    db.execute("DELETE FROM guide_auswahl WHERE book NOT IN (SELECT DISTINCT COALESCE(book,'') FROM guide_tours)")        # 3.102.0: Auswahlkriterien eines Buchs ohne Buchtour
     wf_beschreibung.aufraeumen()                 # 3.101.0: Bilder gelöschter Buchtouren, Buchtext eines Buchs ohne Buchtour
 
 
@@ -703,6 +714,7 @@ def api_guide_book_rename(body: dict):
             c.execute("UPDATE guide_cover SET book=? WHERE book=?", (n, alt))
             c.execute("UPDATE guide_bookinfo SET book=? WHERE book=?", (n, alt))
             c.execute("UPDATE guide_book_folder SET book=? WHERE book=?", (n, alt))
+            c.execute("UPDATE guide_auswahl SET book=? WHERE book=?", (n, alt))
     return {"ok": True, "book": n}
 
 
@@ -802,8 +814,23 @@ def _datei_lesen(d):
         if _key(ordner) == _key(OHNE_ORDNER):
             ordner = ""
         info = wf_beschreibung.text_sauber(b["beschreibung"]) if isinstance(b.get("beschreibung"), str) else ""
-        books.append({"name": name, "touren": touren, "cover": cover, "ordner": ordner, "info": info})
+        books.append({"name": name, "touren": touren, "cover": cover, "ordner": ordner, "info": info, "auswahl": _auswahl_lesen(b.get("auswahl"))})
     return books, defekt, _ordnerliste_lesen(d.get("ordnerListe"))
+
+
+def _auswahl_lesen(a):
+    """3.102.0: „auswahl“ eines Buchs (Region, Sportarten, Mindestbewertung) – nur gültige Werte, sonst None (das Buch kommt trotzdem)."""
+    if not isinstance(a, dict):
+        return None
+    from . import wf_eigen
+    region = a.get("region") if isinstance(a.get("region"), str) else ""
+    if region and not wf_eigen._REGION_RX.match(region):
+        return None
+    sp = [x for x in (a.get("sports") if isinstance(a.get("sports"), list) else []) if isinstance(x, str) and wf_eigen._SPORT_RX.match(x)][:40]
+    mn = a.get("minSterne")
+    mn = mn if isinstance(mn, int) and not isinstance(mn, bool) and 1 <= mn <= 5 else wf_eigen.MIN_VORGABE
+    rn = _clean(a.get("regionName"))[:120] if isinstance(a.get("regionName"), str) else ""
+    return {"region": region, "regionName": rn, "sports": sp, "min": mn}
 
 
 def _ordnerliste_lesen(raw):
@@ -838,10 +865,11 @@ def _plane(books, ordnerliste=()):
         local.setdefault(_key(r["b"]), {"name": r["b"], "touren": []})["touren"].append({"title": r["title"], "km": km, "id": r["id"], "leer": bool(r["leer"]), "nb": r["nb"]})
     has_cover = {r["book"] for r in db.query("SELECT book FROM guide_cover")}
     out = {"nNeu": 0, "nTouren": 0, "nErgaenzt": 0, "schon": 0, "cover": 0, "konflikte": [], "buecher": [], "insert": [], "covers": [], "ordner": {}, "ordnerNamen": [], "nOrdnerNeu": 0, "nOrdnerZugeordnet": 0,
-           "nBeschr": 0, "nBilder": 0, "fuellen": [], "buchtexte": []}
+           "nBeschr": 0, "nBilder": 0, "fuellen": [], "buchtexte": [], "auswahl": {}}
     seen_new = {}
     vorhanden = set(_folder_names())                        # Ordner, die es schon gibt (Schlüssel); ihr Name bleibt
     hat_ordner = {_key(r["book"]) for r in db.query("SELECT book FROM guide_book_folder")}
+    hat_auswahl = {_key(r["book"]) for r in db.query("SELECT book FROM guide_auswahl")}
     gewollt = {}                                            # Schlüssel -> Name: Ordner aus der Liste und von Büchern, die einen Ordner bekommen
     for fb in books:
         k = _key(fb["name"])
@@ -879,6 +907,8 @@ def _plane(books, ordnerliste=()):
             if fb["ordner"] and k not in hat_ordner and lb["name"] not in out["ordner"]:
                 out["ordner"][lb["name"]] = fb["ordner"]    # 3.100.2: vorhandenes Buch ohne Ordner bekommt den Ordner aus der Datei; ein Buch in einem Ordner bleibt dort
                 out["nOrdnerZugeordnet"] += 1
+        if fb.get("auswahl") and k not in hat_auswahl and lb["name"] not in out["auswahl"]:
+            out["auswahl"][lb["name"]] = fb["auswahl"]                                 # 3.102.0: Auswahlkriterien nur für ein Buch, das noch keine hat
         if fb["info"] and lb["name"] not in {x[0] for x in out["buchtexte"]}:
             out["buchtexte"].append((lb["name"], fb["info"]))                          # 3.101.0: gefüllt wird nur, wo das Buch noch keinen Text hat (beim Schreiben geprüft)
         if fb["cover"]:
@@ -955,6 +985,10 @@ async def api_guides_import(request: Request):
             wf_beschreibung.fuelle(gid, text, ())
     for book, text in pl["buchtexte"]:
         wf_beschreibung.buchtext_fuellen(book, text)
+    for book, a in pl["auswahl"].items():                                                       # 3.102.0: nur, wo das Buch wirklich da ist (neu angelegt oder vorhanden)
+        if db.one("SELECT 1 FROM guide_tours WHERE COALESCE(book,'')=? LIMIT 1", (book,)):
+            db.execute("INSERT OR IGNORE INTO guide_auswahl(book,region,region_name,sports,min_stars,ts,gesehen) VALUES(?,?,?,?,?,?,?)",
+                       (book, a["region"], a["regionName"], json.dumps(a["sports"]), a["min"], int(time.time()), "[]"))
     return _plan_antwort(pl, defekt)
 
 

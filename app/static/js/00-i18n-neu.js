@@ -4537,4 +4537,60 @@ Vorhandenes bleibt, wie es ist: Es kommen nur neue Bücher und neue Buchtouren d
 Wähle die GPX-Dateien des Buchs (bei Rother im Download-Bereich zum Buch) oder eine ZIP-Datei mit GPX-Dateien; ein Bild in der ZIP wird das Titelbild, wenn das Buch noch keins hat. Liegt bei jeder GPX-Datei im Ordner eine Beschreibung.txt und ein Bild (Titelbild.jpg), kommen sie zur Buchtour; vorhandene Texte und Bilder werden nie überschrieben. Du kannst mehrere auf einmal wählen. Eine Buchtour mit gleichem Titel und gleicher Länge wird nicht doppelt angelegt. || Choose the GPX files of the book (for Rother in the download area of the book) or a ZIP file with GPX files; an image in the ZIP becomes the cover if the book has none yet. If each GPX file has a Beschreibung.txt and an image (Titelbild.jpg) in its folder, they are added to the guide tour; existing texts and images are never overwritten. You can choose several at once. A guide tour with the same title and length is not added twice. || Choisissez les fichiers GPX du livre (chez Rother : zone de téléchargement du livre) ou un fichier ZIP contenant des fichiers GPX ; une image dans le ZIP devient la couverture si le livre n’en a pas encore. Si chaque fichier GPX a dans son dossier un Beschreibung.txt et une image (Titelbild.jpg), ils sont ajoutés au parcours du livre ; les textes et images existants ne sont jamais écrasés. Vous pouvez en choisir plusieurs à la fois. Un parcours du livre de même titre et de même longueur n’est pas ajouté deux fois. || Elige los archivos GPX del libro (en Rother, en el área de descargas del libro) o un archivo ZIP con archivos GPX; una imagen del ZIP pasa a ser la portada si el libro aún no tiene. Si cada archivo GPX tiene en su carpeta un Beschreibung.txt y una imagen (Titelbild.jpg), se añaden a la ruta del libro; los textos e imágenes existentes nunca se sobrescriben. Puedes elegir varios a la vez. Una ruta del libro con el mismo título y la misma longitud no se añade dos veces.
 Strecke und Aufstieg kommen aus der GPX-Datei und gelten; Angaben im Text können abweichen. Text und Bilder stammen aus dem Wanderführer und sind nur für deinen privaten Gebrauch. || Track and ascent come from the GPX file and apply; figures in the text may differ. Text and images come from the guidebook and are for your private use only. || La trace et le dénivelé positif proviennent du fichier GPX et font foi ; les indications du texte peuvent différer. Le texte et les images proviennent du guide de randonnée et sont réservés à votre usage privé. || El recorrido y el desnivel positivo proceden del archivo GPX y son los válidos; los datos del texto pueden diferir. El texto y las imágenes proceden de la guía de senderismo y son solo para tu uso privado.
 Keine Spuren deiner Touren, keine Fotos, keine Zugangsdaten. Texte und Bilder aus Wanderführern sind nur für deinen privaten Gebrauch. || No tracks of your tours, no photos, no credentials. Texts and images from guidebooks are for your private use only. || Pas de tracés de vos parcours, pas de photos, pas d’identifiants. Les textes et images des guides de randonnée sont réservés à votre usage privé. || Sin trazados de tus rutas, sin fotos, sin datos de acceso. Los textos y las imágenes de las guías de senderismo son solo para tu uso privado.
+Eigenen Wanderführer anlegen … || Create your own guide … || Créer votre propre guide … || Crear tu propia guía …
+Eigenen Wanderführer anlegen || Create your own guide || Créer votre propre guide || Crear tu propia guía
+Wähle Region, Sportart und Mindestbewertung. Deine am besten bewerteten Touren kommen als Buchtouren in ein neues Buch, mit Beschreibung (Eckdaten und deine Notiz) und Bildern aus deinen Fotos. Alles lässt sich danach ändern. || Choose a region, sport and minimum rating. Your best-rated tours become guide tours in a new book, with a description (key figures and your note) and images from your photos. You can change everything afterwards. || Choisissez une région, un sport et une note minimale. Vos parcours les mieux notés deviennent des parcours du livre dans un nouveau livre, avec description (données clés et votre note) et images tirées de vos photos. Tout reste modifiable ensuite. || Elige una región, un deporte y una valoración mínima. Tus rutas mejor valoradas pasan a ser rutas de la guía en un libro nuevo, con descripción (datos clave y tu nota) e imágenes de tus fotos. Después se puede cambiar todo.
+Mindestbewertung || Minimum rating || Note minimale || Valoración mínima
+Länder und Bundesländer || Countries and states || Pays et régions || Países y regiones
+ab ★★★★ || from ★★★★ || à partir de ★★★★ || desde ★★★★
+ab ★★★ || from ★★★ || à partir de ★★★ || desde ★★★
+ab ★★ || from ★★ || à partir de ★★ || desde ★★
+ab ★ || from ★ || à partir de ★ || desde ★
+Keine Tour passt. Senke die Mindestbewertung oder wähle eine andere Region oder Sportart. Mit „Weitere Tour hinzufügen …“ kannst du auch einzelne Touren wählen. || No tour matches. Lower the minimum rating or choose another region or sport. With “Add another tour …” you can also pick single tours. || Aucun parcours ne convient. Baissez la note minimale ou choisissez une autre région ou un autre sport. Avec « Ajouter un autre parcours … », vous pouvez aussi choisir des parcours individuels. || Ninguna ruta coincide. Baja la valoración mínima o elige otra región u otro deporte. Con «Añadir otra ruta …» también puedes elegir rutas sueltas.
+(ohne Namen) || (no name) || (sans nom) || (sin nombre)
+1 Tour ohne Strecke ist nicht dabei. || 1 tour without a track is not included. || 1 parcours sans tracé n’est pas inclus. || 1 ruta sin trazado no está incluida.
+{} Touren ohne Strecke sind nicht dabei. || {} tours without a track are not included. || {} parcours sans tracé ne sont pas inclus. || {} rutas sin trazado no están incluidas.
+Höchstens {} Touren je Buch: die am besten bewerteten sind gewählt. || At most {} tours per book: the best-rated ones are selected. || {} parcours au maximum par livre : les mieux notés sont sélectionnés. || Como máximo {} rutas por libro: están elegidas las mejor valoradas.
+Weitere Tour hinzufügen … || Add another tour … || Ajouter un autre parcours … || Añadir otra ruta …
+Weitere Tour hinzufügen || Add another tour || Ajouter un autre parcours || Añadir otra ruta
+Tour suchen || Search tours || Rechercher un parcours || Buscar ruta
+Keine weitere Tour gefunden. || No further tour found. || Aucun autre parcours trouvé. || No se encontró ninguna otra ruta.
+{} hinzufügen || Add {} || Ajouter {} || Añadir {}
+Suchen nicht möglich: {} || Search not possible: {} || Recherche impossible : {} || No se puede buscar: {}
+Wanderführer anlegen || Create guide || Créer le guide || Crear guía
+Wird angelegt … || Creating … || Création en cours … || Creando …
+Anlegen nicht möglich: {} || Cannot create: {} || Impossible de créer : {} || No se puede crear: {}
+Touren laden nicht möglich: {} || Cannot load tours: {} || Impossible de charger les parcours : {} || No se pueden cargar las rutas: {}
+Wanderführer „{}“ angelegt || Guide “{}” created || Guide « {} » créé || Guía «{}» creada
+Neue Touren hinzufügen … || Add new tours … || Ajouter de nouveaux parcours … || Añadir rutas nuevas …
+Neue Touren der Auswahl hinzufügen? || Add new tours matching the selection? || Ajouter les nouveaux parcours de la sélection ? || ¿Añadir las rutas nuevas de la selección?
+Auswahl: || Selection: || Sélection : || Selección:
+Keine neuen Touren, die zur Auswahl passen. || No new tours matching the selection. || Aucun nouveau parcours correspondant à la sélection. || No hay rutas nuevas que coincidan con la selección.
+Hier erscheinen Touren, die seit dem Anlegen dazugekommen sind oder inzwischen zur Auswahl passen. || Tours that were added since the book was created or now match the selection appear here. || Les parcours ajoutés depuis la création ou qui correspondent désormais à la sélection apparaissent ici. || Aquí aparecen las rutas que se han añadido desde la creación o que ahora coinciden con la selección.
+Diese Touren passen zur Auswahl und sind noch nicht im Buch. || These tours match the selection and are not in the book yet. || Ces parcours correspondent à la sélection et ne sont pas encore dans le livre. || Estas rutas coinciden con la selección y aún no están en el libro.
+Nicht gewählte Touren werden nicht noch einmal vorgeschlagen. Vorhandene Buchtouren bleiben unverändert. || Tours you do not select will not be suggested again. Existing guide tours stay unchanged. || Les parcours non sélectionnés ne seront plus proposés. Les parcours du livre existants restent inchangés. || Las rutas que no elijas no se volverán a proponer. Las rutas del libro existentes no cambian.
+Hinzufügen nicht möglich: {} || Cannot add: {} || Impossible d’ajouter : {} || No se puede añadir: {}
+Aus Tourfotos wählen … || Choose from tour photos … || Choisir parmi les photos du parcours … || Elegir de las fotos de la ruta …
+Fotos der Tour wählen || Choose photos of the tour || Choisir des photos du parcours || Elegir fotos de la ruta
+Fotos der Tour || Photos of the tour || Photos du parcours || Fotos de la ruta
+Die Buchtour hat schon {} Bilder. Entferne zuerst ein Bild. || The guide tour already has {} images. Delete an image first. || Le parcours du livre a déjà {} images. Supprimez d’abord une image. || La ruta de la guía ya tiene {} imágenes. Elimina primero una imagen.
+Alle Fotos der Tour sind schon dabei. || All photos of the tour are already included. || Toutes les photos du parcours sont déjà incluses. || Todas las fotos de la ruta ya están incluidas.
+{} von {} möglichen Bildern gewählt || {} of {} possible images selected || {} images sur {} possibles sélectionnées || {} de {} imágenes posibles elegidas
+schon dabei || already included || déjà incluse || ya incluida
+Foto {} von {}, schon dabei || Photo {} of {}, already included || Photo {} sur {}, déjà incluse || Foto {} de {}, ya incluida
+Fotos öffnen nicht möglich: {} || Cannot open photos: {} || Impossible d’ouvrir les photos : {} || No se pueden abrir las fotos: {}
+Fotos hinzufügen nicht möglich: {} || Cannot add photos: {} || Impossible d’ajouter les photos : {} || No se pueden añadir las fotos: {}
+Zum Sortieren ziehen || Drag to sort || Faire glisser pour trier || Arrastra para ordenar
+„{}“ wählen || Select “{}” || Sélectionner « {} » || Elegir «{}»
+Beste {} – {} || Best {} – {} || Top {} – {} || Mejor {} – {}
+Beste {} || Best {} || Top {} || Mejor {}
+Ungültige Region || Invalid region || Région non valide || Región no válida
+Ungültige Sportart || Invalid sport || Sport non valide || Deporte no válido
+Zu viele Touren (höchstens {} je Buch) || Too many tours (at most {} per book) || Trop de parcours ({} au maximum par livre) || Demasiadas rutas (como máximo {} por libro)
+Keine der Touren hat eine Strecke || None of the tours has a track || Aucun des parcours n’a de tracé || Ninguna de las rutas tiene trazado
+Dieses Buch hat keine Auswahlkriterien || This book has no selection criteria || Ce livre n’a pas de critères de sélection || Este libro no tiene criterios de selección
+Das Foto ist nicht lesbar || The photo cannot be read || La photo est illisible || La foto no se puede leer
+Diese Buchtour gehört zu keiner eigenen Tour || This guide tour does not belong to one of your tours || Ce parcours du livre n’est lié à aucun de vos parcours || Esta ruta de la guía no pertenece a ninguna de tus rutas
+Kein Foto gewählt || No photo selected || Aucune photo sélectionnée || Ninguna foto elegida
+Das Foto gehört nicht zur Tour || The photo does not belong to the tour || La photo n’appartient pas au parcours || La foto no pertenece a la ruta
 `;

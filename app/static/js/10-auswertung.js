@@ -740,7 +740,7 @@ function gfMount(host, gp, q, folders) {
   gp.forEach(b => b.cover && (GF.covers[b.key] = gfCover(b)));
   const ic = (k, n) => symHtml(k, n || 17);
   host.innerHTML = `<p class="gfmsg" id="gfmsg" role="status" aria-live="polite"></p>
-    ${GF.ro ? "" : `<div class="row gftool"><button type="button" class="btn" id="gfadd" aria-haspopup="dialog">${ic("ic:plus")} Buch anlegen …</button><button type="button" class="btn alt" id="gffold" aria-haspopup="dialog">${ic("ic:folder")} Neuer Ordner …</button>${
+    ${GF.ro ? "" : `<div class="row gftool"><button type="button" class="btn" id="gfadd" aria-haspopup="dialog">${ic("ic:plus")} Buch anlegen …</button><button type="button" class="btn alt" id="gffold" aria-haspopup="dialog">${ic("ic:folder")} Neuer Ordner …</button><button type="button" class="btn alt" id="gfeig" aria-haspopup="dialog">${ic("ic:stern")} Eigenen Wanderführer anlegen …</button>${
       gp.length ? `<button type="button" class="btn alt" id="gfnames" aria-haspopup="dialog">${ic("✎")} Tournamen angleichen …</button>` : ""
     }</div>`}
     ${
@@ -757,6 +757,7 @@ function gfMount(host, gp, q, folders) {
   const on = (id, fn) => $(id) && ($(id).onclick = fn);
   on("#gfadd", () => gfBookAdd(null));
   on("#gffold", () => gfFolderNew());
+  on("#gfeig", () => gfeAnlegen());
   on("#gfnames", () => gfNamesOpen());
   on("#gfexp", () => gfExport());
   on("#gfimp", () => gfImport());
@@ -937,8 +938,8 @@ function gfBody(d) {
   d.dataset.r = "1";
   const empty = GF.f === "offen" ? "Alle Buchtouren dieses Buchs sind gewandert." : GF.f === "geplant" ? "Aus diesem Buch ist noch keine Buchtour geplant." : GF.f === "gewandert" ? "Aus diesem Buch ist noch keine Buchtour gewandert." : "Keine Buchtouren.";
   body.innerHTML = `<div class="row gfacts">${nTours ? `<button type="button" class="btn alt sm gfmapb" aria-expanded="false">Buchtouren auf der Karte</button>` : ""}${
-    ro ? "" : `${GF.plan && b.tours.some(x => !x.tour && !x.plan) ? '<button type="button" class="btn alt sm gfplm">Mehrere planen …</button>' : ""}<button type="button" class="btn ghost sm gfcov">Titelbild wählen</button>${b.cover ? '<button type="button" class="btn ghost sm gfcovx">Titelbild entfernen</button>' : ""}<button type="button" class="btn ghost sm gfact" aria-haspopup="dialog">Aktionen …</button>`
-  }</div>${b.info ? '<details class="gfbi2"><summary>Beschreibung des Buchs</summary><div class="gfbib" translate="no"></div></details>' : ""}${gfMapBox()}
+    ro ? "" : `${GF.plan && b.tours.some(x => !x.tour && !x.plan) ? '<button type="button" class="btn alt sm gfplm">Mehrere planen …</button>' : ""}${b.eigen ? '<button type="button" class="btn alt sm gfeneu" aria-haspopup="dialog">Neue Touren hinzufügen …</button>' : ""}<button type="button" class="btn ghost sm gfcov">Titelbild wählen</button>${b.cover ? '<button type="button" class="btn ghost sm gfcovx">Titelbild entfernen</button>' : ""}<button type="button" class="btn ghost sm gfact" aria-haspopup="dialog">Aktionen …</button>`
+  }</div>${b.eigen ? gfeAuswahlZeile(b.eigen) : ""}${b.info ? '<details class="gfbi2"><summary>Beschreibung des Buchs</summary><div class="gfbib" translate="no"></div></details>' : ""}${gfMapBox()}
    ${ls.length ? `<div class="rows gfrows">${ls.slice(0, lim).map(x => gfRow(x, b)).join("")}</div>` : `<p class="mut">${empty}</p>`}
    ${ls.length > lim ? `<div class="row jcc gfmore"><button type="button" class="btn ghost sm gfmoreb">Mehr anzeigen</button><span class="mut fs13">${lim} von ${ls.length}</span></div>` : ""}`;
   const ab = body.querySelector(".gfact");
@@ -963,6 +964,8 @@ function gfBody(d) {
     if (x && body.querySelector(`.gfdw[data-t="${id}"]`)) gfDescToggle(x, b, body, true);          // beim Neuzeichnen bleiben geöffnete Beschreibungen offen
   });
   body.querySelectorAll(".gfpl").forEach(bt => (bt.onclick = () => gfPlanTours([b.tours.find(x => String(x.id) === bt.dataset.t)])));
+  const bne = body.querySelector(".gfeneu");
+  if (bne) bne.onclick = () => gfeNeu(b);
   const mpl = body.querySelector(".gfplm");
   if (mpl) mpl.onclick = () => gfPlanOpen(b);
   body.querySelectorAll(".gfrm").forEach(bt => (bt.onclick = () => gfTourMenu(b, b.tours.find(x => String(x.id) === bt.dataset.t))));

@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.102.0 – Eigener Wanderführer aus den besten Touren
+
+- Neu: Knopf „Eigenen Wanderführer anlegen …“ auf der Wanderführer-Seite: Region, Sportart (auch mehrere), Mindestbewertung (4), sortierte Liste zum Abwählen und Ergänzen, Namensvorschlag „Beste <Sportart> – <Region>“, Ordnerwahl
+- Das Ergebnis ist ein normales Buch: Buchtouren mit Strecke und Fortschritt „gelaufen“, Ordner, Export/Import, Beschreibung (Eckdaten und Notiz der Tour) und bis zu sechs Fotos der Tour; „von dir geändert“ bleibt gewahrt
+- „Neue Touren hinzufügen …“ zeigt neue passende Touren der gespeicherten Auswahl; nichts wird automatisch gelöscht oder überschrieben
+- Bilder einer Buchtour: „Aus Tourfotos wählen …“ und Sortieren durch Ziehen (Pfeile bleiben)
+- Austausch: optionales Feld `auswahl` am Buch (Format bleibt Version 1)
+
 ## Version 3.101.0 – Wanderführer: Beschreibung und Bilder je Buchtour
 
 - Neu: Jede Buchtour kann eine Beschreibung (Text, Abschnitte, Quellen) und bis zu sechs Bilder haben (das erste ist das Titelbild der Buchtour); je Buch eine Buchbeschreibung. Alles liegt in der Datenbank (Sicherung nimmt es mit)

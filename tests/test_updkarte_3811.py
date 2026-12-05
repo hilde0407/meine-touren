@@ -31,9 +31,9 @@ def _github(monkeypatch, verhalten):
 
 
 def test_version_3811():
-    assert config.VERSION.startswith("3.101.0 · Meine Touren")
-    assert 'SL_APPV = "3.101.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v232"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.102.0 · Meine Touren")
+    assert 'SL_APPV = "3.102.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v233"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.81.1.md").read_text(encoding="utf-8").startswith("# 3.81.1")
     assert "Version 3.81.1" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "3.81.1" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")

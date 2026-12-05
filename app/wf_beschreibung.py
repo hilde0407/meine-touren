@@ -300,7 +300,7 @@ def zip_buchtext(z, infos):
 
 # ---------- Schnittstelle ----------
 def _tour_or_404(gid):
-    r = db.one("SELECT id,book,title,beschr,beschr_orig,beschr_edit FROM guide_tours WHERE id=?", (gid,))
+    r = db.one("SELECT id,book,title,beschr,beschr_orig,beschr_edit,tour_id FROM guide_tours WHERE id=?", (gid,))
     if not r:
         raise HTTPException(404, "Buchtour nicht gefunden")
     return r
@@ -309,7 +309,8 @@ def _tour_or_404(gid):
 def _info(r):
     text = r["beschr"] or ""
     return {"id": r["id"], "title": r["title"], "book": r["book"] or "", "text": text, "geaendert": bool(r["beschr_edit"]), "importiert": r["beschr_orig"] is not None and r["beschr_orig"] != text,
-            "abschnitte": abschnitte(text, r["title"]), "bilder": bilder_von(r["id"]), "max": BILD_MAX, "textMax": TEXT_MAX}
+            "abschnitte": abschnitte(text, r["title"]), "bilder": bilder_von(r["id"]), "max": BILD_MAX, "textMax": TEXT_MAX,
+            "tour": r["tour_id"]}                                      # 3.102.0: verknüpfte eigene Tour (eigener Wanderführer) – dann gibt es den Foto-Dialog
 
 
 @router.get("/api/guides/tour/{gid}/info")
