@@ -120,6 +120,9 @@ def adopt(text, filename="", prefix="g", ident=None, name=None, sport=None, tour
     gpx_file(tid).write_text(c["gpx"], encoding="utf-8")
     routes.store(tid, items)
     nm = name or c["name"]
+    if not name and sport:                          # 3.105.4: Standardname mit dem Wort der Sportart des Aufrufers (Aufzeichnung, Gerät), nicht der der GPX-Datei
+        from . import sportnamen
+        nm = sportnamen.neuer_name(nm, c["sport"], gpxtools.norm(sport)[0]) or nm
     tags = list(c.get("tags") or [])
     if sport:                                       # Sportart des Aufrufers (Aufzeichnung, Gerät): zusammengelegte Kennungen umsetzen (3.50.0)
         sport, tag = gpxtools.norm(sport)

@@ -85,8 +85,8 @@ def api_set_sport(tour_id: str, body: dict):
         else:
             msg = "bei Komoot nicht vorhanden – nur hier geändert"
     from . import sport_umzug
-    sp = sport_umzug.set_sport(tour_id, sp)          # 3.59.0: „snowshoe“ bleibt Schneeschuh (nichts wird mehr zusammengelegt)
-    return {"ok": True, "komoot": msg, "sport": sp}
+    sp, name = sport_umzug.set_sport_name(tour_id, sp)          # 3.59.0: „snowshoe“ bleibt Schneeschuh; 3.105.4: der Standardname einer lokalen Tour folgt der Sportart
+    return {"ok": True, "komoot": msg, "sport": sp, "name": name}
 
 
 def _fixerr(tour_id, e):

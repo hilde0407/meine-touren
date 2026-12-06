@@ -20,7 +20,7 @@ import uuid
 
 from fastapi import APIRouter, HTTPException
 
-from . import config, ctx, db, devbatch, devquality, elev, extras, jobs, more, routes, sport_umzug, trackfix, tracks
+from . import config, ctx, db, devbatch, devquality, elev, extras, jobs, more, routes, sport_umzug, sportnamen, trackfix, tracks
 from .jobs import log, progress
 
 router = APIRouter()
@@ -28,13 +28,15 @@ router = APIRouter()
 LABEL_PRUEFEN = "Datenpflege: Strecken prüfen"
 LABEL_BEHEBEN = "Datenpflege: Sinnvolles beheben"
 CAP_AUSREISSER = 200          # je Lauf (die Höhe nimmt die Obergrenze der Sammel-Korrektur: quality_batch_max, Kacheln: quality_tile_max)
+CAP_NAMEN = 500               # je Lauf (kein Netz, nur die Namen)
 CAP_REGION = 100              # je Lauf (eine Anfrage pro Sekunde bei OpenStreetMap)
 FAIL_STREAK = 5
+GRUND_NAME = {"nicht_gefunden": "Tour nicht gefunden", "komoot": "Komoot-Tour: wird nie automatisch umbenannt", "eigener_name": "Name ist inzwischen ein eigener oder passt schon"}
 GRUND_LOG = {"ohne_strecke": "keine gespeicherte Strecke", "wenig_punkte": "Strecke hat zu wenige Punkte", "kein_dem": "Geländekacheln fehlen oder kein Internet",
              "steil_echt": "Aufstieg trotz Geländemodell hoch (wahrscheinlich echt)", "fehler": "Berechnung nicht möglich"}
 LISTE_MAX = 200
 PROTOKOLL_MAX = 20
-FIX_KINDS = ("ausreisser", "hoehe", "region")
+FIX_KINDS = ("ausreisser", "hoehe", "region", "namen_sport")
 _REQ = {}                     # Benutzer -> {"batch", "kategorien"}
 _FETCH = None                 # nur für Tests: Ersatz für die Ortssuche
 
@@ -205,6 +207,16 @@ def hoehe_geprueft(tid, ja):
     return {"ok": True, "tour": tid, "geprueft": bool(ja)}
 
 
+def namen_sport(tours):
+    """3.105.4: Erweiterung von „Noch mit Standardname“: Touren, deren Name genau dem Standardmuster mit dem Wort einer ANDEREN Sportart entspricht (z. B. „Wanderung 19.05.2024 08:57“
+    bei Gleitschirm). {"ids": [lokale Touren: Beheben passt den Namen an], "komoot": [Komoot-Touren: werden nie automatisch umbenannt], "neu": {id: Vorschlag}}."""
+    ids, komoot, neu = [], [], {}
+    for t, v in sportnamen.unpassend(tours):
+        neu[t["id"]] = v
+        (ids if t.get("source") == "local" else komoot).append(t["id"])
+    return {"ids": ids, "komoot": komoot, "neu": neu}
+
+
 def ids_region():
     return [r["id"] for r in db.query("SELECT id FROM tours WHERE lat IS NOT NULL AND lng IS NOT NULL AND id NOT IN (SELECT id FROM tour_geo) ORDER BY start_ts DESC")]
 
@@ -233,6 +245,7 @@ def _lage():
     dup_ids = list(dict.fromkeys(x for p in dup for x in (p["a"], p["b"])))
     imp = [t["id"] for t in more.implausible(tours, diag=False)]
     namen = [t["id"] for t in tours if more.DEFAULT_NAME.search(t["name"] or "")]
+    ns = namen_sport(tours)
     ohne = [t["id"] for t in tours if not routes.path_full(t["id"]).exists() and not tracks.gpx_file(t["id"]).exists()]     # 3.105.3: mit Original-GPX fehlt nichts (sie wurde oben wiederhergestellt)
     ph = db.one("SELECT COUNT(*) n, SUM(tour_id IS NULL) o, SUM(lat IS NULL OR lng IS NULL) l FROM photos")
     return tours, by, {
@@ -241,7 +254,7 @@ def _lage():
         "region": {"ids": ids_region()},
         "duplikate": {"ids": dup_ids, "paare": dup, "n": len(dup)},          # 3.96.0: gezählt werden die Paare (je Paar eine Entscheidung), wie früher unter „Prüfen“
         "unplausibel": {"ids": imp},
-        "namen": {"ids": namen},
+        "namen": {"ids": namen, "sport": ns},
         "ohne_strecke": {"ids": ohne},
         "fotos_ohne_tour": {"n": ph["o"] or 0},
         "fotos_ohne_ort": {"n": ph["l"] or 0},
@@ -279,6 +292,9 @@ def uebersicht():
         if k == "hoehe":                # 3.105.1: ehrlich getrennt – „n“ sind nur die behebbaren Vorschläge; die übrigen stehen mit Grund unter „Ansehen“
             z["n_nicht"], z["n_geprueft"] = len(d["nicht"]), len(d["geprueft"])
             z["liste"] = bool(z["n"] or z["n_nicht"] or z["n_geprueft"])
+        if k == "namen":                # 3.105.4: davon passen n Namen nicht zur Sportart (lokal: Beheben passt sie an; Komoot: nie automatisch)
+            z["n_sport"], z["n_sport_komoot"] = len(d["sport"]["ids"]), len(d["sport"]["komoot"])
+            z["fix"] = bool(z["n_sport"])        # „Alles Sinnvolle beheben“ passt diese Namen an
         if k == "ohne_strecke":         # 3.105.3: Komoot-Touren holen die Strecke bei Komoot, lokale Touren ohne Original-GPX nur über eine Datei (zwei Hilfetexte)
             z["n_lokal"] = sum(1 for i in d["ids"] if (by.get(i) or {}).get("source") == "local")
         if k in INFO_KATEGORIEN:        # 3.94.3: reiner Hinweis, kein Problem (zählt nicht als Vorschlag); darf ausgeblendet werden
@@ -355,6 +371,11 @@ def liste(kat):
         if not t:
             continue
         items.append({**_kurz(t), "n": lage[kat].get("n_je", {}).get(tid)})
+    if kat == "namen":                # 3.105.4: dazu die Touren, deren Name zu einer anderen Sportart gehört (Alt → Neu; Komoot-Touren mit Grund, nie automatisch)
+        ns = lage["namen"]["sport"]
+        sp = [{**_kurz(by[i]), "neu": ns["neu"][i], "grund": None if by[i].get("source") == "local" else "komoot"} for i in ns["ids"] + ns["komoot"] if i in by]
+        sp.sort(key=lambda x: -(x["ts"] or 0))
+        return {"kategorie": kat, "n": len(ids), "touren": items, "mehr": max(0, len(ids) - LISTE_MAX), "sport": sp[:LISTE_MAX], "n_sport": len(ns["ids"]), "n_sport_komoot": len(ns["komoot"])}
     return {"kategorie": kat, "n": len(ids), "touren": items, "mehr": max(0, len(ids) - LISTE_MAX)}
 
 
@@ -363,7 +384,8 @@ def vorschau():
     _tours, _by, lage = _lage()
     cap_h = devbatch._cap()
     m = []
-    for k, cap, netz in (("ausreisser", CAP_AUSREISSER, False), ("hoehe", cap_h, True), ("region", CAP_REGION, True)):
+    lage = {**lage, "namen_sport": {"ids": lage["namen"]["sport"]["ids"]}}
+    for k, cap, netz in (("ausreisser", CAP_AUSREISSER, False), ("hoehe", cap_h, True), ("region", CAP_REGION, True), ("namen_sport", CAP_NAMEN, False)):
         n = len(lage[k]["ids"])
         if n:
             m.append({"id": k, "n": n, "jetzt": min(n, cap), "rest": max(0, n - cap), "netz": netz, "rueckgaengig": k != "region"})
@@ -425,7 +447,7 @@ def run_beheben():
         return {}
     batch, kats = req["batch"], req["kategorien"]
     t0 = time.time()
-    z = {"ausreisser": 0, "hoehe": 0, "region": 0, "uebersprungen": 0, "fehler": 0, "rest": 0, "abgebrochen": False, "nicht": 0, "gruende": {}, "spaeter": 0}
+    z = {"ausreisser": 0, "hoehe": 0, "region": 0, "namen_sport": 0, "uebersprungen": 0, "fehler": 0, "rest": 0, "abgebrochen": False, "nicht": 0, "gruende": {}, "spaeter": 0}
 
     def nicht_ok(tid, grund, detail=""):
         """3.105.1: nicht behoben – merken (die Tour steht dann mit Grund unter „nicht automatisch behebbar“ statt wieder als Vorschlag), zählen, ins Protokoll schreiben."""
@@ -435,12 +457,13 @@ def run_beheben():
     ausr = ids_ausreisser() if "ausreisser" in kats else []
     hoe = ids_hoehe() if "hoehe" in kats else []
     reg = ids_region() if "region" in kats else []
+    nsp = namen_sport(db.query("SELECT * FROM tours ORDER BY start_ts DESC"))["ids"] if "namen_sport" in kats else []
     cap_h = devbatch._cap()
-    plan = {"ausreisser": ausr[:CAP_AUSREISSER], "hoehe": hoe[:cap_h], "region": reg[:CAP_REGION]}
-    z["rest"] = max(0, len(ausr) - CAP_AUSREISSER) + max(0, len(hoe) - cap_h) + max(0, len(reg) - CAP_REGION)
+    plan = {"ausreisser": ausr[:CAP_AUSREISSER], "hoehe": hoe[:cap_h], "region": reg[:CAP_REGION], "namen_sport": nsp[:CAP_NAMEN]}
+    z["rest"] = max(0, len(ausr) - CAP_AUSREISSER) + max(0, len(hoe) - cap_h) + max(0, len(reg) - CAP_REGION) + max(0, len(nsp) - CAP_NAMEN)
     total = sum(len(v) for v in plan.values())
     done = 0
-    log(f"Datenpflege: {total} Schritte geplant (Ausreißer {len(plan['ausreisser'])}, Höhe {len(plan['hoehe'])}, Orte {len(plan['region'])})")
+    log(f"Datenpflege: {total} Schritte geplant (Ausreißer {len(plan['ausreisser'])}, Höhe {len(plan['hoehe'])}, Orte {len(plan['region'])}, Namen {len(plan['namen_sport'])})")
     try:
         # 1. Ausreißer angleichen: die Punkte werden auf die Verbindungslinie gelegt (Punktzahl und Zeiten bleiben); das Original bleibt
         for tid, _np, _na in ausr[:CAP_AUSREISSER]:
@@ -517,12 +540,26 @@ def run_beheben():
             done += len(plan["region"])
             if jobs.cancelled():
                 z["abgebrochen"] = True
+        # 4. Namen an die Sportart anpassen (nur lokale Touren mit Standardname einer anderen Sportart; kein Netz; Rückgängig über den Lauf)
+        for tid in plan["namen_sport"]:
+            if jobs.cancelled():
+                z["abgebrochen"] = True
+                break
+            progress(f"{done} von {total} Schritten erledigt", done, total)
+            done += 1
+            r = sportnamen.anpassen(tid, batch)
+            if r["ok"]:
+                z["namen_sport"] += 1
+                log(f"  Name angepasst: {r['alt']} → {r['neu']}")
+            else:
+                z["uebersprungen"] += 1
+                log(f"  {tid}: Name nicht angepasst ({GRUND_NAME.get(r['grund'], r['grund'])})")
     finally:
         angepasst = len({r["tour_id"] for r in db.query("SELECT tour_id FROM datenpflege_lauf WHERE batch_id=?", (batch,))})
         z.update(batch=batch, ts=int(t0), angepasst=angepasst)
         _protokoll_add(z)
         progress(f"{angepasst} Touren angepasst", total if not z["abgebrochen"] else done, total)
-        log(f"Datenpflege: {angepasst} Touren angepasst (Ausreißer {z['ausreisser']}, Höhe {z['hoehe']}); {z['region']} Orte ergänzt"
+        log(f"Datenpflege: {angepasst} Touren angepasst (Ausreißer {z['ausreisser']}, Höhe {z['hoehe']}); {z['region']} Orte ergänzt; {z['namen_sport']} Namen an die Sportart angepasst"
             + (f"; {z['uebersprungen']} übersprungen" if z["uebersprungen"] else "") + (f"; {z['fehler']} nicht möglich" if z["fehler"] else "")
             + (f"; {z['rest'] + z['spaeter']} weitere folgen beim nächsten Lauf" if z["rest"] + z["spaeter"] else "") + ("; abgebrochen" if z["abgebrochen"] else ""))
         if z["nicht"]:      # 3.105.1: ehrlich sagen, was nicht ging und warum (steht auch unter „Ansehen“ bei „Auffällige Höhe“)
@@ -536,7 +573,7 @@ def _protokoll_add(z):
         lst = json.loads(db.get("datenpflege_protokoll") or "[]")
     except ValueError:
         lst = []
-    lst.insert(0, {k: z.get(k, 0 if k in ("nicht", "spaeter") else None) for k in ("batch", "ts", "angepasst", "ausreisser", "hoehe", "region", "uebersprungen", "fehler", "rest", "abgebrochen", "nicht")})
+    lst.insert(0, {k: z.get(k, 0 if k in ("nicht", "spaeter", "namen_sport") else None) for k in ("batch", "ts", "angepasst", "ausreisser", "hoehe", "region", "namen_sport", "uebersprungen", "fehler", "rest", "abgebrochen", "nicht")})
     for alt in lst[PROTOKOLL_MAX:]:
         db.execute("DELETE FROM datenpflege_lauf WHERE batch_id=?", (alt["batch"],))
     db.put("datenpflege_protokoll", json.dumps(lst[:PROTOKOLL_MAX]))
@@ -565,6 +602,20 @@ def rueckgaengig(batch):
     # zuerst die Höhe (sie wurde nach den Ausreißern angelegt), dann die Ausreißer
     for r in sorted(rows, key=lambda x: 0 if x["kind"] == "hoehe" else 1):
         tid = r["tour_id"]
+        if r["kind"] == "namen_sport":                                 # 3.105.4: der alte Name kommt zurück, wenn die Tour noch genau den neuen trägt (sonst von Hand geändert: nicht anfassen)
+            try:
+                d = json.loads(r["sig"] or "{}")
+            except ValueError:
+                d = {}
+            t = db.one("SELECT name FROM tours WHERE id=?", (tid,))
+            if t and d.get("alt") and t["name"] == d.get("neu"):
+                db.execute("UPDATE tours SET name=? WHERE id=?", (d["alt"], tid))
+                db.execute("UPDATE datenpflege_lauf SET state='undone' WHERE batch_id=? AND tour_id=? AND kind=?", (r["batch_id"], tid, r["kind"]))
+                zurueck += 1
+            else:
+                db.execute("UPDATE datenpflege_lauf SET state='gone' WHERE batch_id=? AND tour_id=? AND kind=?", (r["batch_id"], tid, r["kind"]))
+                geaendert += 1
+            continue
         tab = "elev_fix" if r["kind"] == "hoehe" else "track_fix"
         cur = db.one(f"SELECT ts FROM {tab} WHERE id=?", (tid,))
         if not cur or cur["ts"] != r["fix_ts"]:                       # inzwischen von Hand geändert oder zurückgenommen: nicht anfassen
@@ -641,6 +692,21 @@ def api_beheben(body: dict):
 @router.post("/api/datenpflege/hoehe/{tid}/versuchen")
 def api_hoehe_versuchen(tid: str):
     return hoehe_versuchen(tid)
+
+
+@router.post("/api/datenpflege/namen/{tid}/anpassen")
+def api_namen_anpassen(tid: str):
+    """3.105.4: Den Namen EINER lokalen Tour an ihre Sportart anpassen (Einzelaktion aus „Ansehen“ bei „Noch mit Standardname“). Rückgängig: /api/datenpflege/rueckgaengig mit der Lauf-Kennung."""
+    ensure()
+    if jobs.get_state().get("running"):
+        raise HTTPException(409, "Es läuft gerade ein Job – bitte warten")
+    batch = uuid.uuid4().hex[:12]
+    r = sportnamen.anpassen(tid, batch)
+    if not r["ok"]:
+        if r["grund"] == "nicht_gefunden":
+            raise HTTPException(404, "Tour nicht gefunden")
+        raise HTTPException(409, GRUND_NAME[r["grund"]])
+    return {**r, "batch": batch}
 
 
 @router.post("/api/datenpflege/hoehe/{tid}/geprueft")

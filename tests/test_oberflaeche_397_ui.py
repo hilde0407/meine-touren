@@ -456,10 +456,10 @@ def test_wanderfuehrer_genau_ein_gelber_knopf(pw, app, breite, schema):
 
 def test_version_texte_und_leitfaden():
     from app import config
-    assert config.VERSION.startswith("3.105.3 · Meine Touren")
+    assert config.VERSION.startswith("3.105.4 · Meine Touren")
     js = ROOT / "app" / "static" / "js"
-    assert 'SL_APPV = "3.105.3"' in (js / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v239"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'SL_APPV = "3.105.4"' in (js / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v240"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     i18n = (js / "00-i18n-neu.js").read_text(encoding="utf-8")
     for de in ("Diese Seite", "Notiz hinzufügen", "Notiz zur Tour bearbeiten"):                    # neue Texte in vier Sprachen
         zeile = next(z for z in i18n.splitlines() if z.startswith(de + " || "))

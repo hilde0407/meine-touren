@@ -85,7 +85,11 @@ def ingest(src, entries, portals_=()):
                     db.execute("UPDATE tours SET name=? WHERE id=?", (e[3], tid))
                 sp, tag = gpxtools.norm(e[4])                     # 3.59.0: Schneeschuh bleibt Schneeschuh
                 if sp and sp in gpxtools.LABEL:
+                    alt = db.one("SELECT sport, name FROM tours WHERE id=?", (tid,))
                     db.execute("UPDATE tours SET sport=? WHERE id=?", (sp, tid))
+                    if alt and not e[3]:                          # 3.105.4: ohne eigenen Namen trägt die neue Tour das Wort ihrer Sportart
+                        from . import sportnamen
+                        sportnamen.nach_wechsel(tid, alt["sport"], sp)
                     if tag:
                         from . import tracks
                         tracks.add_tag(tid, tag)

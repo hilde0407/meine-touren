@@ -224,13 +224,21 @@ def tag_merged(ids):
 
 
 def set_sport(tour_id, sport):
-    """Sportart einer Tour von Hand setzen (wie „Sportart ändern“): bleibt beim Komoot-Abgleich. Zusammengelegte Kennungen werden umgesetzt."""
+    """Sportart einer Tour von Hand setzen (wie „Sportart ändern“): bleibt beim Komoot-Abgleich. Zusammengelegte Kennungen werden umgesetzt.
+    3.105.4: Trägt eine lokale Tour noch den Standardnamen ihrer alten Sportart, wird er an die neue angepasst (sportnamen.nach_wechsel); `set_sport_name` meldet es."""
+    return set_sport_name(tour_id, sport)[0]
+
+
+def set_sport_name(tour_id, sport):
+    """Wie set_sport; gibt (Sportart, Namensänderung) zurück – Namensänderung {"alt", "neu"} oder None (eigener Name, Komoot-Tour, nichts zu ändern)."""
+    from . import sportnamen
     sp, tag = gpxtools.norm(sport)
+    alt = db.one("SELECT sport FROM tours WHERE id=?", (tour_id,))
     db.execute("INSERT OR REPLACE INTO tour_sport(id,sport) VALUES(?,?)", (tour_id, sp))
     db.execute("UPDATE tours SET sport=? WHERE id=?", (sp, tour_id))
     if tag:
         tag_merged([tour_id])
-    return sp
+    return sp, (sportnamen.nach_wechsel(tour_id, alt["sport"], sp) if alt else None)
 
 
 def kandidaten():
@@ -281,13 +289,13 @@ def api_laufen(body: dict):
     if not isinstance(ids, list) or not ids or len(ids) > 2000:
         raise HTTPException(400, "Keine Touren gewählt")
     erlaubt = {k["id"] for k in kandidaten()}
-    n = 0
+    n = namen = 0
     now = int(time.time())
     for tid in ids:
         tid = str(tid)
         if tid not in erlaubt:
             continue
-        set_sport(tid, LAUFEN)
+        namen += 1 if set_sport_name(tid, LAUFEN)[1] else 0          # 3.105.4: „Wanderung …“ heißt danach „Lauf …“ (nur der Standardname einer lokalen Tour)
         db.execute("INSERT INTO sport_log(ts,tab,id,alt,neu,grund) VALUES(?,?,?,?,?,?)", (now, "tours", tid, "hike", LAUFEN, "Prüfen: Lauf von der Uhr"))
         n += 1
-    return {"ok": True, "n": n}
+    return {"ok": True, "n": n, "namen": namen}

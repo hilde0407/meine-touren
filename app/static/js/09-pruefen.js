@@ -71,6 +71,8 @@ function pflUnplausibel(l, r, ctx) {
           const x = await pflPost(`/api/tours/${encodeURIComponent(li.dataset.id)}/sport`, {sport: li.querySelector(".isp").value, komoot: !!li.querySelector(".iko")?.checked});
           if (x.komoot && !/geändert$/.test(x.komoot)) uiAlert(x.komoot);
           await ctx.neu();
+          const m = document.querySelector("#dpfwmsg") || document.querySelector("#dpfmsg");
+          if (m && x.name) m.innerHTML = `<span>Name angepasst:</span> <b data-notr>${esc(x.name.neu)}</b>`;
         } catch (e) {
           uiAlert(e.message);
           b.disabled = false;
@@ -173,7 +175,20 @@ function pflHoehe(l, r, ctx) {
 /* ---- Noch mit Standardname: Namen vergeben, mit Vorschlägen aus Karte, Routen und Wanderführern ---- */
 function pflNamen(l, r, ctx) {
   const DEFAULT_RX = /\d{2}\.\d{2}\.\d{4}/;
-  l.innerHTML = `<p class="mut fs13">Mit „Vorschläge laden“ werden Namen aus Karte, Routen und Wanderführern vorbelegt; gespeichert wird erst mit „Speichern“.</p>
+  const sp = r.sport || [], spLok = sp.filter(t => !t.grund);
+  /* 3.105.4: Name passt nicht zur Sportart – „Alt → Neu“; lokale Touren per Knopf oder gesammelt über „Alles Sinnvolle beheben“, Komoot-Touren nie automatisch */
+  const spHtml = sp.length ? `<div class="pflsp"><p class="fs13 pflgr">${spLok.length ? `<b>${fmtZahl(spLok.length, 0)} ${spLok.length === 1 ? "Name passt" : "Namen passen"} nicht zur Sportart</b>` : `<b class="mut">${fmtZahl(sp.length, 0)} bei Komoot (werden nie automatisch umbenannt)</b>`}</p>
+    <p class="mut fs13">Der Name trägt noch das Wort einer anderen Sportart, z. B. „Wanderung 19.05.2024 08:57“ bei Gleitschirm. „Anpassen“ tauscht nur das Wort; Datum und Uhrzeit bleiben, eigene Namen werden nie geändert.</p>
+    ${spLok.length > 1 ? `<div class="row g8"><button class="btn sm" type="button" id="spall">Alle ${fmtZahl(spLok.length, 0)} anpassen</button></div>` : ""}
+    <ul class="dpful pflu pflspl">${sp
+      .map(
+        t => `<li class="pfli sp" data-id="${esc(t.id)}"><div class="pflkopf">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", esc(sName(t.sport)), fmtKm(t.km))}</div>
+        <div class="pflsab fs13"><span data-notr>${esc(t.name)}</span> → <b data-notr>${esc(t.neu)}</b></div>
+        ${t.grund ? `<div class="mut fs13">Komoot-Tour: wird nie automatisch umbenannt. Zum Umbenennen die Tour öffnen.</div>` : `<div class="row g8 pflakt"><button class="btn alt sm" type="button" data-spfix>Anpassen</button></div>`}
+        <div class="fs13 pflmsg" role="status" aria-live="polite"></div></li>`
+      )
+      .join("")}</ul></div>` : "";
+  l.innerHTML = `${spHtml}<p class="mut fs13">Mit „Vorschläge laden“ werden Namen aus Karte, Routen und Wanderführern vorbelegt; gespeichert wird erst mit „Speichern“.</p>
     <div class="row g8"><button class="btn sm" type="button" id="sugall">Vorschläge für die nächsten 10 laden</button><label class="chk m0"><input type="checkbox" id="rkomall"> auch bei Komoot umbenennen</label><span id="sugm" class="mut fs13" role="status"></span></div>
     <ul class="dpful pflnamen" id="nml">${r.touren
       .map(
@@ -181,6 +196,38 @@ function pflNamen(l, r, ctx) {
         <div class="row g8 pflakt"><input class="nin" value="${esc(t.name)}" aria-label="Name der Tour"><button class="btn alt sm" type="button" data-sug title="Vorschläge laden" aria-label="Vorschläge laden">💡</button><button class="btn sm" type="button" data-save>Speichern</button></div><div class="chips sugs"></div></li>`
       )
       .join("")}</ul>${pflMehr(r)}`;
+  const spAll = l.querySelector("#spall");
+  if (spAll) spAll.onclick = () => dpfStart(ctx.box, "/api/datenpflege/beheben", {kategorien: ["namen_sport"]});
+  l.querySelectorAll("[data-spfix]").forEach(
+    b =>
+      (b.onclick = async () => {
+        const li = b.closest(".sp"), id = li.dataset.id, msg = li.querySelector(".pflmsg");
+        b.disabled = true;
+        try {
+          const x = await pflPost(`/api/datenpflege/namen/${encodeURIComponent(id)}/anpassen`);
+          if (BY[id]) BY[id].name = x.neu;
+          const inp = l.querySelector(`.nm[data-id="${CSS.escape(id)}"] .nin`);
+          if (inp) inp.value = x.neu;
+          li.querySelector(".pflsab").innerHTML = `<span class="ok">Name angepasst:</span> <b data-notr>${esc(x.neu)}</b>`;
+          li.querySelector(".pflakt").innerHTML = `<button class="btn alt sm" type="button" data-spundo>Rückgängig machen</button>`;
+          li.querySelector("[data-spundo]").onclick = async u => {
+            u.currentTarget.disabled = true;
+            try {
+              await pflPost("/api/datenpflege/rueckgaengig", {batch: x.batch});
+              if (BY[id]) BY[id].name = x.alt;
+              await ctx.neu();
+            } catch (e) {
+              u.currentTarget.disabled = false;
+              msg.innerHTML = `<span class="bad">Rückgängig machen nicht möglich: ${esc(e.message || e)}</span>`;
+            }
+          };
+          ctx.zahlen();
+        } catch (e) {
+          b.disabled = false;
+          msg.innerHTML = `<span class="bad">Anpassen nicht möglich: ${esc(e.message || e)}</span>`;
+        }
+      })
+  );
   const kom = () => l.querySelector("#rkomall").checked;
   const sug = async row => {
     const box = row.querySelector(".sugs"),
@@ -305,7 +352,7 @@ async function pflLaeufe(l, ctx) {
       const x = await pflPost("/api/sport-umzug/laufen", {ids});
       await ctx.neu();
       const m = document.querySelector("#zlm") || document.querySelector("#dpfwmsg");
-      if (m) m.textContent = x.n === 1 ? "1 Tour umgestellt." : `${fmtAnzahl(x.n, "Tour", "Touren")} umgestellt.`;
+      if (m) m.innerHTML = `<span>${x.n === 1 ? "1 Tour umgestellt." : `${fmtAnzahl(x.n, "Tour", "Touren")} umgestellt.`}</span>` + (x.namen ? ` <span>${x.namen === 1 ? "1 Name angepasst." : `${fmtZahl(x.namen, 0)} Namen angepasst.`}</span>` : "");
     } catch (e) {
       uiAlert(e.message);
       b.disabled = false;

@@ -114,10 +114,15 @@ function sport34(id) {
     m.querySelector("#espok").onclick = async e => {
       e.currentTarget.disabled = true;
       try {
-        await api(`/api/tours/${encodeURIComponent(id)}/sport`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({sport: sel.value, komoot: !!(m.querySelector("#espko") || {}).checked})});
+        const x = await api(`/api/tours/${encodeURIComponent(id)}/sport`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({sport: sel.value, komoot: !!(m.querySelector("#espko") || {}).checked})});
         m.remove();
         await loadTours();
-        route();
+        await route();
+        const km = $("#ksm");                                                    // 3.105.4: trug die lokale Tour noch den Standardnamen der alten Sportart, steht hier der neue
+        if (km && x.name) {
+          km.setAttribute("role", "status");
+          km.innerHTML = `<span>Name angepasst:</span> <b data-notr>${esc(x.name.neu)}</b>`;
+        }
       } catch (er) {
         m.querySelector("#esperr").textContent = "Speichern nicht möglich: " + (er.message || String(er));
         e.currentTarget.disabled = false;

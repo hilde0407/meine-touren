@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.105.4](3.105.4.md) – Namen passend zur Sportart: Vorschläge und Standardnamen aus dem Katalog; „Sportart ändern“ (einzeln und „Läufe von der Uhr“) passt den automatischen Standardnamen lokaler Touren an (eigene Namen und Komoot nie); Daten & Pflege: „n Namen passen nicht zur Sportart“ mit Anpassen, Beheben und Rückgängig.
 - [3.105.3](3.105.3.md) – Datenpflege: fehlende Anzeige-Strecken lokaler Touren werden aus der Original-GPX wiederhergestellt (Öffnen, GPX-Export, „Höhe korrigieren“, Zählung „Touren ohne gespeicherte Strecke“ nur ohne Original-GPX); Ursache: `elev.reapply` verwarf bei jedem Komoot-Abgleich Korrektur und Strecke lokaler Touren; Handy: keine Leerlücke, „Wieder anzeigen“ nicht mehr unter dem Aufzeichnen-Knopf.
 - [3.105.2](3.105.2.md) – Der allgemeine „3D-Flug“ heißt „3D-Strecke“ (EN 3D route, FR Parcours 3D, ES Ruta 3D); „3D-Flug“ gehört nur noch zur Flug-Seite der Gleitschirmflüge, dort bleibt die Karte „Flug“ der Haupteintrag
 - [3.105.1](3.105.1.md) – Fehlerbehebung Datenpflege: „Auffällige Höhe“ zählt ehrlich (Vorschläge getrennt von „nicht automatisch behebbar“ mit Grund je Tour), „Als geprüft markieren“ und „Noch einmal versuchen“, Gleitschirmflüge nie als Höhenfehler, Höhenkorrektur geht beim Komoot-Abgleich nicht mehr verloren

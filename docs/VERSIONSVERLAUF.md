@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.105.4 – Namen passend zur Sportart
+
+- „Sportart ändern“ (einzeln und „Läufe von der Uhr“) tauscht in einem automatischen Standardnamen lokaler Touren das Wort („Wanderung 19.05.2024 08:57“ → „Gleitschirmflug 19.05.2024 08:57“); eigene Namen und Komoot-Touren bleiben. Der Umbenennen-Dialog schlägt das Wort der Sportart aus dem Katalog vor (vorher „Tour“ bei Gleitschirm, Klettern, Reiten …).
+- Daten & Pflege: „Noch mit Standardname“ nennt „n Namen passen nicht zur Sportart“, mit Anpassen je Tour, Beheben und Rückgängig.
+
 ## Version 3.105.3 – Datenpflege: Strecke aus der Original-GPX wiederherstellen
 
 - Fehlt einer lokalen Tour nur die Anzeige-Strecke, wird sie ohne Netz aus der Original-GPX neu aufgebaut: beim Öffnen, beim GPX-Export, bei „Höhe korrigieren“ und vor dem Zählen in der Datenpflege („n Strecken aus der Original-GPX wiederhergestellt“). „Touren ohne gespeicherte Strecke“ zählt nur noch Touren ohne Strecke und ohne Original-GPX, mit Hilfetext je Fall.

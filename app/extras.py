@@ -478,9 +478,6 @@ def api_weather(tour_id: str):
 
 
 # ---------- Namensvorschläge aus Kartendaten (Nominatim + Overpass, beide OpenStreetMap) ----------
-SPORT_NAME = {"hike": "Wanderung", "touringbicycle": "Radtour", "e_touringbicycle": "E-Bike-Tour", "racebike": "Rennradtour", "mtb": "Mountainbike-Tour",
-              "jogging": "Lauf", "skialpin": "Skifahren", "skitour": "Skitour", "nordic": "Langlauf", "snowshoe": "Schneeschuhwanderung",
-              "mountaineering": "Bergtour", "nordicwalking": "Nordic Walking"}
 _last_geo = [0.0]
 import threading
 _geo_lock = threading.Lock()
@@ -620,7 +617,8 @@ def trail_names(t, pts, fetch=None):
 
 
 def name_suggestions(t, pts, part="all"):
-    sp = SPORT_NAME.get(t["sport"], "Tour")
+    from . import sportnamen
+    sp = sportnamen.wort(t["sport"])                  # 3.105.4: Vorgabename aus dem Katalog (gpxtools.CATALOG), keine zweite Liste
     if not pts:
         pts = [[t["lat"], t["lng"], None]] if t["lat"] is not None else []
     if not pts:

@@ -22,6 +22,7 @@ const DPF_MASSNAHME = {
   ausreisser: ["Ausreißer angleichen", "Original bleibt, Wiederherstellen möglich."],
   hoehe: ["Höhe aus dem Geländemodell berechnen", "Braucht Internet. Original bleibt, Wiederherstellen möglich."],
   region: ["Region ergänzen", "Braucht Internet. Fügt nur hinzu."],
+  namen_sport: ["Namen an die Sportart anpassen", "Nur der Standardname lokaler Touren (z. B. „Wanderung …“ bei Gleitschirm); eigene Namen und Komoot-Touren bleiben. Wiederherstellen möglich."],
 };
 /* Detailansicht je Prüfung (09-pruefen.js); ohne Eintrag: einfache Liste der Touren */
 const DPF_DETAIL = {duplikate: (...a) => pflDuplikate(...a), unplausibel: (...a) => pflUnplausibel(...a), namen: (...a) => pflNamen(...a), hoehe: (...a) => pflHoehe(...a)};
@@ -46,7 +47,7 @@ function dpfZahl(k, j) {
 }
 
 /* 3.105.1: ehrlich getrennt – die Zahl vorn zählt nur, was „Beheben“ angehen kann; hier steht, was nicht automatisch geht (Grund je Tour unter „Ansehen“) und was als geprüft markiert ist */
-const dpfSub = k => [k.n_nicht ? `<b class="bad">${fmtZahl(k.n_nicht, 0)} nicht automatisch behebbar</b>` : "", k.n_geprueft ? `<span class="mut">${fmtZahl(k.n_geprueft, 0)} als geprüft markiert</span>` : ""].filter(Boolean).join(" · ");
+const dpfSub = k => [k.n_sport ? `<b class="bad">${fmtZahl(k.n_sport, 0)} ${k.n_sport === 1 ? "Name passt" : "Namen passen"} nicht zur Sportart</b>` : "", k.n_sport_komoot ? `<span class="mut">${fmtZahl(k.n_sport_komoot, 0)} bei Komoot (werden nie automatisch umbenannt)</span>` : "", k.n_nicht ? `<b class="bad">${fmtZahl(k.n_nicht, 0)} nicht automatisch behebbar</b>` : "", k.n_geprueft ? `<span class="mut">${fmtZahl(k.n_geprueft, 0)} als geprüft markiert</span>` : ""].filter(Boolean).join(" · ");
 
 function dpfZeile(k, z, j) {
   const [titel, text0] = DPF_TEXT[k.id];
@@ -71,7 +72,7 @@ function dpfProtokoll(p) {
   if (!p || !p.length) return `<p class="mut fs13">Noch kein Lauf. Hier steht später, was „Alles Sinnvolle beheben“ geändert hat, mit „Rückgängig machen“.</p>`;
   return `<ul class="dpful dpfpl">${p.map(x => `<li data-b="${esc(x.batch)}">
     <span class="mut">${fmtDatumKurz(x.ts, {zeit: true})}</span><b>${fmtAnzahl(x.angepasst, "Tour", "Touren")} angepasst</b>
-    <span class="mut fs13">${[x.ausreisser ? `<span>Ausreißer</span> <span>${x.ausreisser}</span>` : "", x.hoehe ? `<span>Höhe</span> <span>${x.hoehe}</span>` : "", x.region ? `<span>Orte</span> <span>${x.region}</span>` : "", x.nicht ? `<span>nicht behebbar</span> <span>${x.nicht}</span>` : "", x.abgebrochen ? `<span>abgebrochen</span>` : ""].filter(Boolean).join(" · ")}</span>
+    <span class="mut fs13">${[x.ausreisser ? `<span>Ausreißer</span> <span>${x.ausreisser}</span>` : "", x.hoehe ? `<span>Höhe</span> <span>${x.hoehe}</span>` : "", x.region ? `<span>Orte</span> <span>${x.region}</span>` : "", x.namen_sport ? `<span>Namen</span> <span>${x.namen_sport}</span>` : "", x.nicht ? `<span>nicht behebbar</span> <span>${x.nicht}</span>` : "", x.abgebrochen ? `<span>abgebrochen</span>` : ""].filter(Boolean).join(" · ")}</span>
     ${x.kann_zurueck ? `<button class="btn alt sm" type="button" data-dpf-undo="${esc(x.batch)}">Rückgängig machen</button>` : ""}</li>`).join("")}</ul>`;
 }
 

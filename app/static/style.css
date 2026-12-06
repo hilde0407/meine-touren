@@ -2808,7 +2808,7 @@ html.mob .trgl{margin-left:8px}
 .pflkopf{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-width:0}.pflkopf>*{min-width:0;overflow-wrap:anywhere}
 .pflwhy,.pfldiag{margin:2px 0;overflow-wrap:anywhere}
 .pflakt{margin-top:8px;align-items:center;flex-wrap:wrap}
-.pflgr{margin:14px 0 2px}.pflmsg{margin-top:6px;overflow-wrap:anywhere}.pflmsg:empty{display:none}.dpfsub{margin:0 0 8px 0;overflow-wrap:anywhere}
+.pflsab{margin:4px 0 6px;overflow-wrap:anywhere}.pflgr{margin:14px 0 2px}.pflmsg{margin-top:6px;overflow-wrap:anywhere}.pflmsg:empty{display:none}.dpfsub{margin:0 0 8px 0;overflow-wrap:anywhere}
 .pflakt select{flex:0 1 260px;min-width:0;max-width:100%!important;margin:0}.pflakt .nin{flex:1 1 180px;min-width:0;max-width:100%!important;margin:0}
 html.mob .pflakt select{flex:1 1 130px}
 .dpf .dpfl label.chk{display:inline-flex!important;align-items:center;gap:6px;min-height:44px;margin:0!important;font-size:14px!important}
