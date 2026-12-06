@@ -192,6 +192,7 @@ def test_statistik_jeder_alte_abschnitt_in_genau_einem_reiter(pw, app):
         jahr = pg.locator("#lstp [data-py]").nth(1).get_attribute("data-py")
         pg.locator("#lstp [data-py]").nth(1).click()
         pg.wait_for_function("(y) => location.hash.includes('py=' + y)", arg=jahr, timeout=T)
+        pg.wait_for_function("(y) => { const e = document.querySelector('#lstp [data-py].on'); return !!e && e.getAttribute('data-py') === y; }", arg=jahr, timeout=T)   # die Auswahl wird nach dem Adresswechsel neu gezeichnet
         assert pg.locator("#lstp [data-py].on").get_attribute("data-py") == jahr and pg.locator(".segtabs a.on").inner_text() == "Leistung"
         assert not pg.errors, pg.errors
     finally:
