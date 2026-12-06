@@ -1,4 +1,4 @@
-/* =====================  3D-Flug  ===================== */
+/* =====================  3D-Strecke (allgemeine Ansicht für alle Sportarten; Route #/flight/<id> und Dateinamen bleiben aus Gründen der Rückwärtskompatibilität)  ===================== */
 /* 3.61.4: flüssiger auf Handys (Vorbild Mein Tourentagebuch 2.16.0; Rechenlogik in js/07-flugrechnung.js): Darstellungsstufen (Flüssig/Normal/Schön: Pixeldichte, Höhenkacheln, Neigung, Takte),
    gedrosselte Linie und Kopfzeile, Fotos als Kartenebene statt HTML-Marker (keine readPixels-Bremse), Kamera als reine Funktion der Position, nur jedes zweite Bild auf 120/144-Hz-Anzeigen,
    Anpassung bei langsamen Bildern mit Hysterese. */
@@ -120,7 +120,7 @@ VIEWS.flight = async id => {
     t = SET
       ? {
           id,
-          name: "Flug über " + id.slice(4).split(",").length + " Touren",
+          name: "3D-Strecke über " + id.slice(4).split(",").length + " Touren",
           sport: (BY[id.slice(4).split(",")[0]] || {}).sport || "hike",
           start_ts: 0,
           lat: 50,
@@ -130,17 +130,17 @@ VIEWS.flight = async id => {
   if (!t) throw notFound("Tour", "#/tours", "Alle Touren");
   $("#main").className = "wide";
   $("#main").innerHTML =
-    `<div class="flight" id="fl"><div id="fm"></div><div class="fbar"><a class="btn ghost sm" href="${SET ? "#" : "#/tour/" + t.id}"${SET ? ' data-act="back"' : ""}>‹ Zurück</a><b class="ft">${esc(t.name)}</b><span class="sp"></span><span id="fh" class="fh"></span></div>
+    `<div class="flight" id="fl" role="region" aria-label="3D-Strecke"><div id="fm"></div><div class="fbar"><a class="btn ghost sm" href="${SET ? "#" : "#/tour/" + t.id}"${SET ? ' data-act="back"' : ""}>‹ Zurück</a><b class="ft">${esc(t.name)}</b><span class="sp"></span><span id="fh" class="fh"></span></div>
    <div class="fctl"><button class="btn sm" id="fp">⏸ Pause</button><input type="range" id="fs" min="0" max="1000" value="0" aria-label="Position">
     <select id="fv" title="Tempo"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
     <select id="fc" title="Kamera"><option value="follow">Kamera folgt</option><option value="free">Kamera frei</option></select>
-    <select id="fin" title="Bedienung im 3D-Flug" aria-label="Bedienung im 3D-Flug"><option value="auto">Bedienung: Automatisch</option><option value="maus">Bedienung: Maus</option><option value="touchpad">Bedienung: Touchpad</option></select>
-    <select id="fz" title="Flughöhe"><option value="16">nah</option><option value="14.8" selected>mittel</option><option value="13.4">weit</option></select>
+    <select id="fin" title="Bedienung in der 3D-Strecke" aria-label="Bedienung in der 3D-Strecke"><option value="auto">Bedienung: Automatisch</option><option value="maus">Bedienung: Maus</option><option value="touchpad">Bedienung: Touchpad</option></select>
+    <select id="fz" title="Kamerahöhe"><option value="16">nah</option><option value="14.8" selected>mittel</option><option value="13.4">weit</option></select>
     <select id="fpi" title="Neigung"><option value="auto" selected>automatisch (weicht Bergen aus)</option><option value="55">flach</option><option value="68">schräg</option><option value="78">sehr schräg</option></select>
     <select id="fb" title="Karte"><option value="osm">Straßenkarte</option><option value="topo">Topografisch</option><option value="sat">Satellit</option></select>
-    <select id="fst" title="3D-Flug: Darstellung" aria-label="3D-Flug: Darstellung"><option value="fluessig">Darstellung: Flüssig</option><option value="normal">Darstellung: Normal</option><option value="schoen">Darstellung: Schön</option></select>
+    <select id="fst" title="3D-Strecke: Darstellung" aria-label="3D-Strecke: Darstellung"><option value="fluessig">Darstellung: Flüssig</option><option value="normal">Darstellung: Normal</option><option value="schoen">Darstellung: Schön</option></select>
     <select id="fq" title="Videoqualität"><option value="1280">Video: Standard</option><option value="1600" selected>Video: Hoch</option><option value="1920">Video: Sehr hoch</option></select>
-    <button class="btn ghost sm" id="frec" title="Flug als Video aufnehmen und speichern">⏺ Video</button><button class="btn ghost sm" id="ffs" title="Vollbild">⛶</button></div>
+    <button class="btn ghost sm" id="frec" title="Strecke als Video aufnehmen und speichern">⏺ Video</button><button class="btn ghost sm" id="ffs" title="Vollbild">⛶</button></div>
    <div class="fnav" id="fnav" role="group" aria-label="Kamera steuern">
     <button type="button" id="fnn" class="fnb" title="Norden / Draufsicht" aria-label="Norden / Draufsicht"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fnring" cx="12" cy="12" r="11"/><g id="fnk"><path class="fnk-n" d="M12 2.5l3.6 9.5H8.4z"/><path class="fnk-s" d="M12 21.5l3.6-9.5H8.4z"/></g></svg></button>
     <button type="button" id="fnh" class="fnb" title="Hilfe zur Bedienung" aria-label="Hilfe zur Bedienung" aria-expanded="false" aria-controls="fhint">?</button>
@@ -645,7 +645,7 @@ VIEWS.flight = async id => {
         const neu = FlugCalc.adaptivSchritt(ad, bildzeit(frame));
         if (neu) {
           setStufe(neu, true);
-          meldung("Flug vereinfacht");
+          meldung("Ansicht vereinfacht");
         }
       }
     }
@@ -682,7 +682,7 @@ VIEWS.flight = async id => {
         if (n) {
           r = n;
           setStufe(n, true);
-          meldung("Flug vereinfacht");
+          meldung("Ansicht vereinfacht");
         }
       });
       return r;
@@ -936,7 +936,7 @@ VIEWS.flight = async id => {
   ["dragstart", "rotatestart", "pitchstart", "zoomstart"].forEach(n => m.on(n, goFree));
   let terr = 0;
   /* 3.24.0: OpenStreetMap und OpenTopoMap sperren Abrufe ohne Herkunftsangabe („Access blocked“). Die App sendet nach außen keine (Referrer-Policy same-origin), und MapLibre kann
-     je Abruf keine Referrer-Policy setzen. Darum laden diese beiden Karten im 3D-Flug nie direkt, sondern nur über den Kachel-Cache des Servers (/tiles/…); nur Esri-Satellit weicht aus. */
+     je Abruf keine Referrer-Policy setzen. Darum laden diese beiden Karten in der 3D-Strecke nie direkt, sondern nur über den Kachel-Cache des Servers (/tiles/…); nur Esri-Satellit weicht aus. */
   const DIRECT = {
     sat: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   };

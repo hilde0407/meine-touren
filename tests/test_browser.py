@@ -825,7 +825,7 @@ def test_share_send_button(page):
 
 
 def test_3d_flug_fuer_lokale_tour(page):
-    """Auch Touren ohne Komoot (Zepp, GPX-Datei, Aufzeichnung) bieten den 3D-Flug an."""
+    """Auch Touren ohne Komoot (Zepp, GPX-Datei, Aufzeichnung) bieten die 3D-Strecke an."""
     base = page.url.split("#")[0]
     page.goto(base + "#/dash"); page.reload(); tours_bereit(page)
     tid = _tour_id(page)

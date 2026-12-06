@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.105.2 – Der allgemeine „3D-Flug“ heißt „3D-Strecke“
+
+- Die 3D-Ansicht der Strecke im Gelände, die für alle Sportarten gilt (Knopf auf der Tourseite, Menü „Ansehen“, „3D-Strecke über alles“, Baustein „3D-Strecke und Offline-Karte“, Bedienfeld und Meldungen), heißt jetzt **3D-Strecke** (EN „3D route“, FR „Parcours 3D“, ES „Ruta 3D“); das Wort „Flug“ steht dort nicht mehr („Kamerahöhe“, „Ansicht vereinfacht“). **3D-Flug** heißt nur noch die Ansicht in der Flug-Seite der Gleitschirmflüge.
+- Bei Gleitschirm-Touren bleibt die Karte **Flug** der Haupteintrag, die **3D-Strecke** der kleine Zweitknopf; kein neuer Menüpunkt. Route `#/flight/<id>`, Dateinamen, CSS-Klassen und API bleiben (Links gelten weiter); gespeicherte Layouts nutzen die Baustein-ID `flug`, keine Migration nötig.
+
 ## Version 3.105.1 – Fehlerbehebung Datenpflege: „Auffällige Höhe“ kehrte immer wieder
 
 - „Auffällige Höhe“ und „n Vorschläge“ zählen nur noch Behebbares; getrennt „n nicht automatisch behebbar“ mit **Grund je Tour** in „Ansehen“, dazu **Als geprüft markieren** (rückgängig) und **Noch einmal versuchen**; der Lauf meldet und protokolliert, was nicht ging

@@ -123,7 +123,7 @@ Ein Foto auf die richtige Stelle der Strecke ziehen – die anderen wandern zeit
 Aus den Fotos übernehmen|Take from the photos
 Zeit aus den Foto-Positionen ableiten|Derive time from the photo positions
 Nach der Korrektur:|After the correction:
-Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entsteht ein Album mit eigener Seite (Karte, Summen, Fotos, 3D-Flug).|Tags such as “Holiday Réunion 2026” or “Rother Taunus” create an album with its own page (map, totals, photos, 3D flight).
+Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entsteht ein Album mit eigener Seite (Karte, Summen, Fotos, 3D-Strecke).|Tags such as “Holiday Réunion 2026” or “Rother Taunus” create an album with its own page (map, totals, photos, 3D route).
 Anfang und Ende (300 m) ausblenden – schützt deinen Wohnort|Hide start and end (300 m) – protects your home location
 weiße Umrandung (besser sichtbar auf Satellit/Topo)|white outline (more visible on satellite/topo)
 Zugang fehlt (Verwaltung)|Access missing (Admin)
@@ -316,7 +316,7 @@ Tage unterwegs|Days out
 Strecke pro Monat|Distance per month
 Die fünf längsten Touren|The five longest tours
 Fotos des Jahres|Photos of the year
-🛰 3D-Flug|🛰 3D flight
+🛰 3D-Strecke|🛰 3D route
 🔗 Diashow-Link|🔗 Slideshow link
 Updates|Updates
 Installiert:|Installed:
@@ -383,7 +383,7 @@ Link erstellen|Create link
 Kopieren|Copy
 Widerrufen|Revoke
 Noch kein Link.|No link yet.
-3D-Flug über alles|3D flight over everything
+3D-Strecke über alles|3D route over everything
 Karte offline speichern|Save map offline
 Keine Fotos.|No photos.
 Alben & Tags|Albums & tags

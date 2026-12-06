@@ -6,7 +6,7 @@ const TACT = [
     key: "view", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`, label: "Ansehen", title: "Tour ansehen",
     items: [
       ["storybtn", "Erzählung", "Zeitleiste mit Wegpunkten, Fotos und Kommentaren"],
-      ["e3d", "3D-Flug", "Die Strecke im 3D-Gelände abfliegen"],
+      ["e3d", "3D-Strecke", "Die Strecke im 3D-Gelände ansehen"],
       ["esheet", "Tourblatt", "Druckbare Seite mit Karte, Profil und Fotos"],
     ],
   },

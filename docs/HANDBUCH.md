@@ -46,7 +46,7 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 **Was die App kann (Auswahl):**
 
 * Touren aus Dateien (GPX, FIT, TCX, ZIP) und aus Zepp, Garmin, Suunto und anderen Uhren übernehmen, dazu Komoot-Touren. Strava und Komoot kannst du auch zum Hochladen nutzen – aber nur, wenn du das ausdrücklich willst.
-* Jede Tour mit Karte, Höhenprofil, Fotos entlang der Strecke, Pulsverlauf, Geschwindigkeit, Tourblatt (PDF) und 3D-Flug.
+* Jede Tour mit Karte, Höhenprofil, Fotos entlang der Strecke, Pulsverlauf, Geschwindigkeit, Tourblatt (PDF) und 3D-Strecke.
 * Fotos automatisch über die Aufnahmezeit den Touren zuordnen, Diashow, Erinnerungen.
 * Statistik, Bestwerte, Pulszonen, Jahresziele, Jahresrückblick.
 * Reisen und Mehrtagestouren werden erkannt und bekommen eine eigene Seite samt Reisebericht.
@@ -376,7 +376,7 @@ Fotos kommen separat – siehe [Kapitel 10](#k10).
 
 Von oben nach unten (in der Standardeinstellung):
 
-1. **Zuletzt unterwegs:** die letzte Tour mit Strecke, Aufstieg, Dauer und – wenn vorhanden – dem Puls. Mit den Pfeilen blätterst du durch die jüngsten Touren. **Tour ansehen** öffnet das Tourdetail, **3D-Flug** fliegt die Strecke im Gelände ab.
+1. **Zuletzt unterwegs:** die letzte Tour mit Strecke, Aufstieg, Dauer und – wenn vorhanden – dem Puls. Mit den Pfeilen blätterst du durch die jüngsten Touren. **Tour ansehen** öffnet das Tourdetail, **3D-Strecke** zeigt die Strecke im Gelände.
 2. **Dein Jahr 2026:** Touren, Strecke, Aufstieg und Dauer mit Monatssäulen und Vergleich zum Vorjahr bis zum selben Tag („–17 % gegenüber 2025 bis heute“). Darunter stehen deine Jahresziele mit Fortschritt (z. B. „243 / 400 km“). **Zur Statistik** führt weiter.
 3. **Touren holen:** der Import-Bereich ([Abschnitt 4.5](#k4)).
 4. **Zuletzt unterwegs:** Kacheln der letzten Touren; **Alle 27 Touren** öffnet die Liste.
@@ -584,7 +584,7 @@ Der Baustein **Fotos** zeigt zuerst einen **Foto-Streifen** mit den besten (höc
 **Ansehen** bietet:
 
 * **Erzählung** – Zeitleiste mit Wegpunkten, Fotos und Kommentaren (mit **Teilen (mit Kommentaren)** und **Drucken**),
-* **3D-Flug** – die Strecke im 3D-Gelände abfliegen,
+* **3D-Strecke** – die Strecke im 3D-Gelände ansehen (für alle Sportarten),
 * **Tourblatt** – druckbare Seite mit Karte, Profil und Fotos (**PDF herunterladen**, **Drucken**, Haken „Fotos im PDF“).
 
 ![Menü „Tour ansehen“](handbuch/bilder/10-menue-ansehen.png)
@@ -599,11 +599,13 @@ Der Baustein **Fotos** zeigt zuerst einen **Foto-Streifen** mit den besten (höc
 
 *Abbildung 23: Das Tourblatt – oben die Knöpfe „PDF herunterladen“ und „Drucken“.*
 
-**3D-Flug: Darstellung (ab 3.61.4)** – im Bedienfeld unten wählst du **Darstellung: Flüssig / Normal / Schön**. Am Handy gilt „Flüssig“ (weniger Bildpunkte und Höhendaten, ruhiger Flug), am Computer „Schön“ wie bisher. Läuft der Flug auf deinem Gerät zu langsam, schaltet er von selbst eine Stufe herunter und zeigt kurz „Flug vereinfacht“; deine Wahl bleibt gespeichert und gilt je Gerät. Die Höhendaten einer neuen Stufe gelten ab dem nächsten Flug.
+**3D-Strecke (ab 3.105.2, vorher „3D-Flug“):** So heißt die allgemeine Ansicht der Strecke im Gelände, für alle Sportarten (Knopf **🛰 3D-Strecke** auf der Tourseite, im Menü **Ansehen**, auf der Reise-Seite **3D-Strecke über alles**). „3D-Flug“ heißt jetzt nur noch die Ansicht in der Flug-Seite der Gleitschirmflüge. Bei Gleitschirm-Touren ist die Karte **Flug** der Haupteintrag; die **3D-Strecke** bleibt dort als kleiner Knopf erreichbar. Links (`#/flight/…`) bleiben gültig.
 
-**3D-Flug: Steuerung in der freien Kamera (ab 3.40.0)** – im Modus „Kamera folgt“ bleibt alles wie bisher; jede eigene Bewegung wechselt in die freie Kamera.
+**3D-Strecke: Darstellung (ab 3.61.4)** – im Bedienfeld unten wählst du **Darstellung: Flüssig / Normal / Schön**. Am Handy gilt „Flüssig“ (weniger Bildpunkte und Höhendaten, ruhige Fahrt), am Computer „Schön“ wie bisher. Läuft die Ansicht auf deinem Gerät zu langsam, schaltet sie von selbst eine Stufe herunter und zeigt kurz „Ansicht vereinfacht“; deine Wahl bleibt gespeichert und gilt je Gerät. Die Höhendaten einer neuen Stufe gelten ab dem nächsten Start der Strecke.
 
-Rechts auf der Flugkarte steht immer eine **Bedienleiste**: Kompass (Nadel zeigt nach Norden und wird mit der Neigung flacher; ein Tipp stellt **Norden / Draufsicht** ein), **nach links / rechts drehen**, **flacher / steiler neigen** und die Voreinstellungen **Von oben**, **Schräg** und **Hinter der Tour**. Gedreht wird um den aktuellen Punkt der Tour, nicht um die Bildmitte. Das **?** zeigt die Hilfe mit allen Belegungen; beim ersten Wechsel in die freie Kamera erscheint einmal ein kurzer Hinweis.
+**3D-Strecke: Steuerung in der freien Kamera (ab 3.40.0)** – im Modus „Kamera folgt“ bleibt alles wie bisher; jede eigene Bewegung wechselt in die freie Kamera.
+
+Rechts auf der Karte der 3D-Strecke steht immer eine **Bedienleiste**: Kompass (Nadel zeigt nach Norden und wird mit der Neigung flacher; ein Tipp stellt **Norden / Draufsicht** ein), **nach links / rechts drehen**, **flacher / steiler neigen** und die Voreinstellungen **Von oben**, **Schräg** und **Hinter der Tour**. Gedreht wird um den aktuellen Punkt der Tour, nicht um die Bildmitte. Das **?** zeigt die Hilfe mit allen Belegungen; beim ersten Wechsel in die freie Kamera erscheint einmal ein kurzer Hinweis.
 
 | Aktion | Maus | Touchpad | Touchscreen | Tastatur |
 | --- | --- | --- | --- | --- |
@@ -614,7 +616,7 @@ Rechts auf der Flugkarte steht immer eine **Bedienleiste**: Kompass (Nadel zeigt
 
 Ob eine Maus oder ein Touchpad benutzt wird, erkennt die App an der Art der Bewegung (je Geste neu). Passt das nicht – etwa bei einer Maus mit stufenlosem Rad –, stelle im Bedienfeld unten **Bedienung: Maus** (das Rad zoomt immer) oder **Bedienung: Touchpad** (Wischen dreht und neigt immer) ein; die Wahl merkt sich dieser Browser. Den früheren Knopf „↻ Drehen“ gibt es nicht mehr. Mit der Systemeinstellung „Bewegung reduzieren“ springen die Voreinstellungen ohne Kamerafahrt ans Ziel.
 
-> **3D-Flug:** Er braucht WebGL im Browser sowie Gelände- und Kartendaten aus dem Internet. In der Umgebung, in der die Bilder dieses Handbuchs entstanden sind, gab es diese Daten nicht; deshalb ist hier kein Bild des 3D-Flugs abgebildet.
+> **3D-Strecke:** Sie braucht WebGL im Browser sowie Gelände- und Kartendaten aus dem Internet. In der Umgebung, in der die Bilder dieses Handbuchs entstanden sind, gab es diese Daten nicht; deshalb ist hier kein Bild der 3D-Strecke abgebildet.
 
 **Teilen & Export** bietet **Link senden**, **Diashow senden**, **Diashow-Link**, **Links verwalten …** sowie unter „Exportieren“ **Als GPX exportieren** (Strecke als GPX-Datei herunterladen) und **Komoot-Paket …**. Mehr in [Kapitel 14](#k14).
 
@@ -745,7 +747,7 @@ Ein Klick auf die Reise öffnet die Seite mit:
 
 * **Kennzahlen** (Touren, Strecke, Aufstieg, Abstieg, Unterwegs, Tage),
 * **Statistik nach Sportart**,
-* **3D-Flug und Offline-Karte** (**3D-Flug über alles**, **Karte offline speichern**),
+* **3D-Strecke und Offline-Karte** (**3D-Strecke über alles**, **Karte offline speichern**),
 * **Karte** mit den Tagen in verschiedenen Farben,
 * **Fotos** der Reise,
 * **Touren** (Liste der Etappen).
@@ -760,7 +762,7 @@ Liegt die Reise in mehreren Ländern, weit auseinander oder in mehr als zwei Geb
 
 ### 9.3a Die Seite einer Mehrtagestour (ab 3.63.0)
 
-Ein Klick auf eine Mehrtagestour (Menü **Reisen** → Baustein **Mehrtagestouren**) öffnet ihre Seite. Sie ist **genauso anpassbar wie die Reise-Seite** (**Seite anpassen** oben rechts, **Ansichten**, Vorlagen **Kompakt**, **Mit Fotos**, **Tag für Tag**) und hat ein eigenes Layout, das für alle Mehrtagestouren gleich gilt. Ohne Anpassung sieht sie aus wie bisher: Kopf mit **Mehrtagestour umbenennen**, **Kennzahlen**, **Statistik nach Sportart**, **3D-Flug und Offline-Karte**, **Karte**, **Fotos** und die **Etappen** – neu ist der Baustein **Fotos**. Er zeigt die Fotos vom ersten bis zum letzten Tag der Mehrtagestour: **Alle** (Vorgabe) · **Beste** · **Zufällig** · **Neueste**, dazu **Diashow starten**, **Diashow teilen** (Link ohne Konto, 24 Stunden gültig, höchstens die besten 300 Fotos; er nennt nur den Zeitraum, nie den Namen) und **Neu mischen**. Es sind alle Fotos dieses Zeitraums, auch solche von anderen Touren an denselben Tagen. Zusätzlich gibt es die Bausteine **Reise-Kennzahlen** und **Strecke je Tag**.
+Ein Klick auf eine Mehrtagestour (Menü **Reisen** → Baustein **Mehrtagestouren**) öffnet ihre Seite. Sie ist **genauso anpassbar wie die Reise-Seite** (**Seite anpassen** oben rechts, **Ansichten**, Vorlagen **Kompakt**, **Mit Fotos**, **Tag für Tag**) und hat ein eigenes Layout, das für alle Mehrtagestouren gleich gilt. Ohne Anpassung sieht sie aus wie bisher: Kopf mit **Mehrtagestour umbenennen**, **Kennzahlen**, **Statistik nach Sportart**, **3D-Strecke und Offline-Karte**, **Karte**, **Fotos** und die **Etappen** – neu ist der Baustein **Fotos**. Er zeigt die Fotos vom ersten bis zum letzten Tag der Mehrtagestour: **Alle** (Vorgabe) · **Beste** · **Zufällig** · **Neueste**, dazu **Diashow starten**, **Diashow teilen** (Link ohne Konto, 24 Stunden gültig, höchstens die besten 300 Fotos; er nennt nur den Zeitraum, nie den Namen) und **Neu mischen**. Es sind alle Fotos dieses Zeitraums, auch solche von anderen Touren an denselben Tagen. Zusätzlich gibt es die Bausteine **Reise-Kennzahlen** und **Strecke je Tag**.
 
 ### 9.4 Das Reiseblatt
 
@@ -1475,7 +1477,7 @@ Nur die **Ausreißer** brauchen die Strecken selbst; das rechnet **Neu prüfen**
 * **Offline-Speicher:** Was die App vom Server lädt, bleibt auf dem Handy und wird ohne Verbindung weiter angezeigt (Hinweisband „Offline“).
 * **Wegpunkte** unterwegs (Schnellnotiz wie Rast oder Aussicht), **Wetterwarnung** und ein **Live-Standort-Link** für Kontakte.
 * **Teilen-Menü:** GPX, FIT, TCX, ZIP und Fotos aus anderen Apps (Garmin, Komoot, Galerie …) direkt an Meine Touren senden.
-* **Downloads (ab 3.75.2 und 3.75.3):** Alles, was die Seite als Datei erzeugt, funktioniert auch in der App: PDF, GPX, Sicherung, **Wanderführer exportieren**, **Ansicht exportieren**, **Planung als GPX** und das **3D-Flug-Video**. Die Datei landet im Ordner „Downloads“ des Handys; die Meldung lautet „Dateiname gespeichert · Ordner „Downloads““. Technisch legt die App die Datei dafür kurz (höchstens zehn Minuten, nur im Arbeitsspeicher des Servers, nur für dich) beim Server ab und lädt sie über eine echte Adresse; ein Video wird dabei als Ganzes hochgeladen und kann über ein schwaches Netz dauern. Klappt etwas nicht, steht „Vorgang nicht möglich: Grund“ auf der Seite statt eines Systemhinweises.
+* **Downloads (ab 3.75.2 und 3.75.3):** Alles, was die Seite als Datei erzeugt, funktioniert auch in der App: PDF, GPX, Sicherung, **Wanderführer exportieren**, **Ansicht exportieren**, **Planung als GPX** und das **Video der 3D-Strecke**. Die Datei landet im Ordner „Downloads“ des Handys; die Meldung lautet „Dateiname gespeichert · Ordner „Downloads““. Technisch legt die App die Datei dafür kurz (höchstens zehn Minuten, nur im Arbeitsspeicher des Servers, nur für dich) beim Server ab und lädt sie über eine echte Adresse; ein Video wird dabei als Ganzes hochgeladen und kann über ein schwaches Netz dauern. Klappt etwas nicht, steht „Vorgang nicht möglich: Grund“ auf der Seite statt eines Systemhinweises.
 * **Vollbild-Diashow:** Die Diashow der Seite lässt sich in der App im Vollbild zeigen.
 * **Info** (Menü „Mehr“): Version von App und Server.
 

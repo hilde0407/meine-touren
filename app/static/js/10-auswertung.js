@@ -93,7 +93,7 @@ VIEWS.tour = async (id, q) => {
   $("#etag").onclick = () => {
     let cur = (t.tags || "").split("|").filter(Boolean);
     const m =
-      uiModal(`<h3>Schlagwörter &amp; Alben</h3><p class="mut fs14">Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entsteht ein Album mit eigener Seite (Karte, Summen, Fotos, 3D-Flug).</p>
+      uiModal(`<h3>Schlagwörter &amp; Alben</h3><p class="mut fs14">Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entsteht ein Album mit eigener Seite (Karte, Summen, Fotos, 3D-Strecke).</p>
       <div id="tgc" class="chips"></div><input id="tgi" list="tgl" placeholder="Neues Schlagwort + Enter" aria-label="Neues Schlagwort" class="w100 mt10"><datalist id="tgl">${allTags()
         .map(x => `<option value="${esc(x)}">`)
         .join("")}</datalist>
@@ -254,7 +254,7 @@ async function collView(title, sub, ids, back, opt = {}) {
       0
     )}<span class="u">m</span></div><div class="l">Abstieg</div></div><div class="fig"><div class="v">${fmtDauerHtml(sum(t => t.h) * 3600, {summe: true})}</div><div class="l">Unterwegs</div></div><div class="fig"><div class="v">${days.length}</div><div class="l">Tage</div></div></div>
    <div data-rs="stat">${collStats(ts)}</div>
-   <div class="row m6-0-12" data-rs="flug"><a class="btn" href="#/flight/${encodeURIComponent("set:" + ts.map(t => t.id).join(","))}">3D-Flug über alles</a><button class="btn alt" id="coff" title="Kartenkacheln dieser Strecken zwischenspeichern">Karte offline speichern</button><span id="cofm" class="mut"></span></div>
+   <div class="row m6-0-12" data-rs="flug"><a class="btn" href="#/flight/${encodeURIComponent("set:" + ts.map(t => t.id).join(","))}">3D-Strecke über alles</a><button class="btn alt" id="coff" title="Kartenkacheln dieser Strecken zwischenspeichern">Karte offline speichern</button><span id="cofm" class="mut"></span></div>
    <div data-rs="karte"><div class="tmap" id="cm" style="height:460px"></div></div><div data-rs="fotos"><div class="sec"><h2>Fotos</h2></div><div class="thumbs" id="cph"></div></div><div data-rs="touren"><div class="sec"><h2>Touren</h2></div><div class="tl">${ts.map(tourRow).join("")}</div></div>`;
   const rsTr = opt.reise || opt.serie;                                      // 3.63.0: auch die Mehrtagestour (opt.serie) nutzt die anpassbare Seite
   if (rsTr && typeof rsFrame === "function") rsFrame(rsTr, ts, days);

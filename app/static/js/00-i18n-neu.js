@@ -120,7 +120,7 @@ im Container. || in the container. || dans le conteneur. || en el contenedor.
 Passwortschutz wirklich aufheben? Danach kann jeder im Netzwerk die App öffnen. || Really remove password protection? Afterwards anyone on the network can open the app. || Vraiment supprimer la protection par mot de passe ? Ensuite, tout le monde sur le réseau pourra ouvrir l’application. || ¿Quitar de verdad la protección con contraseña? Después cualquiera en la red podrá abrir la aplicación.
 📍 = das Foto wurde in der Nähe dieser Strecke aufgenommen (GPS) || 📍 = the photo was taken near this track (GPS) || 📍 = la photo a été prise près de ce tracé (GPS) || 📍 = la foto se tomó cerca de este trazado (GPS)
 3D-Bibliothek konnte nicht geladen werden || The 3D library could not be loaded || La bibliothèque 3D n’a pas pu être chargée || No se pudo cargar la biblioteca 3D
-Flug über || Flight over || Survol de || Vuelo sobre
+3D-Strecke über {} Touren || 3D route over {} tours || Parcours 3D de {} parcours || Ruta 3D de {} rutas
 Für diese Tour liegt noch keine Strecke vor (Tour mit Komoot abgleichen). || This tour has no track yet (sync the tour with Komoot). || Ce parcours n’a pas encore de tracé (synchronisez-le avec Komoot). || Esta ruta aún no tiene trazado (sincroniza la ruta con Komoot).
 Dieser Browser unterstützt kein WebGL, die 3D-Ansicht ist nicht möglich. || This browser does not support WebGL, so the 3D view is not possible. || Ce navigateur ne prend pas en charge WebGL, la vue 3D est impossible. || Este navegador no admite WebGL, por lo que no es posible la vista 3D.
 Höhendaten: Mapzen/AWS Terrain Tiles || Elevation data: Mapzen/AWS Terrain Tiles || Données d’altitude : Mapzen/AWS Terrain Tiles || Datos de altitud: Mapzen/AWS Terrain Tiles
@@ -414,7 +414,7 @@ Diashow der Fotos als Link senden – ohne Benutzerkonto ansehbar || Send the ph
 Fotos dieser Tour für andere Benutzer freigeben || Share the photos of this tour with other users || Partager les photos de ce parcours avec d’autres utilisateurs || Compartir las fotos de esta ruta con otros usuarios
 {} Pausen (ab {} Min.) mit zusammen {} min || {} breaks (from {} min) totalling {} min || {} pauses (à partir de {} min) pour un total de {} min || {} pausas (desde {} min) con un total de {} min
 Strecke als GPX-Datei || Track as a GPX file || Tracé en fichier GPX || Trazado como archivo GPX
-Die Strecke im 3D-Gelände abfliegen || Fly along the track in 3D terrain || Survoler le tracé en relief 3D || Sobrevolar el trazado en terreno 3D
+Die Strecke im 3D-Gelände ansehen || View the route in 3D terrain || Voir le tracé en relief 3D || Ver el trazado en terreno 3D
 Verbindet die Punkte über Wege und Straßen aus OpenStreetMap (BRouter). Aus: gerade Linien. || Connects the points along paths and roads from OpenStreetMap (BRouter). Off: straight lines. || Relie les points par des chemins et routes d’OpenStreetMap (BRouter). Désactivé : lignes droites. || Une los puntos por caminos y carreteras de OpenStreetMap (BRouter). Desactivado: líneas rectas.
 noch keine || none yet || aucun pour l’instant || ninguno todavía
 Mit Meine Touren geteilt || Shared with Meine Touren || Partagé avec Meine Touren || Compartido con Meine Touren
@@ -2438,7 +2438,7 @@ Anzahl der Reisen || Number of trips || Nombre de voyages || Número de viajes
 Reisetagen || trip days || jours de voyage || días de viaje
 Säulendiagramm: {}, am stärksten {} mit {} || Bar chart: {}, strongest in {} with {} || Diagramme en barres : {}, le plus fort en {} avec {} || Gráfico de barras: {}, más fuerte en {} con {}
 Stärkstes Jahr: {} || Strongest year: {} || Année la plus forte : {} || Año más fuerte: {}
-Wenig auf einen Blick: Kopf und Karte oben, daneben die Strecke je Tag, darunter die Touren. Statistik, Flug und Fotos sind entfernt. || Little at a glance: header and map on top, the distance per day beside it, the tours below. Statistics, flight and photos are removed. || Peu à la fois : en-tête et carte en haut, à côté la distance par jour, dessous les parcours. Statistiques, vol et photos sont retirés. || Poco de un vistazo: cabecera y mapa arriba, al lado la distancia por día, debajo las rutas. Estadísticas, vuelo y fotos están quitados.
+Wenig auf einen Blick: Kopf und Karte oben, daneben die Strecke je Tag, darunter die Touren. Statistik, 3D-Strecke und Fotos sind entfernt. || Little at a glance: header and map on top, the distance per day beside it, the tours below. Statistics, 3D route and photos are removed. || Peu à la fois : en-tête et carte en haut, à côté la distance par jour, dessous les parcours. Statistiques, parcours 3D et photos sont retirés. || Poco de un vistazo: cabecera y mapa arriba, al lado la distancia por día, debajo las rutas. Estadísticas, ruta 3D y fotos están quitados.
 Fotoreise || Photo trip || Voyage photo || Viaje de fotos
 Für die Erinnerung: oben die Foto-Show der Reise, dann Karte und Kennzahlen, darunter alle Fotos und die Touren. || For remembering: the trip’s photo show on top, then map and key figures, below all photos and the tours. || Pour le souvenir : en haut le diaporama photo du voyage, puis carte et chiffres clés, dessous toutes les photos et les parcours. || Para el recuerdo: arriba el pase de fotos del viaje, luego mapa y cifras clave, debajo todas las fotos y las rutas.
 Für den Verlauf: Reise-Kennzahlen und Strecke je Tag nebeneinander, darunter Karte, Statistik nach Sportart und die Touren. || For the course of the trip: trip key figures and distance per day side by side, below map, statistics by sport and the tours. || Pour le déroulement : chiffres clés du voyage et distance par jour côte à côte, dessous carte, statistiques par sport et parcours. || Para el recorrido: cifras clave del viaje y distancia por día lado a lado, debajo mapa, estadísticas por deporte y rutas.
@@ -2453,7 +2453,7 @@ erkannt an Namen wie „… Tag 3“ oder „… Etappe 2“ || recognised by na
 Schlagwörter & Alben || Tags & albums || Tags et albums || Etiquetas y álbumes
 Entfernte Reisen || Removed trips || Voyages supprimés || Viajes eliminados
 Kopf: Titel, Zeitraum und Aktionen || Header: title, period and actions || En-tête : titre, période et actions || Cabecera: título, período y acciones
-3D-Flug und Offline-Karte || 3D flight and offline map || Vol 3D et carte hors ligne || Vuelo 3D y mapa sin conexión
+3D-Strecke und Offline-Karte || 3D route and offline map || Parcours 3D et carte hors ligne || Ruta 3D y mapa sin conexión
 Reise-Seite || Trip page || Page du voyage || Página del viaje
 Reisen-Übersicht || Trips overview || Aperçu des voyages || Resumen de viajes
 Reihenfolge, Breiten, entfernte und alle hinzugefügten Bausteine der Reise-Seite werden zurückgesetzt. Das gilt für alle Reisen. || Order, widths, removed sections and all added blocks of the trip page will be reset. This applies to all trips. || L’ordre, les largeurs, les sections retirées et tous les blocs ajoutés de la page du voyage seront réinitialisés. Cela vaut pour tous les voyages. || Se restablecerán el orden, los anchos, las secciones quitadas y todos los bloques añadidos de la página del viaje. Esto vale para todos los viajes.
@@ -2924,7 +2924,7 @@ Datei || File || Fichier || Archivo
 Heute || Today || Aujourd’hui || Hoy
 Jetzt || Now || Maintenant || Ahora
 Lade … || Loading … || Chargement … || Cargando …
-Bedienung im 3D-Flug || Controls in the 3D flight || Commandes du vol 3D || Manejo del vuelo 3D
+Bedienung in der 3D-Strecke || Controls in the 3D route || Commandes du parcours 3D || Manejo de la ruta 3D
 Bedienung: Automatisch || Controls: automatic || Commandes : automatique || Manejo: automático
 Bedienung: Maus || Controls: mouse || Commandes : souris || Manejo: ratón
 Bedienung: Touchpad || Controls: touchpad || Commandes : pavé tactile || Manejo: panel táctil
@@ -2969,7 +2969,8 @@ Reisebericht (PDF) || Trip report (PDF) || Rapport de voyage (PDF) || Informe de
 {} von {} Kacheln fehlen noch || {} of {} tiles still missing || {} tuiles sur {} manquent encore || Faltan {} de {} teselas
 zum Übernehmen unten „Einstellungen speichern“ || press “Save settings” below to apply || pour appliquer, utilisez « Enregistrer les réglages » en bas || para aplicarlo, usa «Guardar ajustes» abajo
 3D-Flug || 3D flight || Vol 3D || Vuelo 3D
-3D-Flug über alles || 3D flight over everything || Vol 3D au-dessus de tout || Vuelo 3D sobre todo
+3D-Strecke über alles || 3D route over everything || Parcours 3D de tout || Ruta 3D de todo
+3D-Strecke || 3D route || Parcours 3D || Ruta 3D
 Links dieser Tour || Links of this tour || Liens de cette tour || Enlaces de esta tour
 Mein Standort || My location || Ma position || Mi ubicación
 Filter & Ebenen || Filters & layers || Filtres et couches || Filtros y capas
@@ -3725,11 +3726,13 @@ Diese Touren sind keine Reise (z. B. ein Tagesausflug) – aus der Liste entfern
 Diese Touren aus den Reisen entfernen? Die Touren selbst bleiben unverändert, die Reise lässt sich später unter „Reisen“ → „Entfernte Reisen“ wiederherstellen. || Remove these tours from the trips? The tours themselves stay unchanged; the trip can be restored later under “Trips” → “Removed trips”. || Retirer ces parcours des voyages ? Les parcours eux-mêmes restent inchangés ; le voyage peut être rétabli plus tard sous « Voyages » → « Voyages retirés ». || ¿Quitar estas rutas de los viajes? Las rutas no cambian; el viaje se puede restaurar más tarde en «Viajes» → «Viajes quitados».
 {} Statistik-Gruppen. || {} statistics groups. || {} groupes de statistiques. || {} grupos de estadísticas.
 Höchstens {} Statistik-Gruppen. || At most {} statistics groups. || {} groupes de statistiques au maximum. || Como máximo {} grupos de estadísticas.
-3D-Flug: Darstellung || 3D flight: display quality || Vol 3D : qualité d’affichage || Vuelo 3D: calidad de imagen
+3D-Strecke: Darstellung || 3D route: display quality || Parcours 3D : qualité d’affichage || Ruta 3D: calidad de imagen
 Darstellung: Flüssig || Display: smooth || Affichage : fluide || Imagen: fluida
 Darstellung: Normal || Display: normal || Affichage : normal || Imagen: normal
 Darstellung: Schön || Display: detailed || Affichage : détaillé || Imagen: detallada
-Flug vereinfacht || Flight simplified || Vol simplifié || Vuelo simplificado
+Ansicht vereinfacht || View simplified || Vue simplifiée || Vista simplificada
+Kamerahöhe || Camera height || Hauteur de la caméra || Altura de la cámara
+Strecke als Video aufnehmen und speichern || Record the route as a video and save it || Enregistrer le parcours en vidéo et le sauvegarder || Grabar la ruta como vídeo y guardarla
 Diashow teilen || Share slideshow || Partager le diaporama || Compartir presentación
 Link ohne Konto, 24 Stunden gültig || Link without an account, valid 24 hours || Lien sans compte, valable 24 heures || Enlace sin cuenta, válido 24 horas
 Fotos vom {} bis {} || Photos from {} to {} || Photos du {} au {} || Fotos del {} al {}
@@ -3750,7 +3753,7 @@ Link kopiert (24 Stunden gültig, ohne Konto ansehbar; Tournamen sind sichtbar; 
 1 Etappe || 1 stage || 1 étape || 1 etapa
 Mit Fotos || With photos || Avec photos || Con fotos
 Für die Erinnerung: oben die besten Fotos der Mehrtagestour als Show, dann Karte und Kennzahlen, darunter alle Fotos und die Etappen. || For remembering: the best photos of the multi-day tour as a show at the top, then map and key figures, below all photos and the stages. || Pour le souvenir : en haut les meilleures photos du parcours de plusieurs jours en diaporama, puis la carte et les chiffres clés, dessous toutes les photos et les étapes. || Para el recuerdo: arriba las mejores fotos de la ruta de varios días como pase, luego el mapa y las cifras clave, debajo todas las fotos y las etapas.
-Wenig auf einen Blick: Kopf und Karte oben, daneben die Strecke je Tag, darunter die Etappen. Statistik, Flug und Fotos sind entfernt. || Little at a glance: header and map at the top, next to them the distance per day, below the stages. Statistics, flight and photos are removed. || Peu de choses d’un coup d’œil : en-tête et carte en haut, à côté la distance par jour, dessous les étapes. Statistiques, vol et photos sont retirés. || Poco de un vistazo: cabecera y mapa arriba, al lado la distancia por día, debajo las etapas. Estadísticas, vuelo y fotos están quitados.
+Wenig auf einen Blick: Kopf und Karte oben, daneben die Strecke je Tag, darunter die Etappen. Statistik, 3D-Strecke und Fotos sind entfernt. || Little at a glance: header and map at the top, next to them the distance per day, below the stages. Statistics, 3D route and photos are removed. || Peu de choses d’un coup d’œil : en-tête et carte en haut, à côté la distance par jour, dessous les étapes. Statistiques, parcours 3D et photos sont retirés. || Poco de un vistazo: cabecera y mapa arriba, al lado la distancia por día, debajo las etapas. Estadísticas, ruta 3D y fotos están quitados.
 Für den Verlauf: Kennzahlen und Strecke je Tag nebeneinander, darunter Karte, Statistik nach Sportart und die Etappen. || For the course of the tour: key figures and distance per day side by side, below the map, statistics by sport and the stages. || Pour le déroulement : chiffres clés et distance par jour côte à côte, dessous la carte, les statistiques par sport et les étapes. || Para el recorrido: cifras clave y distancia por día una al lado de la otra, debajo el mapa, las estadísticas por deporte y las etapas.
 ＋ Reise erstellen … || ＋ Create trip … || ＋ Créer un voyage … || ＋ Crear viaje …
 Reise erstellen || Create trip || Créer un voyage || Crear viaje

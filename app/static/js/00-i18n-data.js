@@ -78,7 +78,7 @@ Ein Foto auf die richtige Stelle der Strecke ziehen – die anderen wandern zeit
 Aus den Fotos übernehmen|Reprendre depuis les photos
 Zeit aus den Foto-Positionen ableiten|Déduire l’heure des positions des photos
 Nach der Korrektur:|Après la correction :
-Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entsteht ein Album mit eigener Seite (Karte, Summen, Fotos, 3D-Flug).|Avec des tags comme « Vacances Réunion 2026 » ou « Rother Taunus », un album avec sa propre page est créé (carte, totaux, photos, vol 3D).
+Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entsteht ein Album mit eigener Seite (Karte, Summen, Fotos, 3D-Strecke).|Avec des tags comme « Vacances Réunion 2026 » ou « Rother Taunus », un album avec sa propre page est créé (carte, totaux, photos, parcours 3D).
 Anfang und Ende (300 m) ausblenden – schützt deinen Wohnort|Masquer le début et la fin (300 m) – protège votre domicile
 weiße Umrandung (besser sichtbar auf Satellit/Topo)|contour blanc (plus visible sur satellite/topo)
 Zugang fehlt (Verwaltung)|Accès manquant (Administration)
@@ -264,7 +264,7 @@ Tage unterwegs|Jours en route
 Strecke pro Monat|Distance par mois
 Die fünf längsten Touren|Les cinq plus longs parcours
 Fotos des Jahres|Photos de l’année
-🛰 3D-Flug|🛰 Vol 3D
+🛰 3D-Strecke|🛰 Parcours 3D
 🔗 Diashow-Link|🔗 Lien du diaporama
 Updates|Mises à jour
 Installiert:|Installée :
@@ -331,7 +331,7 @@ Link erstellen|Créer un lien
 Kopieren|Copier
 Widerrufen|Révoquer
 Noch kein Link.|Pas encore de lien.
-3D-Flug über alles|Vol 3D au-dessus de tout
+3D-Strecke über alles|Parcours 3D de tout
 Karte offline speichern|Enregistrer la carte hors ligne
 Keine Fotos.|Aucune photo.
 Alben & Tags|Albums et tags
@@ -718,7 +718,7 @@ Ein Foto auf die richtige Stelle der Strecke ziehen – die anderen wandern zeit
 Aus den Fotos übernehmen|Tomar de las fotos
 Zeit aus den Foto-Positionen ableiten|Deducir la hora de las posiciones de las fotos
 Nach der Korrektur:|Tras la corrección:
-Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entsteht ein Album mit eigener Seite (Karte, Summen, Fotos, 3D-Flug).|Con etiquetas como «Vacaciones Reunión 2026» o «Rother Taunus» se crea un álbum con página propia (mapa, totales, fotos, vuelo 3D).
+Mit Schlagwörtern wie „Urlaub Réunion 2026“ oder „Rother Taunus“ entsteht ein Album mit eigener Seite (Karte, Summen, Fotos, 3D-Strecke).|Con etiquetas como «Vacaciones Reunión 2026» o «Rother Taunus» se crea un álbum con página propia (mapa, totales, fotos, ruta 3D).
 Anfang und Ende (300 m) ausblenden – schützt deinen Wohnort|Ocultar inicio y final (300 m): protege tu domicilio
 weiße Umrandung (besser sichtbar auf Satellit/Topo)|borde blanco (más visible en satélite/topo)
 Zugang fehlt (Verwaltung)|Falta el acceso (Administración)
@@ -904,7 +904,7 @@ Tage unterwegs|Días de ruta
 Strecke pro Monat|Distancia por mes
 Die fünf längsten Touren|Las cinco rutas más largas
 Fotos des Jahres|Fotos del año
-🛰 3D-Flug|🛰 Vuelo 3D
+🛰 3D-Strecke|🛰 Ruta 3D
 🔗 Diashow-Link|🔗 Enlace de la presentación
 Updates|Actualizaciones
 Installiert:|Instalada:
@@ -971,7 +971,7 @@ Link erstellen|Crear enlace
 Kopieren|Copiar
 Widerrufen|Revocar
 Noch kein Link.|Aún no hay enlace.
-3D-Flug über alles|Vuelo 3D sobre todo
+3D-Strecke über alles|Ruta 3D de todo
 Karte offline speichern|Guardar el mapa sin conexión
 Keine Fotos.|Sin fotos.
 Alben & Tags|Álbumes y etiquetas

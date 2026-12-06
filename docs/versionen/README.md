@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.105.2](3.105.2.md) – Der allgemeine „3D-Flug“ heißt „3D-Strecke“ (EN 3D route, FR Parcours 3D, ES Ruta 3D); „3D-Flug“ gehört nur noch zur Flug-Seite der Gleitschirmflüge, dort bleibt die Karte „Flug“ der Haupteintrag
 - [3.105.1](3.105.1.md) – Fehlerbehebung Datenpflege: „Auffällige Höhe“ zählt ehrlich (Vorschläge getrennt von „nicht automatisch behebbar“ mit Grund je Tour), „Als geprüft markieren“ und „Noch einmal versuchen“, Gleitschirmflüge nie als Höhenfehler, Höhenkorrektur geht beim Komoot-Abgleich nicht mehr verloren
 - [3.105.0](3.105.0.md) – Gleitschirm: Flug-Ansicht (Flugdaten, Höhenprofil mit Steigfarben, Thermiken, 3D-Flug mit Gelände und einfacher Ansicht, Wertung und Wind als Schätzung), nur für Touren mit Sportart Gleitschirm
 - [3.104.0](3.104.0.md) – Wanderführer: Vorschläge („Drei Touren für Samstag“, bis zu drei noch nicht gewanderte Buchtouren nach Entfernung, Strecke, Sportart, Jahreszeit und Bewertung, Anders würfeln), Tourblatt-PDF und Plan-PDF mit Beschreibung der Buchtour (Quellen, kleines Titelbild, nur privater Gebrauch)

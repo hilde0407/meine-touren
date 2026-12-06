@@ -79,7 +79,7 @@ Hinweise: Ein eigener BRouter-Server (Routenplanung) und das Einbinden von SMB-F
 
 ## Funktionen
 
-* **Übersicht, Karte, Touren:** letzte Tour mit Karte und Fotos (zum Durchzappen), „Dein Jahr“ mit Vorjahresvergleich, Erinnerungen und „An diesem Tag“; alle Touren auf einer Karte; Tourseite mit Höhenprofil, Fotos an der Strecke, 3D-Flug und Diashow; Streckenfarbe frei wählbar.
+* **Übersicht, Karte, Touren:** letzte Tour mit Karte und Fotos (zum Durchzappen), „Dein Jahr“ mit Vorjahresvergleich, Erinnerungen und „An diesem Tag“; alle Touren auf einer Karte; Tourseite mit Höhenprofil, Fotos an der Strecke, 3D-Strecke und Diashow; Streckenfarbe frei wählbar.
 * **Anpassbare Seiten (ab 3.17):** Tourseite, Übersicht, Statistik, Reise-Seite und Reisen-Übersicht über „Seite anpassen“ gestalten: Bausteine aus einem Katalog (je Seite passende), Raster mit wählbarer Breite, mehrere benannte **Ansichten**, fertige **Vorlagen**, Export/Import als Datei. Bausteine lassen sich einstellen (Aktivität, Zeitraum, Kennzahlen, Titel); **eigene Kennzahlen** und Hinweis-Bausteine (nur bei Anlass) gibt es dazu.
 * **Statistik:** Übersicht, Auswertung (Tempo, Wetter, Neuland), Bestwerte und Puls mit globalem Filter; Jahresrückblick, auch als Link teilbar und druckbar.
 * **Lokale Strecken:** Karten und Tourdetails arbeiten nur mit gespeicherten Daten. Original-GPX lokaler Touren liegen im Datenordner und sind im Backup.

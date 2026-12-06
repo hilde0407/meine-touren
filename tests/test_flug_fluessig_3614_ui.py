@@ -99,7 +99,7 @@ def test_quelltext_verdrahtung():
     assert "pixelRatio: FlugCalc.pixelRatio" in s and "BILD_MIN_MS" in s and "_updateOpacity" in s and '"circle"' in s
     assert "setData(line(" in s and s.count("setData(") == 1                  # nur eine Stelle, die die Linie neu setzt (gedrosselt in draw())
     assert 'class="fcam"' not in s and 'el.className = "fcam"' not in s       # keine HTML-Marker mehr für Fotos
-    for sprache in ("Darstellung: Flüssig", "Darstellung: Normal", "Darstellung: Schön", "3D-Flug: Darstellung", "Flug vereinfacht"):
+    for sprache in ("Darstellung: Flüssig", "Darstellung: Normal", "Darstellung: Schön", "3D-Strecke: Darstellung", "Ansicht vereinfacht"):
         assert sprache in (JS / "00-i18n-neu.js").read_text(encoding="utf8")
 
 
@@ -273,7 +273,7 @@ def test_stufen_wechsel_speichert_und_anpassung_im_flug_mit_hysterese(pw, app):
         assert pg.evaluate(f"() => {FL}.stufe()") == "normal" and pg.input_value("#fst") == "normal"
         assert pg.evaluate(f"() => {MAP}.getPixelRatio()") == 1.5
         assert pg.evaluate("() => localStorage.getItem('flug_stufe')") == "schoen"
-        assert "Flug vereinfacht" in pg.inner_text("#fmsg")
+        assert "Ansicht vereinfacht" in pg.inner_text("#fmsg")
         assert pg.evaluate(f"() => {FL}.bildzeiten(Array(89).fill(60))") is None                           # 60 Bilder Ruhe + 29 Bilder des neuen Fensters
         assert pg.evaluate(f"() => {FL}.bildzeiten([60])") == "fluessig"
         assert pg.evaluate(f"() => {MAP}.getPixelRatio()") == 1
@@ -323,7 +323,7 @@ def test_kamera_haengt_nur_von_der_position_ab(pw, app):
 def test_reiseflug_ueberflug_zoomt_heraus_und_laeuft(pw, app):
     pg = _flug(pw, app, flug_id="set:h0,h1")
     try:
-        assert pg.evaluate("() => /Flug über 2 Touren/.test(document.querySelector('.ft').textContent)")
+        assert pg.evaluate("() => /3D-Strecke über 2 Touren/.test(document.querySelector('.ft').textContent)")
         zs = pg.evaluate(f"() => {{ const f = {FL}; const r = []; for (let i = 0; i <= 200; i++) r.push(f.kameraBei(i / 200).zoom); return r; }}")
         assert all(z is not None for z in zs) and max(zs) <= 14.8 + 1e-9 and min(zs) < 14.8 - 1.0        # im Überflug höher (herausgezoomt), sonst mittlere Flughöhe
         assert zs[0] == 14.8 and zs[-1] == 14.8

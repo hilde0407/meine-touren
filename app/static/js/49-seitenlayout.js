@@ -75,7 +75,7 @@ SL_REG.reise = [
   {id: "kopf", w: "voll", title: "Kopf: Titel, Zeitraum und Aktionen", page: "reise", plain: true, must: true, ws: ["voll"]},
   {id: "kennzahlen", w: "voll", title: "Kennzahlen", page: "reise", def: true, ckeys: ["rs_kennzahlen"]},
   {id: "stat", w: "voll", title: "Statistik nach Sportart", page: "reise", def: true, ckeys: ["rs_stat"]},
-  {id: "flug", w: "voll", title: "3D-Flug und Offline-Karte", page: "reise", def: true, ckeys: ["rs_flug"]},
+  {id: "flug", w: "voll", title: "3D-Strecke und Offline-Karte", page: "reise", def: true, ckeys: ["rs_flug"]},
   {id: "karte", w: "voll", title: "Karte", page: "reise", def: true, ckeys: ["rs_karte"]},
   {id: "fotos", w: "voll", title: "Fotos", page: "reise", build: "rdiashow", defcfg: SL_FOTOS_DEF, def: true, ckeys: ["rs_fotos"]},        // 3.62.0: der Abschnitt „Fotos“ ist der Baustein „Fotos“ (Typ rdiashow) mit „Alle“; Id, Position, Breite, Sichtbarkeit und Auf-/Zu-Zustand bleiben wie bisher
   {id: "touren", w: "voll", title: "Touren", page: "reise", def: true, ckeys: ["rs_touren"]},
@@ -86,7 +86,7 @@ SL_REG.serie = [
   {id: "kopf", w: "voll", title: "Kopf: Titel, Zeitraum und Aktionen", page: "serie", plain: true, must: true, ws: ["voll"]},
   {id: "kennzahlen", w: "voll", title: "Kennzahlen", page: "serie", def: true, ckeys: ["se_kennzahlen"]},
   {id: "stat", w: "voll", title: "Statistik nach Sportart", page: "serie", def: true, ckeys: ["se_stat"]},
-  {id: "flug", w: "voll", title: "3D-Flug und Offline-Karte", page: "serie", def: true, ckeys: ["se_flug"]},
+  {id: "flug", w: "voll", title: "3D-Strecke und Offline-Karte", page: "serie", def: true, ckeys: ["se_flug"]},
   {id: "karte", w: "voll", title: "Karte", page: "serie", def: true, ckeys: ["se_karte"]},
   {id: "fotos", w: "voll", title: "Fotos", page: "serie", build: "rdiashow", defcfg: SL_FOTOS_DEF, def: true, ckeys: ["se_fotos"]},
   {id: "touren", w: "voll", title: "Etappen", page: "serie", def: true, ckeys: ["se_touren"]},
