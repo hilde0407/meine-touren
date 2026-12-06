@@ -524,19 +524,6 @@ def api_tour_upload(tour_id: str, body: dict):
     return res
 
 
-@router.get("/api/tours/{tour_id}/gpx")
-def api_tour_gpx(tour_id: str):
-    t = db.one("SELECT name FROM tours WHERE id=?", (tour_id,))
-    if not t:
-        raise HTTPException(404, "Tour nicht gefunden")
-    try:
-        g = tracks.gpx_for(tour_id)
-    except RuntimeError as e:
-        raise HTTPException(404, str(e))
-    fn = "".join(c if c.isalnum() or c in " -_." else "_" for c in (t["name"] or tour_id))[:80].strip() or tour_id
-    return Response(g, media_type="application/gpx+xml", headers={"Content-Disposition": f'attachment; filename="{fn}.gpx"'})
-
-
 @router.delete("/api/tours/{tour_id}")
 def api_tour_delete(tour_id: str):
     try:

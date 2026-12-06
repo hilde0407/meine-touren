@@ -397,7 +397,7 @@ def derived_speed(tid):
     pts = None
     try:
         from . import routes
-        r = routes.load(tid)
+        r = routes.load_or_restore(tid)
         if r and len(r) > 5 and all(len(p) > 3 and p[3] is not None for p in r[:5]):
             pts = [(p[0], p[1], p[3] / 1000.0) for p in r]
     except Exception:  # noqa

@@ -73,7 +73,7 @@ def _load(tid, fixed=False):
     f = tracks.gpx_file(tid)
     if f.exists():
         return [list(p) for p in tracks.points_from_gpx(f.read_text(encoding="utf-8"))]
-    return routes.load(tid)
+    return routes.load_or_restore(tid)
 
 
 def find_spikes(pts, vmax_kmh, look=LOOK):

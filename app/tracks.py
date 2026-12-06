@@ -72,8 +72,10 @@ def gpx_for(tid):
     if f.exists():
         return f.read_text(encoding="utf-8")
     t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
-    pts = routes.load(tid)
+    pts = routes.load_or_restore(tid)
     if not t or not pts or len(pts) < 2:
+        if t and t["source"] == "local":
+            raise RuntimeError("Strecke und Original-GPX fehlen (Datei über Hochladen nachladen)")
         raise RuntimeError("Für diese Tour liegt keine Strecke lokal vor (zuerst Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“ bzw. mit Komoot abgleichen)")
     start = t["start_ts"] or int(time.time())
     end = t["end_ts"] or start
@@ -89,6 +91,19 @@ def gpx_for(tid):
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Meine Touren" xmlns="http://www.topografix.com/GPX/1/1">\n'
             f"<metadata><name>{name}</name><time>{fmt(start)}</time></metadata>\n"
             f"<trk><name>{name}</name><type>{t['sport'] or 'hike'}</type><trkseg>\n" + "\n".join(body) + "\n</trkseg></trk></gpx>\n")
+
+
+def restore_missing_routes():
+    """Lokale Touren, deren Anzeige-Strecke fehlt, die Original-GPX aber da ist: Anzeige-Strecke ohne Netz aus der GPX neu aufbauen (3.105.3; schreibt nur die abgeleitete Datei).
+    -> Liste der wiederhergestellten Kennungen."""
+    out = []
+    for t in db.query("SELECT id FROM tours WHERE source='local'"):
+        tid = t["id"]
+        if routes.path_full(tid).exists() or not gpx_file(tid).exists():
+            continue
+        if routes.load_or_restore(tid):
+            out.append(tid)
+    return out
 
 
 def adopt(text, filename="", prefix="g", ident=None, name=None, sport=None, tours=None, src=None):

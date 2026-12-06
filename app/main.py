@@ -393,11 +393,8 @@ def api_sync_tour(tour_id: str):
 
 @app.get("/api/tours/{tour_id}/coords")
 def api_coords(tour_id: str):
-    data = routes.load(tour_id)
+    data = routes.load_or_restore(tour_id)     # lokale Tour: fehlende Anzeige-Strecke aus der gespeicherten Original-GPX wiederherstellen
     if data is None:
-        gf = tracks.gpx_file(tour_id)
-        if gf.exists():                      # lokale Tour: Strecke aus der gespeicherten GPX-Datei wiederherstellen
-            return routes.store(tour_id, tracks.points_from_gpx(gf.read_text(encoding="utf-8")))
         row = db.one("SELECT source FROM tours WHERE id=?", (tour_id,))
         if not row:
             raise HTTPException(404, "Tour nicht gefunden")

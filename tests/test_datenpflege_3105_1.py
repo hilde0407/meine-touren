@@ -13,7 +13,13 @@ from tests.test_core import fresh, FakeKomoot, _tour as _ktour  # noqa: F401,E40
 from tests.test_geraetequalitaet import dem, T0  # noqa: F401,E402
 from tests.test_messwerte import _client  # noqa: E402
 from tests.test_datenpflege_387 import _beheben, _get, _tour, _tour_row, _wait  # noqa: E402
-from app import config, datenpflege as dp, db, devquality, elev, jobs, routes, sync  # noqa: E402
+from app import config, datenpflege as dp, db, devquality, elev, jobs, routes, sync, tracks  # noqa: E402
+
+
+def _ohne_strecke(tid):
+    """Weder Anzeige-Strecke noch Original-GPX (3.105.3: mit Original-GPX baut die Datenpflege die Strecke selbst wieder auf)."""
+    routes.path_full(tid).unlink()
+    tracks.gpx_file(tid).unlink(missing_ok=True)
 
 
 @pytest.fixture
@@ -92,7 +98,7 @@ def test_ohne_oder_zu_wenige_streckenpunkte(dem):
     c = _client()
     _tour("t1", dist=5000, up=2000)
     _tour("t2", dist=5000, up=2000, start=T0 + 100000)
-    routes.path_full("t1").unlink()
+    _ohne_strecke("t1")
     routes.path_full("t2").write_text(json.dumps([[48.0, 8.0, 800.0, 0]] * 3))
     k = _get(c, "hoehe")
     assert (k["n"], k["n_nicht"]) == (0, 2)
@@ -108,7 +114,7 @@ def test_viele_touren_ohne_strecke_brechen_den_lauf_nicht_ab(dem):
         _tour(f"t{i}", dist=5000, up=2000, start=T0 + (6 - i) * 100000)           # t5 ist die älteste: sie kommt zuletzt dran
     assert _get(c, "hoehe")["n"] == 6
     for i in range(5):
-        routes.path_full(f"t{i}").unlink()
+        _ohne_strecke(f"t{i}")
     _beheben(c)
     k = _get(c, "hoehe")
     assert db.one("SELECT 1 x FROM elev_fix WHERE id='t5'") and (k["n"], k["n_nicht"]) == (0, 5)
@@ -266,7 +272,7 @@ def test_zeile_zaehlt_ehrlich_und_summe_besteht_nur_aus_vorschlaegen(dem):
     _tour("t1", dist=5000, up=2000)
     _tour("t2", dist=5000, up=2000, start=T0 + 100000)
     _tour("t3", dist=5000, up=2000, start=T0 + 200000)
-    routes.path_full("t2").unlink()
+    _ohne_strecke("t2")
     c.post("/api/datenpflege/hoehe/t3/geprueft")
     j = c.get("/api/datenpflege").json()
     z = next(k for k in j["kategorien"] if k["id"] == "hoehe")
@@ -293,7 +299,7 @@ def test_rueckgaengig_eines_laufs_laesst_nicht_behobene_unberuehrt(dem, monkeypa
     c = _client()
     _tour("t1", dist=5000, up=2000)
     _tour("t2", dist=5000, up=2000, start=T0 + 100000)
-    routes.path_full("t2").unlink()
+    _ohne_strecke("t2")
     assert c.post("/api/datenpflege/beheben", json={"kategorien": ["hoehe"]}).status_code == 200
     _wait()
     p = c.get("/api/datenpflege").json()["protokoll"][0]

@@ -78,7 +78,7 @@ MIN_PUNKTE = 5                # wie elev.fix: darunter gibt es keine Höhe zu be
 def _punkte(tid):
     """Anzahl der gespeicherten Streckenpunkte (0 = keine Datei oder unlesbar)."""
     try:
-        pts = routes.load(tid)
+        pts = routes.load_or_restore(tid)
     except (OSError, ValueError):
         return 0
     return len(pts) if isinstance(pts, list) else 0
@@ -209,8 +209,22 @@ def ids_region():
     return [r["id"] for r in db.query("SELECT id FROM tours WHERE lat IS NOT NULL AND lng IS NOT NULL AND id NOT IN (SELECT id FROM tour_geo) ORDER BY start_ts DESC")]
 
 
+def strecken_herstellen():
+    """3.105.3: Vor dem Zählen fehlende Anzeige-Strecken lokaler Touren still aus der Original-GPX wiederherstellen (kein Netz, schreibt nur die abgeleitete Datei).
+    Steht einmal im Protokoll des Auftrags; danach fehlt nichts mehr, es folgt also keine Wiederholung. -> Anzahl."""
+    try:
+        n = len(tracks.restore_missing_routes())
+    except Exception as e:  # noqa  (die Zählung darf daran nie scheitern)
+        log(f"Datenpflege: Strecken nicht wiederhergestellt ({type(e).__name__})")
+        return 0
+    if n:
+        log(f"Datenpflege: {n} {'Strecke' if n == 1 else 'Strecken'} aus der Original-GPX wiederhergestellt")
+    return n
+
+
 def _lage():
-    """Alle Zählungen und die Listen dahinter (nur Zeilen der Tabellen; keine Strecke wird gelesen)."""
+    """Alle Zählungen und die Listen dahinter (nur Zeilen der Tabellen; keine Strecke wird gelesen – außer dem Aufbau fehlender Anzeige-Strecken aus der Original-GPX, siehe strecken_herstellen)."""
+    strecken_herstellen()
     tours = db.query("SELECT * FROM tours ORDER BY start_ts DESC")
     by = {t["id"]: t for t in tours}
     aus = ids_ausreisser()
@@ -219,7 +233,7 @@ def _lage():
     dup_ids = list(dict.fromkeys(x for p in dup for x in (p["a"], p["b"])))
     imp = [t["id"] for t in more.implausible(tours, diag=False)]
     namen = [t["id"] for t in tours if more.DEFAULT_NAME.search(t["name"] or "")]
-    ohne = [t["id"] for t in tours if not routes.path_full(t["id"]).exists()]
+    ohne = [t["id"] for t in tours if not routes.path_full(t["id"]).exists() and not tracks.gpx_file(t["id"]).exists()]     # 3.105.3: mit Original-GPX fehlt nichts (sie wurde oben wiederhergestellt)
     ph = db.one("SELECT COUNT(*) n, SUM(tour_id IS NULL) o, SUM(lat IS NULL OR lng IS NULL) l FROM photos")
     return tours, by, {
         "ausreisser": {"ids": [i for i, _a, _b in aus], "n_je": {i: a + b for i, a, b in aus}},
@@ -265,6 +279,8 @@ def uebersicht():
         if k == "hoehe":                # 3.105.1: ehrlich getrennt – „n“ sind nur die behebbaren Vorschläge; die übrigen stehen mit Grund unter „Ansehen“
             z["n_nicht"], z["n_geprueft"] = len(d["nicht"]), len(d["geprueft"])
             z["liste"] = bool(z["n"] or z["n_nicht"] or z["n_geprueft"])
+        if k == "ohne_strecke":         # 3.105.3: Komoot-Touren holen die Strecke bei Komoot, lokale Touren ohne Original-GPX nur über eine Datei (zwei Hilfetexte)
+            z["n_lokal"] = sum(1 for i in d["ids"] if (by.get(i) or {}).get("source") == "local")
         if k in INFO_KATEGORIEN:        # 3.94.3: reiner Hinweis, kein Problem (zählt nicht als Vorschlag); darf ausgeblendet werden
             z["info"] = True
             z["aus"] = bool(db.get_int(_aus_key(k), 0))

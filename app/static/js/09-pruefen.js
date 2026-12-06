@@ -102,6 +102,7 @@ const PFL_GRUND = {
   wenig_punkte: ["Strecke hat zu wenige Punkte", "Mit weniger als 5 Punkten lässt sich keine Höhe berechnen. Die Tour bleibt, wie sie ist; stimmt der Aufstieg, markiere sie als geprüft."],
   kein_dem: ["Geländekacheln fehlen oder kein Internet", "Die Höhendaten des Geländemodells konnten nicht geladen werden. Prüfe die Internetverbindung des Servers und versuche es noch einmal."],
   steil_echt: ["Aufstieg trotz Geländemodell hoch – wahrscheinlich echt (z. B. Seilbahn)", "Auch das Geländemodell zeigt hier einen sehr hohen Aufstieg, eine Korrektur würde daran nichts verbessern. Stimmt der Aufstieg, markiere die Tour als geprüft."],
+  ohne_strecke_lokal: ["Keine gespeicherte Strecke", "Strecke und Original-GPX fehlen, die Höhe lässt sich nicht berechnen. Die GPX-Datei neu importieren: Verwaltung → Touren holen → Dateien importieren; danach steht die Tour wieder bei den Vorschlägen."],
   fehler: ["Berechnung nicht möglich", "Die Höhe ließ sich aus dem Geländemodell nicht berechnen. Du kannst es noch einmal versuchen oder die Tour als geprüft markieren."],
 };
 
@@ -110,7 +111,7 @@ function pflHoehe(l, r, ctx) {
   const beh = gruppe("behebbar"), nicht = gruppe("nicht"), gep = gruppe("geprueft");
   const kopf = t => `<div class="pflkopf">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", t.up_m != null ? fmtHm(t.up_m, {pfeil: "↑"}) : "", fmtKm(t.km))}</div>`;
   const grund = t => {
-    const g = PFL_GRUND[t.grund] || PFL_GRUND.fehler;
+    const g = PFL_GRUND[t.grund === "ohne_strecke" && t.local ? "ohne_strecke_lokal" : t.grund] || PFL_GRUND.fehler;
     return `<div class="bad fs13 pflwhy"><b>${g[0]}</b></div><div class="mut fs13 pfldiag">${g[1]}</div>${t.grund === "steil_echt" && t.detail ? `<div class="mut fs13 pfldiag"><span>Laut Geländemodell:</span> ${fmtHm(+t.detail, {pfeil: "↑"})}</div>` : ""}`;
   };
   const markieren = `<button class="btn alt sm" type="button" data-pfl-ok>Als geprüft markieren</button>`;

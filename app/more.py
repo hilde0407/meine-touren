@@ -233,7 +233,7 @@ def api_check():
         "suspicious": [brief(t) for t in tours if t["id"] in hoehe],
         "implausible": implausible(tours),
         "hidden": [{"id": r["id"], **{k: v for k, v in json.loads(r["js"]).items() if k in ("name", "sport", "start_ts", "dist_m")}} for r in db.query("SELECT id,js FROM tour_hidden ORDER BY ts DESC") if not json.loads(r["js"]).get("deleted")],
-        "gaps": {"no_route": sum(1 for t in tours if not routes.path_full(t["id"]).exists()),
+        "gaps": {"no_route": sum(1 for t in tours if not routes.path_full(t["id"]).exists() and not Path(config.TRACK_DIR, f"{t['id']}.gpx").exists()),
                  "no_region": sum(1 for t in tours if not t["has_geo"] and t["lat"] is not None),
                  "no_photos": sum(1 for t in tours if not t["photos"]),
                  "no_distance": sum(1 for t in tours if not t["dist_m"])},

@@ -47,6 +47,23 @@ def load(tid):
     return json.loads(f.read_text()) if f.exists() else None
 
 
+def load_or_restore(tid):
+    """Wie load(); fehlt die Anzeige-Strecke, die Tour hat aber ihre Original-GPX (tracks/<id>.gpx), wird die Anzeige-Strecke ohne Netz daraus neu aufgebaut (3.105.3).
+    Die Anzeige-Strecke ist nur abgeleitet (die Original-GPX bleibt unangetastet). None = es gibt weder die eine noch die andere."""
+    data = load(tid)
+    if data is not None:
+        return data
+    from . import tracks
+    gf = tracks.gpx_file(tid)
+    if not gf.exists():
+        return None
+    try:
+        items = tracks.points_from_gpx(gf.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return store(tid, items) if items else None
+
+
 def fetch_missing(k, pause=0.3, limit=None):
     tours = db.query("SELECT id FROM tours ORDER BY start_ts DESC")
     todo = [t["id"] for t in tours if not path_full(t["id"]).exists()]

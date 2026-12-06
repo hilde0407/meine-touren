@@ -210,7 +210,7 @@ def summary_height(tid, budget):
     if dis and max(up, down) > SUM_MAX_PER_KM * dis / 1000.0:
         return None
     try:
-        pts = routes.load(tid)
+        pts = routes.load_or_restore(tid)
     except (OSError, ValueError):
         pts = None
     pts = routes._decimate(list(pts), MAXPTS) if pts else []

@@ -42,7 +42,7 @@ def api_flug_gpx(tour_id: str):
     if f.exists():
         text, quelle = f.read_text(encoding="utf-8"), "original"
     else:
-        pts = routes.load(tour_id)
+        pts = routes.load_or_restore(tour_id)
         if not pts or len(pts) < 2:
             raise HTTPException(404, "Für diese Tour liegt keine Strecke lokal vor")
         text, quelle = _aus_strecke(t, pts), "gespeichert"

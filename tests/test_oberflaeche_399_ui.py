@@ -333,9 +333,9 @@ def test_wegangaben_nennen_die_neuen_reiter():
 
 def test_version_und_dokumente_399():
     from app import config
-    assert config.VERSION.startswith("3.105.2 · Meine Touren")
-    assert 'SL_APPV = "3.105.2"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v238"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.105.3 · Meine Touren")
+    assert 'SL_APPV = "3.105.3"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v239"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.99.0.md").read_text(encoding="utf-8").startswith("# 3.99.0")
     assert "Version 3.99.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "[3.99.0](3.99.0.md)" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")

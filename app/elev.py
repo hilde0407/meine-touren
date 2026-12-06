@@ -168,7 +168,7 @@ def fix(tid, tile=None):
     if not t:
         raise KeyError(tid)
     cur = db.one("SELECT * FROM elev_fix WHERE id=?", (tid,))
-    pts = (json.loads(orig_path(tid).read_text()) if cur and orig_path(tid).exists() else None) or routes.load(tid)
+    pts = (json.loads(orig_path(tid).read_text()) if cur and orig_path(tid).exists() else None) or routes.load_or_restore(tid)
     if not pts or len(pts) < 5:
         raise RuntimeError("Keine Streckenpunkte vorhanden")
     dem = smooth(terrain([(p[0], p[1]) for p in pts], **({"tile": tile} if tile else {})))
@@ -263,7 +263,7 @@ def _zepp_apply(t, s, api):
     tid = str(t["id"])
     cur = db.one("SELECT * FROM elev_fix WHERE id=?", (tid,))
     # Bei bereits korrigierter Tour bleibt das ursprüngliche Original die Basis (wie fix()), sonst würde das Korrigierte zum „Original“.
-    pts = (json.loads(orig_path(tid).read_text()) if cur and orig_path(tid).exists() else None) or routes.load(tid)
+    pts = (json.loads(orig_path(tid).read_text()) if cur and orig_path(tid).exists() else None) or routes.load_or_restore(tid)
     if not pts or len(pts) < 5:
         raise ZeppFixError("Keine Streckenpunkte vorhanden")
     zp = [(p[0], p[3]) for p in zepp.decode_points(s, api.detail(s))]
@@ -359,7 +359,10 @@ def reapply(komoot_tours):
     # Wurde die Strecke vor der Höhenkorrektur angeglichen (trackfix), hat sich der Aufstieg schon verringert: elev_fix.orig_up ist dann NICHT mehr der Komoot-Wert.
     # Komoots eigener Wert steht in track_fix.orig_up; stimmt Komoot mit einem von beiden überein, hat Komoot nichts geändert (3.105.1: sonst verschwand die Korrektur bei jedem Abgleich).
     tf = {r["id"]: r["orig_up"] for r in db.query("SELECT id, orig_up FROM track_fix")}
+    lokal = {r["id"] for r in db.query("SELECT id FROM tours WHERE source='local'")}
     for f in db.query("SELECT * FROM elev_fix"):
+        if f["id"] in lokal:                  # 3.105.3: lokale Touren stehen nicht in Komoots Liste – ihre Korrektur und Strecke bleiben (vorher: bei jedem Abgleich verworfen, Anzeige-Strecke gelöscht)
+            continue
         t = k.get(f["id"])
         gleich = t is not None and (abs((t["up_m"] or 0) - (f["orig_up"] or 0)) < 1 or (tf.get(f["id"]) is not None and abs((t["up_m"] or 0) - tf[f["id"]]) < 1))
         if gleich:

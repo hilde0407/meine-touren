@@ -293,9 +293,10 @@ def api_gpx(tour_id: str):
     t = db.one("SELECT * FROM tours WHERE id=?", (tour_id,))
     if not t:
         raise HTTPException(404, "Tour nicht gefunden")
-    pts = routes.load(tour_id)
+    pts = routes.load_or_restore(tour_id)          # 3.105.3: fehlt nur die Anzeige-Strecke, kommt sie aus der Original-GPX (lokale Tour)
     if not pts:
-        raise HTTPException(404, "Strecke noch nicht geladen (Tour mit Komoot abgleichen)")
+        raise HTTPException(404, "Strecke und Original-GPX fehlen (Datei über Hochladen nachladen)" if t["source"] == "local"
+                            else "Strecke noch nicht geladen (Tour mit Komoot abgleichen)")
     fn = "".join(c if c.isalnum() or c in " -_" else "_" for c in t["name"]).strip() or tour_id
     from . import tracks
     text = tour_gpx(t, pts)
@@ -696,7 +697,7 @@ def api_name_suggestions(tour_id: str, part: str = "all"):
     if not t:
         raise HTTPException(404, "Tour nicht gefunden")
     try:
-        return {"suggestions": name_suggestions(t, routes.load(tour_id) or [], part)}
+        return {"suggestions": name_suggestions(t, routes.load_or_restore(tour_id) or [], part)}
     except Exception as e:  # noqa
         raise HTTPException(502, str(e))
 

@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.105.3 – Datenpflege: Strecke aus der Original-GPX wiederherstellen
+
+- Fehlt einer lokalen Tour nur die Anzeige-Strecke, wird sie ohne Netz aus der Original-GPX neu aufgebaut: beim Öffnen, beim GPX-Export, bei „Höhe korrigieren“ und vor dem Zählen in der Datenpflege („n Strecken aus der Original-GPX wiederhergestellt“). „Touren ohne gespeicherte Strecke“ zählt nur noch Touren ohne Strecke und ohne Original-GPX, mit Hilfetext je Fall.
+- Ursache: Der Abgleich mit Komoot verwarf die Höhenkorrektur und löschte die Anzeige-Strecke lokaler Touren. Am Handy: keine Leerlücke in der Datenpflege, „Wieder anzeigen“ bleibt über dem Aufzeichnen-Knopf erreichbar.
+
 ## Version 3.105.2 – Der allgemeine „3D-Flug“ heißt „3D-Strecke“
 
 - Die 3D-Ansicht der Strecke im Gelände, die für alle Sportarten gilt (Knopf auf der Tourseite, Menü „Ansehen“, „3D-Strecke über alles“, Baustein „3D-Strecke und Offline-Karte“, Bedienfeld und Meldungen), heißt jetzt **3D-Strecke** (EN „3D route“, FR „Parcours 3D“, ES „Ruta 3D“); das Wort „Flug“ steht dort nicht mehr („Kamerahöhe“, „Ansicht vereinfacht“). **3D-Flug** heißt nur noch die Ansicht in der Flug-Seite der Gleitschirmflüge.

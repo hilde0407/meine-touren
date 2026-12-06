@@ -12,10 +12,12 @@ const DPF_TEXT = {
   duplikate: ["Mögliche doppelte Touren", "Paare von Touren zur selben Zeit mit ähnlicher Länge. Nichts wird automatisch gelöscht; du entscheidest je Paar."],
   unplausibel: ["Unplausible Touren", "Fehlaufzeichnungen und Tempo, das nicht zur Sportart passt. Du änderst die Sportart oder blendest die Tour aus."],
   namen: ["Noch mit Standardname", "Der Name ist noch das Datum. „Ansehen“ zeigt die Touren mit Vorschlägen für einen Namen."],
-  ohne_strecke: ["Touren ohne gespeicherte Strecke", "Die Strecke fehlt lokal. Holen: Verwaltung → Touren holen → Komoot → „Fehlende Strecken holen“."],
+  ohne_strecke: ["Touren ohne gespeicherte Strecke", "Die Strecke fehlt lokal. Holen: Verwaltung → Touren holen → Komoot → „Fehlende Strecken holen“."],      // 3.105.3: nur Touren ohne Strecke UND ohne Original-GPX; für lokale Touren DPF_OHNE_LOKAL
   fotos_ohne_tour: ["Fotos ohne Tour", "Kein Foto wird gelöscht. Unbenutzte Fotos räumst du auf der Seite „Fotos“ auf."],
   fotos_ohne_ort: ["Fotos ohne Ort", "Keine GPS-Position in diesen Fotos. Das lässt sich nachträglich nicht ergänzen; die Fotos werden trotzdem normal verwendet."],
 };
+/* 3.105.3: Hilfe je Fall – Komoot-Touren holen die Strecke bei Komoot (DPF_TEXT), lokale Touren ohne Original-GPX nur aus einer Datei */
+const DPF_OHNE_LOKAL = "Strecke und Original-GPX fehlen. Die GPX-Datei neu importieren: Verwaltung → Touren holen → Dateien importieren.";
 const DPF_MASSNAHME = {
   ausreisser: ["Ausreißer angleichen", "Original bleibt, Wiederherstellen möglich."],
   hoehe: ["Höhe aus dem Geländemodell berechnen", "Braucht Internet. Original bleibt, Wiederherstellen möglich."],
@@ -47,7 +49,9 @@ function dpfZahl(k, j) {
 const dpfSub = k => [k.n_nicht ? `<b class="bad">${fmtZahl(k.n_nicht, 0)} nicht automatisch behebbar</b>` : "", k.n_geprueft ? `<span class="mut">${fmtZahl(k.n_geprueft, 0)} als geprüft markiert</span>` : ""].filter(Boolean).join(" · ");
 
 function dpfZeile(k, z, j) {
-  const [titel, text] = DPF_TEXT[k.id];
+  const [titel, text0] = DPF_TEXT[k.id];
+  const lokal = k.id === "ohne_strecke" ? k.n_lokal || 0 : 0;            // 3.105.3: alle lokal -> nur der Satz für lokale Touren; gemischt -> beide
+  const text = lokal && lokal === k.n ? DPF_OHNE_LOKAL : text0;
   const {offen, text: n, klasse} = dpfZahl(k, j);
   const knoepfe = [];
   if (k.liste && (k.n || k.n_nicht || k.n_geprueft)) knoepfe.push(`<button class="btn alt sm" type="button" data-dpf-ans="${k.id}" aria-expanded="false" aria-controls="dpfl-${k.id}">Ansehen</button>`);
@@ -56,6 +60,7 @@ function dpfZeile(k, z, j) {
   return `<div class="dpfr${k.info ? " dpfinfo" : ""}" data-k="${k.id}">
     <div class="dpfk"><b class="dpfn ${klasse}">${n}</b><span class="dpft">${titel}</span></div>
     <p class="mut fs13 dpfe">${text}</p>
+    ${lokal && lokal < k.n ? `<p class="mut fs13 dpfstr">${DPF_OHNE_LOKAL}</p>` : ""}
     <p class="fs13 dpfsub" ${dpfSub(k) ? "" : "hidden"}>${dpfSub(k)}</p>
     ${offen ? `<p class="mut fs13 dpfe">Noch nicht geprüft: „Neu prüfen“ liest dazu einmal alle Strecken, im Hintergrund.</p>` : ""}
     ${knoepfe.length ? `<div class="row g8">${knoepfe.join("")}</div>` : ""}
@@ -288,7 +293,7 @@ async function dpfAnsehen(box, b) {
   try {
     const r = await api(`/api/datenpflege/liste/${k}`);
     if (DPF_DETAIL[k]) DPF_DETAIL[k](l, r, dpfCtx(box));
-    else l.innerHTML = `<ul class="dpful">${r.touren.map(t => `<li><a href="#/tour/${encodeURIComponent(t.id)}">${esc(t.name)}</a><span class="mut fs13">${t.ts ? fmtDatumKurz(t.ts) : ""}${dpfWert(k, t) ? ` · ${dpfWert(k, t)}` : ""}</span></li>`).join("")}</ul>${r.mehr ? `<p class="mut fs13">${fmtZahl(r.mehr, 0)} weitere nicht angezeigt</p>` : ""}`;
+    else l.innerHTML = `<ul class="dpful">${r.touren.map(t => `<li><a href="#/tour/${encodeURIComponent(t.id)}">${esc(t.name)}</a><span class="mut fs13">${t.ts ? fmtDatumKurz(t.ts) : ""}${dpfWert(k, t) ? ` · ${dpfWert(k, t)}` : ""}${k === "ohne_strecke" && t.local ? ` · <span>lokal, ohne Original-GPX</span>` : ""}</span></li>`).join("")}</ul>${r.mehr ? `<p class="mut fs13">${fmtZahl(r.mehr, 0)} weitere nicht angezeigt</p>` : ""}`;
   } catch (e) {
     l.innerHTML = `<p class="bad fs13">Ansehen nicht möglich: ${esc(e.message || e)}</p>`;
   }
