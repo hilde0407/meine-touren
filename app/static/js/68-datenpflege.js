@@ -56,7 +56,7 @@ function dpfZeile(k, z, j) {
   return `<div class="dpfr${k.info ? " dpfinfo" : ""}" data-k="${k.id}">
     <div class="dpfk"><b class="dpfn ${klasse}">${n}</b><span class="dpft">${titel}</span></div>
     <p class="mut fs13 dpfe">${text}</p>
-    <p class="fs13 dpfe dpfsub" ${dpfSub(k) ? "" : "hidden"}>${dpfSub(k)}</p>
+    <p class="fs13 dpfsub" ${dpfSub(k) ? "" : "hidden"}>${dpfSub(k)}</p>
     ${offen ? `<p class="mut fs13 dpfe">Noch nicht geprüft: „Neu prüfen“ liest dazu einmal alle Strecken, im Hintergrund.</p>` : ""}
     ${knoepfe.length ? `<div class="row g8">${knoepfe.join("")}</div>` : ""}
     <div class="dpfl" id="dpfl-${k.id}" hidden></div></div>`;
