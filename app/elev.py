@@ -142,7 +142,20 @@ def ascent(v, hyst=4.0):
     return up, down
 
 
+OHNE_GELAENDE = ("paraglide",)
+
+
+def ohne_gelaende(sport):
+    """Sportarten, bei denen der Aufstieg nicht am Boden entsteht (3.105.1): ein Gleitschirmflug steigt in der Thermik, die Höhe kommt vom Gerät. Das Geländemodell
+    beschreibt den Boden unter dem Flug – es ersetzt hier keinen Messwert, und ein hoher „Aufstieg“ ist kein Fehler. Solche Touren gelten nie als „auffälliger Aufstieg“."""
+    from . import gpxtools
+    return gpxtools.norm(sport or "")[0] in OHNE_GELAENDE
+
+
 def suspicious(t):
+    """Aufstieg unwahrscheinlich hoch (mehr als 120 m je km und mehr als 400 m). Nicht für Sportarten ohne Bodenbezug (ohne_gelaende)."""
+    if ohne_gelaende(t.get("sport")):
+        return False
     km = (t["dist_m"] or 0) / 1000
     return km > 0.5 and (t["up_m"] or 0) > 120 * km and (t["up_m"] or 0) > 400
 
@@ -343,9 +356,13 @@ def drop(tid):
 def reapply(komoot_tours):
     """Nach dem Neuladen der Tourenliste: Korrekturen erhalten, solange Komoot die Werte nicht selbst geändert hat."""
     k = {str(t["id"]): t for t in komoot_tours}
+    # Wurde die Strecke vor der Höhenkorrektur angeglichen (trackfix), hat sich der Aufstieg schon verringert: elev_fix.orig_up ist dann NICHT mehr der Komoot-Wert.
+    # Komoots eigener Wert steht in track_fix.orig_up; stimmt Komoot mit einem von beiden überein, hat Komoot nichts geändert (3.105.1: sonst verschwand die Korrektur bei jedem Abgleich).
+    tf = {r["id"]: r["orig_up"] for r in db.query("SELECT id, orig_up FROM track_fix")}
     for f in db.query("SELECT * FROM elev_fix"):
         t = k.get(f["id"])
-        if t is not None and abs((t["up_m"] or 0) - (f["orig_up"] or 0)) < 1:
+        gleich = t is not None and (abs((t["up_m"] or 0) - (f["orig_up"] or 0)) < 1 or (tf.get(f["id"]) is not None and abs((t["up_m"] or 0) - tf[f["id"]]) < 1))
+        if gleich:
             db.execute("UPDATE tours SET up_m=?,down_m=? WHERE id=?", (f["up_m"], f["down_m"], f["id"]))
         else:
             drop(f["id"])

@@ -134,7 +134,7 @@ def test_3960_hoehe_der_uhren_zaehlt_auch_in_der_alten_schnittstelle(monkeypatch
     """Vor 3.96.0 kannte /api/check nur die einfache Regel; jetzt gilt überall die Erkennung der Datenpflege (einfache Regel plus offene Höhen-Auffälligkeiten der Uhren)."""
     c = _client()
     _tour("t1"); _tour("t2", start=T0 + 500000)
-    monkeypatch.setattr(dp, "ids_hoehe", lambda tours=None: ["t2"])
+    monkeypatch.setattr(dp, "hoehe_lage", lambda tours=None: {"behebbar": ["t2"], "nicht": [], "geprueft": []})
     assert [t["id"] for t in c.get("/api/check").json()["suspicious"]] == ["t2"]
     assert _get(c, "hoehe")["n"] == 1
 

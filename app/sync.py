@@ -36,6 +36,9 @@ def refresh_tours(k=None):
     from . import sport_umzug
     merged = sport_umzug.merge_komoot(tours)                            # 3.50.0: Schneeschuh bei Komoot -> Wandern + Schlagwort (einmal)
     old = {r["id"]: (r["dist_m"], r["dur_s"], r["up_m"]) for r in db.query("SELECT id,dist_m,dur_s,up_m FROM tours")}
+    for r in db.query("SELECT id,orig_dist,orig_dur FROM track_fix"):   # 3.105.1: angeglichene Strecke: Vergleichswert ist Komoots eigener, nicht der angeglichene Wert
+        if str(r["id"]) in old and r["orig_dist"] is not None and r["orig_dur"] is not None:
+            old[str(r["id"])] = (r["orig_dist"], r["orig_dur"], old[str(r["id"])][2])
     changed = [t["id"] for t in tours if t["id"] in old and (
         abs((old[t["id"]][0] or 0) - (t["dist_m"] or 0)) > 5 or abs((old[t["id"]][1] or 0) - (t["dur_s"] or 0)) > 5)]
     for tid in changed:  # bei Komoot geänderte Strecke: Zwischenspeicher verwerfen, wird neu geladen

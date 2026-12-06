@@ -224,7 +224,8 @@ def api_check():
                      "(SELECT 1 FROM tour_geo g WHERE g.id=t.id) AS has_geo, (SELECT 1 FROM elev_fix e WHERE e.id=t.id) AS fixed FROM tours t ORDER BY start_ts DESC")
     brief = lambda t: {"id": t["id"], "name": t["name"], "sport": t["sport"], "start_ts": t["start_ts"], "km": round((t["dist_m"] or 0) / 1000, 1), "up_m": t["up_m"]}
     from . import datenpflege                      # 3.96.0: eine Erkennung je Sache – die Höhe kommt aus der Datenpflege (einfache Regel plus offene Höhen-Auffälligkeiten der Uhren)
-    hoehe = set(datenpflege.ids_hoehe(tours))
+    hl = datenpflege.hoehe_lage(tours)             # 3.105.1: auch die nicht automatisch behebbaren (mit Grund unter Daten & Pflege), nicht die als geprüft markierten
+    hoehe = set(hl["behebbar"]) | {i for i, _g, _d in hl["nicht"]}
     return {
         "total": len(tours),
         "duplicates": duplicates(tours),

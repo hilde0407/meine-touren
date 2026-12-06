@@ -20,9 +20,9 @@ GOLD = "56093d1cb89a274a9b6541869c0be712441cea64c5968fe930b60455bf2885ee"      #
 
 
 def test_version_3812():
-    assert config.VERSION.startswith("3.105.0 · Meine Touren")
-    assert 'SL_APPV = "3.105.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v236"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.105.1 · Meine Touren")
+    assert 'SL_APPV = "3.105.1"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v237"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.81.2.md").read_text(encoding="utf-8").startswith("# 3.81.2")
     assert "3.81.2" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "3.81.2" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")

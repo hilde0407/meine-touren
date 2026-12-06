@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.105.1 – Fehlerbehebung Datenpflege: „Auffällige Höhe“ kehrte immer wieder
+
+- „Auffällige Höhe“ und „n Vorschläge“ zählen nur noch Behebbares; getrennt „n nicht automatisch behebbar“ mit **Grund je Tour** in „Ansehen“, dazu **Als geprüft markieren** (rückgängig) und **Noch einmal versuchen**; der Lauf meldet und protokolliert, was nicht ging
+- Gleitschirmflüge sind nie „Auffällige Höhe“; eine Höhenkorrektur geht beim Komoot-Abgleich nicht mehr verloren (nach Ausreißer-Korrektur wurde sie verworfen)
+- Neu: `POST /api/datenpflege/hoehe/{id}/versuchen`, `POST/DELETE …/geprueft`; additive Tabelle `datenpflege_hoehe`
+
 ## Version 3.105.0 – Gleitschirm: Flug-Ansicht
 
 - Neu: Seite **Flug** (`#/tour/<id>/flug`) für Touren mit Sportart Gleitschirm und Zeit/Höhe im GPX, erreichbar über die Karte **Flug** auf der Tourseite: Flugdaten, Thermiken (Antippen springt zum Zeitpunkt), Höhenprofil mit Steigfarben, 3D-Flug (Abspielen, Zeitregler, Tempo, Drehen, Zoomen, Vollbild), Wertung und Wind als Schätzung

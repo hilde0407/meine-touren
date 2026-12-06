@@ -334,7 +334,7 @@ def test_auffaellige_hoehe_einzeln_korrigieren(pw, app):
     try:
         ruf = []
         # das Geländemodell braucht das Netz: die Antwort der Korrektur wird hier gestellt, geprüft werden Knopf, Aufruf und Anzeige
-        pg.route("**/elev-fix", lambda r: (ruf.append(r.request.method), r.fulfill(json={"up_m": 80, "orig_up": 5000}))[1])
+        pg.route("**/versuchen", lambda r: (ruf.append(r.request.method), r.fulfill(json={"ok": True, "up_m": 80, "orig_up": 5000}))[1])
         _seite(pg, app)
         l = _auf(pg, "hoehe")
         expect(l.locator("[data-pfl-fixall]")).to_be_visible()

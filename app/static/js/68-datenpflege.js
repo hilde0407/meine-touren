@@ -43,16 +43,20 @@ function dpfZahl(k, j) {
   return {offen, text: offen ? "–" : fmtZahl(k.n, 0), klasse: offen || k.info ? "mut" : k.n ? "bad" : "ok"};     // 3.94.3: Hinweise (info) nie rot/grün
 }
 
+/* 3.105.1: ehrlich getrennt – die Zahl vorn zählt nur, was „Beheben“ angehen kann; hier steht, was nicht automatisch geht (Grund je Tour unter „Ansehen“) und was als geprüft markiert ist */
+const dpfSub = k => [k.n_nicht ? `<b class="bad">${fmtZahl(k.n_nicht, 0)} nicht automatisch behebbar</b>` : "", k.n_geprueft ? `<span class="mut">${fmtZahl(k.n_geprueft, 0)} als geprüft markiert</span>` : ""].filter(Boolean).join(" · ");
+
 function dpfZeile(k, z, j) {
   const [titel, text] = DPF_TEXT[k.id];
   const {offen, text: n, klasse} = dpfZahl(k, j);
   const knoepfe = [];
-  if (k.liste && k.n) knoepfe.push(`<button class="btn alt sm" type="button" data-dpf-ans="${k.id}" aria-expanded="false" aria-controls="dpfl-${k.id}">Ansehen</button>`);
+  if (k.liste && (k.n || k.n_nicht || k.n_geprueft)) knoepfe.push(`<button class="btn alt sm" type="button" data-dpf-ans="${k.id}" aria-expanded="false" aria-controls="dpfl-${k.id}">Ansehen</button>`);
   if (k.link && k.n) knoepfe.push(`<a class="btn alt sm" href="${k.link}">Zu den Fotos</a>`);
   if (k.info && k.n) knoepfe.push(`<button class="btn alt sm" type="button" data-dpf-aus="${k.id}">Nicht mehr melden</button>`);
   return `<div class="dpfr${k.info ? " dpfinfo" : ""}" data-k="${k.id}">
     <div class="dpfk"><b class="dpfn ${klasse}">${n}</b><span class="dpft">${titel}</span></div>
     <p class="mut fs13 dpfe">${text}</p>
+    <p class="fs13 dpfe dpfsub" ${dpfSub(k) ? "" : "hidden"}>${dpfSub(k)}</p>
     ${offen ? `<p class="mut fs13 dpfe">Noch nicht geprüft: „Neu prüfen“ liest dazu einmal alle Strecken, im Hintergrund.</p>` : ""}
     ${knoepfe.length ? `<div class="row g8">${knoepfe.join("")}</div>` : ""}
     <div class="dpfl" id="dpfl-${k.id}" hidden></div></div>`;
@@ -62,14 +66,14 @@ function dpfProtokoll(p) {
   if (!p || !p.length) return `<p class="mut fs13">Noch kein Lauf. Hier steht später, was „Alles Sinnvolle beheben“ geändert hat, mit „Rückgängig machen“.</p>`;
   return `<ul class="dpful dpfpl">${p.map(x => `<li data-b="${esc(x.batch)}">
     <span class="mut">${fmtDatumKurz(x.ts, {zeit: true})}</span><b>${fmtAnzahl(x.angepasst, "Tour", "Touren")} angepasst</b>
-    <span class="mut fs13">${[x.ausreisser ? `<span>Ausreißer</span> <span>${x.ausreisser}</span>` : "", x.hoehe ? `<span>Höhe</span> <span>${x.hoehe}</span>` : "", x.region ? `<span>Orte</span> <span>${x.region}</span>` : "", x.abgebrochen ? `<span>abgebrochen</span>` : ""].filter(Boolean).join(" · ")}</span>
+    <span class="mut fs13">${[x.ausreisser ? `<span>Ausreißer</span> <span>${x.ausreisser}</span>` : "", x.hoehe ? `<span>Höhe</span> <span>${x.hoehe}</span>` : "", x.region ? `<span>Orte</span> <span>${x.region}</span>` : "", x.nicht ? `<span>nicht behebbar</span> <span>${x.nicht}</span>` : "", x.abgebrochen ? `<span>abgebrochen</span>` : ""].filter(Boolean).join(" · ")}</span>
     ${x.kann_zurueck ? `<button class="btn alt sm" type="button" data-dpf-undo="${esc(x.batch)}">Rückgängig machen</button>` : ""}</li>`).join("")}</ul>`;
 }
 
 /* Der Stand in Worten: dieselbe Zahl und derselbe Wortlaut im Kopf der Seite und in der Zeile im Zustand (Allgemein) */
 function dpfStand(j) {
   const n = j.vorschlaege, offen = !j.zuletzt && j.ungeprueft > 0;
-  return `<b class="dpfsum ${n ? "bad" : offen ? "mut" : "ok"}" data-n="${n}">${n ? fmtAnzahl(n, "Vorschlag", "Vorschläge") : offen ? "noch nicht geprüft" : "nichts zu tun"}</b>`;
+  return `<span class="dpfsw"><b class="dpfsum ${n ? "bad" : offen ? "mut" : "ok"}" data-n="${n}">${n ? fmtAnzahl(n, "Vorschlag", "Vorschläge") : offen ? "noch nicht geprüft" : "nichts zu tun"}</b>${j.nicht_behebbar ? ` <span class="mut"> · ${fmtZahl(j.nicht_behebbar, 0)} nicht automatisch behebbar</span>` : ""}</span>`;
 }
 
 /* 3.90.1 Reiter „Daten & Pflege“ (Reihenfolge siehe ADM_TABS in 13-start.js); 3.96.0: drei Karten – Datenpflege (Kopf und Liste), Werkzeuge, Letzte Läufe.
@@ -192,7 +196,7 @@ function dpfNeben(box, j) {
     h.innerHTML = dpfProtokoll(j.protokoll);
     h.querySelectorAll("[data-dpf-undo]").forEach(b => (b.onclick = () => dpfUndo(box, b)));
   }
-  const kurz = document.querySelector("#hlt .dpfkurz .dpfsum");
+  const kurz = document.querySelector("#hlt .dpfkurz .dpfsw");
   if (kurz) kurz.outerHTML = dpfStand(j);
   return dpfWerkzeuge(box, j);
 }
@@ -211,6 +215,12 @@ async function dpfZahlen(box) {
     const z = dpfZahl(k, j);
     b.textContent = z.text;
     b.className = "dpfn " + z.klasse;
+    const sub = b.closest(".dpfr").querySelector(".dpfsub");
+    if (sub) {
+      sub.innerHTML = dpfSub(k);
+      sub.hidden = !sub.innerHTML;
+    }
+
   });
   const st = box.querySelector(".dpfstand");
   if (st) st.innerHTML = dpfStandZeile(j);
@@ -353,7 +363,7 @@ async function dpfWatch(box) {
   const p = d && d.protokoll && d.protokoll[0];
   if (!j) m.innerHTML = `<span class="bad">Der Server antwortet nicht mehr. Der Lauf kann trotzdem weiterlaufen.</span>`;
   else if (j.ok === false) m.innerHTML = `<span class="bad">Der Lauf ist fehlgeschlagen. Details stehen im Protokoll der Verwaltung.</span>`;
-  else if (p && p.batch !== vor) m.innerHTML = `<b class="ok">${fmtAnzahl(p.angepasst, "Tour", "Touren")} angepasst</b>${p.abgebrochen ? ` · <span>abgebrochen</span>` : ""}`;
+  else if (p && p.batch !== vor) m.innerHTML = `<b class="ok">${fmtAnzahl(p.angepasst, "Tour", "Touren")} angepasst</b>${p.abgebrochen ? ` · <span>abgebrochen</span>` : ""}${d.nicht_behebbar ? `<br><b class="bad">${fmtZahl(d.nicht_behebbar, 0)} nicht automatisch behebbar</b> <span class="mut">– „Ansehen“ bei „Auffällige Höhe“ zeigt je Tour den Grund und was du tun kannst.</span>` : ""}`;
 }
 
 async function dpfUndo(box, b) {

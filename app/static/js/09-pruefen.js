@@ -93,27 +93,77 @@ function pflUnplausibel(l, r, ctx) {
   );
 }
 
-/* ---- Auffällige Höhe: je Tour „Korrigieren“ (Geländemodell, Original bleibt); „Alle korrigieren“ läuft als Auftrag der Datenpflege (Fortschritt, Protokoll, rückgängig) ---- */
+/* ---- Auffällige Höhe (3.105.1: ehrlich getrennt) ----
+   Drei Gruppen: (1) behebbar = die Vorschläge („Korrigieren“ je Tour, „Alle n korrigieren“ als Auftrag der Datenpflege mit Fortschritt, Protokoll, rückgängig),
+   (2) nicht automatisch behebbar = je Tour der GRUND und was möglich ist („Noch einmal versuchen“, wenn es am Netz oder an einem Fehler lag; „Als geprüft markieren“),
+   (3) als geprüft markiert = zählt nirgends mit, „Zurücknehmen“ stellt die Meldung wieder her. Die Markierung ändert nichts an der Tour. */
+const PFL_GRUND = {
+  ohne_strecke: ["Keine gespeicherte Strecke", "Ohne Strecke lässt sich die Höhe nicht berechnen. Hole die Strecke unter Verwaltung → Touren holen → Komoot → „Fehlende Strecken holen“; danach steht die Tour wieder bei den Vorschlägen."],
+  wenig_punkte: ["Strecke hat zu wenige Punkte", "Mit weniger als 5 Punkten lässt sich keine Höhe berechnen. Die Tour bleibt, wie sie ist; stimmt der Aufstieg, markiere sie als geprüft."],
+  kein_dem: ["Geländekacheln fehlen oder kein Internet", "Die Höhendaten des Geländemodells konnten nicht geladen werden. Prüfe die Internetverbindung des Servers und versuche es noch einmal."],
+  steil_echt: ["Aufstieg trotz Geländemodell hoch – wahrscheinlich echt (z. B. Seilbahn)", "Auch das Geländemodell zeigt hier einen sehr hohen Aufstieg, eine Korrektur würde daran nichts verbessern. Stimmt der Aufstieg, markiere die Tour als geprüft."],
+  fehler: ["Berechnung nicht möglich", "Die Höhe ließ sich aus dem Geländemodell nicht berechnen. Du kannst es noch einmal versuchen oder die Tour als geprüft markieren."],
+};
+
 function pflHoehe(l, r, ctx) {
-  l.innerHTML = `<div class="row g8"><button class="btn sm" type="button" data-pfl-fixall>Alle ${fmtZahl(r.n, 0)} korrigieren</button></div>
-    <ul class="dpful">${r.touren.map(t => `<li data-id="${esc(t.id)}"><span class="pfln">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", t.up_m != null ? fmtHm(t.up_m, {pfeil: "↑"}) : "", fmtKm(t.km))}</span><button class="btn alt sm" type="button" data-fix>Korrigieren</button></li>`).join("")}</ul>${pflMehr(r)}`;
-  l.querySelector("[data-pfl-fixall]").onclick = () => dpfStart(ctx.box, "/api/datenpflege/beheben", {kategorien: ["hoehe"]});
+  const gruppe = z => r.touren.filter(t => t.stand === z);
+  const beh = gruppe("behebbar"), nicht = gruppe("nicht"), gep = gruppe("geprueft");
+  const kopf = t => `<div class="pflkopf">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", t.up_m != null ? fmtHm(t.up_m, {pfeil: "↑"}) : "", fmtKm(t.km))}</div>`;
+  const grund = t => {
+    const g = PFL_GRUND[t.grund] || PFL_GRUND.fehler;
+    return `<div class="bad fs13 pflwhy"><b>${g[0]}</b></div><div class="mut fs13 pfldiag">${g[1]}</div>${t.grund === "steil_echt" && t.detail ? `<div class="mut fs13 pfldiag"><span>Laut Geländemodell:</span> ${fmtHm(+t.detail, {pfeil: "↑"})}</div>` : ""}`;
+  };
+  const markieren = `<button class="btn alt sm" type="button" data-pfl-ok>Als geprüft markieren</button>`;
+  const li = (t, innen) => `<li class="pfli" data-id="${esc(t.id)}">${kopf(t)}${innen}<div class="fs13 pflmsg" role="status" aria-live="polite"></div></li>`;
+  l.innerHTML = `${beh.length ? `<p class="mut fs13">Diese Touren behebt „Alles Sinnvolle beheben“ (Höhe aus dem Geländemodell, das Original bleibt).</p>
+    <div class="row g8"><button class="btn sm" type="button" data-pfl-fixall>Alle ${fmtZahl(beh.length, 0)} korrigieren</button></div>
+    <ul class="dpful pflu">${beh.map(t => li(t, `<div class="row g8 pflakt"><button class="btn alt sm" type="button" data-fix>Korrigieren</button>${markieren}</div>`)).join("")}</ul>` : ""}
+    ${nicht.length ? `<p class="fs13 pflgr"><b>${fmtZahl(nicht.length, 0)} nicht automatisch behebbar</b></p>
+    <p class="mut fs13">Hier hilft „Beheben“ nicht. Je Tour steht, warum. Eine Tour, deren Aufstieg stimmt, nimmst du mit „Als geprüft markieren“ aus der Zählung; die Tour selbst bleibt unverändert.</p>
+    <ul class="dpful pflu">${nicht.map(t => li(t, `${grund(t)}<div class="row g8 pflakt">${t.versuch ? `<button class="btn alt sm" type="button" data-fix>Noch einmal versuchen</button>` : ""}${markieren}</div>`)).join("")}</ul>` : ""}
+    ${gep.length ? `<p class="fs13 pflgr"><b>${fmtZahl(gep.length, 0)} als geprüft markiert</b></p>
+    <p class="mut fs13">Diese Touren werden hier nicht mehr gezählt. Ändert sich ihr Aufstieg, melden sie sich von selbst wieder.</p>
+    <ul class="dpful pflu">${gep.map(t => li(t, `<div class="row g8 pflakt"><button class="btn alt sm" type="button" data-pfl-undo>Zurücknehmen</button></div>`)).join("")}</ul>` : ""}${pflMehr(r)}`;
+  const fa = l.querySelector("[data-pfl-fixall]");
+  if (fa) fa.onclick = () => dpfStart(ctx.box, "/api/datenpflege/beheben", {kategorien: ["hoehe"]});
+  const tour = b => r.touren.find(x => x.id === b.closest("li").dataset.id);
+  const msg = (b, h) => (b.closest("li").querySelector(".pflmsg").innerHTML = h);
   l.querySelectorAll("[data-fix]").forEach(
     b =>
       (b.onclick = async () => {
-        const li = b.closest("li"),
-          t = r.touren.find(x => x.id === li.dataset.id);
-        b.disabled = true;
-        b.textContent = "…";
+        const t = tour(b), li = b.closest("li");
+        l.querySelectorAll("button").forEach(x => (x.disabled = true));
+        msg(b, `<span class="mut">Wird berechnet …</span>`);
         try {
-          const x = await api(`/api/tours/${encodeURIComponent(t.id)}/elev-fix`, {method: "POST"});
-          li.innerHTML = `<span class="pfln">${pflLink(t)}<span class="ok fs13">korrigiert: ${fmtHm(x.up_m)} Aufstieg (vorher ${fmtHm(x.orig_up)})</span></span>`;
-          loadTours();
+          const x = await pflPost(`/api/datenpflege/hoehe/${encodeURIComponent(t.id)}/versuchen`);
+          if (x.ok) {
+            li.innerHTML = `<span class="pfln">${pflLink(t)}<span class="ok fs13">korrigiert: ${fmtHm(x.up_m)} Aufstieg (vorher ${fmtHm(x.orig_up)})</span></span>`;
+            loadTours();
+            ctx.zahlen();
+            l.querySelectorAll("button").forEach(y => (y.disabled = false));
+            return;
+          }
+          li.querySelectorAll(".pflwhy,.pfldiag").forEach(e => e.remove());
+          li.querySelector(".pflkopf").insertAdjacentHTML("afterend", grund({...t, grund: x.grund, detail: x.detail}));
+          msg(b, `<span class="bad">Wieder nicht möglich.</span>`);
           ctx.zahlen();
         } catch (e) {
-          b.disabled = false;
-          b.textContent = "Fehler – nochmal";
-          b.title = e.message;
+          msg(b, `<span class="bad">Nicht möglich: ${esc(e.message || e)}</span>`);
+        }
+        l.querySelectorAll("button").forEach(y => (y.disabled = false));
+      })
+  );
+  l.querySelectorAll("[data-pfl-ok],[data-pfl-undo]").forEach(
+    b =>
+      (b.onclick = async () => {
+        const t = tour(b);
+        l.querySelectorAll("button").forEach(x => (x.disabled = true));
+        try {
+          await api(`/api/datenpflege/hoehe/${encodeURIComponent(t.id)}/geprueft`, {method: b.hasAttribute("data-pfl-ok") ? "POST" : "DELETE"});
+          await ctx.neu();
+        } catch (e) {
+          l.querySelectorAll("button").forEach(x => (x.disabled = false));
+          msg(b, `<span class="bad">Speichern nicht möglich: ${esc(e.message || e)}</span>`);
         }
       })
   );

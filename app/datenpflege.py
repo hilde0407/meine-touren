@@ -30,6 +30,8 @@ LABEL_BEHEBEN = "Datenpflege: Sinnvolles beheben"
 CAP_AUSREISSER = 200          # je Lauf (die Höhe nimmt die Obergrenze der Sammel-Korrektur: quality_batch_max, Kacheln: quality_tile_max)
 CAP_REGION = 100              # je Lauf (eine Anfrage pro Sekunde bei OpenStreetMap)
 FAIL_STREAK = 5
+GRUND_LOG = {"ohne_strecke": "keine gespeicherte Strecke", "wenig_punkte": "Strecke hat zu wenige Punkte", "kein_dem": "Geländekacheln fehlen oder kein Internet",
+             "steil_echt": "Aufstieg trotz Geländemodell hoch (wahrscheinlich echt)", "fehler": "Berechnung nicht möglich"}
 LISTE_MAX = 200
 PROTOKOLL_MAX = 20
 FIX_KINDS = ("ausreisser", "hoehe", "region")
@@ -41,6 +43,7 @@ def ensure():
     db.execute("CREATE TABLE IF NOT EXISTS datenpflege_scan (tour_id TEXT PRIMARY KEY, sig TEXT, n_pos INTEGER, n_alt INTEGER, ts INTEGER)")
     db.execute("CREATE TABLE IF NOT EXISTS datenpflege_lauf (batch_id TEXT, tour_id TEXT, kind TEXT, ts INTEGER, fix_ts INTEGER, n_pos INTEGER, n_alt INTEGER, sig TEXT, "
                "state TEXT, PRIMARY KEY(batch_id, tour_id, kind))")
+    db.execute("CREATE TABLE IF NOT EXISTS datenpflege_hoehe (tour_id TEXT PRIMARY KEY, art TEXT, grund TEXT, detail TEXT, sig INTEGER, ts INTEGER)")
 
 
 # ------------------------------------------------------------------------------------------------ Zählungen (ohne Strecken zu lesen)
@@ -67,23 +70,139 @@ def ids_ausreisser():
         "WHERE COALESCE(s.n_pos,0)+COALESCE(s.n_alt,0)>0 AND s.tour_id NOT IN (SELECT id FROM track_fix) ORDER BY t.start_ts DESC")]
 
 
-def ids_hoehe(tours=None):
-    """Touren mit auffälligem Aufstieg: dieselbe Regel wie Prüfen („Auffälliger Aufstieg“, `elev.suspicious`) plus die offenen Höhen-Auffälligkeiten der Genauigkeit der
-    Uhren (gespeicherte Auswertung). Schon korrigierte Touren zählen nicht."""
+# Gründe, warum eine Tour mit auffälligem Aufstieg NICHT automatisch behebbar ist (3.105.1). Die Texte stehen in der Oberfläche (68-datenpflege.js, DPF_GRUND).
+GRUENDE = ("ohne_strecke", "wenig_punkte", "kein_dem", "steil_echt", "fehler")
+MIN_PUNKTE = 5                # wie elev.fix: darunter gibt es keine Höhe zu berechnen
+
+
+def _punkte(tid):
+    """Anzahl der gespeicherten Streckenpunkte (0 = keine Datei oder unlesbar)."""
+    try:
+        pts = routes.load(tid)
+    except (OSError, ValueError):
+        return 0
+    return len(pts) if isinstance(pts, list) else 0
+
+
+def _hoehe_stand(tid):
+    return db.one("SELECT * FROM datenpflege_hoehe WHERE tour_id=?", (tid,))
+
+
+def hoehe_lage(tours=None):
+    """Touren mit auffälligem Aufstieg, getrennt nach dem, was Beheben ausrichten kann (3.105.1; vorher zählte alles als „Vorschlag“, auch was nie ging):
+    {"behebbar": [id], "nicht": [(id, grund, detail)], "geprueft": [id]} – jede Liste neueste Tour zuerst.
+
+    Kandidaten wie bisher: nicht in elev_fix und `elev.suspicious` (Gleitschirmflüge nie, siehe dort) oder ein offenes Höhen-Flag der Genauigkeit der Uhren.
+    * geprueft: der Nutzer hat die Tour als geprüft markiert (und der Aufstieg ist seitdem derselbe geblieben).
+    * nicht behebbar: keine/zu wenige Streckenpunkte, das Geländemodell zeigt selbst einen hohen Aufstieg (Beheben änderte nichts: wahrscheinlich echt, z. B. Seilbahn)
+      oder ein früherer Versuch ist gescheitert (Kacheln fehlen/kein Internet, Fehler; gemerkt in `datenpflege_hoehe`, bis es klappt oder jemand es neu versucht).
+    * behebbar: alles andere. Nur das zählt als Vorschlag und wird von „Alles Sinnvolle beheben“ angefasst."""
+    ensure()
     tours = tours if tours is not None else db.query("SELECT * FROM tours ORDER BY start_ts DESC")
+    by = {t["id"]: t for t in tours}
     fixed = {r["id"] for r in db.query("SELECT id FROM elev_fix")}
-    out = {t["id"] for t in tours if t["id"] not in fixed and elev.suspicious(t)}
+    cand = {t["id"] for t in tours if t["id"] not in fixed and elev.suspicious(t)}
+    dem = {}                                              # Aufstieg laut Gelände aus der gespeicherten Auswertung der Uhren (kein Netz)
     try:
         per, _tours, _asg = devquality._current_rows()
         fh, fg = devquality._fixed_sets()
         am = devquality.acked_map()
         for rows in per.values():
             for r in rows:
-                if r["tour_id"] not in fixed and any(f["kind"] == "height" for f in devquality.open_flags(r, r["tour_id"] in fh, r["tour_id"] in fg, devquality._ak(am, r["tour_id"]))):
-                    out.add(r["tour_id"])
+                tid = r["tour_id"]
+                if r["h_state"] == "ok" and r["up_dem"] is not None:
+                    dem[tid] = r["up_dem"]
+                if tid in by and tid not in fixed and not elev.ohne_gelaende(by[tid].get("sport")) and any(
+                        f["kind"] == "height" for f in devquality.open_flags(r, tid in fh, tid in fg, devquality._ak(am, tid))):
+                    cand.add(tid)
     except Exception:  # noqa  (Auswertung der Uhren noch nie gelaufen o. Ä.: dann zählt nur die einfache Regel)
         pass
-    return [t["id"] for t in tours if t["id"] in out]
+    marks = {r["tour_id"]: r for r in db.query("SELECT * FROM datenpflege_hoehe")}
+    for tid in [k for k, m in marks.items() if m["art"] == "fehlgeschlagen" and (k in fixed or k not in by)]:      # geklappt (oder Tour weg): der Vermerk ist erledigt
+        db.execute("DELETE FROM datenpflege_hoehe WHERE tour_id=? AND art='fehlgeschlagen'", (tid,))
+        marks.pop(tid)
+    out = {"behebbar": [], "nicht": [], "geprueft": []}
+    for t in tours:
+        tid = t["id"]
+        if tid not in cand:
+            continue
+        m = marks.get(tid)
+        if m and m["art"] == "geprueft" and m["sig"] == round(t["up_m"] or 0):
+            out["geprueft"].append(tid)
+            continue
+        n = _punkte(tid)
+        if n < MIN_PUNKTE:
+            out["nicht"].append((tid, "ohne_strecke" if n == 0 else "wenig_punkte", str(n)))
+        elif tid in dem and elev.suspicious({"dist_m": t["dist_m"], "up_m": dem[tid], "sport": t.get("sport")}):
+            out["nicht"].append((tid, "steil_echt", str(round(dem[tid]))))
+        elif m and m["art"] == "fehlgeschlagen":
+            out["nicht"].append((tid, m["grund"], m["detail"] or ""))
+        else:
+            out["behebbar"].append(tid)
+    return out
+
+
+def ids_hoehe(tours=None):
+    """Touren mit auffälligem Aufstieg, die „Beheben“ wirklich angehen kann (= die Vorschläge der Zeile „Auffällige Höhe“). Schon korrigierte, als geprüft markierte und nicht
+    behebbare Touren zählen hier nicht (die nicht behebbaren zeigt `hoehe_lage` mit Grund)."""
+    return hoehe_lage(tours)["behebbar"]
+
+
+def hoehe_merken(tid, grund, detail=""):
+    """Gescheiterten Versuch merken: die Tour ist ab jetzt „nicht automatisch behebbar“ mit diesem Grund, bis „Noch einmal versuchen“ klappt."""
+    ensure()
+    db.execute("INSERT OR REPLACE INTO datenpflege_hoehe(tour_id,art,grund,detail,sig,ts) VALUES(?,'fehlgeschlagen',?,?,0,?)", (tid, grund, str(detail)[:120], int(time.time())))
+
+
+def _kachelgrenze(e, budget):
+    """Ist der Versuch nur an der Obergrenze neuer Kacheln je Lauf gescheitert (kein Defekt)? Dann kommt die Tour beim nächsten Lauf wieder dran: die geladenen Kacheln bleiben im Zwischenspeicher."""
+    return budget["tiles"] <= 0 and str(e) == "Kachel nicht im Zwischenspeicher"
+
+
+def hoehe_versuchen(tid):
+    """Eine Tour noch einmal aus dem Geländemodell korrigieren (Einzelversuch aus „Ansehen“). -> {"ok": True, up_m, orig_up} oder {"ok": False, grund, detail}; merkt den Ausgang."""
+    ensure()
+    if not db.one("SELECT 1 x FROM tours WHERE id=?", (tid,)):
+        raise HTTPException(404, "Tour nicht gefunden")
+    if db.one("SELECT 1 x FROM elev_fix WHERE id=?", (tid,)):
+        raise HTTPException(409, "Die Höhe dieser Tour ist schon korrigiert")
+    if jobs.get_state().get("running"):
+        raise HTTPException(409, "Es läuft gerade ein Job – bitte warten")
+    n = _punkte(tid)
+    if n < MIN_PUNKTE:
+        g = "ohne_strecke" if n == 0 else "wenig_punkte"
+        hoehe_merken(tid, g, n)
+        return {"ok": False, "grund": g, "detail": str(n)}
+    budget = {"tiles": devquality._cfg("quality_tile_max", 60, 0, 600)}
+    try:
+        r = elev.fix(tid, tile=devquality._tile_factory(budget))
+    except devquality.NoDem as e:
+        g = ("kein_dem", "Kachelgrenze" if _kachelgrenze(e, budget) else str(e))
+        hoehe_merken(tid, *g)
+        return {"ok": False, "grund": g[0], "detail": g[1]}
+    except Exception as e:  # noqa
+        hoehe_merken(tid, "fehler", f"{type(e).__name__}: {e}")
+        return {"ok": False, "grund": "fehler", "detail": f"{type(e).__name__}: {str(e)[:80]}"}
+    db.execute("DELETE FROM datenpflege_hoehe WHERE tour_id=? AND art='fehlgeschlagen'", (tid,))
+    return {"ok": True, "up_m": r["up_m"], "orig_up": r["orig_up"]}
+
+
+def hoehe_geprueft(tid, ja):
+    """Tour dauerhaft aus der Zählung „Auffällige Höhe“ nehmen (ja) oder wieder aufnehmen. Ändert nichts an der Tour; die Markierung gilt, solange der Aufstieg derselbe bleibt."""
+    ensure()
+    t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
+    if not t:
+        raise HTTPException(404, "Tour nicht gefunden")
+    if ja:
+        lage = hoehe_lage()
+        if tid not in lage["behebbar"] and tid not in {x[0] for x in lage["nicht"]}:
+            raise HTTPException(409, "Diese Tour ist nicht als „Auffällige Höhe“ gemeldet")
+        db.execute("INSERT OR REPLACE INTO datenpflege_hoehe(tour_id,art,grund,detail,sig,ts) VALUES(?,'geprueft','','',?,?)", (tid, round(t["up_m"] or 0), int(time.time())))
+    else:
+        if not db.one("SELECT 1 x FROM datenpflege_hoehe WHERE tour_id=? AND art='geprueft'", (tid,)):
+            raise HTTPException(404, "Diese Tour ist nicht als geprüft markiert")
+        db.execute("DELETE FROM datenpflege_hoehe WHERE tour_id=?", (tid,))
+    return {"ok": True, "tour": tid, "geprueft": bool(ja)}
 
 
 def ids_region():
@@ -95,6 +214,7 @@ def _lage():
     tours = db.query("SELECT * FROM tours ORDER BY start_ts DESC")
     by = {t["id"]: t for t in tours}
     aus = ids_ausreisser()
+    hl = hoehe_lage(tours)
     dup = more.duplicates(tours)
     dup_ids = list(dict.fromkeys(x for p in dup for x in (p["a"], p["b"])))
     imp = [t["id"] for t in more.implausible(tours, diag=False)]
@@ -103,7 +223,7 @@ def _lage():
     ph = db.one("SELECT COUNT(*) n, SUM(tour_id IS NULL) o, SUM(lat IS NULL OR lng IS NULL) l FROM photos")
     return tours, by, {
         "ausreisser": {"ids": [i for i, _a, _b in aus], "n_je": {i: a + b for i, a, b in aus}},
-        "hoehe": {"ids": ids_hoehe(tours)},
+        "hoehe": {"ids": hl["behebbar"], "nicht": hl["nicht"], "geprueft": hl["geprueft"]},      # 3.105.1: „ids“ = nur die wirklich behebbaren (die Vorschläge)
         "region": {"ids": ids_region()},
         "duplikate": {"ids": dup_ids, "paare": dup, "n": len(dup)},          # 3.96.0: gezählt werden die Paare (je Paar eine Entscheidung), wie früher unter „Prüfen“
         "unplausibel": {"ids": imp},
@@ -142,6 +262,9 @@ def uebersicht():
     for k, fix, link, liste in KATEGORIEN:
         d = lage[k]
         z = {"id": k, "n": d["n"] if "n" in d else len(d["ids"]), "fix": fix, "link": link, "liste": liste}
+        if k == "hoehe":                # 3.105.1: ehrlich getrennt – „n“ sind nur die behebbaren Vorschläge; die übrigen stehen mit Grund unter „Ansehen“
+            z["n_nicht"], z["n_geprueft"] = len(d["nicht"]), len(d["geprueft"])
+            z["liste"] = bool(z["n"] or z["n_nicht"] or z["n_geprueft"])
         if k in INFO_KATEGORIEN:        # 3.94.3: reiner Hinweis, kein Problem (zählt nicht als Vorschlag); darf ausgeblendet werden
             z["info"] = True
             z["aus"] = bool(db.get_int(_aus_key(k), 0))
@@ -150,7 +273,7 @@ def uebersicht():
     ungeprueft = db.one("SELECT COUNT(*) n FROM tours t WHERE t.id NOT IN (SELECT tour_id FROM datenpflege_scan) AND t.id NOT IN (SELECT id FROM track_fix)")["n"]
     ts = db.get_int("datenpflege_scan_ts", 0)
     run = jobs.get_state().get("running") or ""
-    return {"kategorien": zeilen, "vorschlaege": sum(z["n"] for z in zeilen if not z.get("info")),        # 3.96.0: die eine Zahl für „Datenpflege: n Vorschläge“ (Allgemein → Zustand und Kopf der Seite)
+    return {"kategorien": zeilen, "vorschlaege": sum(z["n"] for z in zeilen if not z.get("info")), "nicht_behebbar": sum(z.get("n_nicht", 0) for z in zeilen),        # 3.96.0: die eine Zahl für „Datenpflege: n Vorschläge“ (Allgemein → Zustand und Kopf der Seite)
             "touren": total, "ohne_fotos": db.one("SELECT COUNT(*) n FROM tours t WHERE NOT EXISTS (SELECT 1 FROM photos p WHERE p.tour_id=t.id)")["n"],
             "zuletzt": ts or None, "ungeprueft": ungeprueft, "laeuft": run if run.startswith("Datenpflege") else None,
             "werkzeuge": {"ausgeblendet": len(ausgeblendet()), "laeufe": _laeufe()}, "protokoll": protokoll()}
@@ -203,6 +326,13 @@ def liste(kat):
         for x in imp[:LISTE_MAX]:
             items.append({**x, "ts": x["start_ts"], "diag": trackfix.diagnose(x["id"])})
         return {"kategorie": kat, "n": len(imp), "touren": items, "mehr": max(0, len(imp) - LISTE_MAX)}
+    if kat == "hoehe":                # 3.105.1: je Tour der Zustand (behebbar | nicht | geprueft) und bei „nicht“ der Grund
+        d = lage[kat]
+        st = [(i, "behebbar", None, None) for i in d["ids"]] + [(i, "nicht", g, de) for i, g, de in d["nicht"]] + [(i, "geprueft", None, None) for i in d["geprueft"]]
+        order = {tid: k for k, tid in enumerate(by)}
+        st.sort(key=lambda x: (0 if x[1] != "geprueft" else 1, order.get(x[0], 0)))
+        items = [{**_kurz(by[i]), "stand": z, "grund": g, "detail": de, "versuch": z == "nicht" and g in ("kein_dem", "fehler")} for i, z, g, de in st[:LISTE_MAX] if i in by]
+        return {"kategorie": kat, "n": len(d["ids"]), "n_nicht": len(d["nicht"]), "n_geprueft": len(d["geprueft"]), "touren": items, "mehr": max(0, len(st) - LISTE_MAX)}
     items = []
     for tid in ids[:LISTE_MAX]:
         t = by.get(tid)
@@ -279,7 +409,13 @@ def run_beheben():
         return {}
     batch, kats = req["batch"], req["kategorien"]
     t0 = time.time()
-    z = {"ausreisser": 0, "hoehe": 0, "region": 0, "uebersprungen": 0, "fehler": 0, "rest": 0, "abgebrochen": False}
+    z = {"ausreisser": 0, "hoehe": 0, "region": 0, "uebersprungen": 0, "fehler": 0, "rest": 0, "abgebrochen": False, "nicht": 0, "gruende": {}, "spaeter": 0}
+
+    def nicht_ok(tid, grund, detail=""):
+        """3.105.1: nicht behoben – merken (die Tour steht dann mit Grund unter „nicht automatisch behebbar“ statt wieder als Vorschlag), zählen, ins Protokoll schreiben."""
+        hoehe_merken(tid, grund, detail)
+        z["nicht"] += 1
+        z["gruende"][grund] = z["gruende"].get(grund, 0) + 1
     ausr = ids_ausreisser() if "ausreisser" in kats else []
     hoe = ids_hoehe() if "hoehe" in kats else []
     reg = ids_region() if "region" in kats else []
@@ -325,24 +461,38 @@ def run_beheben():
                 if not db.one("SELECT 1 x FROM tours WHERE id=?", (tid,)) or db.one("SELECT 1 x FROM elev_fix WHERE id=?", (tid,)):
                     z["uebersprungen"] += 1
                     continue
+                n_pkt = _punkte(tid)
+                if n_pkt < MIN_PUNKTE:
+                    nicht_ok(tid, "ohne_strecke" if n_pkt == 0 else "wenig_punkte", n_pkt)
+                    log(f"  {tid}: Höhe nicht korrigiert – {'keine gespeicherte Strecke' if n_pkt == 0 else f'Strecke hat zu wenige Punkte ({n_pkt})'}")
+                    continue
                 try:
                     r = elev.fix(tid, tile=tile)
-                except devquality.NoDem:
-                    z["uebersprungen"] += 1
-                    log(f"  {tid}: Höhe übersprungen – Geländekacheln fehlen (höchstens {devquality._cfg('quality_tile_max', 60, 0, 600)} neue Kacheln je Lauf, oder kein Internet)")
+                except devquality.NoDem as e:
+                    if _kachelgrenze(e, budget):          # nur die Obergrenze für diesen Lauf: die Tour bleibt ein Vorschlag, geladene Kacheln bleiben gespeichert
+                        z["spaeter"] += 1
+                        log(f"  {tid}: Höhe noch nicht – Obergrenze von {devquality._cfg('quality_tile_max', 60, 0, 600)} neuen Geländekacheln je Lauf erreicht; folgt beim nächsten Lauf")
+                        continue
+                    nicht_ok(tid, "kein_dem", str(e))
+                    log(f"  {tid}: Höhe nicht korrigiert – Geländekacheln fehlen oder kein Internet ({str(e)[:80]})")
                     continue
                 except Exception as e:  # noqa
+                    nicht_ok(tid, "fehler", f"{type(e).__name__}: {str(e)[:80]}")
                     z["fehler"] += 1
                     streak += 1
-                    log(f"  {tid}: Höhe nicht korrigiert ({type(e).__name__})")
+                    log(f"  {tid}: Höhe nicht korrigiert ({type(e).__name__}: {str(e)[:80]})")
                     if streak >= FAIL_STREAK:
-                        log(f"Datenpflege: {FAIL_STREAK} Fehler in Folge bei der Höhe – übersprungen, schon Korrigiertes bleibt")
+                        rest_h = len(plan["hoehe"]) - plan["hoehe"].index(tid) - 1
+                        z["spaeter"] += rest_h
+                        log(f"Datenpflege: {FAIL_STREAK} Fehler in Folge bei der Höhe – {rest_h} weitere nicht versucht (bleiben Vorschläge), schon Korrigiertes bleibt")
                         break
                     continue
                 streak = 0
                 _lauf_row(batch, tid, "hoehe", _fix_ts("elev_fix", tid))
                 z["hoehe"] += 1
-                log(f"  Höhe korrigiert: {tid}: Aufstieg {round(r['orig_up'] or 0)} m → {round(r['up_m'])} m")
+                hoch = elev.suspicious({"dist_m": db.one("SELECT dist_m FROM tours WHERE id=?", (tid,))["dist_m"], "up_m": r["up_m"]})
+                log(f"  Höhe korrigiert: {tid}: Aufstieg {round(r['orig_up'] or 0)} m → {round(r['up_m'])} m"
+                    + (" (laut Geländemodell weiterhin hoch: wahrscheinlich echt, z. B. Seilbahn)" if hoch else ""))
         # 3. Fehlende Orte ergänzen (fügt nur hinzu)
         if plan["region"] and not z["abgebrochen"]:
             def step(i, n):
@@ -358,7 +508,9 @@ def run_beheben():
         progress(f"{angepasst} Touren angepasst", total if not z["abgebrochen"] else done, total)
         log(f"Datenpflege: {angepasst} Touren angepasst (Ausreißer {z['ausreisser']}, Höhe {z['hoehe']}); {z['region']} Orte ergänzt"
             + (f"; {z['uebersprungen']} übersprungen" if z["uebersprungen"] else "") + (f"; {z['fehler']} nicht möglich" if z["fehler"] else "")
-            + (f"; {z['rest']} weitere folgen beim nächsten Lauf" if z["rest"] else "") + ("; abgebrochen" if z["abgebrochen"] else ""))
+            + (f"; {z['rest'] + z['spaeter']} weitere folgen beim nächsten Lauf" if z["rest"] + z["spaeter"] else "") + ("; abgebrochen" if z["abgebrochen"] else ""))
+        if z["nicht"]:      # 3.105.1: ehrlich sagen, was nicht ging und warum (steht auch unter „Ansehen“ bei „Auffällige Höhe“)
+            log(f"Datenpflege: {z['nicht']} Touren nicht automatisch behebbar – " + "; ".join(f"{GRUND_LOG[g]}: {n}" for g, n in z["gruende"].items()) + " (Grund je Tour unter „Ansehen“; dort auch „Als geprüft markieren“ und „Noch einmal versuchen“)")
     return z
 
 
@@ -368,7 +520,7 @@ def _protokoll_add(z):
         lst = json.loads(db.get("datenpflege_protokoll") or "[]")
     except ValueError:
         lst = []
-    lst.insert(0, {k: z[k] for k in ("batch", "ts", "angepasst", "ausreisser", "hoehe", "region", "uebersprungen", "fehler", "rest", "abgebrochen")})
+    lst.insert(0, {k: z.get(k, 0 if k in ("nicht", "spaeter") else None) for k in ("batch", "ts", "angepasst", "ausreisser", "hoehe", "region", "uebersprungen", "fehler", "rest", "abgebrochen", "nicht")})
     for alt in lst[PROTOKOLL_MAX:]:
         db.execute("DELETE FROM datenpflege_lauf WHERE batch_id=?", (alt["batch"],))
     db.put("datenpflege_protokoll", json.dumps(lst[:PROTOKOLL_MAX]))
@@ -468,6 +620,21 @@ def api_beheben(body: dict):
         _REQ.pop(ctx.uid() or "", None)
         raise HTTPException(409, "Es läuft bereits ein Job")
     return {"started": LABEL_BEHEBEN, "batch": batch, "kategorien": kats}
+
+
+@router.post("/api/datenpflege/hoehe/{tid}/versuchen")
+def api_hoehe_versuchen(tid: str):
+    return hoehe_versuchen(tid)
+
+
+@router.post("/api/datenpflege/hoehe/{tid}/geprueft")
+def api_hoehe_geprueft(tid: str):
+    return hoehe_geprueft(tid, True)
+
+
+@router.delete("/api/datenpflege/hoehe/{tid}/geprueft")
+def api_hoehe_ungeprueft(tid: str):
+    return hoehe_geprueft(tid, False)
 
 
 @router.post("/api/datenpflege/abbrechen")
