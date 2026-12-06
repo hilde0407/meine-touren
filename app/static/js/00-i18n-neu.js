@@ -4652,4 +4652,74 @@ Zur Buchtour || Go to the guide tour || Ouvrir le parcours du livre || Ir a la r
 Das sind alle passenden Buchtouren. || These are all the matching guide tours. || Ce sont tous les parcours du livre adaptés. || Estas son todas las rutas de la guía adecuadas.
 Keine Buchtour passt. Wähle eine längere Strecke oder eine andere Sportart. || No guide tour matches. Choose a longer route or another sport. || Aucun parcours du livre ne convient. Choisissez un parcours plus long ou un autre sport. || Ninguna ruta de la guía encaja. Elige una ruta más larga u otro deporte.
 Anders würfeln || Roll again || Tirer au sort à nouveau || Volver a sortear
+Flug || Flight || Vol || Vuelo
+Flug ansehen › || View flight › || Voir le vol › || Ver vuelo ›
+Flugdaten, Höhenprofil, Thermiken und 3D-Flug dieses Gleitschirmflugs || Flight data, elevation profile, thermals and 3D flight of this paragliding flight || Données du vol, profil d’altitude, ascendances et vol 3D de ce vol en parapente || Datos del vuelo, perfil de altitud, térmicas y vuelo 3D de este vuelo en parapente
+Flug wird geladen … || Loading flight … || Chargement du vol … || Cargando el vuelo …
+Kein Gleitschirmflug || Not a paragliding flight || Pas un vol en parapente || No es un vuelo en parapente
+Die Flug-Ansicht gibt es nur für Touren mit der Sportart Gleitschirm. Auf der Tour änderst du die Sportart mit „Sportart ändern …“. || The flight view is only available for tours with the sport Paragliding. On the tour, change the sport with “Change sport …”. || La vue du vol n’existe que pour les parcours du sport Parapente. Sur le parcours, vous changez le sport avec « Changer de sport … ». || La vista del vuelo solo existe para rutas del deporte Parapente. En la ruta se cambia el deporte con «Cambiar deporte …».
+Keine Flugdaten || No flight data || Aucune donnée de vol || Sin datos de vuelo
+Die Strecke dieser Tour hat keine Zeitangaben. Ohne Zeit lässt sich der Flug nicht auswerten. || The track of this tour has no timestamps. Without time the flight cannot be analysed. || Le tracé de ce parcours n’a pas d’horodatage. Sans heure, le vol ne peut pas être analysé. || El trazado de esta ruta no tiene marcas de tiempo. Sin hora no se puede analizar el vuelo.
+Die Strecke dieser Tour hat keine Höhenangaben. Ohne Höhe lässt sich der Flug nicht auswerten. || The track of this tour has no elevation values. Without elevation the flight cannot be analysed. || Le tracé de ce parcours n’a pas de valeurs d’altitude. Sans altitude, le vol ne peut pas être analysé. || El trazado de esta ruta no tiene valores de altitud. Sin altitud no se puede analizar el vuelo.
+Die Strecke dieser Tour hat zu wenige Punkte für eine Flugauswertung. || The track of this tour has too few points for a flight analysis. || Le tracé de ce parcours a trop peu de points pour analyser le vol. || El trazado de esta ruta tiene muy pocos puntos para analizar el vuelo.
+Die Aufzeichnung zeigt keinen Flug: Sie ist zu kurz oder die Höhe ändert sich kaum. || The recording shows no flight: it is too short or the elevation hardly changes. || L’enregistrement ne montre pas de vol : il est trop court ou l’altitude varie à peine. || La grabación no muestra ningún vuelo: es demasiado corta o la altitud apenas cambia.
+Für diese Tour liegt keine Strecke vor. || There is no track for this tour. || Il n’y a pas de tracé pour ce parcours. || No hay trazado para esta ruta.
+Flugdauer || Flight time || Durée du vol || Duración del vuelo
+Max. Höhe || Max. altitude || Altitude max. || Altitud máx.
+Max. Steigen || Max. climb || Montée max. || Ascenso máx.
+Thermiken || Thermals || Thermiques || Térmicas
+{} Thermiken || {} thermals || {} thermiques || {} térmicas
+1 Thermik || 1 thermal || 1 thermique || 1 térmica
+Thermik {}: zum Zeitpunkt springen || Thermal {}: jump to this time || Thermique {} : sauter à ce moment || Térmica {}: saltar a este momento
+Flugdaten || Flight data || Données du vol || Datos del vuelo
+Streckenwertung und Wind (Schätzung) || Distance score and wind (estimate) || Score de distance et vent (estimation) || Puntuación de distancia y viento (estimación)
+Steigen || Climb || Montée || Ascenso
+über Grund || above ground || au-dessus du sol || sobre el suelo
+Vergrößern || Zoom in || Agrandir || Acercar
+Verkleinern || Zoom out || Réduire || Alejar
+Ansicht zurücksetzen || Reset view || Réinitialiser la vue || Restablecer la vista
+Zeitregler || Time slider || Curseur de temps || Control de tiempo
+Umkreisen || Orbit || Orbite || Órbita
+Verfolger || Chase || Poursuite || Seguimiento
+Ziehen dreht und neigt, zwei Finger oder das Mausrad zoomen. Die Höhe ist überhöht dargestellt. || Drag to rotate and tilt, two fingers or the mouse wheel zoom. Height is exaggerated. || Glisser pour tourner et incliner ; deux doigts ou la molette zooment. La hauteur est exagérée. || Arrastrar gira e inclina; dos dedos o la rueda del ratón hacen zoom. La altura está exagerada.
+Gelände wird geladen … || Loading terrain … || Chargement du terrain … || Cargando el terreno …
+Dieser Browser kann kein WebGL. Das 3D-Gelände ist nicht möglich, es gilt die einfache Ansicht. || This browser does not support WebGL. The 3D terrain is not possible, the simple view is used. || Ce navigateur ne gère pas WebGL. Le terrain 3D n’est pas possible, la vue simple s’applique. || Este navegador no admite WebGL. El terreno 3D no es posible, se usa la vista sencilla.
+Die Höhendaten sind nicht erreichbar. Es gilt die einfache Ansicht ohne Gelände. || The elevation data cannot be reached. The simple view without terrain is used. || Les données d’altitude sont inaccessibles. La vue simple sans terrain s’applique. || No se puede acceder a los datos de altitud. Se usa la vista sencilla sin terreno.
+Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt. || The map image cannot be reached. The terrain is shown without a map. || L’image de la carte est inaccessible. Le terrain est affiché sans carte. || No se puede acceder a la imagen del mapa. El terreno se muestra sin mapa.
+Das Satellitenbild ist nicht erreichbar. || The satellite image cannot be reached. || L’image satellite est inaccessible. || No se puede acceder a la imagen de satélite.
+Höhenprofil des Flugs || Elevation profile of the flight || Profil d’altitude du vol || Perfil de altitud del vuelo
+Steigen ab +0,5 m/s || Climbing from +0.5 m/s || Montée dès +0,5 m/s || Ascenso desde +0,5 m/s
+Gleiten || Gliding || Plané || Planeo
+Sinken ab −2 m/s || Sinking from −2 m/s || Descente dès −2 m/s || Descenso desde −2 m/s
+Thermik || Thermal || Thermique || Térmica
+Landung || Landing || Atterrissage || Aterrizaje
+Luftlinie || Straight line || Ligne droite || Línea recta
+Größte Entfernung vom Start || Farthest from takeoff || Plus grande distance du décollage || Mayor distancia del despegue
+Max. Sinken || Max. sink || Descente max. || Descenso máx.
+Steigen in Thermiken || Climb in thermals || Montée en thermique || Ascenso en térmicas
+Gleitzahl || Glide ratio || Finesse || Planeo (relación)
+Kreisen || Circling || Spirale || Giro en térmica
+Hangflug || Ridge soaring || Vol de pente || Vuelo de ladera
+über dem Start || above takeoff || au-dessus du décollage || sobre el despegue
+Start bis Landung || takeoff to landing || du décollage à l’atterrissage || del despegue al aterrizaje
+Durchschnitt aller Gleitphasen || average of all glides || moyenne de tous les planés || media de todos los planeos
+Höchstwert || peak || maximum || máximo
+Messpunkte || points || points || puntos
+Abstand || Interval || Intervalle || Intervalo
+Start und Landung wurden nicht sicher erkannt. Die ganze Aufzeichnung gilt als Flug. || Takeoff and landing were not detected reliably. The whole recording counts as the flight. || Le décollage et l’atterrissage n’ont pas été détectés avec certitude. Tout l’enregistrement compte comme vol. || El despegue y el aterrizaje no se detectaron con seguridad. Toda la grabación cuenta como vuelo.
+Die Strecke ist grob aufgezeichnet. Thermiken und Gleitzahl können deshalb abweichen. || The track was recorded coarsely. Thermals and glide ratio may therefore differ. || Le tracé a été enregistré de façon grossière. Les thermiques et la finesse peuvent donc différer. || El trazado se grabó de forma gruesa. Por eso las térmicas y la relación de planeo pueden variar.
+Alle Werte sind aus den GPS-Daten berechnet (Schätzung). || All values are calculated from the GPS data (estimate). || Toutes les valeurs sont calculées à partir des données GPS (estimation). || Todos los valores se calculan a partir de los datos GPS (estimación).
+am Start || at takeoff || au décollage || en el despegue
+vom Start || from takeoff || du décollage || del despegue
+Kreise || turns || tours || vueltas
+gemischt || mixed || mixte || mixto
+beste || best || meilleure || mejor
+In diesem Flug wurde keine Thermik erkannt. || No thermal was detected in this flight. || Aucune thermique n’a été détectée pendant ce vol. || No se detectó ninguna térmica en este vuelo.
+Wertung || Score || Score || Puntuación
+Freie Strecke || Free distance || Distance libre || Distancia libre
+Flaches Dreieck || Flat triangle || Triangle plat || Triángulo plano
+FAI-Dreieck || FAI triangle || Triangle FAI || Triángulo FAI
+Punkte nach den Faktoren von XContest (1,0 · 1,2 · 1,4 je km). Das ist eine Schätzung, keine offizielle Wertung. || Points use the XContest factors (1.0 · 1.2 · 1.4 per km). This is an estimate, not an official score. || Points selon les facteurs de XContest (1,0 · 1,2 · 1,4 par km). Il s’agit d’une estimation, pas d’un classement officiel. || Puntos según los factores de XContest (1,0 · 1,2 · 1,4 por km). Es una estimación, no una puntuación oficial.
+geschätzt aus dem Versatz der Thermikkreise || estimated from the drift of the thermal circles || estimé à partir de la dérive des spirales || estimado a partir de la deriva de los giros
+Für diesen Flug gibt es keine Wertung und keine Windschätzung. || There is no score and no wind estimate for this flight. || Il n’y a ni score ni estimation du vent pour ce vol. || No hay puntuación ni estimación del viento para este vuelo.
 `;

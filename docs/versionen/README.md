@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.105.0](3.105.0.md) – Gleitschirm: Flug-Ansicht (Flugdaten, Höhenprofil mit Steigfarben, Thermiken, 3D-Flug mit Gelände und einfacher Ansicht, Wertung und Wind als Schätzung), nur für Touren mit Sportart Gleitschirm
 - [3.104.0](3.104.0.md) – Wanderführer: Vorschläge („Drei Touren für Samstag“, bis zu drei noch nicht gewanderte Buchtouren nach Entfernung, Strecke, Sportart, Jahreszeit und Bewertung, Anders würfeln), Tourblatt-PDF und Plan-PDF mit Beschreibung der Buchtour (Quellen, kleines Titelbild, nur privater Gebrauch)
 - [3.103.0](3.103.0.md) – Wanderführer: eigene Bewertung und Notiz je Buchtour (mit gelaufener Tour gilt die der Tour), Buch und deine Tour im Vergleich (Länge, Aufstieg, Dauer laut Buch, nur Anzeige), Einkehr-Liste über alle Bücher, Austausch mit optionalen Feldern meineSterne/meineNotiz
 - [3.102.0](3.102.0.md) – Wanderführer: Eigener Wanderführer aus den bestbewerteten Touren einer Region und Sportart, Aktualisieren mit neuen Touren, Bilder aus Tourfotos, Bilder per Ziehen sortieren

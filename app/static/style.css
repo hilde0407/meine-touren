@@ -10,8 +10,8 @@
 /* 3.60.1 eigene Kartenfarbe je Sportart (--sp-<Schlüssel>, sCol in 01-grundlagen.js; Chip-Punkt, Legende und Strecke gleich): je Kategorie eigene Töne, untereinander deutlich verschieden, Kontrast ≥ 3:1 zur Karte */
 --sp-hike:#2f8f5f;--sp-walk:#4f8a14;--sp-mountaineering:#14553a;--sp-climbing:#5d4a2a;--sp-nordicwalking:#55704a;--sp-jogging:#c62828;--sp-trailrun:#7b1f3a;--sp-touringbicycle:#d26a1a;--sp-racebike:#d0207a;--sp-mtb:#7a3b0c;--sp-mtb_easy:#857500;--sp-e_touringbicycle:#b06f00;--sp-e_mtb:#8e5a9e;--sp-bikepacking:#a33a1a;--sp-skialpin:#2f6fc0;--sp-skitour:#1d3f8f;--sp-nordic:#3c8fd6;--sp-snowboard:#4b3fb0;--sp-snowshoe:#9a5cc8;--sp-kayak:#0e8f9c;--sp-rowing:#1a4f7a;--sp-dragonboat:#c2185b;--sp-rafting:#2b7fa8;--sp-boat:#5a6f86;--sp-skateboard:#3f3f3f;--sp-skaten:#a23c8c;--sp-horse:#a0522d;--sp-paraglide:#6d4c9f;--sp-other:#78857f;
 
---d:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;--b:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--r:6px}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1718;--surface:#10272a;--ink:#e3ece8;--mut:#8aa5a1;--rule:#25403f;--soft:#183234;--forest:#071314;--bars:#6fb5a5;--yellow-ink:#241d00}}
+--gs-up:#2c7d54;--gs-down:#b2443f;--gs-th:rgba(242,194,48,.3);--d:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;--b:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--r:6px}
+@media (prefers-color-scheme:dark){:root{--gs-up:#6fd1a0;--gs-down:#f08a84;--gs-th:rgba(242,194,48,.26);--bg:#0b1718;--surface:#10272a;--ink:#e3ece8;--mut:#8aa5a1;--rule:#25403f;--soft:#183234;--forest:#071314;--bars:#6fb5a5;--yellow-ink:#241d00}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--b);-webkit-font-smoothing:antialiased;min-height:100vh;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900' fill='none' stroke='%230e2a2b' stroke-opacity='.055' stroke-width='1.2'%3E%3Cpath d='M-20 220C120 120 260 300 420 210S700 90 920 200'/%3E%3Cpath d='M-20 262C130 170 270 340 425 252S690 140 920 242'/%3E%3Cpath d='M-20 304C140 220 280 380 430 294S680 190 920 284'/%3E%3Cpath d='M-20 640C150 560 250 700 430 620S720 560 920 650'/%3E%3Cpath d='M-20 684C160 610 260 740 436 664S716 606 920 694'/%3E%3Cpath d='M-20 728C170 660 270 780 442 708S712 652 920 738'/%3E%3Cpath d='M300 -20C380 120 300 220 360 330S520 420 480 560S560 760 520 920'/%3E%3Cpath d='M340 -20C420 120 340 230 400 340S560 430 520 570S600 770 560 920'/%3E%3C/svg%3E");background-attachment:fixed}
@@ -2995,3 +2995,63 @@ html.mob .gfebar input,html.mob .gfebar select{min-height:44px}
 .gfvt{font-size:15px;overflow-wrap:anywhere}.gfvi small{font-size:13px;overflow-wrap:anywhere}.gfvh q{quotes:"\201E" "\201C"}.gfvact{margin-top:4px}
 .gfvnone,.gfvalle{padding:10px 0 0;margin:0}
 html.mob .gfvoed input,html.mob .gfvoed select,html.mob .gfvlb select,html.mob .gfvgo{min-height:44px}
+/* 3.105.0 Gleitschirmflüge: Einstiegskarte auf der Tourseite und Flug-Ansicht (#/tour/<id>/flug) */
+.gsein{display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap;margin:18px 0 0;padding:12px 16px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-l,10px)}
+.gseic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--ink)}
+.gseb{flex:1 1 220px;min-width:0}.gseh{margin:0;font:600 22px var(--d)}.gset{margin:2px 0 0;color:var(--mut);font-size:15px}
+.gsego{flex:none;min-height:44px}
+.gsbody{margin-top:18px}.gsbody[hidden]{display:none}
+.gsgrp{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.gsfigs{margin-top:0}
+.gs3d{display:flex;flex-direction:column;gap:0}
+.gsstage{position:relative;aspect-ratio:16/10;max-height:72vh;width:100%;background:#0e2230;border-radius:var(--r);overflow:hidden;touch-action:none;color:#fff;user-select:none;-webkit-user-select:none}
+html.mob .gsstage{aspect-ratio:3/4}
+.gsstage:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.gsgl,.gsov{position:absolute;inset:0;width:100%;height:100%;display:block}.gsgl[hidden]{display:none}
+.gsov{touch-action:none;cursor:grab}.gsov:active{cursor:grabbing}
+.gshud{position:absolute;left:8px;top:8px;right:8px;display:flex;flex-wrap:wrap;gap:2px 14px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.55);font-size:14px;line-height:1.35;pointer-events:none;width:fit-content;max-width:calc(100% - 16px)}
+.gshud i{font-style:normal;opacity:.78;margin-right:4px}.gshud b{font-weight:600;font-variant-numeric:tabular-nums}.gshud span[hidden]{display:none}
+.gstools{position:absolute;right:8px;bottom:26px;display:flex;flex-direction:column;gap:8px}
+.gsmsg{position:absolute;left:8px;right:72px;bottom:26px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.66);font-size:14px;line-height:1.35}.gsmsg[hidden]{display:none}
+.gsmsg .btn{min-height:44px;color:var(--ink)}
+.gsattr{position:absolute;left:8px;bottom:6px;right:72px;font-size:12px;color:rgba(255,255,255,.82);text-shadow:0 1px 2px #000;pointer-events:none;overflow-wrap:anywhere}
+.gsbar{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gsseek{flex:1 1 auto;min-width:0;width:auto;height:44px;margin:0;padding:0;border:0;background:none;accent-color:var(--bars)}
+.gstime{flex:none;min-width:84px;text-align:right;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.gsopt{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px}
+.gsol{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 120px;max-width:200px}.gsol[hidden]{display:none}.gsol span{font-size:13px;color:var(--mut)}.gsol select{min-height:44px;width:100%}
+.gshint{margin:8px 0 0;font-size:14px}
+.gs3d.gsfull{position:fixed;inset:0;z-index:1500;background:var(--bg);padding:8px;display:flex;flex-direction:column;height:100vh;height:100dvh}
+.gs3d.gsfull .gsstage{flex:1 1 auto;aspect-ratio:auto;max-height:none;min-height:0}
+.gs3d.gsfull .gsopt{margin-bottom:4px}
+html.gsfs,html.gsfs body{overflow:hidden}
+.gsprof{position:relative;height:176px;padding-bottom:22px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.gsprof svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 22px);display:block}
+.gsfl{fill:color-mix(in srgb,var(--bars) 20%,transparent);stroke:none}
+.gsl{fill:none;stroke-width:2.4;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.gsl0{stroke:var(--ink)}.gsl1{stroke:var(--gs-up)}.gsl2{stroke:var(--gs-down)}
+.gsthr{fill:var(--gs-th)}
+.gscur{stroke:var(--accent2);stroke-width:2;vector-effect:non-scaling-stroke}
+.gsax{position:absolute;font-size:12px;line-height:16px;color:var(--mut);padding:0 4px;pointer-events:none;background:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:4px}
+.gsax-hi{top:2px;left:2px}.gsax-lo{bottom:24px;left:2px}.gsax-t0{bottom:3px;left:2px}.gsax-t1{bottom:3px;right:2px}
+.gsleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--mut)}
+.gsd{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.gsd.gsl0{background:var(--ink)}.gsd.gsl1{background:var(--gs-up)}.gsd.gsl2{background:var(--gs-down)}.gsd.gsdth{height:10px;background:rgba(242,194,48,.55)}
+.gsdl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 28px;margin:0}
+.gsr{display:flex;flex-direction:column;gap:1px;padding:8px 0;border-bottom:1px solid var(--rule);min-width:0}
+.gsr dt{font-size:14px;color:var(--mut)}.gsr dd{margin:0;font:600 18px/1.3 var(--d);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.gsr dd small{display:block;font:400 13px/1.35 var(--b);color:var(--mut)}
+.gsnote{margin:10px 0 0;font-size:14px}
+.gsthl{list-style:none;margin:0;padding:0}.gsthl li{border-bottom:1px solid var(--rule)}.gsthl li:last-child{border:0}
+.gsth{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;width:100%;min-height:56px;padding:8px 4px;background:none;border:0;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.gsth:hover{background:var(--soft)}.gsth:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+.gsthn{grid-row:1/3;width:32px;height:32px;border-radius:50%;background:var(--yellow);color:var(--yellow-ink);display:grid;place-items:center;font:700 15px var(--d)}
+.gsthm{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:16px;min-width:0}.gsthv{color:var(--ink);font-variant-numeric:tabular-nums}
+.gsbest{font-size:12px;border:1px solid var(--rule);border-radius:99px;padding:0 8px;color:var(--mut)}
+.gsths{grid-column:2;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.gswt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.gswt th,.gswt td{padding:8px 6px;border-bottom:1px solid var(--rule);text-align:right}.gswt th:first-child{text-align:left}.gswt thead th{font-size:13px;font-weight:600;color:var(--mut)}
+.gsw0 th,.gsw0 td{font-weight:700}
+.gswind{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:12px}.gswl{color:var(--mut);font-size:14px}.gswind small{flex:1 1 100%;color:var(--mut);font-size:13px}
+.gskeine{margin-top:6px}
+@media (max-width:480px){.gsein{padding:12px}.gsego{width:100%}.gstime{min-width:76px}}

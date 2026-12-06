@@ -340,6 +340,7 @@ TILE_UP = {
     "osm": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     "topo": "https://tile.opentopomap.org/{z}/{x}/{y}.png",
     "sat": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    "dem": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",     # 3.105.0: Höhenkacheln (Terrarium) für das Gelände der Flug-Ansicht
 }
 TILE_TTL = 14 * 86400
 TILE_DIR = config.TILE_CACHE

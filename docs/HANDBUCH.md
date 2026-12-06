@@ -552,6 +552,18 @@ Unter **Auswertung dieser Tour** findest du **Analyse** (Bewegungszeit, Pausen),
 
 *Abbildung 19: Die detaillierte Auswertung mit dem Geschwindigkeitsverlauf. Mit „Ändern“ legst du fest, womit die Tour aufgezeichnet wurde.*
 
+### 7.5a Gleitschirmflug: die Flug-Ansicht (ab 3.105.0)
+
+Bei Touren mit der Sportart **Gleitschirm** (auch wenn die Tour mehrere Sportarten hat) zeigt die Tourseite eine Karte **Flug**. **Flug ansehen ›** öffnet die Seite mit allen Flugdaten. Hat die Strecke keine Zeit oder keine Höhe, steht dort **Keine Flugdaten** mit dem Grund; bei anderen Sportarten gibt es die Karte nicht (die Sportart änderst du mit **Sportart ändern …**).
+
+* **Flugdaten:** Start, Landung, Flugdauer, Max. Höhe, Aufstieg, Strecke und Luftlinie, Max. Steigen und Sinken, Steigen in Thermiken, Gleitzahl, Geschwindigkeit, Anteile Gleiten, Kreisen, Hangflug. Alles ist aus den GPS-Daten **berechnet** (Schätzung) und hängt davon ab, wie dicht die Strecke aufgezeichnet wurde. Bei lokal gespeicherten Touren (GPX-, FIT-, Zepp-Import) rechnet die Seite mit der Originaldatei, sonst mit der gespeicherten Strecke (höchstens 1500 Punkte).
+* **Thermiken:** Liste mit Höhengewinn, Steigen und Dauer. Antippen springt im Höhenprofil und im 3D-Flug zu diesem Zeitpunkt.
+* **Höhenprofil:** Steigen grün, Sinken rot; die Marke lässt sich ziehen.
+* **3D-Flug:** Knöpfe **Abspielen/Pause**, Zeitregler, Tempo **15x/60x/240x**, **Umkreisen/Verfolger**, **Karte/Satellit**, Zoom, **Ansicht zurücksetzen**, **Vollbild**. Mit einem Finger oder der Maus drehen und neigen, mit zwei Fingern oder dem Mausrad zoomen. Die Höhe ist überhöht dargestellt. Zuerst erscheint die **einfache Ansicht**, danach das **Gelände**. Geht das Gelände nicht (kein WebGL, Höhendaten oder Karte nicht erreichbar), bleibt es bei der einfachen Ansicht oder dem Gelände ohne Karte; eine Meldung sagt warum, **Noch einmal versuchen** lädt neu.
+* **Wertung und Wind:** freie Strecke, flaches Dreieck und FAI-Dreieck mit den Faktoren 1,0 / 1,2 / 1,4 je km und ein Wind aus dem Versatz der Thermikkreise. Beides ist eine **Schätzung**, keine offizielle Wertung.
+
+**Externe Quellen des Geländes** (nur beim Öffnen des 3D-Gelände geladen, immer über den eigenen Server, der die Kacheln zwischenspeichert; ohne Netz bleibt die einfache Ansicht): Höhenkacheln „Terrain Tiles“ (Terrarium) von AWS (`s3.amazonaws.com/elevation-tiles-prod`; Daten u. a. von Mapzen, USGS, SRTM und weiteren, siehe registry.opendata.aws/terrain-tiles), Karte © OpenStreetMap-Mitwirkende, Satellitenbild Esri World Imagery. Die Flugdaten selbst gehen nie nach außen.
+
 ### 7.6 Fotos der Tour
 
 Der Baustein **Fotos** zeigt zuerst einen **Foto-Streifen** mit den besten (höchstens 12) Fotos der Tour in Aufnahmereihenfolge – nach Sternen und Schärfe gewählt, sonst gleichmäßig über die Tour verteilt; am Handy wischst du ihn zur Seite. Ein Tipp auf ein Foto öffnet das Vollbild, dort blätterst du durch alle Fotos. **Alle … Fotos** öffnet das volle Raster mit Uhrzeit (es lädt beim Herunterscrollen in Blöcken nach), **Weniger zeigen** schließt es wieder. Einmal gesehene Fotos lädt die App nicht erneut. Die Knöpfe:

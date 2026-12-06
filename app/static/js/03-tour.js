@@ -294,6 +294,7 @@ VIEWS.tour = async id => {
    <div class="figs tfigs"><div class="fig"><div class="v">${fmtKm(t.km, {einheit: false})}<span class="u">km</span></div><div class="l">Strecke</div></div><div class="fig"><div class="v">${nf(t.up_m, 0)}<span class="u">m</span></div><div class="l">Aufstieg</div></div>
    <div class="fig"><div class="v">${nf(t.down_m, 0)}<span class="u">m</span></div><div class="l">Abstieg</div></div><div class="fig"><div class="v">${fmtDauerTeile(t.h * 3600).v}<span class="u">${fmtDauerTeile(t.h * 3600).u}</span></div><div class="l">Dauer</div></div>
    <div class="fig"><div class="v">${t.h ? nf(t.km / t.h, 1) : "–"}<span class="u">km/h</span></div><div class="l">Tempo im Schnitt</div></div><div id="kmax" class="fig" style="display:none"><div class="v" id="kmaxv"></div><div class="l">Höchster Punkt</div></div></div>
+   ${typeof gsEintragHtml === "function" ? gsEintragHtml(t) : ""}
    <div class="tlx" id="tl" data-tid="${esc(String(t.id))}">
    <section class="tlg" id="tlg-route" aria-labelledby="tlgh-route"><h2 class="tlgh" id="tlgh-route">Streckenverlauf</h2><div class="tlgb" id="tlgb-route">
    ${tlSecHtml({id: "map", key: "tl_map", icon: "map", title: "Karte", badge: `${fmtKm(t.km)}`, def: true, bodyCls: "tlmap", body: '<div class="tmap" id="tm"></div>'})}

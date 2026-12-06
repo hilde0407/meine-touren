@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.105.0 – Gleitschirm: Flug-Ansicht
+
+- Neu: Seite **Flug** (`#/tour/<id>/flug`) für Touren mit Sportart Gleitschirm und Zeit/Höhe im GPX, erreichbar über die Karte **Flug** auf der Tourseite: Flugdaten, Thermiken (Antippen springt zum Zeitpunkt), Höhenprofil mit Steigfarben, 3D-Flug (Abspielen, Zeitregler, Tempo, Drehen, Zoomen, Vollbild), Wertung und Wind als Schätzung
+- 3D mit Gelände (Höhenkacheln über den eigenen Server, neuer Kartenstil `dem`), einfache Ansicht als Rückfall mit Meldung
+- Neu: `GET /api/tours/{id}/flug-gpx` (Strecke in voller Auflösung); Export und `/gpx` unverändert; keine neue Spalte
+
 ## Version 3.104.0 – Wanderführer: Vorschläge und Beschreibung im Tourblatt-PDF
 
 - Neu: Knopf **Vorschläge …** („Drei Touren für Samstag“): bis zu drei Buchtouren, die noch nicht gewandert sind, gewichtet nach Entfernung vom Ausgangsort, Strecke (Bis 10/15/20 km), Sportart, Jahreszeit und eigener Bewertung; Hinweise wie „nur im Sommer“ aus der Beschreibung werden nur angezeigt, nie als Filter; **Anders würfeln**; reine Berechnung, ändert nichts
