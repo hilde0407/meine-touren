@@ -207,7 +207,7 @@ def test_hoehenkacheln_ueber_den_kachel_zwischenspeicher():
     assert "https://s3.amazonaws.com" in main.CSP_APP          # bekannte Quelle, keine neue Fremdadresse
 
 
-# ---------------------------------------------------------------- 3.105.5: Pilotensicht (Kamerakurs) und Tempo-Regler, reine Rechnung unter Node (ohne WebGL, ohne Browser)
+# ---------------------------------------------------------------- 3.105.6: Pilotensicht (Kamerakurs) und Tempo-Regler, reine Rechnung unter Node (ohne WebGL, ohne Browser)
 SPIRALE = """
 const mk = (rausch) => { const f = []; const lat0 = 47, lon0 = 11; let t = 1.7e12, x = 0, y = 0, alt = 2000, s = 12345;
   const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff - 0.5; };

@@ -2926,8 +2926,8 @@ html.mob .atabs button:nth-child(-n+4){grid-column:span 3}
 .tguide a:hover{color:var(--text,inherit)}
 
 /* 3.101.0 Beschreibung und Bilder der Buchtouren (Wanderführer-Seite): Abschnitt unter der Zeile, Bilder antippen = vergrößern, Dialog zum Bearbeiten */
-.gfbs,.gfnb{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r,6px)}
-.gfbs:hover,.gfnb:hover{background:var(--soft)}.gfbs[aria-expanded="true"],.gfnb[aria-expanded="true"]{background:var(--soft)}.gfbs:focus-visible,.gfnb:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
+.gfbs,.gfnotb{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r,6px)}
+.gfbs:hover,.gfnotb:hover{background:var(--soft)}.gfbs[aria-expanded="true"],.gfnotb[aria-expanded="true"]{background:var(--soft)}.gfbs:focus-visible,.gfnotb:focus-visible{outline:2px solid var(--bars);outline-offset:2px}
 .gfdw,.gfnw{margin:0 0 6px;padding:8px 12px 12px;border-left:2px solid var(--rule);background:var(--soft);border-radius:0 var(--r,6px) var(--r,6px) 0;min-width:0;overflow-wrap:anywhere}
 .gfdw[hidden],.gfnw[hidden]{display:none}
 .gfdh:empty{display:none}.gfchg{display:inline-block;margin:0 0 6px;padding:1px 8px;border:1px solid var(--rule);border-radius:99px;font-size:13px;color:var(--mut)}

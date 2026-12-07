@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.105.6 – Dialog „Tournamen angleichen“ repariert, Doppelte nur bei Zeitüberlappung
+
+- Seit 3.103.0 war der Dialog „Tournamen angleichen“ (und „Protokoll der Tournamen“) zerlegt: Der Notiz-Knopf an Buchtouren trug denselben Klassennamen wie der Dialoginhalt. Der Knopf heißt jetzt anders, die Dialoge sind wieder normal gesetzt; neuer Test dazu.
+- „Mögliche doppelte Touren“ meldet nur noch Paare, deren Zeiträume sich überlappen; mehrere Gleitschirmflüge (oder Runden) nacheinander am selben Tag gelten nicht mehr als doppelt.
+
 ## Version 3.105.5 – Flug-Seite: Pilotensicht und stufenloses Tempo
 
 - Neue Kamera **Pilotensicht** neben Umkreisen und Verfolger (nur im Gelände): Auge am Gleitschirm, Blick in Flugrichtung, Kurs aus den Messpunkten geglättet, dezentes Neigen (Sinken/Steigen) und Rollen in Kurven, Umschauen per Ziehen. Die Wahl wird gemerkt, Vorgabe bleibt Umkreisen.

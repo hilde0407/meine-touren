@@ -125,9 +125,9 @@ def test_sterne_und_notiz_in_der_zeile(pw, app, width, scheme):
         expect(be.locator(".gfms .stars")).to_have_text("★★★★")
         # Gamma, Epsilon: nichts
         expect(_zeile(b, "Gamma").locator(".gfms")).to_have_count(0)
-        expect(_zeile(b, "Gamma").locator(".gfnb")).to_have_count(0)
+        expect(_zeile(b, "Gamma").locator(".gfnotb")).to_have_count(0)
         # Notiz einklappbar
-        nb = be.locator(".gfnb")
+        nb = be.locator(".gfnotb")
         expect(nb).to_have_attribute("aria-expanded", "false")
         nb.click()
         p = _panel(be, "gfnw")
@@ -137,7 +137,7 @@ def test_sterne_und_notiz_in_der_zeile(pw, app, width, scheme):
         nb.click()
         expect(p).to_be_hidden()
         # mit Tour: Notiz der Tour und Verweis
-        na = a.locator(".gfnb")
+        na = a.locator(".gfnotb")
         na.click()
         pa = _panel(a, "gfnw")
         expect(pa.locator(".gfnt")).to_have_text("Notiz der Tour: Bus fährt selten", timeout=T)
@@ -179,7 +179,7 @@ def test_eigene_bewertung_bearbeiten_und_tour_bewertung(pw, app):
         b = _auf(pg, "Testbuch")
         e = _zeile(b, "Epsilon")
         expect(e.locator(".gfms .stars")).to_have_text("★★", timeout=T)
-        e.locator(".gfnb").click()
+        e.locator(".gfnotb").click()
         expect(_panel(e, "gfnw").locator(".gfnt")).to_have_text("Parkplatz früh voll", timeout=T)
         # Buchtext unberührt
         info = fetch_json(pg, "/api/guides/tour/%d/info" % int(e.get_attribute("data-t")))
@@ -230,7 +230,7 @@ def test_vergleich_buch_und_tour(pw, app):
     try:
         b = _auf(pg, "Testbuch")
         a = _zeile(b, "Alpha")
-        a.locator(".gfnb").click()                                                    # Notiz und Beschreibung sind getrennte Abschnitte unter der Zeile
+        a.locator(".gfnotb").click()                                                    # Notiz und Beschreibung sind getrennte Abschnitte unter der Zeile
         expect(_panel(a, "gfnw").locator(".gfnt")).to_have_text("Notiz der Tour: Bus fährt selten", timeout=T)
         a.locator(".gfbs").click()
         p = _panel(a, "gfdw")

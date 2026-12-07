@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.105.6](3.105.6.md) – Fehlerbehebung: Dialog „Tournamen angleichen“ war seit 3.103.0 zerlegt (Klassenname des Notiz-Knopfes kollidierte); Notiz-Knopf heißt jetzt `gfnotb`; „Mögliche doppelte Touren“ nur bei überlappenden Zeiträumen (mehrere Flüge am Tag sind keine Doppelten).
 - [3.105.5](3.105.5.md) – Flug-Seite: neue Kamera „Pilotensicht“ (am Gleitschirm, Blick in Flugrichtung, geglätteter Kurs, dezentes Neigen und Rollen) und stufenloses Tempo (Regler Echtzeit bis 480× plus Schnellwahl 15×/60×/240×, wird gemerkt)
 - [3.105.4](3.105.4.md) – Namen passend zur Sportart: Vorschläge und Standardnamen aus dem Katalog; „Sportart ändern“ (einzeln und „Läufe von der Uhr“) passt den automatischen Standardnamen lokaler Touren an (eigene Namen und Komoot nie); Daten & Pflege: „n Namen passen nicht zur Sportart“ mit Anpassen, Beheben und Rückgängig.
 - [3.105.3](3.105.3.md) – Datenpflege: fehlende Anzeige-Strecken lokaler Touren werden aus der Original-GPX wiederhergestellt (Öffnen, GPX-Export, „Höhe korrigieren“, Zählung „Touren ohne gespeicherte Strecke“ nur ohne Original-GPX); Ursache: `elev.reapply` verwarf bei jedem Komoot-Abgleich Korrektur und Strecke lokaler Touren; Handy: keine Leerlücke, „Wieder anzeigen“ nicht mehr unter dem Aufzeichnen-Knopf.

@@ -20,6 +20,25 @@ def _hav(a, b):
     return extras._hav(a, b)
 
 
+def _ende(t):
+    e = t.get("end_ts")
+    if e and e > t["start_ts"]:
+        return e
+    d = t.get("dur_s") or 0
+    return t["start_ts"] + d if d else None
+
+
+def _ueberlappen(a, b):
+    """Doppelte sind dieselbe Aktivität zweimal aufgezeichnet: die Zeiträume liegen (zum großen Teil) übereinander.
+    Ohne Endzeit/Dauer bleibt es beim bisherigen Maß (Start nahe beieinander)."""
+    ea, eb = _ende(a), _ende(b)
+    if not ea or not eb:
+        return True
+    gemeinsam = min(ea, eb) - max(a["start_ts"], b["start_ts"])
+    kuerzer = min(ea - a["start_ts"], eb - b["start_ts"])
+    return gemeinsam > 0 and gemeinsam >= 0.5 * kuerzer
+
+
 def duplicates(tours):
     ts = sorted([t for t in tours if t["start_ts"]], key=lambda t: t["start_ts"])
     out = []
@@ -31,6 +50,8 @@ def duplicates(tours):
             if not da or not db_ or abs(da - db_) / max(da, db_) > 0.15:
                 continue
             near = a["lat"] is not None and b["lat"] is not None and _hav((a["lat"], a["lng"]), (b["lat"], b["lng"])) < 400
+            if not _ueberlappen(a, b):
+                continue                                  # 3.105.6: nacheinander gemachte Touren (z. B. mehrere Gleitschirmflüge vom selben Startplatz am Tag) sind keine Doppelten
             if near or abs(b["start_ts"] - a["start_ts"]) < 900:
                 out.append({"a": a["id"], "b": b["id"], "a_local": a.get("source") == "local", "b_local": b.get("source") == "local"})
     return out

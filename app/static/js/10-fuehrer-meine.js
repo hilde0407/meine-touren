@@ -11,7 +11,7 @@ const gfmZeile = x => (x.ms ? `<small class="gfms" role="img" aria-label="Meine 
 /* ---------- Notiz unter der Zeile (lädt beim ersten Öffnen) ---------- */
 async function gfNotizToggle(x, b, root, open) {
   const w = root.querySelector(`.gfnw[data-t="${x.id}"]`),
-    btn = root.querySelector(`.gfnb[data-t="${x.id}"]`);
+    btn = root.querySelector(`.gfnotb[data-t="${x.id}"]`);
   if (!w || !btn) return;
   const auf = open === undefined ? w.hidden : open;
   w.hidden = !auf;
