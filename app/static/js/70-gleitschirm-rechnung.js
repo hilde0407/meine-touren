@@ -549,6 +549,90 @@
   /* Variofarbe: grün steigt (ab +0,5 m/s), rot sinkt stark (ab −2 m/s), sonst weiß/neutral */
   const varioKlasse = v => (v >= 0.5 ? 1 : v <= -2 ? 2 : 0);
 
-  root.GsRechnung = {distanceM, bearing, angleDiff, parseGpx, pruefe, takt, analyze, freeDistance, triangle, score, wind, dirTxt, idxAt, profil, varioKlasse, C};
+  /* ---------- Pilotensicht (3.105.5): Kamerakurs, Nick und Rollen aus den Messpunkten ----------
+     Reine Zeitfunktion (gleiche Zeit = gleiches Ergebnis), darum ohne Ruckeln beim Hin- und Herspringen. Der Kurs ist die Richtung der Sehne zwischen dem Ort vor und nach der Zeit (Fenster ±w ms):
+     Kreisen ergibt eine gleichmäßig drehende Richtung, GPS-Zittern und Wende-Spitzen fallen heraus. Steht der Pilot (Sehne < 1,5 m), wird das Fenster verdoppelt (bis 64 s), danach gilt der Kurs der ganzen Strecke.
+     Winkel in Bogenmaß: kurs 0 = Norden, wächst im Uhrzeigersinn; nick > 0 = Blick nach oben; rollen > 0 = Neigung nach rechts. */
+  const lokal = (fixes, tm) => {
+    const i = idxAt(fixes, tm),
+      a = fixes[i],
+      b = fixes[Math.min(fixes.length - 1, i + 1)],
+      u = b.t > a.t ? Math.max(0, Math.min(1, (tm - a.t) / (b.t - a.t))) : 0;
+    return {lat: a.lat + (b.lat - a.lat) * u, lon: a.lon + (b.lon - a.lon) * u, alt: a.alt + (b.alt - a.alt) * u};
+  };
+  const versatz = (p, q) => [(q.lon - p.lon) * RAD * R * Math.cos(((p.lat + q.lat) / 2) * RAD), (q.lat - p.lat) * RAD * R];
+  const PILOT = {minSehne: 1.5, maxNick: 0.3, maxRollen: 0.3, nickFaktor: 0.6, rollFaktor: 0.5, g: 9.81};
+  function sehnenKurs(fixes, tm, w) {
+    const t0 = fixes[0].t,
+      t1 = fixes[fixes.length - 1].t;
+    for (let k = 0, ww = w; k < 6; k++, ww *= 2) {
+      const a = Math.max(t0, tm - ww),
+        b = Math.min(t1, tm + ww),
+        d = versatz(lokal(fixes, a), lokal(fixes, b));
+      if (b > a && Math.hypot(d[0], d[1]) >= PILOT.minSehne) return {kurs: Math.atan2(d[0], d[1]), dist: Math.hypot(d[0], d[1]), dt: (b - a) / 1000, dalt: lokal(fixes, b).alt - lokal(fixes, a).alt};
+    }
+    const d = versatz(fixes[0], fixes[fixes.length - 1]);
+    return {kurs: Math.hypot(d[0], d[1]) > 1 ? Math.atan2(d[0], d[1]) : 0, dist: 0, dt: 1, dalt: 0};
+  }
+  const bogenDiff = (a, b) => {
+    let d = (b - a) % (2 * Math.PI);
+    if (d > Math.PI) d -= 2 * Math.PI;
+    if (d < -Math.PI) d += 2 * Math.PI;
+    return d;
+  };
+  /* w: halbes Fenster in ms (Standard 4000). Rückgabe {kurs, nick, rollen, alt}. */
+  function pilotKamera(fixes, tm, w) {
+    w = w > 0 ? w : 4000;
+    const k = sehnenKurs(fixes, tm, w),
+      w2 = Math.max(w, 6000),
+      vor = sehnenKurs(fixes, tm + w2 / 2, w).kurs,
+      zur = sehnenKurs(fixes, tm - w2 / 2, w).kurs,
+      omega = bogenDiff(zur, vor) / (w2 / 1000), // Drehrate in rad/s
+      vh = k.dist / Math.max(0.5, k.dt),
+      vz = k.dalt / Math.max(0.5, k.dt),
+      clamp = (v, m) => Math.max(-m, Math.min(m, v));
+    return {
+      kurs: k.kurs,
+      nick: clamp(PILOT.nickFaktor * Math.atan2(vz, Math.max(vh, 2)), PILOT.maxNick),
+      rollen: clamp(PILOT.rollFaktor * Math.atan((vh * omega) / PILOT.g), PILOT.maxRollen),
+      alt: lokal(fixes, tm).alt,
+    };
+  }
+  /* Halbes Fenster passend zur Wiedergabegeschwindigkeit: je schneller, desto mehr wird geglättet (Kreisen verschwimmt nicht zu Rucken). speed = Flugsekunden je Sekunde. */
+  const pilotFenster = speed => Math.max(4000, Math.min(12000, (speed || 60) * 120));
+  /* Kamera folgt dem Ziel: weiche Annäherung (Zeitkonstante 250 ms) und höchstens 2,5 rad/s (rund 143 °/s), über den kürzesten Weg; so springt das Bild bei Wechseln nie. dt in ms. */
+  const FOLGEN = {tau: 250, maxRate: 2.5};
+  function winkelFolgen(ist, soll, dt) {
+    const d = bogenDiff(ist, soll),
+      schritt = d * (1 - Math.exp(-Math.max(0, dt) / FOLGEN.tau)),
+      m = (FOLGEN.maxRate * Math.max(0, dt)) / 1000;
+    return ist + Math.max(-m, Math.min(m, schritt));
+  }
+  /* ---------- Tempo der Wiedergabe (3.105.5): Regler 0…100 ↔ Faktor 1…480, logarithmisch (unten feinfühlig) ----------
+     Faktor = 480^(Stand/100); unter 10 auf eine Dezimale, sonst ganz gerundet (angezeigt = wirksam); nahe einer Schnellwahl-Stufe (±3 %) rastet er auf die Stufe ein. */
+  const TEMPO = {min: 1, max: 480, stufen: [15, 60, 240], schritte: 100};
+  const tempoZahl = (v, d) => (Number.isFinite(+v) && +v >= TEMPO.min && +v <= TEMPO.max ? +v : d);
+  function tempoVon(stand) {
+    const p = Math.max(0, Math.min(TEMPO.schritte, Math.round(+stand || 0)));
+    let f = Math.pow(TEMPO.max, p / TEMPO.schritte);
+    f = f < 10 ? Math.round(f * 10) / 10 : Math.round(f);
+    for (const st of TEMPO.stufen) if (Math.abs(Math.log(f / st)) < 0.03) f = st;
+    return Math.max(TEMPO.min, Math.min(TEMPO.max, f));
+  }
+  const tempoStand = f => Math.round((TEMPO.schritte * Math.log(Math.max(TEMPO.min, Math.min(TEMPO.max, +f || 1)))) / Math.log(TEMPO.max));
+  /* Prüfhilfe: Kursreihe in festen Schritten (ms) mit der größten Änderung von einem Schritt zum nächsten (Bogenmaß) */
+  function kursPruefung(fixes, t0, t1, schritt, w) {
+    let prev = null,
+      max = 0,
+      n = 0;
+    for (let tm = t0; tm <= t1; tm += schritt, n++) {
+      const c = pilotKamera(fixes, tm, w);
+      if (prev !== null) max = Math.max(max, Math.abs(bogenDiff(prev, c.kurs)));
+      prev = c.kurs;
+    }
+    return {max, n};
+  }
+
+  root.GsRechnung = {distanceM, bearing, angleDiff, parseGpx, pruefe, takt, analyze, freeDistance, triangle, score, wind, dirTxt, idxAt, profil, varioKlasse, C, pilotKamera, pilotFenster, kursPruefung, winkelFolgen, bogenDiff, PILOT, FOLGEN, TEMPO, tempoZahl, tempoVon, tempoStand};
   if (typeof module !== "undefined" && module.exports) module.exports = root.GsRechnung;
 })(typeof window !== "undefined" ? window : globalThis);

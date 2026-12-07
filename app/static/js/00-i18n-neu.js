@@ -4684,6 +4684,14 @@ Ansicht zurücksetzen || Reset view || Réinitialiser la vue || Restablecer la v
 Zeitregler || Time slider || Curseur de temps || Control de tiempo
 Umkreisen || Orbit || Orbite || Órbita
 Verfolger || Chase || Poursuite || Seguimiento
+Pilotensicht || Pilot view || Vue du pilote || Vista del piloto
+Kamera || Camera || Caméra || Cámara
+Echtzeit || Real time || Temps réel || Tiempo real
+Schnellwahl || Quick pick || Choix rapide || Selección rápida
+Ziehen dreht und neigt, zwei Finger oder das Mausrad zoomen. || Drag to rotate and tilt, two fingers or the mouse wheel zoom. || Glisser pour tourner et incliner ; deux doigts ou la molette zooment. || Arrastrar gira e inclina; dos dedos o la rueda del ratón hacen zoom.
+Die Höhe ist überhöht dargestellt. || Height is exaggerated. || La hauteur est exagérée. || La altura está exagerada.
+Pilotensicht: Der Blick geht in Flugrichtung. Ziehen schaut sich um, zwei Finger oder das Mausrad zoomen, „Ansicht zurücksetzen“ richtet den Blick wieder nach vorn. || Pilot view: you look in the direction of flight. Drag to look around, two fingers or the mouse wheel zoom, “Reset view” points the view forward again. || Vue du pilote : le regard suit la direction du vol. Glisser pour regarder autour de soi ; deux doigts ou la molette zooment ; « Réinitialiser la vue » ramène le regard vers l’avant. || Vista del piloto: se mira en la dirección del vuelo. Arrastrar mira alrededor; dos dedos o la rueda del ratón hacen zoom; «Restablecer la vista» vuelve a mirar al frente.
+In der einfachen Ansicht gibt es nur diese Kamera: Umkreisen, Verfolger und Pilotensicht brauchen das Gelände. || The simple view has only this one camera: Orbit, Chase and Pilot view need the terrain. || La vue simple n’a que cette caméra : Orbite, Poursuite et Vue du pilote ont besoin du terrain. || La vista sencilla solo tiene esta cámara: Órbita, Seguimiento y Vista del piloto necesitan el terreno.
 Ziehen dreht und neigt, zwei Finger oder das Mausrad zoomen. Die Höhe ist überhöht dargestellt. || Drag to rotate and tilt, two fingers or the mouse wheel zoom. Height is exaggerated. || Glisser pour tourner et incliner ; deux doigts ou la molette zooment. La hauteur est exagérée. || Arrastrar gira e inclina; dos dedos o la rueda del ratón hacen zoom. La altura está exagerada.
 Gelände wird geladen … || Loading terrain … || Chargement du terrain … || Cargando el terreno …
 Dieser Browser kann kein WebGL. Das 3D-Gelände ist nicht möglich, es gilt die einfache Ansicht. || This browser does not support WebGL. The 3D terrain is not possible, the simple view is used. || Ce navigateur ne gère pas WebGL. Le terrain 3D n’est pas possible, la vue simple s’applique. || Este navegador no admite WebGL. El terreno 3D no es posible, se usa la vista sencilla.

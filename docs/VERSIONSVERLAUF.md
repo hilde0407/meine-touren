@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.105.5 – Flug-Seite: Pilotensicht und stufenloses Tempo
+
+- Neue Kamera **Pilotensicht** neben Umkreisen und Verfolger (nur im Gelände): Auge am Gleitschirm, Blick in Flugrichtung, Kurs aus den Messpunkten geglättet, dezentes Neigen (Sinken/Steigen) und Rollen in Kurven, Umschauen per Ziehen. Die Wahl wird gemerkt, Vorgabe bleibt Umkreisen.
+- **Tempo** als Regler von Echtzeit (1×) bis 480× (logarithmisch) mit Faktor-Anzeige und Schnellwahl 15×/60×/240×; bleibt bei Kamerawechsel, Pause und Neustart erhalten und wird gemerkt. Die allgemeine „3D-Strecke“ ist unverändert.
+
 ## Version 3.105.4 – Namen passend zur Sportart
 
 - „Sportart ändern“ (einzeln und „Läufe von der Uhr“) tauscht in einem automatischen Standardnamen lokaler Touren das Wort („Wanderung 19.05.2024 08:57“ → „Gleitschirmflug 19.05.2024 08:57“); eigene Namen und Komoot-Touren bleiben. Der Umbenennen-Dialog schlägt das Wort der Sportart aus dem Katalog vor (vorher „Tour“ bei Gleitschirm, Klettern, Reiten …).

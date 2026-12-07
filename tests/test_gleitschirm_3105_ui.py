@@ -274,7 +274,7 @@ def test_gelaende_abspielen_regler_thermik_stil_vollbild(pw, app, webgl, width, 
         pg.locator("#gsseek").fill("0")
         pg.wait_for_function("(t) => +document.querySelector('#gsstage').dataset.t < t", arg=t1, timeout=T)
         t1 = int(pg.get_attribute("#gsstage", "data-t"))
-        pg.select_option("#gsspd", "15")
+        pg.click("#gsspd-15")
         expect(pg.locator("#gsplay")).to_have_attribute("aria-label", "Abspielen")
         pg.click("#gsplay")
         expect(pg.locator("#gsplay")).to_have_attribute("aria-label", "Pause")
@@ -343,7 +343,7 @@ def test_ohne_webgl_einfache_ansicht(pw, app):
         pg.locator("#gsseek").fill("400")
         pg.wait_for_function("() => +document.querySelector('#gsstage').dataset.t > 0 && document.querySelector('#gshz').textContent !== '0:00'", timeout=T)
         t = int(pg.get_attribute("#gsstage", "data-t"))
-        pg.select_option("#gsspd", "240")
+        pg.click("#gsspd-240")
         pg.click("#gsplay")
         pg.wait_for_function("(t) => +document.querySelector('#gsstage').dataset.t > t", arg=t, timeout=T)
         pg.click("#gsplay")
@@ -395,7 +395,7 @@ def test_390_layout_und_tippflaechen(pw, app, scheme):
             if pg.locator(sel).count():
                 bb = pg.locator(sel).bounding_box()
                 assert bb["width"] >= 44 and bb["height"] >= 44, (sel, bb)
-        for sel in ("#gsspd", "#gsthl .gsth", "#gsseek"):
+        for sel in ("#gsspd", "#gsspd-15", "#gsthl .gsth", "#gsseek"):
             bb = pg.locator(sel).first.bounding_box()
             assert bb["height"] >= 44, (sel, bb)
         # Profil lässt sich antippen: setzt die Zeit

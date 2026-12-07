@@ -4,7 +4,7 @@
      new GsTerrain3D(glCanvas, overlayCanvas, fixes, vario, sum, hooks)     Gelände: Höhenmodell (AWS Terrain Tiles, Terrarium) als Netz, OSM-Karte oder Esri-Satellit als Textur, die Flugspur darüber.
    Kacheln laden nur über den Kachel-Zwischenspeicher des eigenen Servers (/tiles/dem|osm|sat/z/x/y, wie die Karten und der 3D-Flug der Tour); der Browser spricht nie selbst mit Fremdservern.
    hooks: onReady(texOk), onFail(error) → die Seite zeigt dann die einfache Ansicht, onStyleFail(stil), onFrame(zustand) bei jedem Bild, onStop() am Ende der Wiedergabe.
-   Methoden: setT(ms) / getT(), play(an), speed (Flugsekunden je Sekunde), isPlaying(), zoomBy(f), turn(dyaw, dpitch), resetView(), setMode("orbit"|"chase") (nur Gelände), setStyle("map"|"sat"),
+   Methoden: setT(ms) / getT(), play(an), speed (Flugsekunden je Sekunde), isPlaying(), zoomBy(f), turn(dyaw, dpitch), resetView(), setMode("orbit"|"chase"|"pilot") (nur Gelände; „pilot“ = Pilotensicht ab 3.105.5: Kamera am Gleitschirm, Blick in Flugrichtung, Kurs/Nick/Rollen aus GsRechnung.pilotKamera, Ziehen schaut sich um), setStyle("map"|"sat"),
    resize(), destroy(), state() → {t, idx, alt, vario, agl}. Zeichnet nur, was sich geändert hat (Bild auf Abruf, in der Wiedergabe mit requestAnimationFrame). Die Spur wird ausgedünnt
    (Douglas-Peucker in 3D, höchstens ~1400 Punkte): Flüge mit Sekundentakt und mehreren Stunden bleiben flüssig. */
 (function (root) {
@@ -498,7 +498,14 @@
       camE = null,
       camT = null,
       camLast = 0,
-      hdg = 0;
+      hdg = 0,
+      pil = null, // Pilotensicht: {kurs, nick, rollen} (nachgeführt), pilT: Zeit des letzten Bildes, look*: Umschauen per Ziehen/Pfeiltasten, pilCam: letzter Kamerazustand (Tests)
+      pilT = 0,
+      pilNach = false,
+      pilSpiel = false,
+      lookYaw = 0,
+      lookPitch = 0,
+      pilCam = null;
     let gl, prog, buf, idxBuf, nIdx, tex, heights = null, minZ = 1e9, maxZ = -1e9, cx = 0, cy = 0, span = 1, baseR = 1000, midZ = 0, maxTex = 2048, MAXG = 250, idxType = 0x1403, mvp = null;
 
     // ---- Ausdehnung des Flugs ----
@@ -863,8 +870,40 @@
         pos = base.idxOf(tn),
         tz = v => (v - minZ) * zex,
         cur = atT(tn),
-        chase = mode === "chase";
-      if (chase) {
+        chase = mode === "chase",
+        pilot = mode === "pilot" && !!root.GsRechnung;
+      if (pilot) {
+        // Pilotensicht: Auge am Gleitschirm (Flughöhe + 2 m, nie unter dem Gelände), Blick in Flugrichtung; Kurs, Nick und Rollen kommen als Zeitfunktion aus den Messpunkten
+        const G = root.GsRechnung,
+          spiel = self.isPlaying();
+        if (spiel !== pilSpiel) {
+          pilSpiel = spiel; // Beginn oder Ende der Wiedergabe: die Zeit seit dem letzten Bild zählt nicht (kein Ruck)
+          camLast = 0;
+        }
+        const dtc = camLast ? Math.min(50, t0 - camLast) : 0,
+          ziel = G.pilotKamera(fixes, tn, G.pilotFenster(self.speed));
+        camLast = t0;
+        if (!pil || Math.abs(tn - pilT) > Math.max(20000, self.speed * 400)) pil = {kurs: ziel.kurs, nick: ziel.nick, rollen: ziel.rollen}; // erstes Bild oder großer Zeitsprung (Regler, Thermik-Liste): sofort
+        else {
+          pil.kurs = G.winkelFolgen(pil.kurs, ziel.kurs, dtc);
+          pil.nick = G.winkelFolgen(pil.nick, ziel.nick, dtc);
+          pil.rollen = G.winkelFolgen(pil.rollen, ziel.rollen, dtc);
+        }
+        pilT = tn;
+        // in der Pause weiter nachführen, bis das Ziel erreicht ist (weich, nie ein Sprung)
+        if (!self.isPlaying() && Math.max(Math.abs(G.bogenDiff(pil.kurs, ziel.kurs)), Math.abs(pil.nick - ziel.nick), Math.abs(pil.rollen - ziel.rollen)) > 0.002) pilNach = true;
+        const h = pil.kurs + lookYaw,
+          pn = Math.max(-1.3, Math.min(1.3, pil.nick + lookPitch)),
+          ea = Math.max(cur[2] + 2, groundAt(cur[0], cur[1]) + 2.5),
+          eye = [cur[0], cur[1], tz(ea)],
+          dir = [Math.sin(h) * Math.cos(pn), Math.cos(h) * Math.cos(pn), Math.sin(pn)],
+          sr = Math.sin(pil.rollen),
+          up = [Math.cos(h) * sr, -Math.sin(h) * sr, Math.cos(pil.rollen)],
+          fov = 2 * Math.atan(Math.tan(0.55) / Math.max(0.6, Math.min(4, zoom)));
+        pilCam = {kurs: pil.kurs, nick: pil.nick, rollen: pil.rollen, lookYaw, lookPitch, alt: ea, fov};
+        mvp = mul(persp(fov, W / H, 2, 60000), lookAt(eye, [eye[0] + dir[0] * 100, eye[1] + dir[1] * 100, eye[2] + dir[2] * 100], up));
+        gl.clearColor(0.55, 0.74, 0.92, 1);
+      } else if (chase) {
         // Verfolgerkamera: hinter und über dem Piloten, weich nachgeführt (die Flugrichtung kommt aus dem Verlauf der Spur)
         const h = heading(tn, 5000);
         if (h !== null) hdg = h;
@@ -929,7 +968,7 @@
         P2.push(toScreen(q[0], q[1], tz(q[2])));
         if (k > 0) C2.push(trkCls[k - 1]);
       }
-      const cs = toScreen(cur[0], cur[1], tz(cur[2]));
+      const cs = pilot ? null : toScreen(cur[0], cur[1], tz(cur[2])); // in der Pilotensicht sitzt die Kamera im Punkt
       if (P2.length) {
         C2.push(C2.length ? C2[C2.length - 1] : 0);
         P2.push(cs);
@@ -1009,6 +1048,10 @@
         o.stroke();
       }
       if (hooks.onFrame) hooks.onFrame(zustand(fixes, vario, sum, tn, base.idxOf, cur[2] - groundAt(cur[0], cur[1])));
+      if (pilNach) {
+        pilNach = false;
+        self.redraw();
+      }
       // Bei langsamer Darstellung die Auflösung schrittweise senken (nie unter 1×)
       const dtm = performance.now() - t0;
       ftAvg = ftAvg ? ftAvg * 0.9 + dtm * 0.1 : dtm;
@@ -1028,6 +1071,13 @@
       hooks,
       paint,
       drag: (dx, dy) => {
+        if (mode === "pilot") {
+          // Umschauen: wie Greifen der Welt (nach rechts ziehen = nach links schauen), begrenzt, damit man nie die Orientierung verliert
+          lookYaw = Math.max(-1.6, Math.min(1.6, lookYaw - dx * 0.006));
+          lookPitch = Math.max(-0.7, Math.min(0.7, lookPitch + dy * 0.004));
+          self.redraw();
+          return;
+        }
         if (mode === "chase") return;
         yaw -= dx * 0.008;
         pitch = Math.max(0.08, Math.min(1.45, pitch + dy * 0.005));
@@ -1038,6 +1088,12 @@
         self.redraw();
       },
       turnBy: (dy, dp) => {
+        if (mode === "pilot") {
+          lookYaw = Math.max(-1.6, Math.min(1.6, lookYaw + dy));
+          lookPitch = Math.max(-0.7, Math.min(0.7, lookPitch - dp));
+          self.redraw();
+          return;
+        }
         if (mode === "chase") return;
         yaw -= dy;
         pitch = Math.max(0.08, Math.min(1.45, pitch + dp));
@@ -1047,8 +1103,10 @@
     self.kind = "terrain";
     self.trackPoints = trk.length; // (Test) Zahl der gezeichneten Spurpunkte
     self.setMode = m => {
-      mode = m === "chase" ? "chase" : "orbit";
+      mode = m === "chase" ? "chase" : m === "pilot" ? "pilot" : "orbit";
       camE = camT = null;
+      pil = null;
+      lookYaw = lookPitch = 0;
       camLast = 0;
       zoom = 1;
       self.redraw();
@@ -1059,6 +1117,7 @@
       pitch = 0.55;
       zoom = 1;
       camE = camT = null;
+      lookYaw = lookPitch = 0;
       self.redraw();
     };
     self.resize = () => {
@@ -1070,7 +1129,8 @@
         c2 = ready ? atT(t) : null;
       return zustand(fixes, vario, sum, t, base.idxOf, ready ? c2[2] - groundAt(c2[0], c2[1]) : null);
     };
-    self.getView = () => ({yaw, pitch, zoom, mode});
+    self.getView = () => ({yaw, pitch, zoom, mode, lookYaw, lookPitch});
+    self.getPilot = () => pilCam; // (Test) letzter Kamerazustand der Pilotensicht
     const destroy0 = self.destroy;
     self.destroy = () => {
       destroy0();

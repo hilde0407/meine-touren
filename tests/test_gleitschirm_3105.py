@@ -205,3 +205,72 @@ def test_hoehenkacheln_ueber_den_kachel_zwischenspeicher():
     assert extras.TILE_UP["dem"].startswith("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/") and {"osm", "topo", "sat"} <= set(extras.TILE_UP)
     from app import main
     assert "https://s3.amazonaws.com" in main.CSP_APP          # bekannte Quelle, keine neue Fremdadresse
+
+
+# ---------------------------------------------------------------- 3.105.5: Pilotensicht (Kamerakurs) und Tempo-Regler, reine Rechnung unter Node (ohne WebGL, ohne Browser)
+SPIRALE = """
+const mk = (rausch) => { const f = []; const lat0 = 47, lon0 = 11; let t = 1.7e12, x = 0, y = 0, alt = 2000, s = 12345;
+  const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff - 0.5; };
+  const add = () => f.push({t, lat: lat0 + (y + rausch * 2 * rnd()) / 111320, lon: lon0 + (x + rausch * 2 * rnd()) / (111320 * Math.cos(lat0 * Math.PI / 180)), alt});
+  for (let i = 0; i < 60; i++) { add(); x += 10; alt -= 1; t += 1000; }                                    // Gleiten nach Osten
+  const cx = x, cy = y + 40; let ph = -Math.PI / 2;
+  for (let i = 0; i < 125; i++) { add(); ph += 2 * Math.PI / 25; x = cx + 40 * Math.cos(ph); y = cy + 40 * Math.sin(ph); alt += 1.5; t += 1000; }   // fünf Kreise, Periode 25 s, links
+  for (let i = 0; i < 60; i++) { add(); y += 10; alt -= 1; t += 1000; }                                      // Gleiten nach Norden
+  return f; };
+"""
+
+
+@node
+def test_pilotensicht_kurs_ohne_spruenge_in_synthetischer_spirale():
+    r = _node(SPIRALE + """
+      const out = {}; const grad = r => r * 180 / Math.PI;
+      for (const [name, f] of [["glatt", mk(0)], ["rauschen", mk(3)]]) {
+        const t0 = f[0].t, t1 = f[f.length - 1].t;
+        const natuerlich = (sp) => G.kursPruefung(f, t0, t1, sp * 1000 / 60, G.pilotFenster(sp)).max;       // Bild für Bild bei 60 Bildern/s und Tempo sp
+        const folgen = sp => { const w = G.pilotFenster(sp), dt = 1000 / 60; let ist = G.pilotKamera(f, t0, w).kurs, tm = t0, m = 0;
+          while (tm < t1) { tm = Math.min(t1, tm + sp * dt); const n = G.winkelFolgen(ist, G.pilotKamera(f, tm, w).kurs, dt); m = Math.max(m, Math.abs(G.bogenDiff(ist, n))); ist = n; } return m; };
+        out[name] = {echtzeit: grad(natuerlich(1)), t15: grad(natuerlich(15)), s1: grad(G.kursPruefung(f, t0, t1, 1000, 4000).max), folgen: [1, 15, 60, 240, 480].map(sp => grad(folgen(sp)))};
+      }
+      const f = mk(0), t0 = f[0].t;
+      const gleiten = G.pilotKamera(f, t0 + 30000, 4000), kreis = G.pilotKamera(f, t0 + 100000, 4000), nord = G.pilotKamera(f, t0 + 230000, 4000);
+      out.gleiten = gleiten; out.kreis = kreis; out.nord = nord; out.fenster = [1, 15, 60, 240, 480].map(G.pilotFenster);
+      process.stdout.write(JSON.stringify(out));""")
+    for name in ("glatt", "rauschen"):
+        o = r[name]
+        assert o["echtzeit"] < 1.0 and o["t15"] < 8, o            # Echtzeit: unter 1 Grad je Bild; 15-fach: die echte Drehrate 14 °/s mal 0,25 s
+        assert o["s1"] < 35, o                                    # eine Sekunde je Schritt: höchstens knapp das Doppelte der Drehrate (Einfahrt in den Kreis)
+        assert all(m <= 2.5 * 180 / 3.141592653589793 / 60 + 0.01 for m in o["folgen"]), o      # nachgeführt: nie mehr als 2,5 rad/s, auch bei 480-fach (rund 2,4 Grad je Bild)
+    import math
+    assert abs(r["gleiten"]["kurs"] - math.pi / 2) < 0.05 and r["gleiten"]["rollen"] == pytest.approx(0, abs=0.02)     # nach Osten, geradeaus
+    assert r["gleiten"]["nick"] < 0 and r["kreis"]["nick"] > 0                                                   # Sinken: Blick leicht nach unten; Steigen im Kreis: nach oben
+    assert r["kreis"]["rollen"] < -0.05 and abs(r["kreis"]["rollen"]) <= 0.3 + 1e-9 and abs(r["kreis"]["nick"]) <= 0.3 + 1e-9      # Linkskreis: Neigung nach links, dezent begrenzt
+    assert abs(math.atan2(math.sin(r["nord"]["kurs"]), math.cos(r["nord"]["kurs"])) - 0) < 0.05                 # am Ende nach Norden
+    assert r["fenster"] == [4000, 4000, 7200, 12000, 12000]
+
+
+@node
+def test_pilotensicht_kurs_der_fixture_ist_stetig_auch_im_stand_und_ueber_norden():
+    r = _node("""const p = G.parseGpx(gpx), f = p.fixes, t0 = f[0].t, t1 = f[f.length - 1].t;
+      let werte = [], tm = t0; for (; tm <= t1; tm += 500) werte.push(G.pilotKamera(f, tm, 4000));
+      const ok = werte.every(c => Number.isFinite(c.kurs) && Number.isFinite(c.nick) && Number.isFinite(c.rollen) && Number.isFinite(c.alt));
+      const max = G.kursPruefung(f, t0, t1, 1000, 4000).max;
+      const rechts = G.pilotKamera(f, f[150].t, 4000);           // erste Thermik: Rechtskreis
+      const start = G.pilotKamera(f, f[5].t, 4000), landung = G.pilotKamera(f, t1, 4000);   // Stand am Anfang und am Ende
+      process.stdout.write(JSON.stringify({ok, n: werte.length, max: max * 180 / Math.PI, rechts, start, landung}));""")
+    assert r["ok"] and r["n"] > 900
+    assert r["max"] < 25, r["max"]                                         # Thermik 9 °/s, Abdrift: nie ein Sprung
+    assert r["rechts"]["rollen"] > 0.03 and r["rechts"]["nick"] > 0        # Rechtskreis mit Steigen
+    assert abs(r["start"]["kurs"] - r["landung"]["kurs"]) < 3.2            # im Stand gilt der Kurs der nächsten Bewegung, nie NaN
+
+
+@node
+def test_tempo_regler_abbildung_logarithmisch_mit_einrasten():
+    r = _node("""const faktoren = []; for (let p = 0; p <= 100; p++) faktoren.push(G.tempoVon(p));
+      process.stdout.write(JSON.stringify({faktoren, stand: G.TEMPO.stufen.map(G.tempoStand), zurueck: G.TEMPO.stufen.map(f => G.tempoVon(G.tempoStand(f))),
+        ausserhalb: [G.tempoVon(-5), G.tempoVon(500), G.tempoVon(NaN)], zahl: [G.tempoZahl('abc', 60), G.tempoZahl(0.5, 60), G.tempoZahl(1000, 60), G.tempoZahl(37, 60), G.tempoZahl(15, 60)]}));""")
+    f = r["faktoren"]
+    assert f[0] == 1 and f[100] == 480 and f == sorted(f) and len(set(f)) >= 85       # stufenlos genug: fast jeder Schritt ein anderer Wert
+    assert f[50] == 22 and all(isinstance(x, int) or x == round(x, 1) for x in f)
+    assert r["zurueck"] == [15, 60, 240] and r["stand"] == [44, 66, 89]               # die Schnellwahl-Stufen sind mit dem Regler genau erreichbar
+    assert 15 in f and 60 in f and 240 in f
+    assert r["ausserhalb"] == [1, 480, 1] and r["zahl"] == [60, 60, 60, 37, 15]

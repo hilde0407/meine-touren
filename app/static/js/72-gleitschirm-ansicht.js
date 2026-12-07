@@ -3,7 +3,7 @@
    Die Tourseite (#/tour/<id>) bekommt bei solchen Touren nur die Einstiegskarte „Flug“ (gsEintragHtml, aufgerufen in 03-tour.js); Bearbeiten, Fotos, Notiz, Bewertung und Teilen bleiben dort
    unverändert. Die Unterseite lädt die Strecke in voller Auflösung (GET /api/tours/<id>/flug-gpx, app/flug.py) und rechnet im Browser (js/70-gleitschirm-rechnung.js):
    Kennzahlen · 3D-Flug (js/71-gleitschirm-3d.js: Gelände mit Fallback auf die einfache Ansicht) · Höhenprofil in Variofarben mit Zeitzeiger · Flugdaten · Thermiken mit Sprung zum Zeitpunkt ·
-   Streckenwertung und Wind (Schätzung). Aufbau der Abschnitte wie die Unterseite „Auswertung“ (details.tls, tlSecHtml). Leitfaden Regel 38. */
+   Streckenwertung und Wind (Schätzung). Ab 3.105.5: Kamera „Pilotensicht“ (nur Gelände) und stufenloses Tempo (Regler 1× bis 480× plus Schnellwahl). Aufbau der Abschnitte wie die Unterseite „Auswertung“ (details.tls, tlSecHtml). Leitfaden Regel 38. */
 const GS_SPORT = "paraglide";
 /* Ist die Tour ein Gleitschirmflug? Die Sportart einer Tour ist eine Kennung; steht eine Liste darin („hike,paraglide“), zählt der Flug, sobald paraglide dabei ist. */
 const gsIstFlug = t =>
@@ -41,6 +41,10 @@ const gsLsSet = (k, v) => {
     /* egal */
   }
 };
+const GS_HINT = "Ziehen dreht und neigt, zwei Finger oder das Mausrad zoomen.",
+  GS_HINT_PILOT = "Pilotensicht: Der Blick geht in Flugrichtung. Ziehen schaut sich um, zwei Finger oder das Mausrad zoomen, „Ansicht zurücksetzen“ richtet den Blick wieder nach vorn.",
+  GS_HINT_HOEHE = "Die Höhe ist überhöht dargestellt.",
+  GS_HINT_EINFACH = "In der einfachen Ansicht gibt es nur diese Kamera: Umkreisen, Verfolger und Pilotensicht brauchen das Gelände.";
 const GS_KEINE = {
   "keine-zeit": "Die Strecke dieser Tour hat keine Zeitangaben. Ohne Zeit lässt sich der Flug nicht auswerten.",
   "keine-hoehe": "Die Strecke dieser Tour hat keine Höhenangaben. Ohne Höhe lässt sich der Flug nicht auswerten.",
@@ -176,8 +180,11 @@ function gsBauen(t, fixes, a, s, takt, wind, wertung, quelle) {
   /* --- 3D-Flug --- */
   const bar3d = `<div class="gsbar" id="gsbar"><button type="button" class="sbtn sb-ui" id="gsplay" aria-label="Abspielen" title="Abspielen">${sbIcon("play")}</button>
     <input type="range" class="gsseek" id="gsseek" min="0" max="1000" value="0" step="1" aria-label="Zeitregler"><span class="gstime" id="gstime" aria-hidden="true">0:00 / ${gsMS((t1 - t0) / 1000)}</span></div>
-    <div class="gsopt"><label class="gsol"><span>Tempo</span><select id="gsspd"><option value="15">15×</option><option value="60">60×</option><option value="240">240×</option></select></label>
-    <label class="gsol" id="gscamw" hidden><span>Kamera</span><select id="gscam"><option value="orbit">Umkreisen</option><option value="chase">Verfolger</option></select></label>
+    <div class="gstempo" id="gstempo"><div class="gstk"><label for="gsspd">Tempo</label><output class="gsspdv" id="gsspdv" for="gsspd">60×</output></div>
+    <input type="range" class="gsseek gsspd" id="gsspd" min="0" max="${GsRechnung.TEMPO.schritte}" step="1" value="66">
+    <div class="gsstufen" id="gsstufen" role="group" aria-label="Schnellwahl">${GsRechnung.TEMPO.stufen.map(f => `<button type="button" class="gstb" id="gsspd-${f}" data-f="${f}" aria-pressed="false">${f}×</button>`).join("")}</div></div>
+    <div class="gsopt">
+    <label class="gsol" id="gscamw" hidden><span>Kamera</span><select id="gscam"><option value="orbit">Umkreisen</option><option value="chase">Verfolger</option><option value="pilot">Pilotensicht</option></select></label>
     <label class="gsol" id="gsstylew" hidden><span>Karte</span><select id="gsstyle"><option value="map">Karte</option><option value="sat">Satellit</option></select></label></div>`;
   const stage = `<div class="gs3d" id="gs3d"><div class="gsstage" id="gsstage" tabindex="0" role="group" aria-label="3D-Flug" data-ansicht="laedt">
     <canvas class="gsgl" id="gsgl" hidden></canvas><canvas class="gsov" id="gsov"></canvas>
@@ -188,7 +195,7 @@ function gsBauen(t, fixes, a, s, takt, wind, wertung, quelle) {
       sbIcon("fs")
     )}</div>
     <div class="gsmsg" id="gsmsg" role="status" hidden></div><div class="gsattr" id="gsattr"></div></div>${bar3d}</div>
-    <p class="mut gshint" id="gshint">Ziehen dreht und neigt, zwei Finger oder das Mausrad zoomen. Die Höhe ist überhöht dargestellt.</p>`;
+    <p class="mut gshint" id="gshint"><span>${GS_HINT}</span> <span>${GS_HINT_HOEHE}</span></p>`;
 
   /* --- Höhenprofil --- */
   const prof = `<div class="gsprof" id="gsprof" role="img" aria-label="Höhenprofil des Flugs"><svg id="gsps" viewBox="0 0 1000 150" preserveAspectRatio="none" focusable="false"></svg>
@@ -326,10 +333,38 @@ function gsStage(t, fixes, a, s) {
     haltT = t0,
     gl = $("#gsgl"),
     glBenutzt = false;
-  const tempo = () => +($("#gsspd").value || 60);
-  $("#gsspd").value = ["15", "60", "240"].includes(gsLs("tempo")) ? gsLs("tempo") : "60";
+  /* Tempo: Faktor (Flugsekunden je Sekunde) bleibt in tempoF, unabhängig von Kamera, Pause und Neustart der Ansicht; gespeichert als Zahl (früher nur 15/60/240) */
+  let tempoF = GsRechnung.tempoZahl(parseFloat(gsLs("tempo")), 60);
+  const tempo = () => tempoF,
+    tempoText = f => (f === 1 ? "Echtzeit" : `${fmtZahl(f, f < 10 && f % 1 ? 1 : 0)}×`);
+  const tempoZeigen = mitRegler => {
+    const r = $("#gsspd"),
+      tx = tempoText(tempoF);
+    if (mitRegler) r.value = String(GsRechnung.tempoStand(tempoF));
+    set("gsspdv", tx);
+    r.setAttribute("aria-valuetext", typeof window.TL === "function" ? window.TL(tx) : tx);
+    document.querySelectorAll("#gsstufen .gstb").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === tempoF)));
+    st.dataset.tempo = String(tempoF);
+  };
+  const tempoSetzen = (f, mitRegler) => {
+    tempoF = f;
+    gsLsSet("tempo", String(f));
+    if (inst) inst.speed = f;
+    tempoZeigen(mitRegler);
+  };
+  tempoZeigen(true);
   $("#gsstyle").value = gsLs("stil") === "sat" ? "sat" : "map";
-  $("#gscam").value = "orbit";
+  const KAMERAS = ["orbit", "chase", "pilot"];
+  $("#gscam").value = KAMERAS.includes(gsLs("kamera")) ? gsLs("kamera") : "orbit";
+  /* Hinweis unter der Ansicht: je nach Kamera und Ansicht */
+  const hinweis = () => {
+    const terrain = !!inst && inst.kind === "terrain",
+      kam = $("#gscam").value;
+    st.dataset.kamera = terrain ? kam : "";
+    const teile = [terrain && kam === "pilot" ? GS_HINT_PILOT : GS_HINT, GS_HINT_HOEHE];
+    if (inst && !terrain) teile.push(GS_HINT_EINFACH);
+    $("#gshint").innerHTML = teile.map(x => `<span>${x}</span>`).join(" ");
+  };
   /* Anzeige bei jedem Bild: Lesefeld, Regler, Zeit, Zeiger im Profil */
   const frame = z => {
     haltT = z.t;
@@ -387,6 +422,7 @@ function gsStage(t, fixes, a, s) {
     $("#gscamw").hidden = $("#gsstylew").hidden = inst.kind !== "terrain";
     st.dataset.ansicht = inst.kind === "terrain" ? "gelaende" : "einfach";
     attr();
+    hinweis();
   };
   const einfach = (grund, retry) => {
     gl.hidden = true;
@@ -445,11 +481,16 @@ function gsStage(t, fixes, a, s) {
     inst.play(on);
     playIcon(on);
   };
-  $("#gsspd").onchange = () => {
-    gsLsSet("tempo", $("#gsspd").value);
-    if (inst) inst.speed = tempo();
+  $("#gsspd").oninput = () => tempoSetzen(GsRechnung.tempoVon(+$("#gsspd").value), false);
+  $("#gsstufen").addEventListener("click", e => {
+    const b = e.target.closest(".gstb");
+    if (b) tempoSetzen(+b.dataset.f, true);
+  });
+  $("#gscam").onchange = () => {
+    gsLsSet("kamera", $("#gscam").value);
+    if (inst) inst.setMode($("#gscam").value);
+    hinweis();
   };
-  $("#gscam").onchange = () => inst && inst.setMode($("#gscam").value);
   $("#gsstyle").onchange = () => {
     gsLsSet("stil", $("#gsstyle").value);
     if (inst && inst.kind === "terrain") {
