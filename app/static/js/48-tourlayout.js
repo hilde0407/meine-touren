@@ -182,6 +182,29 @@ function tlSumDraw(root, t) {
   const have = TL_SUMORDER.filter(k => TL_SUM[k] && on(k)),
     rows = TL_SUMPRIO.filter(k => TL_SUM[k] && on(k) && TL_SUM[k].badge.trim()).slice(0, 3),
     sig = have.join(".") + "|" + rows.map(k => k + TL_SUM[k].badge).join("|");
+  /* 3.105.7: Solange die Nachlade-Abschnitte ihre Kurzaussagen noch liefern (Klasse tlpend), steht der Platz des Einstiegs schon da (Platzhalter, feste Mindesthöhe):
+     vorher erschien der Einstieg erst und wuchs dann in vier Schritten – alles darunter (der Foto-Streifen) sprang mit. Fertig, wenn sich die Signatur 700 ms nicht mehr ändert. */
+  if (g.classList.contains("tlpend")) {
+    if (g.dataset.psig !== sig) {
+      g.dataset.psig = sig;
+      g._t0 = g._t0 || Date.now();
+      clearTimeout(g._pt);
+      const warte = () => {
+        if (!g.isConnected) return;
+        if (API_N > 0 && Date.now() - g._t0 < 20000) {                    // es laufen noch Anfragen (die Kurzaussagen kommen aus ihnen): weiter warten, höchstens 20 s
+          g._pt = setTimeout(warte, 250);
+          return;
+        }
+        g.classList.remove("tlpend");
+        tlSumDraw(root, t);
+      };
+      g._pt = setTimeout(warte, 700);
+    }
+    if (!have.length) {
+      g.hidden = !TL_SUMORDER.some(on);                                  // nichts auf die Unterseite gelegt: kein Platzhalter
+      return;
+    }
+  }
   if (g.hidden === !have.length && box.dataset.sig === sig) return;
   g.hidden = !have.length;
   if (box.dataset.sig === sig) return;

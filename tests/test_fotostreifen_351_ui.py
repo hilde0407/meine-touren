@@ -85,6 +85,11 @@ def pic_hits(app):
     return [(int(m.group(1)), int(m.group(2))) for m in re.finditer(r'"GET /pic/(\d+)\?size=(\d+)[^ "]* HTTP', app["log"].read_text(errors="replace"))]
 
 
+CLS_JS = """window.__cls = 0; window.__shifts = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) { const inn = e.sources && e.sources.some(s => s.node && s.node.closest && s.node.closest('#tls-photos'));
+ window.__shifts.push({t: Math.round(e.startTime), v: +e.value.toFixed(4), inn: !!inn, src: (e.sources || []).map(s => [s.node ? (s.node.id || s.node.className || s.node.tagName) : null, s.previousRect && Math.round(s.previousRect.y), s.currentRect && Math.round(s.currentRect.y), s.currentRect && Math.round(s.currentRect.height)])});
+ if (!e.hadRecentInput && inn) window.__cls += e.value; } }).observe({type: 'layout-shift', buffered: true}); } catch (e) {}"""
+
+
 @pytest.fixture(scope="module")
 def pw():
     from playwright.sync_api import sync_playwright
@@ -220,7 +225,7 @@ def test_beste_fotos_knopf_bleibt(pw, app):
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 def test_mobil_ohne_layoutsprung(pw, app, scheme):
     ctx = _ctx(pw, 390, scheme)
-    ctx.add_init_script("""window.__cls = 0; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput && e.sources && e.sources.some(s => s.node && s.node.closest && s.node.closest('#tls-photos'))) window.__cls += e.value; }).observe({type: 'layout-shift', buffered: true}); } catch (e) {}""")
+    ctx.add_init_script(CLS_JS)
     pg = ctx.new_page()
     pg.errors = []
     pg.on("pageerror", lambda e: pg.errors.append(str(e)))
@@ -235,7 +240,8 @@ def test_mobil_ohne_layoutsprung(pw, app, scheme):
     assert h0 == h1 == 110, (h0, h1)
     boxes = pg.evaluate("() => [...document.querySelectorAll('#phs img')].map(i => [i.getBoundingClientRect().width, i.getBoundingClientRect().height])")
     assert all(b == [96, 96] for b in boxes), boxes
-    assert pg.evaluate("() => window.__cls") < 0.01
+    cls = pg.evaluate("() => window.__cls")
+    assert cls < 0.01, (cls, pg.evaluate("() => window.__shifts.filter(x => x.inn)"))      # bei Fehlschlag: welche Knoten sich wann verschoben haben
     assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")       # Streifen scrollt in sich, nicht die Seite
     assert pg.evaluate("() => { const s = document.querySelector('#phs'); return s.scrollWidth > s.clientWidth && getComputedStyle(s).scrollSnapType.startsWith('x'); }")
     bg = pg.evaluate("() => getComputedStyle(document.querySelector('#phs .phi')).backgroundColor")
@@ -254,6 +260,36 @@ def test_mobil_ohne_layoutsprung(pw, app, scheme):
     # einklappbar wie bisher
     pg.locator("#tls-photos > summary").click()
     expect(pg.locator("#tls-photos")).not_to_have_attribute("open", "")
+    assert not pg.errors, pg.errors
+    ctx.browser_.close()
+
+
+DELAY_JS = """(() => { const f = window.fetch; window.fetch = function (u) { return /\\/api\\/tours\\/f1\\/(metrics|uhr-training|tempo|aehnliche)/.test(String(u)) ? new Promise(r => setTimeout(r, 2500)).then(() => f.apply(this, arguments)) : f.apply(this, arguments); }; })();"""
+# Höhe des Einstiegs (Gruppe „Auswertung dieser Tour“) bei jedem Bild, ab dem Moment, in dem er (oder sein Platzhalter) zu sehen ist
+SAMPLE_JS = """window.__tops = []; (function tick() { const g = document.getElementById('tlg-sum');
+  if (g && !g.hidden && g.getBoundingClientRect().height > 0) window.__tops.push(Math.round(g.getBoundingClientRect().height)); requestAnimationFrame(tick); })();"""
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_mobil_einstieg_haelt_platz_ohne_sprung(pw, app, scheme):
+    """3.105.7, Ursache des früher zufälligen Fehlschlags von test_mobil_ohne_layoutsprung: Der Einstieg „Auswertung dieser Tour“ über den Fotos erschien erst, wenn die
+    Kurzaussagen aus den Nachlade-Anfragen eintrafen, und wuchs dann in mehreren Schritten (211, 264, 339, 358, 400 px) – alles darunter sprang mit (0,05 bis 0,06 am
+    Foto-Streifen, je nach Rechenlast und Lage des Bildausschnitts). Hier kommen die Antworten absichtlich 2,5 s spät (statt vom Zufall abzuhängen): der Platz muss von Anfang an
+    da sein, die Höhe des Einstiegs darf sich ab dem ersten Anblick nicht mehr ändern (vorher 211 → 400 px)."""
+    ctx = _ctx(pw, 390, scheme)
+    ctx.add_init_script(DELAY_JS)
+    ctx.add_init_script(SAMPLE_JS)
+    pg = ctx.new_page()
+    pg.errors = []
+    pg.on("pageerror", lambda e: pg.errors.append(str(e)))
+    pg.goto(app["url"] + "/#/tour/f1")
+    expect(pg.locator("#phs img")).to_have_count(12, timeout=T)
+    pg.wait_for_function("() => /Ähnliche Touren/.test(document.querySelector('#tlg-sum').innerText)", timeout=T)      # die späten Kurzaussagen sind da
+    pg.wait_for_function("() => !document.querySelector('#tlg-sum').classList.contains('tlpend')", timeout=T)
+    settled(pg)
+    tops = pg.evaluate("() => window.__tops")
+    assert len(tops) > 20, tops                                           # der Einstieg war lange genug zu sehen, um etwas zu messen
+    assert max(tops) - min(tops) <= 8, (min(tops), max(tops))
     assert not pg.errors, pg.errors
     ctx.browser_.close()
 

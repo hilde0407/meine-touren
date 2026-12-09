@@ -300,7 +300,7 @@ VIEWS.tour = async id => {
    ${tlSecHtml({id: "map", key: "tl_map", icon: "map", title: "Karte", badge: `${fmtKm(t.km)}`, def: true, bodyCls: "tlmap", body: '<div class="tmap" id="tm"></div>'})}
    ${tlSecHtml({id: "prof", key: "tl_prof", icon: "prof", title: "Höhenprofil", def: true, bodyCls: "tlprof", body: '<div class="prof" id="profcard"><div id="prof" class="mut">Wird geladen …</div></div>'})}
    </div></section>
-   <section class="tlg tlsumg" id="tlg-sum" aria-labelledby="tlgh-sum" hidden><h2 class="tlgh" id="tlgh-sum">Auswertung dieser Tour</h2><div class="tlgb" id="tlgb-sum"></div></section>
+   <section class="tlg tlsumg${+t.km > 0 ? " tlpend" : ""}" id="tlg-sum" aria-labelledby="tlgh-sum"${+t.km > 0 ? "" : " hidden"}><h2 class="tlgh" id="tlgh-sum">Auswertung dieser Tour</h2><div class="tlgb" id="tlgb-sum">${+t.km > 0 ? '<div class="tlsum tlsk" aria-hidden="true"></div>' : ""}</div></section>
    <section class="tlg" id="tlg-more" aria-labelledby="tlgh-more"><h2 class="tlgh" id="tlgh-more">Fotos zur Tour</h2><div class="tlgb" id="tlgb-more">
    ${tlSecHtml({id: "photos", key: "tl_photos", icon: "cam", title: "Fotos", def: true, body: '<div class="tlbar"><span class="sub" id="pc"></span><span class="sp"></span><button class="btn sm alt" id="padd">Fotos hinzufügen …</button><button class="btn sm alt" id="pgps" title="Vergleicht den Aufnahmeort der Fotos mit der Strecke und korrigiert eine falsch gestellte Kamerauhr">Zeit per GPS prüfen</button><a class="btn sm" id="ss" hidden target="_blank">Diashow</a></div>' + phSecHtml(t)})}
    </div></section></div>

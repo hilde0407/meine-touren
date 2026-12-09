@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.105.7](3.105.7.md) – Ursache des zufälligen Layoutsprungs am Foto-Streifen der Tourseite behoben: Der Einstieg „Auswertung dieser Tour“ erschien spät und wuchs in Schritten; sein Platz steht jetzt von Anfang an (Platzhalter), neuer Test mit verzögerten Antworten
 - [3.105.6](3.105.6.md) – Fehlerbehebung: Dialog „Tournamen angleichen“ war seit 3.103.0 zerlegt (Klassenname des Notiz-Knopfes kollidierte); Notiz-Knopf heißt jetzt `gfnotb`; „Mögliche doppelte Touren“ nur bei überlappenden Zeiträumen (mehrere Flüge am Tag sind keine Doppelten).
 - [3.105.5](3.105.5.md) – Flug-Seite: neue Kamera „Pilotensicht“ (am Gleitschirm, Blick in Flugrichtung, geglätteter Kurs, dezentes Neigen und Rollen) und stufenloses Tempo (Regler Echtzeit bis 480× plus Schnellwahl 15×/60×/240×, wird gemerkt)
 - [3.105.4](3.105.4.md) – Namen passend zur Sportart: Vorschläge und Standardnamen aus dem Katalog; „Sportart ändern“ (einzeln und „Läufe von der Uhr“) passt den automatischen Standardnamen lokaler Touren an (eigene Namen und Komoot nie); Daten & Pflege: „n Namen passen nicht zur Sportart“ mit Anpassen, Beheben und Rückgängig.

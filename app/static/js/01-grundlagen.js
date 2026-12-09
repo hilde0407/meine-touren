@@ -42,6 +42,7 @@ const _once = u => {
   }
   return p;
 };
+let API_N = 0;
 const api = async (u, o) => {
   if (o && o.method && !/^(GET|HEAD)$/i.test(o.method)) {
     _FL.clear();
@@ -49,12 +50,15 @@ const api = async (u, o) => {
   }
   const tok = window._rt;
   let r;
+  API_N++;                                                                          // 3.105.7: laufende Anfragen zählen (der Einstieg der Tourseite wartet darauf, bis alle Kurzaussagen da sind)
   try {
     r = await ((!o || (o.keep && Object.keys(o).length === 1)) && typeof u === "string" ? _once(u) : fetch(u, o));      // {keep: true} allein bleibt eine einfache GET-Anfrage (gemeinsam genutzt)
   } catch (x) {
     const n = new Error("Keine Verbindung zum Server. Bitte Verbindung prüfen und noch einmal versuchen.");      // 3.71.0: statt „Failed to fetch“
     n.offline = true;
     throw n;
+  } finally {
+    API_N--;
   }
   if (tok && tok !== window._rt && (!o || !o.method || o.method === "GET") && !(o && o.keep)) return STALE();      // 3.78.1: o.keep = globale Daten (Tourenliste, Gruppen, Favoriten, Gebiete), nicht an die Seite gebunden
   if (r.status === 401 && ME.users_enabled && !(u + "").startsWith("/api/login")) {

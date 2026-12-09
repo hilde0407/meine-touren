@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.105.7 – Layoutsprung auf der Tourseite behoben
+
+- Der Einstieg „Auswertung dieser Tour“ über den Fotos erschien erst, wenn die Kurzaussagen eintrafen, und wuchs in mehreren Schritten (211 bis 400 px am Handy): alles darunter, auch der Foto-Streifen, sprang mit. Sein Platz steht jetzt von Anfang an; das war auch die Ursache des zufällig scheiternden Tests zum Foto-Streifen. Neuer Test mit absichtlich verzögerten Antworten.
+
 ## Version 3.105.6 – Dialog „Tournamen angleichen“ repariert, Doppelte nur bei Zeitüberlappung
 
 - Seit 3.103.0 war der Dialog „Tournamen angleichen“ (und „Protokoll der Tournamen“) zerlegt: Der Notiz-Knopf an Buchtouren trug denselben Klassennamen wie der Dialoginhalt. Der Knopf heißt jetzt anders, die Dialoge sind wieder normal gesetzt; neuer Test dazu.
