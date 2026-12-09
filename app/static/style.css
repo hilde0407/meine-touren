@@ -1020,7 +1020,7 @@ details.tls[open]>summary{border-bottom:1px solid var(--rule);border-radius:var(
 /* 3.105.7: Platz des Einstiegs ist von Anfang an da (Platzhalter), solange die Kurzaussagen noch eintreffen: der Foto-Streifen darunter springt nicht */
 .tlsumg.tlpend .tlgb{min-height:209px}
 .tlsk{background:var(--soft);border-color:transparent}
-@media (max-width:700px){.tlsumg.tlpend .tlgb{min-height:372px}}
+@media (max-width:700px){.tlsumg.tlpend .tlgb{min-height:396px}}
 .tlsgo:hover,.tlsum:hover .tlsgo{filter:none}
 .tlsum:hover .tlsgo{background:color-mix(in srgb,var(--yellow) 88%,#fff)}
 
