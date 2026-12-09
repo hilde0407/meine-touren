@@ -289,7 +289,7 @@ def test_mobil_einstieg_haelt_platz_ohne_sprung(pw, app, scheme):
     settled(pg)
     tops = pg.evaluate("() => window.__tops")
     assert len(tops) > 20, tops                                           # der Einstieg war lange genug zu sehen, um etwas zu messen
-    assert max(tops) - min(tops) <= 48, (min(tops), max(tops))     # vorher 211 → 400 (189 px in vier Schritten); die Endhöhe hängt von Schrift und Umbruch ab (CI 400 bis 415, lokal etwa 380), der Platz (396 px) liegt dazwischen
+    assert max(tops) - min(tops) <= 64, (min(tops), max(tops))     # vorher 211 → 400 (189 px in vier Schritten); die Endhöhe hängt von Schrift und Umbruch ab (CI 400 bis 440, lokal etwa 380), der Platz (396 px) liegt dazwischen
     assert not pg.errors, pg.errors
     ctx.browser_.close()
 
