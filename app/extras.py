@@ -708,6 +708,8 @@ def api_elev_fix(tour_id: str):
         return elev.fix(tour_id)
     except KeyError:
         raise HTTPException(404, "Tour nicht gefunden")
+    except elev.GelaendeGesperrt as e:                 # 3.106.0: Gleitschirm: die gemessene Flughöhe gilt
+        raise HTTPException(409, str(e))
     except Exception as e:  # noqa
         raise HTTPException(502, str(e))
 

@@ -609,7 +609,8 @@
     return ist + Math.max(-m, Math.min(m, schritt));
   }
   /* ---------- Tempo der Wiedergabe (3.105.5): Regler 0…100 ↔ Faktor 1…480, logarithmisch (unten feinfühlig) ----------
-     Faktor = 480^(Stand/100); unter 10 auf eine Dezimale, sonst ganz gerundet (angezeigt = wirksam); nahe einer Schnellwahl-Stufe (±3 %) rastet er auf die Stufe ein. */
+     Faktor = 480^(Stand/100); unter 10 auf eine Dezimale, sonst ganz gerundet (angezeigt = wirksam); nahe einer Schnellwahl-Stufe (±3 %) rastet er auf die Stufe ein.
+     3.106.0: markiert ist immer die nächstliegende Stufe (Abstand auf der logarithmischen Skala, wie der Regler), auch zwischen den Stufen; bei genau gleichem Abstand die kleinere. */
   const TEMPO = {min: 1, max: 480, stufen: [15, 60, 240], schritte: 100};
   const tempoZahl = (v, d) => (Number.isFinite(+v) && +v >= TEMPO.min && +v <= TEMPO.max ? +v : d);
   function tempoVon(stand) {
@@ -619,6 +620,12 @@
     for (const st of TEMPO.stufen) if (Math.abs(Math.log(f / st)) < 0.03) f = st;
     return Math.max(TEMPO.min, Math.min(TEMPO.max, f));
   }
+  const tempoStufe = f => {
+    const x = Math.max(TEMPO.min, Math.min(TEMPO.max, +f || 1));
+    let best = TEMPO.stufen[0];
+    for (const st of TEMPO.stufen) if (Math.abs(Math.log(x / st)) < Math.abs(Math.log(x / best)) - 1e-9) best = st;
+    return best;
+  };
   const tempoStand = f => Math.round((TEMPO.schritte * Math.log(Math.max(TEMPO.min, Math.min(TEMPO.max, +f || 1)))) / Math.log(TEMPO.max));
   /* Prüfhilfe: Kursreihe in festen Schritten (ms) mit der größten Änderung von einem Schritt zum nächsten (Bogenmaß) */
   function kursPruefung(fixes, t0, t1, schritt, w) {
@@ -633,6 +640,6 @@
     return {max, n};
   }
 
-  root.GsRechnung = {distanceM, bearing, angleDiff, parseGpx, pruefe, takt, analyze, freeDistance, triangle, score, wind, dirTxt, idxAt, profil, varioKlasse, C, pilotKamera, pilotFenster, kursPruefung, winkelFolgen, bogenDiff, PILOT, FOLGEN, TEMPO, tempoZahl, tempoVon, tempoStand};
+  root.GsRechnung = {distanceM, bearing, angleDiff, parseGpx, pruefe, takt, analyze, freeDistance, triangle, score, wind, dirTxt, idxAt, profil, varioKlasse, C, pilotKamera, pilotFenster, kursPruefung, winkelFolgen, bogenDiff, PILOT, FOLGEN, TEMPO, tempoZahl, tempoVon, tempoStand, tempoStufe};
   if (typeof module !== "undefined" && module.exports) module.exports = root.GsRechnung;
 })(typeof window !== "undefined" ? window : globalThis);

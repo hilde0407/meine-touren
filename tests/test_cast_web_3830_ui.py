@@ -476,7 +476,7 @@ def test_3892_protokoll_version_aus_config(pw, app):
     pg = seite(pw, app)
     pg.wait_for_timeout(500)
     src = (__import__("pathlib").Path(__file__).resolve().parent.parent / "app" / "static" / "js" / "seite-slideshow.js").read_text(encoding="utf-8")
-    assert "Meine Touren 3.87.1" not in src and "castVer" in src and config.VERSION.startswith("3.105.7")
+    assert "Meine Touren 3.87.1" not in src and "castVer" in src and config.VERSION.startswith("3.106.0")
     close(pg)
 
 

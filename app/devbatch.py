@@ -182,6 +182,11 @@ def run(api=None, tile_max=None, cap=None):
         n += 1
         try:
             r = elev.fix(tid, tile=tile) if method == "dem" else elev.zepp_fix(tid, api=capi)
+        except elev.GelaendeGesperrt:                     # 3.106.0: Gleitschirm: nie aus dem Geländemodell (die Auswahl enthält solche Touren nicht mehr; Absicherung)
+            skipped += 1
+            n -= 1
+            log(f"  {tid}: übersprungen – bei Gleitschirmflügen gilt die gemessene Flughöhe, keine Geländehöhe")
+            continue
         except devquality.NoDem:
             skipped += 1
             log(f"  {tid}: übersprungen – Geländekacheln fehlen (Obergrenze {budget['tiles'] if tile_max is None else tile_max} neue Kacheln je Lauf erreicht)")

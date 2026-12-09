@@ -646,6 +646,10 @@ def open_flags(r, fixed_h, fixed_gps, acked=None):
         f = [x for x in f if x["kind"] not in ("gps_jumps", "gps_gaps")]
     if acked:
         f = [x for x in f if x["kind"] not in acked]
+    if any(x["kind"] == "height" for x in f):                  # 3.106.0: Gleitschirm: Geräte-Höhe gegen Gelände ist kein Fehlermaß (gemessene Flughöhe gilt) – nie als Höhenfehler vorschlagen
+        t = db.one("SELECT sport FROM tours WHERE id=?", (r["tour_id"],))
+        if t and elev.ohne_gelaende(t["sport"]):
+            f = [x for x in f if x["kind"] != "height"]
     return f
 
 

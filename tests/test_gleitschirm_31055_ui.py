@@ -39,7 +39,7 @@ def test_tempo_regler_tastatur_klick_beschriftung_schnellwahl(pw, app, width, sc
         # Echtzeit am linken Ende, 480× am rechten; Pfeiltasten in kleinen Schritten
         pg.locator("#gsspd").fill("0")
         r = _tempo(pg)
-        assert r["txt"] == "Echtzeit" and r["t"] == "1" and r["an"] == [] and r["speed"] == 1, r
+        assert r["txt"] == "Echtzeit" and r["t"] == "1" and r["an"] == ["15"] and r["speed"] == 1, r       # 3.106.0: bei Echtzeit ist die nächstliegende Stufe (15×) markiert
         pg.locator("#gsspd").focus()
         pg.keyboard.press("ArrowRight")
         r = _tempo(pg)
@@ -72,7 +72,14 @@ def test_tempo_regler_tastatur_klick_beschriftung_schnellwahl(pw, app, width, sc
         assert _tempo(pg)["an"] == ["60"]
         pg.locator("#gsspd").fill("67")
         r = _tempo(pg)
-        assert r["an"] == [] and r["txt"] == "63×", r
+        assert r["an"] == ["60"] and r["txt"] == "63×", r                 # 3.106.0: zwischen den Stufen ist die nächstliegende markiert (nicht mehr keine)
+        # genau eine Stufe markiert, immer die nächste auf der logarithmischen Skala (Regler Stand → Faktor → Stufe)
+        for stand, stufe in ((0, "15"), (20, "15"), (50, "15"), (56, "60"), (78, "240"), (80, "240"), (100, "240")):
+            pg.locator("#gsspd").fill(str(stand))
+            r = _tempo(pg)
+            assert r["an"] == [stufe], (stand, stufe, r)
+            expect(pg.locator(f"#gsspd-{stufe}")).to_have_attribute("aria-pressed", "true")
+        pg.locator("#gsspd").fill("67")
         # gemerkt: nach dem Neuladen derselbe Faktor
         pg.reload()
         _bereit(pg, "einfach")

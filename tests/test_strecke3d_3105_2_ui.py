@@ -109,12 +109,13 @@ def test_gleitschirm_tour_zweitweg_1280(pw, app, lang):  # noqa: F811
         assert "ghost" in klassen and "sm" in klassen, klassen                                  # Zweitknopf: ghost sm
         assert name in pg.locator("#e3d").text_content()
         expect(pg.locator("#gseh")).to_have_text(flug)
-        # Haupteintrag: die Karte „Flug“ mit großem Knopf; die 3D-Strecke ist der kleine Zweitweg (der ghost-sm-Knopf steht hinter dem Menü „Ansehen“, wie bei allen Touren)
+        # Haupteintrag: die Karte „Flug“ mit großem Knopf; die 3D-Strecke ist der kleine Zweitweg (seit 3.106.0 sichtbar in der Karte; der ghost-sm-Knopf der Leiste steht hinter dem Menü „Ansehen“, wie bei allen Touren)
         assert pg.locator("#gsego").bounding_box()["height"] >= 44 and not pg.locator("#e3d").is_visible()
         pg.click('.tk[data-g="view"]')
         expect(pg.locator('.tactl button[data-e="e3d"] b')).to_have_text(name)
         assert pg.locator('.tactl button[data-e="e3d"]').count() == 1 and pg.locator('.tactl [data-e="gsego"]').count() == 0     # kein zusätzlicher Menüpunkt
-        assert pg.locator('a[href^="#/flight/"]').count() == 1                                  # genau ein 3D-Strecke-Link, keine Doppelung
+        assert pg.locator('a[href^="#/flight/"]').count() == 2                                  # 3.106.0: der Knopf der Aktionsleiste (hinter dem Menü) und der sichtbare Knopf in der Karte „Flug“
+        assert pg.locator("#gsein #gs3dl").is_visible() and name in pg.locator("#gs3dl").text_content() and pg.locator("#gs3dl").get_attribute("href") == "#/flight/f1"
         pg.click('.tactl button[data-e="e3d"]')
         pg.wait_for_selector("#fl", timeout=T)
         assert pg.url.endswith("#/flight/f1")

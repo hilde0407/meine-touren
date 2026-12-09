@@ -170,6 +170,8 @@ def hoehe_versuchen(tid):
         raise HTTPException(409, "Die Höhe dieser Tour ist schon korrigiert")
     if jobs.get_state().get("running"):
         raise HTTPException(409, "Es läuft gerade ein Job – bitte warten")
+    if elev.ohne_gelaende((db.one("SELECT sport FROM tours WHERE id=?", (tid,)) or {}).get("sport")):
+        raise HTTPException(409, elev.GELAENDE_GESPERRT)               # 3.106.0: Gleitschirm: die gemessene Flughöhe gilt
     n = _punkte(tid)
     if n < MIN_PUNKTE:
         g = "ohne_strecke" if n == 0 else "wenig_punkte"
@@ -507,6 +509,10 @@ def run_beheben():
                     continue
                 try:
                     r = elev.fix(tid, tile=tile)
+                except elev.GelaendeGesperrt:              # 3.106.0: Gleitschirm (Absicherung; sie sind nie Kandidat)
+                    z["uebersprungen"] += 1
+                    log(f"  {tid}: Höhe nicht korrigiert – bei Gleitschirmflügen gilt die gemessene Flughöhe, keine Geländehöhe")
+                    continue
                 except devquality.NoDem as e:
                     if _kachelgrenze(e, budget):          # nur die Obergrenze für diesen Lauf: die Tour bleibt ein Vorschlag, geladene Kacheln bleiben gespeichert
                         z["spaeter"] += 1

@@ -3006,6 +3006,8 @@ html.mob .gfvoed input,html.mob .gfvoed select,html.mob .gfvlb select,html.mob .
 .gseic{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--ink)}
 .gseb{flex:1 1 220px;min-width:0}.gseh{margin:0;font:600 22px var(--d)}.gset{margin:2px 0 0;color:var(--mut);font-size:15px}
 .gsego{flex:none;min-height:44px}
+.egsr{min-height:44px}.egsp{margin:8px 0 0}
+.gs3dl{flex:none;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 .gsbody{margin-top:18px}.gsbody[hidden]{display:none}
 .gsgrp{display:flex;flex-direction:column;gap:14px;margin-top:18px}
 .gsfigs{margin-top:0}
@@ -3068,4 +3070,4 @@ html.gsfs,html.gsfs body{overflow:hidden}
 .gsw0 th,.gsw0 td{font-weight:700}
 .gswind{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:12px}.gswl{color:var(--mut);font-size:14px}.gswind small{flex:1 1 100%;color:var(--mut);font-size:13px}
 .gskeine{margin-top:6px}
-@media (max-width:480px){.gsein{padding:12px}.gsego{width:100%}.gstime{min-width:76px}}
+@media (max-width:480px){.gsein{padding:12px}.gsego,.gs3dl{width:100%}.gstime{min-width:76px}}

@@ -507,8 +507,11 @@ VIEWS.tour = async id => {
     const b = $("#efix"),
       w = $("#ewarn"),
       fixed = t.fix_up != null,
-      sus = !fixed && t.km > 0.5 && (t.up_m || 0) > 120 * t.km && t.up_m > 400;
+      flug = typeof gsIstFlug === "function" && gsIstFlug(t),                    // 3.106.0: Gleitschirm: die gemessene Flughöhe gilt, nie aus dem Geländemodell
+      sperre = flug && !(fixed && t.fix_src === "zepp"),                         // eine Korrektur aus der Uhr ist ein Messwert und bleibt wie bei jeder Sportart
+      sus = !flug && !fixed && t.km > 0.5 && (t.up_m || 0) > 120 * t.km && t.up_m > 400;
     b.textContent = fixed ? "⛰ Höhenkorrektur zurücknehmen" : "⛰ Höhe korrigieren";
+    if (sperre) b.hidden = true;                                                 // Knopf weg (auch im Menü „Bearbeiten“); eine frühere Korrektur nimmt der Hinweis zurück (Knopf „Original wiederherstellen“)
     const z = $("#ezepp");
     if (z) {
       z.onclick = async () => {
@@ -532,7 +535,10 @@ VIEWS.tour = async id => {
         }
       };
     }
-    if (fixed)
+    if (sperre) {
+      w.innerHTML = `<div class="panel mb14 p12-16" id="egsperre"><b>Bei Gleitschirmflügen gilt die gemessene Flughöhe, keine Geländehöhe.</b>${fixed ? ` <span>Diese Tour wurde früher mit dem Geländemodell korrigiert: Mit „Original wiederherstellen“ kommt die gemessene Flughöhe zurück.</span><p class="egsp"><button class="btn alt sm egsr" id="egsrest">Original wiederherstellen</button></p>` : ""}</div>`;
+      if (fixed) $("#egsrest").onclick = () => b.click();
+    } else if (fixed)
       w.innerHTML = `<div class="panel mb14 p12-16">${t.fix_src === "zepp" ? `Höhen aus der Zepp-Uhr übernommen (Komoot/GPS meldete ${fmtHm(t.fix_up)} Aufstieg).` : `Höhen mit Geländemodell korrigiert (Komoot/GPS meldete ${fmtHm(t.fix_up)} Aufstieg).`}</div>`;
     else if (sus)
       w.innerHTML = `<div class="panel mb14 p12-16" style="border-left:4px solid var(--yellow)"><b>Auffällige Höhendaten:</b> ${fmtHm(t.up_m)} Aufstieg auf ${fmtKm(t.km)} sind unwahrscheinlich. Mit „Höhe korrigieren“ werden sie aus dem Geländemodell berechnet.</div>`;

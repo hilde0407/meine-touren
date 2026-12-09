@@ -53,12 +53,12 @@ const GS_KEINE = {
   keine: "Für diese Tour liegt keine Strecke vor.",
 };
 
-/* Einstiegskarte auf der Tourseite (nur bei Gleitschirmflügen): kein Laden der Flugdaten, nur der Weg zur Unterseite */
+/* Einstiegskarte auf der Tourseite (nur bei Gleitschirmflügen): kein Laden der Flugdaten, nur der Weg zur Unterseite; 3.106.0: daneben der sichtbare Knopf „3D-Strecke“ (allgemeine Ansicht #/flight/<id>, sonst nur im Menü „Ansehen“) */
 function gsEintragHtml(t) {
   if (!gsIstFlug(t)) return "";
   const id = encodeURIComponent(String(t.id));
   return `<section class="gsein" id="gsein" aria-labelledby="gseh"><span class="gseic">${symHtml("sp:paraglide", 26)}</span><div class="gseb"><h2 class="gseh" id="gseh">Flug</h2>
-    <p class="gset">Flugdaten, Höhenprofil, Thermiken und 3D-Flug dieses Gleitschirmflugs</p></div><a class="btn alt gsego" id="gsego" href="#/tour/${id}/flug">Flug ansehen ›</a></section>`;
+    <p class="gset">Flugdaten, Höhenprofil, Thermiken und 3D-Flug dieses Gleitschirmflugs</p></div><a class="btn alt gsego" id="gsego" href="#/tour/${id}/flug">Flug ansehen ›</a><a class="btn ghost sm gs3dl" id="gs3dl" href="#/flight/${id}" title="Die Strecke im 3D-Gelände ansehen">3D-Strecke</a></section>`;
 }
 
 const gsIcon = d => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
@@ -343,7 +343,8 @@ function gsStage(t, fixes, a, s) {
     if (mitRegler) r.value = String(GsRechnung.tempoStand(tempoF));
     set("gsspdv", tx);
     r.setAttribute("aria-valuetext", typeof window.TL === "function" ? window.TL(tx) : tx);
-    document.querySelectorAll("#gsstufen .gstb").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === tempoF)));
+    const nah = GsRechnung.tempoStufe(tempoF);                                         // 3.106.0: immer die nächstliegende Stufe ist markiert
+    document.querySelectorAll("#gsstufen .gstb").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.f === nah)));
     st.dataset.tempo = String(tempoF);
   };
   const tempoSetzen = (f, mitRegler) => {

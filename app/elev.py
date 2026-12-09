@@ -1,6 +1,7 @@
 """Fehlerhafte GPS-Höhen mit einem Geländemodell (AWS Terrain Tiles / Terrarium) korrigieren."""
 import io
 import json
+import re
 import time
 from math import floor, log, pi, radians, tan
 
@@ -149,7 +150,17 @@ def ohne_gelaende(sport):
     """Sportarten, bei denen der Aufstieg nicht am Boden entsteht (3.105.1): ein Gleitschirmflug steigt in der Thermik, die Höhe kommt vom Gerät. Das Geländemodell
     beschreibt den Boden unter dem Flug – es ersetzt hier keinen Messwert, und ein hoher „Aufstieg“ ist kein Fehler. Solche Touren gelten nie als „auffälliger Aufstieg“."""
     from . import gpxtools
-    return gpxtools.norm(sport or "")[0] in OHNE_GELAENDE
+    # 3.106.0: steht eine Liste darin („hike,paraglide“), zählt der Flug, sobald Gleitschirm dabei ist – wie die Flug-Ansicht der Oberfläche (gsIstFlug)
+    return any(gpxtools.norm(x.strip())[0] in OHNE_GELAENDE for x in re.split(r"[,;|+]", sport or "") if x.strip())
+
+
+GELAENDE_GESPERRT = ("Bei Gleitschirmflügen gilt die gemessene Flughöhe (Barometer oder GPS), keine Geländehöhe. Das Geländemodell beschreibt den Boden unter dem Flug "
+                     "und würde die Höhe des Flugs verfälschen. Die Höhe wird deshalb nicht aus dem Geländemodell korrigiert; die Höhe aus der Uhr (Messwert) und das "
+                     "Wiederherstellen einer früheren Korrektur bleiben möglich.")
+
+
+class GelaendeGesperrt(Exception):
+    """3.106.0: Die Höhe einer Tour mit Sportart ohne Bodenbezug (Gleitschirm) wird nie aus dem Geländemodell berechnet (Text: GELAENDE_GESPERRT)."""
 
 
 def suspicious(t):
@@ -167,6 +178,8 @@ def fix(tid, tile=None):
     t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
     if not t:
         raise KeyError(tid)
+    if ohne_gelaende(t.get("sport")):
+        raise GelaendeGesperrt(GELAENDE_GESPERRT)
     cur = db.one("SELECT * FROM elev_fix WHERE id=?", (tid,))
     pts = (json.loads(orig_path(tid).read_text()) if cur and orig_path(tid).exists() else None) or routes.load_or_restore(tid)
     if not pts or len(pts) < 5:

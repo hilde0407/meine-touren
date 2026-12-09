@@ -274,3 +274,14 @@ def test_tempo_regler_abbildung_logarithmisch_mit_einrasten():
     assert r["zurueck"] == [15, 60, 240] and r["stand"] == [44, 66, 89]               # die Schnellwahl-Stufen sind mit dem Regler genau erreichbar
     assert 15 in f and 60 in f and 240 in f
     assert r["ausserhalb"] == [1, 480, 1] and r["zahl"] == [60, 60, 60, 37, 15]
+
+
+@node
+def test_tempo_naechste_stufe_logarithmisch():
+    """3.106.0: markiert ist immer die nächstliegende Schnellwahl-Stufe (Abstand auf der logarithmischen Skala), bei genau gleichem Abstand die kleinere."""
+    r = _node("""const w = [1, 3.4, 15, 21, 29.9, 30, 30.1, 45, 60, 63, 100, 119, 120, 121, 240, 480, NaN, 0];
+      process.stdout.write(JSON.stringify({w, s: w.map(G.tempoStufe), regler: Array.from({length: 101}, (_, p) => G.tempoStufe(G.tempoVon(p)))}));""")
+    assert r["s"] == [15, 15, 15, 15, 15, 15, 60, 60, 60, 60, 60, 60, 60, 240, 240, 240, 15, 15], list(zip(r["w"], r["s"]))
+    stufen = r["regler"]
+    assert set(stufen) == {15, 60, 240} and stufen == sorted(stufen)             # jeder Reglerstand hat genau eine Stufe, von unten nach oben 15 → 60 → 240
+    assert stufen[44] == 15 and stufen[66] == 60 and stufen[89] == 240            # die Stufen selbst

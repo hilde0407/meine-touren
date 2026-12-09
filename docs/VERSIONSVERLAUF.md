@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.106.0 – Gleitschirm: Tempo-Schnellwahl, 3D-Strecke sichtbar, keine Höhenkorrektur aus dem Gelände
+
+- Im Tempo-Regler der Flug-Seite ist immer die nächstliegende Stufe (15×/60×/240×) markiert, auch zwischen den Stufen.
+- Auf Gleitschirm-Touren steht in der Karte „Flug“ ein sichtbarer Knopf „3D-Strecke“ (vorher nur im Menü „Ansehen“).
+- Bei Gleitschirmflügen gilt die gemessene Flughöhe: keine Höhenkorrektur aus dem Geländemodell mehr (Tourseite zeigt einen Hinweis statt des Knopfes, Sammelkorrekturen und Datenpflege nehmen solche Touren nicht mehr auf, Server antwortet mit 409 und Grund); die Höhe aus der Uhr und „Original wiederherstellen“ bleiben möglich.
+
 ## Version 3.105.7 – Layoutsprung auf der Tourseite behoben
 
 - Der Einstieg „Auswertung dieser Tour“ über den Fotos erschien erst, wenn die Kurzaussagen eintrafen, und wuchs in mehreren Schritten (211 bis 400 px am Handy): alles darunter, auch der Foto-Streifen, sprang mit. Sein Platz steht jetzt von Anfang an; das war auch die Ursache des zufällig scheiternden Tests zum Foto-Streifen. Neuer Test mit absichtlich verzögerten Antworten.
