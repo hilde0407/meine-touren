@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.81.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.106.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -8,7 +8,7 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 * Dieses Handbuch gibt es auch als **PDF**: [Handbuch-Meine-Touren.pdf](Handbuch-Meine-Touren.pdf).
 * Alle Bilder zeigen **Beispieldaten** (Demo-Modus, erfundene Touren). Die Texte auf den Knöpfen sind so geschrieben, wie du sie in der App siehst.
 
-> **Hinweis zu den Bildern:** In den Aufnahmen fehlen die Kartenkacheln (OpenStreetMap), deshalb ist der Kartenhintergrund grau. In der echten App siehst du dort die Karte. Die Fotos der Beispieltouren sind einfache Farbverläufe mit Bergsilhouette. Für einige Bilder der neueren Bausteine (Jahreszeiten und Wetter, Belastung und Erholung, Ausrüstung, Eigene Kennzahlen) wurden zusätzlich erfundene Wetterwerte, Uhr-Belastungen, Ausrüstung und ein paar weitere Beispieltouren ergänzt; darum weichen dort Zahlen wie die Tourenzahl von den übrigen Bildern ab.
+> **Hinweis zu den Bildern:** Alle Aufnahmen zeigen **erfundene Beispieldaten** (Touren im Schwarzwald, erfundene Wanderführer, Fotos, Wetterwerte, Uhr-Belastungen und Ausrüstung); es kommen keine echten Namen, Orte oder Fotos vor. Die **Kartenkacheln** sind künstlich erzeugt (grüne und braune Flächen mit Wegen und Gewässern, **keine** echte Karte von OpenStreetMap); in der App siehst du dort die echte Karte. Das **Gelände der 3D-Ansichten** (Gleitschirmflug) ist ebenfalls künstlich. Die Fotos der Beispieltouren sind einfache Farbverläufe mit Bergsilhouette. Die Aufnahmen entstanden mit Version 3.106.0, am Computer in Hell (einige Bilder auch in Dunkel), am Handy mit 390 Pixel Breite. Weil die Beispieldaten für die Bausteine zusätzlich ergänzt wurden, passen Zahlen wie die Tourenzahl nur innerhalb eines Bildes zusammen. Neu seit der letzten Fassung: Wanderführer-Beschreibung, eigener Wanderführer, Einkehr, Vorschläge, Soll-Ist-Vergleich, Gleitschirm-Flugseite und Datenpflege („nicht automatisch behebbar“).
 
 <a id="inhalt"></a>
 
@@ -105,8 +105,6 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 
 ---
 
-<a id="k3"></a>
-
 ### 2.x Betrieb: Arbeitsspeicher (ab 3.81.2)
 
 * **4 GiB reichen** auch für rund 800 Touren mit GPX und 10 000 Fotos: gemessen belegt die App dabei nach dem Start 300 bis 400 MB. Die App läuft mit **einem** Prozess (ein uvicorn-Worker, kein `--workers`); mehrere Worker würden den Speicher vervielfachen und sind nicht nötig.
@@ -114,6 +112,8 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 
 * **Ordnerrechte und Sicherung (ab 3.82.3):** Meldet die App „Die Sicherung kann nicht geschrieben werden … Permission denied“, darf der Dienst nicht in den Sicherungsordner schreiben. Besitzer des Ordners muss der Benutzer sein, unter dem die App läuft, zum Beispiel `sudo chown -R meine-touren: /var/backups/meine-touren` (Benutzer- und Ordnername an die eigene Einrichtung anpassen; den Benutzer zeigt `systemctl show meine-touren -p User`). Danach in der Leiste oder unter Verwaltung → Sicherung & Zugang auf **Erneut sichern** klicken. Der Fehler verschwindet auch von selbst, sobald eine neuere Sicherung vorhanden ist.
 * **Dienst-Einstellungen per Drop-in:** Einstellungen des Dienstes (zum Beispiel der Zugriff im Heimnetz, `Environment=`-Zeilen, Adresse und Port) gehören nicht in die Hauptdatei `/etc/systemd/system/meine-touren.service`, denn ein Update überschreibt sie. Lege sie in einem Drop-in an, etwa `/etc/systemd/system/meine-touren.service.d/heimnetz.conf` (`sudo systemctl edit meine-touren`), und lade danach mit `sudo systemctl daemon-reload && sudo systemctl restart meine-touren` neu.
+
+<a id="k3"></a>
 
 ## 3. Erste Schritte: Konto, Rollen, Sprache, Hell und Dunkel
 
@@ -284,9 +284,21 @@ Die Wanderführer haben ihren festen Platz bei den Touren: Tourenliste → Knopf
 
 *Ansehen:* In der Zeile der Buchtour öffnet der Knopf **Beschreibung** (Textsymbol) einen Abschnitt darunter: Bilder (antippen vergrößert, mit „Vorheriges Bild“ und „Nächstes Bild“), der Einstiegstext, einklappbare Abschnitte, die Quellen. Die Zeile **Aus dem Wanderführer: …** auf der Tourseite führt direkt dorthin: das Buch klappt auf und die Beschreibung ist geöffnet. Die **Suche** der Seite findet auch Wörter aus den Beschreibungen (ohne Rücksicht auf Groß- und Kleinschreibung und Akzente; die Zeile nennt „Treffer in der Beschreibung“).
 
+<img src="handbuch/bilder/72-wf-beschreibung.png" style="max-height:140mm" alt="Wanderführer-Seite: geöffnete Beschreibung der Buchtour mit Tabelle Buch und deine Tour im Vergleich, Bildern und Abschnitten">
+
+*Abbildung 7e: Die Beschreibung einer gewanderten Buchtour (erfundenes Beispielbuch): oben die Zeile mit Datum und Bewertung, darunter die Tabelle „Buch und deine Tour im Vergleich“ (Länge, Aufstieg und Dauer laut Buch gegen die eigene Tour, mit Abweichung in Prozent), die Bilder und die einklappbaren Abschnitte.*
+
 *Bearbeiten:* Im Menü „…“ der Buchtour (und im Abschnitt) öffnet **Beschreibung und Bilder bearbeiten …** den Dialog **Beschreibung bearbeiten**: Text ändern und **Speichern**; ein geänderter Text trägt das Kennzeichen **von dir geändert**. Bilder lassen sich **hinzufügen** (JPEG, PNG oder WebP, die App verkleinert sie), **nach vorn oder hinten schieben** und **entfernen** (mit Rückfrage); Änderungen an Bildern gelten sofort. **Aus Import wiederherstellen …** holt den Text aus dem Import zurück, aber nur auf diesen ausdrücklichen Knopf und nach Rückfrage. Die Beschreibung des Buchs bearbeitest du über **Aktionen …** am Buch (**Beschreibung des Buchs bearbeiten …**). Betrachter sehen alles, ändern nichts.
 
+<img src="handbuch/bilder/77-wf-beschreibung-bearbeiten.png" style="max-height:110mm" alt="Dialog Beschreibung bearbeiten mit Text und drei Bildern">
+
+*Abbildung 7f: „Beschreibung bearbeiten“: der Text oben, darunter die Bilder mit Griff zum Ziehen, Pfeilen und Papierkorb (das erste Bild ist das Titelbild der Buchtour).*
+
 **Eigener Wanderführer aus deinen besten Touren (ab 3.102.0):** Auf der Wanderführer-Seite legt der Knopf **Eigenen Wanderführer anlegen …** ein ganz normales Buch aus deinen bestbewerteten Touren an, aus jeder Quelle (selbst aufgezeichnet, Komoot, GPX …). Im Dialog wählst du **Region** (Gebiet, Land oder Bundesland; leer = alle), **Sportart** (auch mehrere über **Mehrere Sportarten …**) und die **Mindestbewertung** (voreingestellt 4 Sterne). Die Liste ist nach Bewertung und dann nach Datum sortiert; Häkchen nehmen Touren heraus, **Weitere Tour hinzufügen …** sucht beliebige andere Touren mit Strecke. Der Name ist vorgeschlagen („Beste Wandern – Pfälzerwald“) und der Ordner wählbar. Touren ohne Strecke tauchen nicht auf (der Dialog sagt, wie viele fehlen).
+
+<img src="handbuch/bilder/74-wf-eigener-wanderfuehrer.png" style="max-height:130mm" alt="Dialog Eigenen Wanderführer anlegen mit Region, Sportart, Mindestbewertung und Tourenliste">
+
+*Abbildung 7g: „Eigenen Wanderführer anlegen“: Region, Sportart und Mindestbewertung wählen, die Touren einzeln abwählen, Buchnamen und Ordner eintragen.*
 
 *Was entsteht:* Eine Buchtour je gewählter Tour, mit der Strecke der Tour und dem Fortschritt **gelaufen** wie bei importierten Büchern; Ordner, Export und Import (Format `tourentagebuch-wanderfuehrer`) funktionieren wie bei jedem Buch. Die **Beschreibung** ist vorbelegt mit einer Zeile Eckdaten (Strecke, Aufstieg, Dauer, Bewertung, Datum) und darunter der **Notiz** der Tour; sie gilt nicht als „von dir geändert“, bis du sie bearbeitest. Als **Bilder** kommen bis zu sechs Fotos der Tour mit (Titelfoto zuerst, dann die besten); im Dialog **Beschreibung bearbeiten** wechselst du später mit **Aus Tourfotos wählen …** die Bilder aus.
 
@@ -298,13 +310,25 @@ Die Wanderführer haben ihren festen Platz bei den Touren: Tourenliste → Knopf
 
 **Bewertung und Notiz zur Buchtour (ab 3.103.0):** Zu jeder Buchtour kannst du eine eigene **Bewertung** (1 bis 5 Sterne) und eine kurze **Notiz** festhalten („Parkplatz früh voll“). Beides steht **getrennt vom Text des Buchs**; ein Import überschreibt es nie. In der Zeile der Buchtour erscheinen die Sterne klein unter dem Namen, die Notiz hinter einem Notiz-Symbol (nur wenn es eine gibt; Antippen klappt sie unter der Zeile auf). Zum Bearbeiten öffnet im Menü „…“ der Buchtour **Bewertung und Notiz bearbeiten …** einen Dialog (Sterne antippen, derselbe Stern noch einmal nimmt die Bewertung weg).
 
+<img src="handbuch/bilder/73-wf-bewertung-notiz.png" style="max-height:90mm" alt="Dialog Bewertung und Notiz mit fünf Sternen und Notizfeld">
+
+*Abbildung 7h: „Bewertung und Notiz“ einer Buchtour, die zu einer eigenen Tour gehört (dann gelten die Werte dieser Tour).*
+
 *Wessen Bewertung gilt?* **Gehört die Buchtour zu einer deiner Touren** (du bist sie gewandert und die App hat sie erkannt, oder sie stammt aus einem eigenen Wanderführer), **gelten Bewertung und Notiz dieser Tour**: die Zeile zeigt sie, und was du im Dialog änderst, ändert die Tour (du siehst es auch auf der Tourseite und in der Tourenliste). **Ohne Tour** sind es eigene Felder der Buchtour. Sie bleiben gespeichert, wenn später eine Tour dazukommt, werden aber nicht mehr gezeigt, solange die Tour gilt. Der Dialog sagt im ersten Satz, welcher Fall vorliegt. Die **Suche** der Seite findet auch Wörter aus der Notiz („Treffer in der Notiz“).
 
 **Buch und deine Tour im Vergleich (ab 3.103.0):** Ist eine Buchtour gewandert, zeigt ihre aufgeklappte Beschreibung eine kleine Tabelle mit **Länge, Aufstieg und Dauer** laut Buch neben den Werten deiner Tour und der **Abweichung in Prozent** (+10 % = deine Tour ist 10 % länger als im Buch). Die Buchwerte liest die App nur aus eindeutigen Angaben im Text (z. B. „Länge: 12,3 km“, „Gehzeit 3:30 h“); fehlt ein verlässlicher Wert oder widersprechen sich die Angaben, steht er nicht in der Tabelle. Bei Büchern aus eigenen Touren gibt es keinen Vergleich. **Die GPX-Werte deiner Tour gelten immer**, der Buchwert ist nur ein Hinweis; es wird nichts geändert.
 
 **Einkehr (ab 3.103.0):** Der Knopf **Einkehr …** auf der Wanderführer-Seite öffnet das Blatt **Einkehr und Rast**: alle Abschnitte „Einkehr …“ aus den Beschreibungen **aller Bücher** in einer durchsuchbaren Liste. Das Suchfeld findet Orte, Namen und Buchtouren; die Auswahl darunter beschränkt auf **ein Buch** oder **einen Ordner**. Der Name der Buchtour ist ein Link: er schließt das Blatt und öffnet Buch und Beschreibung. Die Angaben stammen aus dem Buch, **Öffnungszeiten bitte vorher prüfen**. Auch Betrachter deines Zugangs sehen die Liste.
 
+<img src="handbuch/bilder/75-wf-einkehr.png" style="max-height:130mm" alt="Blatt Einkehr und Rast mit Suchfeld, Buchauswahl und Einkehr-Abschnitten mehrerer Buchtouren">
+
+*Abbildung 7i: „Einkehr und Rast“: die Einkehr-Abschnitte aller Bücher in einer durchsuchbaren Liste (erfundene Beispieltexte).*
+
 **Vorschläge (ab 3.104.0):** Der Knopf **Vorschläge …** auf der Wanderführer-Seite (neben „Einkehr …“) öffnet ein Blatt mit **bis zu drei Buchtouren, die du noch nicht gewandert bist**, zum Beispiel für das nächste Wochenende. Es zählen, in dieser Weise gewichtet: die **Entfernung** vom **Ausgangsort** (nahe Touren kommen eher dran), die **Strecke** (Auswahl „Beliebig“, „Bis 10 km“, „Bis 15 km“, „Bis 20 km“), die **Sportart** (die Auswahl erscheint nur, wenn es offene Buchtouren mehrerer Sportarten gibt), die **Jahreszeit** und deine **Bewertung** (gut bewertete Buchtouren werden bevorzugt, schlecht bewertete zurückgestellt; es zählt die eigene Bewertung der Buchtour, Regel wie bei „Bewertung und Notiz“). Steht in der Beschreibung ein Hinweis wie „nur im Sommer“ oder „im Winter gesperrt“, zeigt der Vorschlag ihn als **Hinweis aus der Beschreibung** (mit dem Wortlaut aus dem Buch) und wertet die Buchtour ab, wenn er nicht zur Jahreszeit passt; **ausgeschlossen wird sie nie**, du entscheidest. Jede Zeile zeigt Name und Buch, **Entfernung**, **Strecke**, **Aufstieg**, deine Sterne und den Link **Beschreibung ansehen** (bzw. **Zur Buchtour**), der das Blatt schließt und Buch und Beschreibung öffnet. **Anders würfeln** zieht neu und zeigt nichts davon noch einmal, solange es andere passende Buchtouren gibt; die Zeile darüber sagt, aus wie vielen passenden Buchtouren gezogen wird. **Ausgangsort:** Vorgabe ist der zuletzt von dir gewählte Ort (nur in diesem Browser gemerkt), sonst der **Heimatort** aus Verwaltung → Allgemein → Heimatort und Puls. **Ändern …** öffnet die Ortssuche (wie beim Heimatort), dazu **Mein Standort** (nur auf Tippen, wird nicht gespeichert) und **Heimatort**. Ohne Ausgangsort zählt die Entfernung nicht. Das Blatt rechnet nur und **ändert nichts** an deinen Daten; auch Betrachter deines Zugangs können es benutzen.
+
+<img src="handbuch/bilder/76-wf-vorschlaege.png" style="max-height:130mm" alt="Blatt Vorschläge mit drei Buchtouren, Ausgangsort, Strecke und Jahreszeit">
+
+*Abbildung 7j: „Vorschläge“: bis zu drei Buchtouren, die noch nicht gewandert sind, mit Entfernung vom Ausgangsort und dem Hinweis aus der Beschreibung („nur im Sommer“). **Anders würfeln** zieht neue.*
 
 **Tourblatt und Plan-PDF mit Beschreibung (ab 3.104.0):** Gehört zu einem Tourblatt (**PDF herunterladen** auf der Tourseite) oder zu einer Planung (**Als PDF exportieren**) eine **Buchtour mit Beschreibung**, hängt das PDF sie **hinten an**: eigene Seiten „Beschreibung aus dem Wanderführer“ mit Buchtour und Buch, einem kleinen **Titelbild** (höchstens 400 Pixel, ein Bild, im Plan-PDF in Graustufen), **allen Abschnitten** und **immer dem Abschnitt „Quellen“**, dazu der Hinweis **Nur für den privaten Gebrauch**. So hast du die Beschreibung ohne Netz auf Papier oder im Handy dabei. Beim Plan-PDF ist es die Buchtour, aus der du die Planung übernommen hast; beim Tourblatt die Buchtour, die der Streckenabgleich zur gelaufenen Tour findet (dieselbe wie der Link „Aus dem Wanderführer“ auf der Tourseite). **Ohne Beschreibung bleibt das PDF unverändert**, ebenso bei Büchern aus „Eigenen Wanderführer anlegen …“ (dort ist der Text deine eigene Tour). Die Seite **Drucken** des Tourblatts im Browser ändert sich nicht. Die Texte bleiben, wie überall, nur für deinen privaten Gebrauch.
 
@@ -390,7 +414,7 @@ Von oben nach unten (in der Standardeinstellung):
 
 Die Leiste **Zeitraum der Seite** ist **standardmäßig ausgeblendet**: Ohne Anpassung zeigt jeder Baustein seinen eigenen Zeitraum, die Übersicht sieht aus wie gewohnt. Du blendest sie über **Seite anpassen** mit dem Schalter **Zeitraum der Seite anzeigen** ein (gespeichert je Seite und Ansicht, wieder ausschaltbar). Ein gewählter Seitenzeitraum ist nie unsichtbar: Gilt einer (aus einer Adresse mit `?z=…`, deiner letzten Wahl oder einer gespeicherten Ansicht), steht die Leiste immer da, und der Schalter ist dann gesperrt, bis du auf „Je Baustein“ zurückgesetzt hast.
 
-Eingeblendet steht ganz oben auf der Übersicht die einklappbare Leiste **Zeitraum der Seite** („Jeder Baustein zeigt seinen eigenen Zeitraum“). Mit **Alle**, **Dieses Jahr**, **Letzte 12 Monate**, **Vorjahr**, einer Jahresauswahl (**Jahr …**) und **Von–bis …** legst du einen gemeinsamen Zeitraum fest, der für alle Bausteine mit Zeitbezug gilt, zum Beispiel „Dein Jahr“, Eigene Kennzahlen oder „Jahreszeiten und Wetter“. Im Kopf der Leiste steht der gewählte Zeitraum („Das Jahr 2025“), **Zurücksetzen** hebt die Wahl auf. Ein Baustein behält seinen eigenen Zeitraum, wenn du in seinen Einstellungen **Zeitraum der Seite verwenden** abschaltest. Der gewählte Zeitraum steht in der Adresse der Seite; nach einer Änderung zeigt die Übersicht „geändert“ und **Ansicht speichern**, damit du die Wahl in der Ansicht behalten kannst. Mit einem Klick auf den Titel der Leiste klappst du sie ein. Auf dem Handy steht statt der Leiste der Chip **Zeitraum: …** in der Werkzeugzeile. Die Statistik hat dafür ihre eigene Filterleiste, die zusätzlich den Knopf **Vorjahr** bietet ([Abschnitt 11.1](#k11)).
+Eingeblendet steht ganz oben auf der Übersicht die einklappbare Leiste **Zeitraum der Seite** („Jeder Baustein zeigt seinen eigenen Zeitraum“). Mit **Gesamte Zeit**, **Laufendes Jahr**, **Letzte 12 Monate**, **Vorjahr**, einer Jahresauswahl (**Jahr …**) und **Von–bis …** legst du einen gemeinsamen Zeitraum fest, der für alle Bausteine mit Zeitbezug gilt, zum Beispiel „Dein Jahr“, Eigene Kennzahlen oder „Jahreszeiten und Wetter“. Im Kopf der Leiste steht der gewählte Zeitraum („Das Jahr 2025“), **Zurücksetzen** hebt die Wahl auf. Ein Baustein behält seinen eigenen Zeitraum, wenn du in seinen Einstellungen **Zeitraum der Seite verwenden** abschaltest. Der gewählte Zeitraum steht in der Adresse der Seite; nach einer Änderung zeigt die Übersicht „geändert“ und **Ansicht speichern**, damit du die Wahl in der Ansicht behalten kannst. Mit einem Klick auf den Titel der Leiste klappst du sie ein. Auf dem Handy steht statt der Leiste der Chip **Zeitraum: …** in der Werkzeugzeile. Die Statistik hat dafür ihre eigene Filterleiste, die zusätzlich den Knopf **Vorjahr** bietet ([Abschnitt 11.1](#k11)).
 
 ![Übersicht mit hervorgehobener Leiste „Zeitraum der Seite“, Vorjahr gewählt](handbuch/bilder/01b-uebersicht-zeitraum.png)
 
@@ -564,6 +588,26 @@ Bei Touren mit der Sportart **Gleitschirm** (auch wenn die Tour mehrere Sportart
 * **Pilotensicht (ab 3.105.5):** Die Kamera sitzt am Gleitschirm (Flughöhe plus 2 m, nie unter dem Gelände) und schaut in Flugrichtung. Der Kurs wird aus den Messpunkten geglättet, damit das Bild in Kurven und Thermikkreisen nicht ruckt; leicht nach unten oder oben geneigt, je nachdem ob der Flug sinkt oder steigt, und in Kurven dezent zur Seite geneigt. Ziehen schaut sich um (begrenzt), zwei Finger oder das Mausrad zoomen, **Ansicht zurücksetzen** richtet den Blick wieder nach vorn. Die Pilotensicht gibt es nur mit dem **Gelände**; in der **einfachen Ansicht** steht dazu ein Hinweis. **Umkreisen** bleibt die Vorgabe, die Wahl wird auf diesem Gerät gemerkt. Bei hohem Tempo wird der Kurs zusätzlich geglättet und dreht höchstens mit etwa 140 Grad je Sekunde nach.
 * **Wertung und Wind:** freie Strecke, flaches Dreieck und FAI-Dreieck mit den Faktoren 1,0 / 1,2 / 1,4 je km und ein Wind aus dem Versatz der Thermikkreise. Beides ist eine **Schätzung**, keine offizielle Wertung.
 
+<img src="handbuch/bilder/78-flug-tourseite.png" style="max-height:120mm" alt="Tourseite eines Gleitschirmflugs mit der Karte Flug, Flug ansehen und 3D-Strecke">
+
+*Abbildung 7k: Die Tourseite eines Gleitschirmflugs: die Karte **Flug** mit **Flug ansehen ›** und dem Knopf **3D-Strecke**; darüber der Hinweis, dass die gemessene Flughöhe gilt.*
+
+<img src="handbuch/bilder/79-flug-kennzahlen-3d.png" style="max-height:150mm" alt="Flug-Seite mit Kennzahlen und 3D-Flug über künstlichem Gelände">
+
+*Abbildung 7l: Die Flug-Seite: oben die Kennzahlen (Flugdauer, Max. Höhe, Aufstieg, Strecke, Max. Steigen, Thermiken), darunter der **3D-Flug** mit Abspielen, Zeitregler, **Tempo**-Regler, Schnellwahl 15×, 60×, 240×, Kamera und Karte. Das Gelände im Bild ist künstlich (siehe Hinweis oben).*
+
+<img src="handbuch/bilder/80-flug-pilotensicht.png" style="max-height:150mm" alt="3D-Flug in der Pilotensicht">
+
+*Abbildung 7m: Die **Pilotensicht**: die Kamera sitzt am Gleitschirm und schaut in Flugrichtung (künstliches Gelände, Beispielflug).*
+
+<img src="handbuch/bilder/81-handy-flug-tempo.png" style="width:230px;max-height:150mm" alt="Handy: 3D-Flug mit Tempo-Regler und Schnellwahl">
+
+*Abbildung 7n: Am Handy (390 px): der Regler **Tempo** mit dem Faktor („60×“) und die Schnellwahl **15×**, **60×**, **240×**; die Stufe, die dem Regler am nächsten liegt, ist hervorgehoben (ab 3.106.0).*
+
+<img src="handbuch/bilder/82-flug-hoehenprofil-thermiken.png" style="max-height:150mm" alt="Flug-Seite: Höhenprofil mit Thermiken, Flugdaten und Thermikliste">
+
+*Abbildung 7o: **Höhenprofil** (Steigen grün, Gleiten schwarz, Thermiken gelb hinterlegt), **Flugdaten** und die Liste der **Thermiken** des Beispielflugs.*
+
 **Externe Quellen des Geländes** (nur beim Öffnen des 3D-Gelände geladen, immer über den eigenen Server, der die Kacheln zwischenspeichert; ohne Netz bleibt die einfache Ansicht): Höhenkacheln „Terrain Tiles“ (Terrarium) von AWS (`s3.amazonaws.com/elevation-tiles-prod`; Daten u. a. von Mapzen, USGS, SRTM und weiteren, siehe registry.opendata.aws/terrain-tiles), Karte © OpenStreetMap-Mitwirkende, Satellitenbild Esri World Imagery. Die Flugdaten selbst gehen nie nach außen.
 
 ### 7.6 Fotos der Tour
@@ -620,7 +664,7 @@ Rechts auf der Karte der 3D-Strecke steht immer eine **Bedienleiste**: Kompass (
 
 Ob eine Maus oder ein Touchpad benutzt wird, erkennt die App an der Art der Bewegung (je Geste neu). Passt das nicht – etwa bei einer Maus mit stufenlosem Rad –, stelle im Bedienfeld unten **Bedienung: Maus** (das Rad zoomt immer) oder **Bedienung: Touchpad** (Wischen dreht und neigt immer) ein; die Wahl merkt sich dieser Browser. Den früheren Knopf „↻ Drehen“ gibt es nicht mehr. Mit der Systemeinstellung „Bewegung reduzieren“ springen die Voreinstellungen ohne Kamerafahrt ans Ziel.
 
-> **3D-Strecke:** Sie braucht WebGL im Browser sowie Gelände- und Kartendaten aus dem Internet. In der Umgebung, in der die Bilder dieses Handbuchs entstanden sind, gab es diese Daten nicht; deshalb ist hier kein Bild der 3D-Strecke abgebildet.
+> **3D-Strecke:** Sie braucht WebGL im Browser sowie Gelände- und Kartendaten aus dem Internet. Die allgemeine 3D-Strecke aller Sportarten ist im Handbuch nicht abgebildet; für Gleitschirmflüge zeigen die Bilder 7l bis 7o im Abschnitt 7.5a die 3D-Ansicht mit **künstlichem** Gelände (die Aufnahmeumgebung hat kein Internet).
 
 **Teilen & Export** bietet **Link senden**, **Diashow senden**, **Diashow-Link**, **Links verwalten …** sowie unter „Exportieren“ **Als GPX exportieren** (Strecke als GPX-Datei herunterladen) und **Komoot-Paket …**. Mehr in [Kapitel 14](#k14).
 
@@ -1428,6 +1472,10 @@ Siehe [Abschnitt 10.1](#k10). Seit 3.99.0 steht hier auch **Fernseher (Diashow)*
 
 Die Seite hat von oben nach unten vier Teile:
 
+<img src="handbuch/bilder/83-verwaltung-datenpflege.png" style="max-height:140mm" alt="Verwaltung, Reiter Daten & Pflege mit Zeilen der Prüfungen">
+
+*Abbildung 68a: Der Reiter „Daten & Pflege“ mit den Prüfungen (Beispieldaten). Bei „Auffällige Höhe“ steht „1 nicht automatisch behebbar · 1 als geprüft markiert“, bei „Noch mit Standardname“ „1 Name passt nicht zur Sportart“.*
+
 **1. Kopf.** Links der Stand: „n Vorschläge“ (dieselbe Zahl wie unter Allgemein → Zustand; ab 3.105.1 zählt sie nur, was **Beheben** wirklich angehen kann, dahinter steht getrennt „n nicht automatisch behebbar“), „Zuletzt geprüft: …“ und, falls nötig, „n Touren noch nicht geprüft“. Rechts **Neu prüfen** und **Alles Sinnvolle beheben …**.
 
 **2. Die Liste der Prüfungen.** Jede Prüfung steht genau einmal da, mit einer Zahl, einem Titel und einem Satz. **Ansehen** klappt die Detailansicht mit den betroffenen Touren und den Einzelaktionen auf (**Schließen** klappt sie wieder zu); nach einer Aktion bleibt die Zeile offen und zeigt den neuen Stand.
@@ -1445,6 +1493,14 @@ Die Seite hat von oben nach unten vier Teile:
 | **Fotos ohne Ort** | nur ein Hinweis (zählt nicht als Vorschlag); **Nicht mehr melden** / **Wieder anzeigen** |
 
 Unter der Liste steht ruhig „n Touren insgesamt · m ohne Fotos“ (das stand früher im Kasten „Überblick“, den es nicht mehr gibt: die Liste ist der Überblick).
+
+<img src="handbuch/bilder/84-datenpflege-hoehe.png" style="max-height:140mm" alt="Datenpflege: Auffällige Höhe mit Ansehen, nicht automatisch behebbar und als geprüft markiert">
+
+*Abbildung 68b: „Auffällige Höhe“ unter **Ansehen**: oben, was **Beheben** angehen kann (**Korrigieren**, **Als geprüft markieren**), darunter die Tour, die **nicht automatisch behebbar** ist, mit Grund und **Noch einmal versuchen**, und unten die als geprüft markierte Tour mit **Zurücknehmen**.*
+
+<img src="handbuch/bilder/85-datenpflege-namen.png" style="max-height:140mm" alt="Datenpflege: Noch mit Standardname mit Namen passend zur Sportart">
+
+*Abbildung 68c: „Noch mit Standardname“ unter **Ansehen**: erst die Namen, die nicht zur Sportart passen („Wanderung …“ bei einer Radtour) mit Alt → Neu und **Anpassen**, darunter die Vorschläge für die übrigen Touren.*
 
 Nur die **Ausreißer** brauchen die Strecken selbst; das rechnet **Neu prüfen** einmal im Hintergrund und speichert das Ergebnis. Wieder gelesen wird nur eine Strecke, die sich geändert hat (neue Touren zählen als „noch nicht geprüft“). **Alles Sinnvolle beheben …** zeigt zuerst „Das passiert:“ mit der Anzahl je Maßnahme; erst **Beheben** startet den Auftrag. Er läuft im Hintergrund mit Fortschritt und lässt sich mit **Lauf abbrechen** nach dem aktuellen Schritt anhalten. Gemacht wird nur Sicheres: Ausreißer angleichen (die Punkte werden auf die Verbindungslinie gelegt, Original bleibt), Höhe aus dem Geländemodell berechnen (braucht Internet, Original bleibt; Obergrenzen wie bei der Sammel-Korrektur der Höhen) und fehlende Regionen ergänzen (braucht Internet, fügt nur hinzu). Je Lauf höchstens 200 Ausreißer-Touren, die Obergrenze der Höhen-Sammelkorrektur und 100 Regionen; der Rest folgt beim nächsten Lauf. Dabei wird **nie** eine Tour oder ein Foto gelöscht. **Ab 3.105.1:** Am Ende sagt die Meldung (und das Protokoll des Auftrags), wie viele Touren **nicht** behoben werden konnten und warum; diese Touren kehren nicht als „Vorschlag“ zurück, sondern stehen mit Grund unter **Ansehen**. Ist nur die Obergrenze neuer Geländekacheln erreicht, bleibt die Tour ein Vorschlag und kommt beim nächsten Lauf dran. **Gleitschirmflüge** gelten nie als „Auffällige Höhe“: ihr Aufstieg entsteht in der Thermik, das Geländemodell beschreibt nur den Boden darunter.
 
