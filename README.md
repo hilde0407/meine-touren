@@ -296,7 +296,7 @@ Komoot-Passwort, Strava- und Zepp-Zugangsdaten liegen verschlüsselt (AES-256-GC
 
 ## Hinter einem Reverse-Proxy (`TRUST_PROXY`)
 
-Die Anmeldesperre (nach sechs Fehlversuchen) und die Drosselung arbeiten je Name und Client-Adresse. Läuft die App hinter Nginx, Caddy, Traefik, Docker oder Tailscale Serve, sieht sie sonst bei allen dieselbe Adresse. Mit der Umgebungsvariable `TRUST_PROXY=1` wird der letzte Eintrag des Headers `X-Forwarded-For` verwendet. Standard ist **aus**; nur setzen, wenn die App ausschließlich über den eigenen Proxy erreichbar ist, der den Header selbst setzt.
+Die Anmeldesperre (nach sechs Fehlversuchen) und die Drosselung arbeiten je Name und Client-Adresse. Läuft die App hinter Nginx, Caddy, Traefik, Docker oder Tailscale Serve, sieht sie sonst bei allen dieselbe Adresse. Mit der Umgebungsvariable `TRUST_PROXY=1` wird der letzte Eintrag des Headers `X-Forwarded-For` verwendet. Standard ist **aus**; nur setzen, wenn die App ausschließlich über den eigenen Proxy erreichbar ist, der den Header selbst setzt. Das Docker-Image vertraut seit 3.106.1 keinem Absender-Header mehr von sich aus (vorher konnte man die Anmeldesperre damit umgehen, wenn der Port direkt erreichbar war); die Datei `docker-compose.tailscale.yml` setzt `TRUST_PROXY=1` bereits.
 
 ## Eigener BRouter-Server (Routenplanung ohne brouter.de)
 

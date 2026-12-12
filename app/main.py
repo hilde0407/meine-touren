@@ -265,8 +265,11 @@ def get_settings(request: Request):
 @app.post("/api/settings")
 async def set_settings(request: Request):
     data = await request.json()
+    me = getattr(request.state, "user", None)
     for k, v in data.items():
         if k not in config.DEFAULTS:
+            continue
+        if k == "notify_url" and me and me["role"] != "admin":      # 3.106.1: Webhook-Adresse (Server ruft sie auf) nur Administratoren
             continue
         if k in config.SECRET_KEYS and v == "***":
             continue

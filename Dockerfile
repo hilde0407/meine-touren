@@ -28,4 +28,6 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s \
   CMD curl -fsS http://127.0.0.1:8080/api/version || exit 1
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers", "--forwarded-allow-ips", "*"]
+# Kein --proxy-headers/--forwarded-allow-ips "*": sonst würde jeder Absender seine Adresse per X-Forwarded-For frei wählen und die Anmeldesperre umgehen.
+# Hinter einem eigenen Proxy: TRUST_PROXY=1 setzen (README, Abschnitt „Hinter einem Reverse-Proxy“).
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]

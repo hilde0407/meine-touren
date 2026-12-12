@@ -31,6 +31,7 @@ services:
     depends_on: [tailscale]
     environment:
       TZ: Europe/Berlin
+      TRUST_PROXY: "1"         # erreichbar nur über den Tailscale-Proxy: dessen X-Forwarded-For gilt für die Anmeldesperre
       # PUID: 1000             # Benutzer/Gruppe, unter denen die App läuft und in /data schreibt (TrueNAS: 568)
       # PGID: 1000
     volumes:
