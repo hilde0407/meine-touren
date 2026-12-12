@@ -459,7 +459,7 @@ def test_version_texte_und_leitfaden():
     assert config.VERSION.startswith("3.106.0 · Meine Touren")
     js = ROOT / "app" / "static" / "js"
     assert 'SL_APPV = "3.106.0"' in (js / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v244"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v245"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     i18n = (js / "00-i18n-neu.js").read_text(encoding="utf-8")
     for de in ("Diese Seite", "Notiz hinzufügen", "Notiz zur Tour bearbeiten"):                    # neue Texte in vier Sprachen
         zeile = next(z for z in i18n.splitlines() if z.startswith(de + " || "))

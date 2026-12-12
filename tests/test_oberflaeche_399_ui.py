@@ -336,7 +336,7 @@ def test_version_und_dokumente_399():
     from app import config
     assert config.VERSION.startswith("3.106.0 · Meine Touren")
     assert 'SL_APPV = "3.106.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v244"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v245"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.99.0.md").read_text(encoding="utf-8").startswith("# 3.99.0")
     assert "Version 3.99.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "[3.99.0](3.99.0.md)" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")

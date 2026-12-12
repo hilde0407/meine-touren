@@ -9,7 +9,7 @@ JS = ROOT / "app" / "static" / "js"
 
 def test_version_und_doku():
     assert config.VERSION.startswith("3.106.0 · Meine Touren")
-    assert 'const V = "mt-v244"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v245"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert 'SL_APPV = "3.106.0"' in (JS / "54-ansichten.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.67.0.md").exists()
     assert "3.67.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")

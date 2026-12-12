@@ -368,7 +368,7 @@ def test_version_doku_und_uebersetzungen():
     hb = (root / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
     assert "Komoot: immer privat (ab 3.58.0)" in hb and "Komoot-Paket" in hb
     st = root / "app" / "static"
-    assert 'const V = "mt-v244"' in (st / "sw.js").read_text(encoding="utf-8") and "komoot-paket" in (st / "sw.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v245"' in (st / "sw.js").read_text(encoding="utf-8") and "komoot-paket" in (st / "sw.js").read_text(encoding="utf-8")
     i18n = (st / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
     for k in ("Bei Komoot: privat bestätigt", "Notiz und Pins mitsenden (Komoot)", "Ort aus den Fotos entfernen", "{} öffentlich, {} privat, {} unbekannt",
               "Sichtbarkeit nicht bestätigt, bitte in Komoot prüfen", "Paket herunterladen"):

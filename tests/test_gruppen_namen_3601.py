@@ -107,7 +107,7 @@ def test_version_texte_und_dateien():
     assert "Version 3.60.1" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     hb = (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
     assert "(zusammengefasst)" not in hb and "Name = Sportart + Sportart" in hb
-    assert 'const V = "mt-v244"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v245"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert 'SL_APPV = "3.106.0"' in (JS / "54-ansichten.js").read_text(encoding="utf-8")
     assert re.search(r"Gruppenname.*Sportart", hb)
 
