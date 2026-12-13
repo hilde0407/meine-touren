@@ -15,7 +15,99 @@ def _lonlat(z, x, y, px, py):
     return lon, lat
 
 
+MODUS = "flug"
+
+
+SPUR = None
+
+
+def spur(pts):
+    """3.108.1: Modus „spur“: Gelände aus den Höhen einer Spur (Liste (lat, lon, Höhe)): gewichteter Mittelwert der nächsten Spurpunkte, abseits der Spur steigen steile Flanken an
+    (bis etwa 35°), dazu Kämme quer zum Hang und Felsrauheit. So passen Gelände und Spur zusammen, auch bei grober Abtastung und langen Liften."""
+    global SPUR
+    import numpy as np
+    la0 = sum(p[0] for p in pts) / len(pts)
+    lo0 = sum(p[1] for p in pts) / len(pts)
+    kx = 111320 * math.cos(math.radians(la0))
+    SPUR = (np.array([[(p[1] - lo0) * kx, (p[0] - la0) * 111320] for p in pts]), np.array([p[2] for p in pts], dtype=float), lo0, la0, kx)
+    modus("spur")
+
+
+def spur_hoehe(lon, lat):
+    import numpy as np
+    xy, h, lo0, la0, kx = SPUR
+    q = np.array([(lon - lo0) * kx, (lat - la0) * 111320])
+    d = np.hypot(xy[:, 0] - q[0], xy[:, 1] - q[1])
+    i = np.argpartition(d, 6)[:6]
+    w = 1.0 / (d[i] ** 2 + 30.0 ** 2)
+    base = float((h[i] * w).sum() / w.sum())
+    dm = float(d.min())
+    flanke = 0.62 * (math.sqrt(dm * dm + 80 * 80) - 80)
+    flanke = min(flanke, 520 + 0.1 * (dm - 840)) if dm > 840 else flanke
+    x, y = q
+    kamm = 38 * math.sin(x / 140.0 + 0.7 * math.sin(y / 230.0)) * math.cos(y / 170.0) * min(1.0, dm / 120.0)
+    fels = 5 * math.sin(x * 0.21) * math.cos(y * 0.17) * min(1.0, dm / 200.0) + 2.2 * math.sin(x * 0.9 + y * 0.7)
+    return base + flanke + kamm + fels
+
+
+def modus(m):
+    """„flug“ (Vorgabe: Hügelland um Hochries) oder „ski“ (Berglandschaft um den Testskitag aus ski_fixture: Tal mit steilen Flanken, Kämme quer zur Strecke). Leert die Zwischenspeicher."""
+    global MODUS
+    MODUS = m
+    dem_png.cache_clear()
+    tex_png.cache_clear()
+    _profil.cache_clear()
+
+
+@functools.lru_cache(maxsize=1)
+def _profil():
+    """Höhenprofil des Testskitags (ski_fixture.muster_tag) entlang der Strecke: (u, Höhe)-Liste, u = Weg in Metern vom Start in Fahrtrichtung 70°."""
+    from tests import ski_fixture as F
+    d = F.muster_tag()
+    u, h = [], []
+    for p in d.pts:
+        x = (p["lon"] - 11.0) * 111320 * math.cos(math.radians(47.0))
+        y = (p["lat"] - 47.0) * 111320
+        u.append(x * math.sin(math.radians(70)) + y * math.cos(math.radians(70)))
+        h.append(p["alt"])
+    return u, h
+
+
+def ski_hoehe(lon, lat):
+    """Berglandschaft: Die Strecke liegt in einem Tal, dessen Sohle dem Höhenprofil des Skitags folgt (Gipfel der Lifte = Pässe), seitlich steigen steile Flanken (bis 40°) zu Kämmen an;
+    quer über das Tal verläuft bei u = 3600 m eine Rippe (Kamm) mit einem Sattel an der Strecke, ein weiterer Kamm bei u = 7000 m; dazu Felsrauheit."""
+    import bisect
+    pu, ph = _profil()
+    x = (lon - 11.0) * 111320 * math.cos(math.radians(47.0))
+    y = (lat - 47.0) * 111320
+    sa, ca = math.sin(math.radians(70)), math.cos(math.radians(70))
+    u = x * sa + y * ca
+    v = x * ca - y * sa
+    i = bisect.bisect_left(pu, u)
+    if i <= 0:
+        p = ph[0]
+    elif i >= len(pu):
+        p = ph[-1]
+    else:
+        w = (u - pu[i - 1]) / max(1e-6, pu[i] - pu[i - 1])
+        p = ph[i - 1] * (1 - w) + ph[i] * w
+    a = abs(v)
+    flanke = 0.66 * (math.sqrt(a * a + 90 * 90) - 90)
+    flanke = min(flanke, 640 + 0.12 * (a - 970)) if a > 970 else flanke
+    if a > 1500:
+        flanke -= 0.45 * (a - 1500)
+    rippe = 0.0
+    for u0, hh in ((3600, 330), (7000, 260)):
+        rippe += hh * math.exp(-((u - u0) / 260.0) ** 2) * (1 - math.exp(-((v / 170.0) ** 2)))
+    rau = 16 * math.sin(u * 0.0125 + v * 0.0083) * math.cos(v * 0.0107) + 6 * math.sin(u * 0.031 + 1) * math.sin(v * 0.027) + 26 * math.sin(u * 0.0057 + 2) * math.sin(v * 0.0049) * min(1.0, a / 400)
+    return p + flanke + rippe + rau
+
+
 def hoehe(lon, lat):
+    if MODUS == "ski":
+        return ski_hoehe(lon, lat)
+    if MODUS == "spur":
+        return spur_hoehe(lon, lat)
     r = abs(math.sin(lon * 60 + lat * 35))
     return (1150 + 380 * math.sin(lon * 38 + 1) * math.cos(lat * 47) + 200 * math.sin(lon * 130 + lat * 90) * math.cos(lat * 71 - lon * 20)
             + 170 * (r - 0.5) + 60 * math.sin(lon * 600 + 2) * math.cos(lat * 500) + 6 * math.sin(lon * 2300) * math.cos(lat * 2100))
@@ -96,7 +188,7 @@ def tex_png(stil, z, x, y):
 def png(stil, z, x, y):
     """PNG der Kachel; wird zusätzlich in /tmp/mt-3d-kachelattrappe/ abgelegt (spart bei Wiederholung die Rechenzeit)."""
     import os
-    d = os.path.join(os.environ.get("TMPDIR", "/tmp"), "mt-3d-kachelattrappe", stil, str(z), str(x))
+    d = os.path.join(os.environ.get("TMPDIR", "/tmp"), "mt-3d-kachelattrappe" + ("" if MODUS == "flug" else "-" + MODUS), stil, str(z), str(x))
     f = os.path.join(d, f"{y}.png")
     try:
         with open(f, "rb") as fh:

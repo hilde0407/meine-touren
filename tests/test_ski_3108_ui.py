@@ -43,6 +43,17 @@ tour("s4", "Nur Lift", "skialpin", pts=[(p['lat'], p['lon'], p['alt'], p['s'] * 
 tour("s5", "Wanderung und Ski", "hike,skialpin", pts=full, gpx=d.gpx())
 tour("s6", "Ski nur gespeichert", "skialpin", pts=full)
 tour("s7", "Ski kurz", "skialpin", pts=[(p['lat'], p['lon'], p['alt'], p['s'] * 1000) for p in d.pts[:15]], gpx=F.gpx(d.pts[:15]))
+gd, gp = F.grober_tag()
+tour("s8", "Skitag grob", "skialpin", pts=[(p['lat'], p['lon'], p['alt'], p['s'] * 1000) for p in gp], gpx=F.gpx(gp))
+if os.environ.get("MT_SKI_GPX") and os.path.exists(os.environ["MT_SKI_GPX"]):       # echter Track des Nutzers (nur lokal, nie im Repository): MT_SKI_GPX=/pfad/track.gpx
+    import re, datetime
+    t = open(os.environ["MT_SKI_GPX"], encoding="utf-8").read()
+    rp = []
+    for m in re.finditer(r'<trkpt lat="([\d.-]+)" lon="([\d.-]+)">\s*<ele>([\d.-]+)</ele>\s*<time>([^<]+)</time>', t):
+        ms = datetime.datetime.fromisoformat(m.group(4).replace("Z", "+00:00")).timestamp() * 1000
+        rp.append((float(m.group(1)), float(m.group(2)), float(m.group(3)), ms - 0))
+    t0 = rp[0][3]
+    tour("s9", "Ischgl lokal", "skialpin", pts=[(a, b, c, e - t0) for a, b, c, e in rp], gpx=t)
 tour("f1", "Testflug Hochries", "paraglide", pts=[(la, lo, h, s * 1000) for s, la, lo, h in sp], gpx=FL.gpx())
 tour("h1", "Wanderung Testberg", "hike")
 """
@@ -95,6 +106,8 @@ def _seite(pw, app, tour="s1", hash_="/ski", width=1280, height=None, scheme="li
     pg.route("**/*", alles)
     if attrappe:
         from tests import kachel_attrappe as K
+        if attrappe != "spur":
+            K.modus("ski" if attrappe in ("ski", "dem") else "flug")                     # 3.108.1: „ski“ = Berglandschaft mit Kämmen, „dem“ = nur die Höhen aus der Attrappe (Bilder einfach)
 
     def kachel(stil, png, ok):
         def h(r):
@@ -102,7 +115,7 @@ def _seite(pw, app, tour="s1", hash_="/ski", width=1280, height=None, scheme="li
             pg.tiles.append(u)
             if not ok:
                 return r.fulfill(status=502, body="kaputt", content_type="text/plain")
-            if attrappe:
+            if attrappe and (attrappe != "dem" or stil == "dem"):
                 m = re.search(r"/tiles/\w+/(\d+)/(\d+)/(\d+)", u)
                 return r.fulfill(status=200, body=K.png(stil, *map(int, m.groups())), content_type="image/png")
             r.fulfill(status=200, body=png, content_type="image/png")

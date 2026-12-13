@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.108.1 – Ski-3D als Skifahrt am Boden
+
+- Gelände als **Schneelandschaft** (Hillshade, Fels an steilen Flanken, Himmelsverlauf, Nachtwinter), Schalter **Darstellung** Schnee/Karte.
+- **Kamera nie im oder hinter dem Gelände** in allen Kameras (Höhe über Grund und freie Sichtlinie zum Skifahrer).
+- Skifahrer **am Boden** (Neigung nach Gelände, Kurvenlage, Hocke), Kameras bodennah; Lifte als **Liftfahrt** im Sessel oder in der Gondel mit Seil und Stützen.
+
 ## Version 3.108.0 – Ski Alpin: eigene Ansicht für Skitage
 
 - Neue Seite **Ski** (`#/tour/<id>/ski`) und Karte „Ski“ auf der Tourseite, nur bei Sportart Ski alpin (auch in einer Liste); ohne Zeit oder Höhe „Keine Skidaten“ mit Grund.

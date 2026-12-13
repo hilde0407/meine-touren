@@ -24,7 +24,7 @@ const SKI_KEINE = {
   keine: "Für diese Tour liegt keine Strecke vor.",
 };
 const SKI_HINT_PILOT = "Skifahrer-Sicht: Der Blick geht in Fahrtrichtung. Ziehen schaut sich um, zwei Finger oder das Mausrad zoomen, „Ansicht zurücksetzen“ richtet den Blick wieder nach vorn.",
-  SKI_HINT_BODEN = "Die Spur ist für die Darstellung an das Gelände angepasst; die Höhenwerte stammen aus der Datei.";
+  SKI_HINT_BODEN = "Die Spur liegt für die Darstellung auf dem Schnee, Lifte hängen am Seil; die Höhenwerte stammen aus der Datei.";
 const SKI_STUFEN = [
   {k: "gruen", n: "grün", bis: "bis 15 %"},
   {k: "blau", n: "blau", bis: "15 bis 25 %"},
@@ -120,6 +120,7 @@ function skiLegendeHtml(modus) {
   li += `<li><i class="skisw skiswl" aria-hidden="true"></i><span class="skilt"><b>Lift</b> <small>gestrichelt</small></span></li>`;
   return li;
 }
+const skiLookHtml = () => `<label class="gsol skilook"><span>Darstellung</span><select id="skilook"><option value="schnee">Schnee</option><option value="karte">Karte</option></select></label>`;
 const skiFarbeHtml = id => `<label class="gsol skifarbe"><span>Farbe</span><select id="${id}" class="skimod"><option value="gefaelle">Gefälle</option><option value="tempo">Geschwindigkeit</option><option value="abfahrt">Abfahrt</option></select></label>`;
 
 function skiBauen(t, A, quelle) {
@@ -160,7 +161,7 @@ function skiBauen(t, A, quelle) {
 
   /* --- 3D-Abfahrten --- */
   const hud = `<span><i>Zeit</i> <b id="gshz">0:00</b></span><span><i>Abschnitt</i> <b id="skihabs">–</b></span><span><i>Höhe</i> <b id="gsha">–</b></span><span><i>Geschwindigkeit</i> <b id="gshv">–</b></span><span id="gshgw" hidden><i>Gefälle</i> <b id="gshg">–</b></span>`;
-  const stage = gsStageHtml(gsBar3dHtml(dauerS, {pilot: "Skifahrer-Sicht", opt: skiFarbeHtml("skimod3")}), {
+  const stage = gsStageHtml(gsBar3dHtml(dauerS, {pilot: "Skifahrer-Sicht", opt: skiFarbeHtml("skimod3") + skiLookHtml()}), {
     label: "3D-Abfahrten",
     hud,
     hint: `<span>${GS_HINT}</span> <span>${GS_HINT_HOEHE}</span> <span>${SKI_HINT_BODEN}</span>`,
@@ -417,8 +418,16 @@ function skiStage() {
       return S.spur;
     },
     figur: SkiFigur.hook,
-    aufGelaende: true,
-    kamera: {skala: 0.35, auge: 1.7},
+    kamera: {auge: 1.7},
+    // Ansicht am Boden (Ski): Spur auf dem Schnee, Lifte am Seil, Kameras über dem Gelände mit freier Sicht, Winterdarstellung (Schnee oder Karte, bei dunklem Modus Nacht)
+    boden: {
+      art: A.kindIdx,
+      ueberhoehung: 1.25,
+      dunkel: () => !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches),
+      get look() {
+        return gsLs("skilook") === "karte" ? "karte" : "schnee";
+      },
+    },
   };
   const hud = (z, set) => {
     const i = Math.max(0, Math.min(A.fixes.length - 1, z.idx)),
@@ -437,6 +446,12 @@ function skiStage() {
 function skiBedienung() {
   const S = SKI;
   for (const id of ["skimod", "skimod3"]) document.getElementById(id).onchange = e => skiFarbe(e.target.value);
+  const lk = document.getElementById("skilook");
+  lk.value = gsLs("skilook") === "karte" ? "karte" : "schnee";
+  lk.onchange = () => {
+    gsLsSet("skilook", lk.value);
+    if (window.GS_STAGE && window.GS_STAGE.setLook) window.GS_STAGE.setLook(lk.value);
+  };
   $("#skiall").onclick = () => {
     S.sel = -1;
     skiHebe(true);

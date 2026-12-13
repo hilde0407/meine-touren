@@ -12,6 +12,10 @@
      hooks.spur = {cls (Klasse je Punkt, Uint8Array), farben, strich (gestrichelt je Klasse), breite (je Klasse), halo (Farbe des Rands, Vorgabe dunkel)} statt der Variofarben; Wechsel mit setSpur(spur). An jeder Klassengrenze liegt ein Spurpunkt.
      hooks.figur.groesse (Größe der Figur in m, Vorgabe 11) und .ziel (Bildpunkte, Vorgabe 46) und .kmax (größter Maßstab, Vorgabe 12); hooks.aufGelaende = true: die Spur wird um die mittlere Abweichung zum Geländemodell
      verschoben (nur die Darstellung, die Zahlen bleiben); hooks.kamera = {skala (Abstände von Verfolger und Kino, Vorgabe 1), auge (Augenhöhe der Pilotensicht in m, Vorgabe 2)}.
+   3.108.1 hooks.boden = {art (Uint8Array je Punkt: 0 Abfahrt, 1 Lift, 2 Pause, 3 Zwischenstück, 4 Fahrt), dunkel() → true bei dunklem Modus, look "schnee" | "karte", ueberhoehung}: Ansicht für Sportarten am Boden (Ski Alpin) statt Flug:
+     die Spur liegt auf dem Gelände (Lifte hängen am Seil), die Figur steht am Boden (Neigung aus der Geländenormalen, Kurvenlage, Hocke bei Tempo), alle Kameras (Kamera3D.boden) bleiben über dem Gelände und haben freie Sicht auf den Sportler,
+     Winterdarstellung (Schnee, Himmelsverlauf, Nacht) mit Umschalter setLook("schnee" | "karte"); verdeckte Teile der Spur sind blass. Test-Haken: getCam(), groundAt(x, y), simKamera(modus, zeiten, opt), getFigur(), spurHoehen(), getLook().
+     Ohne hooks.boden bleibt alles wie bisher (Gleitschirm).
    Methoden: setT(ms) / getT(), play(an), speed (Flugsekunden je Sekunde), isPlaying(), zoomBy(f), turn(dyaw, dpitch), resetView(), setMode("orbit"|"chase"|"pilot") (nur Gelände; „pilot“ = Pilotensicht ab 3.105.5: Kamera am Gleitschirm, Blick in Flugrichtung, Kurs/Nick/Rollen aus GsRechnung.pilotKamera, Ziehen schaut sich um), setStyle("map"|"sat"),
    resize(), destroy(), state() → {t, idx, alt, vario, agl}. Zeichnet nur, was sich geändert hat (Bild auf Abruf, in der Wiedergabe mit requestAnimationFrame). Die Spur wird ausgedünnt
    (Douglas-Peucker in 3D, höchstens ~1400 Punkte): Flüge mit Sekundentakt und mehreren Stunden bleiben flüssig. */
@@ -368,8 +372,8 @@
         ctx.lineTo(b[0], b[1]);
       }
       ctx.stroke();
-      // Schatten (Spur auf dem Boden)
-      ctx.strokeStyle = "rgba(0,0,0,.4)";
+      // Schatten (Spur auf dem Boden); am Boden (Ski) gibt es weder Schatten noch senkrechte Linien: die Spur liegt auf dem Gelände
+      ctx.strokeStyle = hooks.boden ? "rgba(0,0,0,0)" : "rgba(0,0,0,.4)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       for (let i = takeoff; i <= end; i += stp) {
@@ -381,7 +385,7 @@
       ctx.lineTo(sh[0], sh[1]);
       ctx.stroke();
       // Senkrechte Linien
-      ctx.strokeStyle = "rgba(255,255,255,.1)";
+      ctx.strokeStyle = hooks.boden ? "rgba(0,0,0,0)" : "rgba(255,255,255,.1)";
       ctx.beginPath();
       for (let i = takeoff; i <= end; i += 30 * stp) {
         const a = proj(pts[i][0], pts[i][1], pts[i][2]),
@@ -495,7 +499,9 @@
       pts = fixes.map(f => [(f.lon - lon0) * kx, (f.lat - lat0) * ky, f.alt]),
       figur = hooks.figur || (root.GsGlider ? {draw: root.GsGlider.draw, look: root.GsGlider.DEF} : null),
       SPH = spurHelfer(hooks, vario),
-      KAM = Object.assign({skala: 1, auge: 2}, hooks.kamera || {});
+      KAM = Object.assign({skala: 1, auge: 2}, hooks.kamera || {}),
+      bd = !!hooks.boden,
+      BD = hooks.boden || {};
     // ---- Flugspur ausdünnen (Douglas-Peucker in 3D, Meter), höchstens ~1400 Punkte; je Abschnitt Farbklasse nach mittlerem Steigen (mit hooks.spur: Klasse der Punkte, an jeder Klassengrenze ein Spurpunkt) ----
     const trkBauen = () => {
       const i0 = sum.takeoffIdx,
@@ -537,7 +543,7 @@
         return c;
       };
       let tol = 1.2;
-      while (dp(tol) > 1400 && tol < 80) tol *= 1.35;
+      while (dp(tol) > (bd ? 3000 : 1400) && tol < 80) tol *= 1.35;
       const idx = [];
       for (let k = i0; k <= i1; k++) if (keep[k]) idx.push(k);
       return idx;
@@ -569,7 +575,7 @@
       yaw = 0.6,
       pitch = 0.55,
       zoom = 1,
-      zex = 1.5,
+      zex = bd && BD.ueberhoehung ? BD.ueberhoehung : 1.5,
       mode = "orbit",
       dprCap = 2,
       ftAvg = 0,
@@ -590,6 +596,7 @@
       lookPitch = 0,
       pilCam = null;
     const cam = Kamera3D.neu();
+    let skyP = null, skyU = null, skyB = null, lookW = bd && BD.look === "karte" ? "karte" : "schnee", camInfo = null, figInfo = null, simDt = 0, simClock = 0, hdgF = 0, hockeS = 0, bankB = 0, masten = [], seile = [], seilProbe = [], probeOn = false, subC = new Map();
     let gl, prog, minZ = 1e9, maxZ = -1e9, cx = 0, cy = 0, span = 1, midZ = 0, maxTex = 2048, MAXG = 250, mvp = null, inner = null, outer = null;
     const U = {};
     // zwei kleine, scharfe Bodenbilder (Stufe 17 und 18), die dem Piloten folgen
@@ -702,8 +709,9 @@
             i1 = Math.min(gnx - 1, i + 1),
             j0 = Math.max(0, j - 1),
             j1 = Math.min(gny - 1, j + 1),
-            hx = ((hgt[j * gnx + i1] - hgt[j * gnx + i0]) * zex) / (xs[i1] - xs[i0] || 1),
-            hy = ((hgt[j1 * gnx + i] - hgt[j0 * gnx + i]) * zex) / (ys[j1] - ys[j0] || -1),
+            nz0 = bd ? 1 : zex, // am Boden: Normalen in wahrer Höhe (die Schattierung überhöht der Shader), sonst wie bisher
+            hx = ((hgt[j * gnx + i1] - hgt[j * gnx + i0]) * nz0) / (xs[i1] - xs[i0] || 1),
+            hy = ((hgt[j1 * gnx + i] - hgt[j0 * gnx + i]) * nz0) / (ys[j1] - ys[j0] || -1),
             nn = norm([-hx, -hy, 1]),
             o = (j * gnx + i) * 8;
           inter[o] = xs[i];
@@ -925,7 +933,7 @@
       if (!gl) throw new Error("WebGL");
       const u32 = !!gl.getExtension("OES_element_index_uint");
       maxTex = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048);
-      MAXG = u32 ? 320 : 250; // Gitterpunkte je Seite (Uint16-Indizes erlauben nur 250)
+      MAXG = u32 ? (bd ? 420 : 320) : 250; // Gitterpunkte je Seite (Uint16-Indizes erlauben nur 250); am Boden feiner, der Skifahrer steht auf dem Netz
       // Fluggebiet: höchstens 25 Höhenkacheln
       const M = await makeMesh({a, b, c, d}, 25, MAXG, 14);
       if (base.isDead()) return;
@@ -967,19 +975,28 @@
         prog,
         sh(
           gl.FRAGMENT_SHADER,
-          "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vt;varying vec3 vn;varying float vh;varying vec2 vw;varying float vd;uniform sampler2D s;uniform sampler2D d1;uniform sampler2D d2;uniform float hasTex;uniform float zf0;uniform float zf1;uniform float a1;uniform float a2;uniform float fog;uniform vec4 r1;uniform vec4 r2;uniform vec4 hole;uniform vec3 sky;" +
+          "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vt;varying vec3 vn;varying float vh;varying vec2 vw;varying float vd;uniform sampler2D s;uniform sampler2D d1;uniform sampler2D d2;uniform float hasTex;uniform float zf0;uniform float zf1;uniform float a1;uniform float a2;uniform float fog;uniform vec4 r1;uniform vec4 r2;uniform vec4 hole;uniform vec3 sky;uniform float wi;uniform float nacht;uniform float rel;" +
             "float edge(vec2 u){vec2 q=min(u,1.0-u);return smoothstep(0.0,0.12,min(q.x,q.y));}" +
+            "float hsh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vnz(vec2 p){vec2 i=floor(p);vec2 f=fract(p);vec2 u=f*f*(3.0-2.0*f);return mix(mix(hsh(i),hsh(i+vec2(1.0,0.0)),u.x),mix(hsh(i+vec2(0.0,1.0)),hsh(i+vec2(1.0,1.0)),u.x),u.y);}" +
             "void main(){if(hole.z>hole.x&&vw.x>hole.x&&vw.x<hole.z&&vw.y>hole.y&&vw.y<hole.w)discard;" +
-            "vec3 L=normalize(vec3(-0.5,-0.6,0.7));float l=0.45+0.75*max(dot(normalize(vn),L),0.0);vec3 tx=texture2D(s,vt).rgb;" +
+            "vec3 L=normalize(vec3(-0.5,-0.6,0.7));float rr=rel>0.0?rel:1.0;float l=0.45+0.75*max(dot(normalize(vec3(vn.xy*rr,vn.z)),L),0.0);vec3 tx=texture2D(s,vt).rgb;" +
             "if(a1>0.0){vec2 u=vec2((vw.x-r1.x)*r1.z,(r1.y-vw.y)*r1.w);tx=mix(tx,texture2D(d1,u).rgb,edge(u)*a1);}" +
             "if(a2>0.0){vec2 u=vec2((vw.x-r2.x)*r2.z,(r2.y-vw.y)*r2.w);tx=mix(tx,texture2D(d2,u).rgb,edge(u)*a2);}" +
+            // Winter (nur Ansichten am Boden, wi = 1): Schnee mit bläulichen Schatten aus der Geländeform, steile Flanken als dunkler Fels, das Kartenbild nur als schwache Helligkeitszeichnung
+            "if(wi>0.5){vec3 N=normalize(vn);float ts=length(N.xy)/max(N.z,0.05);vec3 N2=normalize(vec3(N.xy*rel,N.z));vec3 Ls=normalize(vec3(-0.62,-0.5,0.55));float dl=dot(N2,Ls);float sh=clamp(dl,0.0,1.0);" +
+            "float lum=dot(tx,vec3(0.299,0.587,0.114));vec3 col=mix(vec3(0.66,0.72,0.84),vec3(0.99,0.995,1.0),smoothstep(0.02,0.6,dl));" +
+            "float rk=smoothstep(0.6,1.1,ts);vec3 rock=vec3(0.30,0.31,0.35)*(0.55+0.9*sh);col=mix(col,rock,rk*0.92);" +
+            "float tone=clamp(0.8+0.6*(lum-0.38),0.68,1.05);col*=mix(1.0,tone,0.6*hasTex);col=mix(col,col*(0.55+0.9*tx),0.05*hasTex);" +
+            "float rip=0.5+0.5*sin(vw.x*0.37+sin(vw.y*0.11)*2.0)*sin(vw.y*0.29+sin(vw.x*0.13)*2.0);col*=1.0-0.03*rip*(1.0-rk)*clamp(1.0-vd/500.0,0.0,1.0);" +
+            "float gn=vnz(vw*1.3);float gm=vnz(vw/9.0);col*=1.0+((gn-0.5)*0.06*clamp(1.0-vd/60.0,0.0,1.0)+(gm-0.5)*0.07*clamp(1.0-vd/500.0,0.0,1.0))*(1.0-rk);" +
+            "col*=mix(vec3(1.0),vec3(0.4,0.48,0.66),nacht);gl_FragColor=vec4(mix(col,sky,1.0-exp(-vd*fog)),1.0);return;}" +
             "vec3 base=mix(mix(vec3(0.35,0.5,0.3),vec3(0.62,0.58,0.5),clamp((vh-zf0)/(zf1-zf0),0.0,1.0)),tx,hasTex);gl_FragColor=vec4(mix(base*l,sky,1.0-exp(-vd*fog)),1.0);}"
         )
       );
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("Shader");
       gl.useProgram(prog);
-      for (const k of ["m", "ze", "z0", "hasTex", "zf0", "zf1", "a1", "a2", "fog", "r1", "r2", "hole", "sky", "s", "d1", "d2"]) U[k] = gl.getUniformLocation(prog, k);
+      for (const k of ["m", "ze", "z0", "hasTex", "zf0", "zf1", "a1", "a2", "fog", "r1", "r2", "hole", "sky", "s", "d1", "d2", "wi", "nacht", "rel"]) U[k] = gl.getUniformLocation(prog, k);
       for (const k of ["p", "t", "n"]) {
         U[k] = gl.getAttribLocation(prog, k);
         gl.enableVertexAttribArray(U[k]);
@@ -987,10 +1004,34 @@
       gl.uniform1i(U.s, 0);
       gl.uniform1i(U.d1, 1);
       gl.uniform1i(U.d2, 2);
+      if (bd) {
+        // Himmel mit Verlauf (Horizont-Dunst bis Zenit), gezeichnet hinter dem Gelände
+        const sp = gl.createProgram();
+        gl.attachShader(sp, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,1.0,1.0);}"));
+        gl.attachShader(
+          sp,
+          sh(
+            gl.FRAGMENT_SHADER,
+            "precision mediump float;varying vec2 q;uniform vec3 cf;uniform vec3 cr;uniform vec3 cu;uniform vec3 hz;uniform vec3 zn;uniform vec2 tf;void main(){vec3 d=normalize(cf+cr*(q.x*tf.x)+cu*(q.y*tf.y));float e=d.z;vec3 c=mix(hz,zn,pow(clamp(e*2.2,0.0,1.0),0.6));gl_FragColor=vec4(c,1.0);}"
+          )
+        );
+        gl.bindAttribLocation(sp, 0, "p");
+        gl.linkProgram(sp);
+        if (gl.getProgramParameter(sp, gl.LINK_STATUS)) {
+          skyP = sp;
+          skyU = {};
+          for (const k of ["cf", "cr", "cu", "hz", "zn", "tf"]) skyU[k] = gl.getUniformLocation(sp, k);
+          skyB = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, skyB);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        }
+        gl.useProgram(prog);
+      }
       gpuMesh(M);
       M.texOk = upload(M.tex, t0.tc, t0.texOk);
       self.texOk = M.texOk;
       inner = M;
+      if (bd) bodenSpur();
       if (hooks.aufGelaende) {
         // Darstellung: die Spur um die mittlere Abweichung (Median) zum Geländemodell verschieben, damit der Läufer auf dem Boden steht; die Messwerte bleiben unverändert
         const dz = [];
@@ -1018,6 +1059,99 @@
       if (hooks.onReady) hooks.onReady(M.texOk);
       self.now();
       loadOuter();
+    }
+    /** Spur für den Boden: jeder Punkt liegt 12 cm über dem Schnee (Darstellung; die Messwerte bleiben), Lifte hängen etwa 7 m über dem geglätteten Gelände am Seil, mit sanftem Auf- und Ablauf an den Stationen. */
+    function bodenSpur() {
+      subC = new Map();
+      const art = BD.art,
+        gz = new Float32Array(n),
+        cum = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        gz[i] = groundAt(pts[i][0], pts[i][1]);
+        if (i) cum[i] = cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      }
+      const glatt = i => {
+        // Mittel der Geländehöhe über etwa ±120 m Weg
+        let a = i,
+          b = i,
+          s2 = gz[i],
+          c = 1;
+        while (a > 0 && cum[i] - cum[a - 1] <= 120) s2 += gz[--a], c++;
+        while (b < n - 1 && cum[b + 1] - cum[i] <= 120) s2 += gz[++b], c++;
+        return s2 / c;
+      };
+      const dz = [];
+      for (let i = 0; i < n; i++) {
+        if (art && art[i] === 1) continue;
+        pts[i][2] = gz[i] + 0.12;
+      }
+      for (let i = 0; i < n; ) {
+        if (!(art && art[i] === 1)) {
+          i++;
+          continue;
+        }
+        let j = i;
+        while (j + 1 < n && art[j + 1] === 1) j++;
+        for (let k = i; k <= j; k++) {
+          const d = Math.min(cum[k] - cum[i], cum[j] - cum[k]),
+            r = Math.max(0, Math.min(1, d / 60)),
+            ramp = r * r * (3 - 2 * r),
+            seil = Math.max(glatt(k) + 7.5, gz[k] + 6.5);
+          pts[k][2] = gz[k] + 0.12 + (seil - gz[k] - 0.12) * ramp;
+        }
+        i = j + 1;
+      }
+      // Seile und Stützen: je Lift eine dichte Linie (alle etwa 14 m) längs der Spur; das Seil liegt überall mindestens 6 m über dem Gelände (auch zwischen den Messpunkten), Durchhang nur nach oben begrenzt;
+      // die Stützen (alle etwa 90 m) stehen auf dem Gelände und reichen bis ans Seil
+      masten = [];
+      seile = [];
+      for (let i = 0; i < n; ) {
+        if (!(art && art[i] === 1)) {
+          i++;
+          continue;
+        }
+        let j = i;
+        while (j + 1 < n && art[j + 1] === 1) j++;
+        const dicht = [];
+        for (let k = i; k < j; k++) {
+          const L = cum[k + 1] - cum[k],
+            m = Math.max(1, Math.ceil(L / 14));
+          for (let q = 0; q < m; q++) {
+            const w = q / m,
+              x = pts[k][0] + (pts[k + 1][0] - pts[k][0]) * w,
+              y = pts[k][1] + (pts[k + 1][1] - pts[k][1]) * w,
+              g = groundAt(x, y);
+            dicht.push({x, y, g, z: pts[k][2] + (pts[k + 1][2] - pts[k][2]) * w, d: cum[k] - cum[i] + L * w});
+          }
+        }
+        dicht.push({x: pts[j][0], y: pts[j][1], g: gz[j], z: pts[j][2], d: cum[j] - cum[i]});
+        const D = dicht[dicht.length - 1].d;
+        for (let r = 0; r < 2; r++) {
+          // Seil über dem Gelände halten (Station: Auf- und Ablauf über 40 m ausgenommen), dann etwas glätten
+          for (const q of dicht) {
+            const f = Math.max(0, Math.min(1, Math.min(q.d, D - q.d) / 40));
+            q.z = Math.max(q.z, q.g + 0.12 + (6.2 - 0.12) * f);
+          }
+          if (r === 0) {
+            const z0 = dicht.map(q => q.z);
+            for (let k = 1; k < dicht.length - 1; k++) dicht[k].z = (z0[k - 1] + z0[k] + z0[k + 1]) / 3;
+          }
+        }
+        seile.push(dicht);
+        const run = [];
+        let nextD = 0;
+        for (let k = 0; k < dicht.length; k++) {
+          if (dicht[k].d >= nextD || k === dicht.length - 1) {
+            run.push({x: dicht[k].x, y: dicht[k].y, g: dicht[k].g, z: dicht[k].z});
+            nextD = dicht[k].d + 90;
+          }
+        }
+        masten.push(run);
+        i = j + 1;
+      }
+      trk = trkBauen();
+      trkCls = trkKlassen(trk);
+      self.trackPoints = trk.length;
     }
     // Umgebung: deutlich größeres Gebiet in gröberer Auflösung, wird nachgeladen, sobald das Fluggebiet steht
     async function loadOuter() {
@@ -1057,6 +1191,12 @@
         v = fy - j,
         o = j * M.gnx + i,
         h = M.hgt;
+      if (bd) {
+        // am Boden: genau die gezeichneten Dreiecke (Diagonale von (i+1, j) nach (i, j+1)), damit nichts im Netz steckt, was die Höhe als darüber meldet
+        if (u + v <= 1) return h[o] + u * (h[o + 1] - h[o]) + v * (h[o + M.gnx] - h[o]);
+        const h3 = h[o + M.gnx + 1];
+        return h3 + (1 - u) * (h[o + M.gnx] - h3) + (1 - v) * (h[o + 1] - h3);
+      }
       return (h[o] * (1 - u) + h[o + 1] * u) * (1 - v) + (h[o + M.gnx] * (1 - u) + h[o + M.gnx + 1] * u) * v;
     }
     function groundAt(x, y) {
@@ -1083,14 +1223,44 @@
         u2 = u * u,
         u3 = u2 * u,
         f = k => 0.5 * (2 * a1[k] + (-a0[k] + a2[k]) * u + (2 * a0[k] - 5 * a1[k] + 4 * a2[k] - a3[k]) * u2 + (-a0[k] + 3 * a1[k] - 3 * a2[k] + a3[k]) * u3);
+      if (bd) {
+        // Boden, grobe Abtastung (Uhr: alle 8 bis 15 s): Hermite-Kurve mit auf die Länge des Stücks begrenzten Tangenten (kein Überschwingen, wenn auf einen Halt eine schnelle Fahrt folgt)
+        const L = Math.max(1e-6, Math.hypot(a2[0] - a1[0], a2[1] - a1[1], a2[2] - a1[2])),
+          lim = (a, b) => {
+            const m = [0.5 * (b[0] - a[0]), 0.5 * (b[1] - a[1]), 0.5 * (b[2] - a[2])],
+              l = Math.hypot(m[0], m[1], m[2]),
+              s2 = l > L ? L / l : 1;
+            return [m[0] * s2, m[1] * s2, m[2] * s2];
+          },
+          m1 = lim(a0, a2),
+          m2 = lim(a1, a3),
+          h00 = 2 * u3 - 3 * u2 + 1,
+          h10 = u3 - 2 * u2 + u,
+          h01 = -2 * u3 + 3 * u2,
+          h11 = u3 - u2;
+        return [0, 1, 2].map(k => h00 * a1[k] + h10 * m1[k] + h01 * a2[k] + h11 * m2[k]);
+      }
       return [f(0), f(1), f(2)];
+    };
+    /** Höhe des Seils zwischen zwei Messpunkten i und i+1: die Höhe über dem Gelände wird zwischen den Enden gemischt (Station: nahe 0, sonst mindestens 6 m), g = Gelände an der Stelle */
+    const seilZ = (i, u, g) => {
+      const r0 = pts[i][2] - groundAt(pts[i][0], pts[i][1]),
+        r1 = pts[i + 1][2] - groundAt(pts[i + 1][0], pts[i + 1][1]);
+      return g + Math.max(0.12, r0 + (r1 - r0) * u);
     };
     const atT = tm => {
       tm = Math.max(fixes[sum.takeoffIdx].t, Math.min(fixes[sum.landingIdx].t, tm));
       const i = base.idxOf(tm);
       if (i >= n - 1) return pts[n - 1].slice();
-      const dt = fixes[i + 1].t - fixes[i].t;
-      return cr(i, dt > 0 ? (tm - fixes[i].t) / dt : 0);
+      const dt = fixes[i + 1].t - fixes[i].t,
+        w = cr(i, dt > 0 ? (tm - fixes[i].t) / dt : 0);
+      if (bd) {
+        // grobe Abtastung (Uhr: alle 10 bis 15 s): zwischen zwei Messpunkten bleibt die Spur auf dem Schnee, im Lift am Seil (mindestens 6 m darüber)
+        const g = groundAt(w[0], w[1]),
+          lift = BD.art && BD.art[i] === 1 && BD.art[i + 1] === 1;
+        w[2] = lift ? seilZ(i, dt > 0 ? (tm - fixes[i].t) / dt : 0, g) : g + 0.12;
+      }
+      return w;
     };
     const heading = (tm, w) => {
       const A = atT(tm - w),
@@ -1108,9 +1278,31 @@
       return [(X / Wc * 0.5 + 0.5) * W, (1 - (Y / Wc * 0.5 + 0.5)) * H, Wc];
     };
 
+    // ---- Ansicht am Boden: Hilfen ----
+    let wl = null,
+      simNur = false;
+    const WTAG = {hz: [0.86, 0.9, 0.95], zn: [0.52, 0.66, 0.85]},
+      WNACHT = {hz: [0.1, 0.14, 0.24], zn: [0.015, 0.03, 0.09]};
+    /** Schräglage aus der Richtungsänderung (rad, rechts positiv) */
+    const bankAt = tm => {
+      const hA = heading(tm - 1500, 1500),
+        hB = heading(tm + 1500, 1500);
+      if (hA === null || hB === null) return 0;
+      const dh = Math.atan2(Math.sin(hB - hA), Math.cos(hB - hA)),
+        A = atT(tm - 1500),
+        B = atT(tm + 1500),
+        v = Math.hypot(B[0] - A[0], B[1] - A[1]) / 3;
+      return Math.max(-0.7, Math.min(0.7, Math.atan((v * (dh / 3)) / 9.81)));
+    };
+    /** Höhe des Sportlers unter dem Seil (m): im Lift hängt er bis zu 3,2 m unter der Spur, am Boden 0 */
+    const hangAt = (tm, i) => {
+      const c = atT(tm);
+      return Math.min(3.2, 0.46 * Math.max(0, c[2] - groundAt(c[0], c[1]) - 0.12));
+    };
     function paint() {
       if (!ready || base.isDead()) return;
-      const t0 = performance.now(),
+      const t0 = simDt ? (simClock += simDt) : performance.now(),
+        w0 = performance.now(),
         tn = base.time(),
         pos = base.idxOf(tn),
         playing = self.isPlaying(),
@@ -1118,14 +1310,92 @@
         chase = mode === "chase",
         cine = mode === "cine",
         pilot = mode === "pilot" && !!root.GsRechnung,
-        zv = cine ? 1 : zex, // im Kino wirklichkeitsgetreu, sonst überhöht
+        zv = bd ? (mode === "orbit" ? zex : 1) : cine ? 1 : zex, // im Kino wirklichkeitsgetreu, sonst überhöht (am Boden nur beim Umkreisen)
         tz = v => (v - minZ) * zv,
         dtf = frameLast ? Math.min(120, t0 - frameLast) : 0,
         gCur = groundAt(cur[0], cur[1]),
         agl = cur[2] - gCur;
       frameLast = t0;
       let K; // Ergebnis der Kamera: eye, target (schon in Bildhöhen), fov, near, far, sky, fog, needDet
-      if (pilot) {
+      let fuss = null,
+        hang = 0,
+        bpos = pos;
+      if (bd) {
+        // ---- Ansicht am Boden (Ski): Sportler auf dem Boden bzw. am Seil, Kameras mit Gewähr (Kamera3D.boden) ----
+        const B = Kamera3D.boden,
+          G = root.GsRechnung,
+          sp = playing ? self.speed : 1,
+          fen = Math.max(4000, Math.min(12000, sp * 120));
+        hang = hangAt(tn, pos);
+        fuss = [cur[0], cur[1], cur[2] - hang];
+        if (playing !== pilSpiel) {
+          pilSpiel = playing;
+          camLast = 0;
+        }
+        const dtc = camLast ? Math.min(120, t0 - camLast) : 0;
+        camLast = t0;
+        if (Math.abs(tn - cineT) > Math.max(8000, self.speed * 400)) {
+          cam.camE = cam.camT = null; // großer Zeitsprung: die Kamera springt mit
+          pil = null;
+        }
+        cineT = tn;
+        const hh = heading(tn, fen);
+        if (hh !== null) hdgF = hh;
+        let K0, up = [0, 0, 1];
+        if (mode === "orbit") {
+          if (sphZ !== 1) {
+            sphZ = 1;
+            sphR = 400;
+            for (const k of trk) sphR = Math.max(sphR, Math.hypot(pts[k][0] - cx, pts[k][1] - cy, pts[k][2] - midZ));
+          }
+          K0 = B.orbit(cam, {cur: fuss, zoom, W, H, cx, cy, midZ, sphR, yaw, pitch, playing, dtf, ground: groundAt});
+        } else if (mode === "chase") K0 = B.chase(cam, {cur: fuss, zoom, dtc, tn, heading, ground: groundAt, speed: self.speed, playing});
+        else if (mode === "cine") K0 = B.cine(cam, {cur: fuss, zoom, dtc, tn, heading, at: atT, ground: groundAt, speed: self.speed, playing, imLift: hang > 1.6});
+        else {
+          // Skifahrer-Sicht: Auge am Sportler, Blick in Fahrtrichtung, Nick folgt dem Hang, Rollen aus der Kurve
+          const P = B.pilot({cur: fuss, ground: groundAt, auge: KAM.auge}),
+            f0 = hh === null ? (pil ? pil.kurs : hdgF) : hh,
+            sl = Math.atan2(groundAt(fuss[0] + Math.sin(f0) * 8, fuss[1] + Math.cos(f0) * 8) - groundAt(fuss[0] - Math.sin(f0) * 2, fuss[1] - Math.cos(f0) * 2), 10),
+            nickT = Math.max(-0.75, Math.min(0.35, 0.65 * sl - 0.04)),
+            rollT = Math.max(-0.5, Math.min(0.5, 0.8 * bankAt(tn)));
+          if (!pil) pil = {kurs: f0, nick: nickT, rollen: rollT};
+          else {
+            pil.kurs = G ? G.winkelFolgen(pil.kurs, f0, dtc) : f0;
+            pil.nick = G ? G.winkelFolgen(pil.nick, nickT, dtc) : nickT;
+            pil.rollen = G ? G.winkelFolgen(pil.rollen, rollT, dtc) : rollT;
+          }
+          pilT = tn;
+          if (!playing && Math.max(Math.abs(G ? G.bogenDiff(pil.kurs, f0) : 0), Math.abs(pil.nick - nickT), Math.abs(pil.rollen - rollT)) > 0.002) pilNach = true;
+          const h = pil.kurs + lookYaw,
+            pn = Math.max(-1.3, Math.min(1.3, pil.nick + lookPitch)),
+            dir = [Math.sin(h) * Math.cos(pn), Math.cos(h) * Math.cos(pn), Math.sin(pn)],
+            sr = Math.sin(pil.rollen);
+          up = [Math.cos(h) * sr, -Math.sin(h) * sr, Math.cos(pil.rollen)];
+          const fov = 2 * Math.atan(Math.tan(0.55) / Math.max(0.6, Math.min(4, zoom)));
+          K0 = {eye: P.eye, target: [P.eye[0] + dir[0] * 100, P.eye[1] + dir[1] * 100, P.eye[2] + dir[2] * 100], fov, near: 0.15, far: 60000, needDet: true, frei: P.auge, lift: 0, head: [fuss[0], fuss[1], fuss[2] + 1.6]};
+          pilCam = {kurs: pil.kurs, nick: pil.nick, rollen: pil.rollen, lookYaw, lookPitch, alt: P.eye[2], fov};
+        }
+        camInfo = {mode, eye: K0.eye.slice(), target: K0.target.slice(), cur: fuss.slice(), head: K0.head ? K0.head.slice() : null, frei: K0.frei, lift: K0.lift || 0, kind: K0.kind || "", near: K0.near, hang, shot: cam.shot};
+        // Winterdarstellung: Himmelsverlauf und Dunst; „Karte“ behält die Farben der Flug-Ansicht
+        const dunkel = !!(BD.dunkel && BD.dunkel()),
+          schnee = lookW === "schnee";
+        wl = schnee ? (dunkel ? WNACHT : WTAG) : null;
+        K = {
+          eye: K0.eye.slice(),
+          target: K0.target.slice(),
+          up,
+          fov: K0.fov,
+          near: K0.near,
+          far: K0.far,
+          needDet: K0.needDet,
+          sky: schnee ? wl.hz : dunkel ? [0.07, 0.11, 0.17] : [0.6, 0.77, 0.93],
+          fog: schnee ? 1.1 / (mode === "orbit" ? K0.r * 1.6 + 2500 : 7000) : mode === "orbit" ? 0.11 / (K0.r + span * 2 + 6000) : 0.00003,
+        };
+        K.eye[2] = tz(K.eye[2]);
+        K.target[2] = tz(K.target[2]);
+        if (K0.unruhig && !playing) camNach = true;
+        if (simNur) return;
+      } else if (pilot) {
         // Pilotensicht: Auge am Gleitschirm (Flughöhe + 2 m, nie unter dem Gelände), Blick in Flugrichtung; Kurs, Nick und Rollen kommen als Zeitfunktion aus den Messpunkten
         const G = root.GsRechnung;
         if (playing !== pilSpiel) {
@@ -1191,7 +1461,32 @@
       const sky = K.sky;
       gl.clearColor(sky[0], sky[1], sky[2], 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (bd && skyP && wl) {
+        // Himmel: Verlauf vom Horizont-Dunst (Farbe des Nebels) zum Zenit, nach der Blickrichtung der Kamera
+        const f = norm(sub(K.target, K.eye)),
+          r = norm(cross(f, K.up || [0, 0, 1])),
+          u = cross(r, f),
+          th = Math.tan(K.fov / 2);
+        gl.disable(gl.DEPTH_TEST);
+        gl.useProgram(skyP);
+        gl.uniform3fv(skyU.cf, f);
+        gl.uniform3fv(skyU.cr, r);
+        gl.uniform3fv(skyU.cu, u);
+        gl.uniform3fv(skyU.hz, wl.hz);
+        gl.uniform3fv(skyU.zn, wl.zn);
+        gl.uniform2f(skyU.tf, th * (W / H), th);
+        gl.bindBuffer(gl.ARRAY_BUFFER, skyB);
+        gl.enableVertexAttribArray(0);
+        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.enable(gl.DEPTH_TEST);
+      }
       gl.useProgram(prog);
+      if (bd) {
+        gl.uniform1f(U.wi, wl ? 1 : 0);
+        gl.uniform1f(U.nacht, wl && BD.dunkel && BD.dunkel() ? 1 : 0);
+        gl.uniform1f(U.rel, wl ? 1.7 : 1.4);
+      }
       gl.uniformMatrix4fv(U.m, false, mvp);
       gl.uniform1f(U.ze, zv);
       gl.uniform1f(U.z0, minZ);
@@ -1229,7 +1524,219 @@
       o.lineCap = "round";
       o.lineJoin = "round";
       let cs = null;
-      if (cine) {
+      if (bd) {
+        // ---- Spur auf dem Schnee (verdeckte Teile blass) und Sportler am Boden ----
+        const eyeR = camInfo.eye,
+          sicht = q => {
+            const dx = q[0] - eyeR[0],
+              dy = q[1] - eyeR[1],
+              dz = q[2] - eyeR[2],
+              d = Math.hypot(dx, dy, dz);
+            if (d < 8) return true;
+            const m = Math.max(4, Math.min(48, Math.ceil(d / 8))),
+              tol = 0.8 + 0.004 * d,
+              end = 1 - 4 / d;
+            for (let k = 1; k < m; k++) {
+              const u = (k / m) * end;
+              if (groundAt(eyeR[0] + dx * u, eyeR[1] + dy * u) > eyeR[2] + dz * u + tol) return false;
+            }
+            return true;
+          },
+          P2 = [],
+          C2 = [],
+          V2 = [],
+          drin = p => p && p[0] > -30 && p[0] < W + 30 && p[1] > -30 && p[1] < H + 30,
+          punkt = (x, y, z) => {
+            const p = toScreen(x, y, tz(z));
+            P2.push(p);
+            V2.push(drin(p) ? sicht([x, y, z]) : true);
+          };
+        for (let k = 0; k < trk.length && trk[k] <= pos; k++) {
+          if (k > 0 && trk[k] === trk[k - 1] + 1) {
+            const dts = (fixes[trk[k]].t - fixes[trk[k - 1]].t) / 1000;
+            if (dts > 3) {
+              if (bd) {
+                // Zwischenpunkte (Abstand etwa 12 m) werden einmal berechnet und gemerkt: am Boden auf dem Schnee, im Lift am Seil (mindestens 6 m über dem Gelände)
+                let sub = subC.get(k);
+                if (!sub) {
+                  const kk = Math.max(2, Math.min(24, Math.ceil(Math.hypot(pts[trk[k]][0] - pts[trk[k - 1]][0], pts[trk[k]][1] - pts[trk[k - 1]][1]) / 12))),
+                    lift = BD.art && BD.art[trk[k - 1]] === 1 && BD.art[trk[k]] === 1;
+                  sub = [];
+                  for (let j = 1; j < kk; j++) {
+                    const w = cr(trk[k - 1], j / kk),
+                      g = groundAt(w[0], w[1]);
+                    w[2] = lift ? seilZ(trk[k - 1], j / kk, g) : g + 0.12;
+                    sub.push(w);
+                  }
+                  subC.set(k, sub);
+                }
+                for (const w of sub) {
+                  punkt(w[0], w[1], w[2]);
+                  C2.push(trkCls[k - 1]);
+                }
+              } else {
+                const kk = Math.min(10, Math.ceil(dts / 3));
+                for (let j = 1; j < kk; j++) {
+                  const w = cr(trk[k - 1], j / kk);
+                  punkt(w[0], w[1], w[2]);
+                  C2.push(trkCls[k - 1]);
+                }
+              }
+            }
+          }
+          const q = pts[trk[k]];
+          punkt(q[0], q[1], q[2]);
+          if (k > 0) C2.push(trkCls[k - 1]);
+        }
+        const cPos = mode === "pilot" ? null : toScreen(cur[0], cur[1], tz(cur[2]));
+        if (cPos || P2.length) {
+          C2.push(C2.length ? C2[C2.length - 1] : 0);
+          P2.push(cPos);
+          V2.push(true);
+        }
+        const runs = [];
+        let run = null;
+        for (let i = 1; i < P2.length; i++) {
+          const a0 = P2[i - 1],
+            b0 = P2[i];
+          if (!a0 || !b0) {
+            run = null;
+            continue;
+          }
+          const vis = V2[i - 1] && V2[i],
+            c0 = C2[i - 1] | 0;
+          if (!run || run.vis !== vis || run.c !== c0) {
+            run = {vis, c: c0, p: [a0]};
+            runs.push(run);
+          }
+          run.p.push(b0);
+        }
+        // Liftseile mit Stützen: dünne dunkle Linie; jedes Stück wird gegen das Gelände geprüft (Strahl zur Kamera), Verdecktes verschwindet; Stützen nur, wenn Fuß und Kopf sichtbar sind
+        o.strokeStyle = "rgba(36,40,48,.85)";
+        o.lineWidth = 1.4;
+        seilProbe = [];
+        const nah = q => Math.hypot(q.x - eyeR[0], q.y - eyeR[1]) < 3200;
+        for (const dicht of seile) {
+          let vor = null;
+          for (const q of dicht) {
+            if (!nah(q)) {
+              vor = null;
+              continue;
+            }
+            const sp = toScreen(q.x, q.y, tz(q.z)),
+              cu = {p: sp, v: sp && drin(sp) ? sicht([q.x, q.y, q.z]) : false};
+            if (probeOn && sp && drin(sp)) seilProbe.push([q.x, q.y, q.z, cu.v ? 1 : 0]);
+            if (vor && vor.p && sp && (vor.v || cu.v) && (drin(sp) || drin(vor.p)) && vor.v && cu.v) {
+              o.beginPath();
+              o.moveTo(vor.p[0], vor.p[1]);
+              o.lineTo(sp[0], sp[1]);
+              o.stroke();
+            }
+            vor = cu;
+          }
+        }
+        for (const run of masten) {
+          for (const a of run) {
+            if (!nah(a)) continue;
+            const f = toScreen(a.x, a.y, tz(a.g)),
+              t = toScreen(a.x, a.y, tz(a.z));
+            if (f && t && drin(t) && sicht([a.x, a.y, a.z]) && sicht([a.x, a.y, a.g + 2])) {
+              o.lineWidth = 2;
+              o.beginPath();
+              o.moveTo(f[0], f[1]);
+              o.lineTo(t[0], t[1]);
+              o.stroke();
+              o.lineWidth = 1.4;
+            }
+          }
+        }
+        const bahn = r => {
+          o.beginPath();
+          o.moveTo(r.p[0][0], r.p[0][1]);
+          for (let i = 1; i < r.p.length; i++) o.lineTo(r.p[i][0], r.p[i][1]);
+          o.stroke();
+        };
+        o.strokeStyle = wl && !(BD.dunkel && BD.dunkel()) ? "rgba(26,40,70,.62)" : SPH.halo(); // auf weißem Schnee ein dunkler Rand, bei Nacht und Karte ein heller
+        o.lineWidth = 6;
+        o.setLineDash([]);
+        for (const r of runs) if (r.vis) bahn(r);
+        for (const r of runs) {
+          o.globalAlpha = r.vis ? 1 : 0.3;
+          o.strokeStyle = SPH.farbe(r.c);
+          o.setLineDash(SPH.strich(r.c));
+          o.lineWidth = r.vis ? SPH.breite(r.c, 3.5) : 2;
+          bahn(r);
+        }
+        o.globalAlpha = 1;
+        o.setLineDash([]);
+        const s0 = toScreen(pts[sum.takeoffIdx][0], pts[sum.takeoffIdx][1], tz(pts[sum.takeoffIdx][2]));
+        if (s0) {
+          o.fillStyle = "#9fb";
+          o.strokeStyle = "#2a3a30";
+          o.lineWidth = 1.5;
+          o.beginPath();
+          o.arc(s0[0], s0[1], 4.5, 0, 7);
+          o.fill();
+          o.stroke();
+        }
+        if (mode !== "pilot") {
+          // Der Sportler: Fuß auf dem Schnee (am Seil unter der Spur), Neigung aus der Geländenormalen und der Fahrtrichtung, Kurvenlage, Hocke bei Tempo
+          const B = Kamera3D.boden,
+            ff = B.figurRahmen(groundAt, fuss, hdgF),
+            imLift = hang > 1.6,
+            Hh = [Math.sin(hdgF), Math.cos(hdgF), 0],
+            F = imLift ? Hh : ff.F,
+            U = imLift ? [0, 0, 1] : ff.U,
+            R = imLift ? [Hh[1], -Hh[0], 0] : ff.R,
+            vv = (() => {
+              const A = atT(tn - 1500),
+                C = atT(tn + 1500);
+              return Math.hypot(C[0] - A[0], C[1] - A[1]) / 3;
+            })(),
+            kdn = BD.art ? BD.art[Math.min(pos, n - 1)] : 0,
+            hockeT = kdn === 0 ? Math.max(0, Math.min(1, (vv - 9) / 9)) : 0,
+            wp = (a, b, c) => [fuss[0] + R[0] * a + F[0] * b + U[0] * c, fuss[1] + R[1] * a + F[1] * b + U[1] * c, fuss[2] + R[2] * a + F[2] * b + U[2] * c],
+            sp3 = q => toScreen(q[0], q[1], tz(q[2]));
+          bankS += (bankAt(tn) - bankS) * (dtf ? 1 - Math.exp(-dtf / 400) : 1);
+          hockeS += (hockeT - hockeS) * (dtf ? 1 - Math.exp(-dtf / 500) : 1);
+          figInfo = {sitzt: false, lift: "", F, U, R, N: ff.N, neigung: ff.neigung, quer: ff.quer, bank: bankS, hocke: hockeS, hang, fuss: fuss.slice(), hdg: hdgF, imLift};
+          const pc = sp3(wp(0, 0, 0.9));
+          if (figur && pc) {
+            const fg = figur.groesse || 1.8,
+              a1 = sp3(wp(-fg * 0.5, 0, fg * 0.36)),
+              a2 = sp3(wp(fg * 0.5, 0, fg * 0.36)),
+              a3 = sp3(wp(0, 0, fg)),
+              a0 = sp3(wp(0, 0, 0)),
+              px = a1 && a2 && a3 && a0 ? Math.max(Math.hypot(a1[0] - a2[0], a1[1] - a2[1]), Math.hypot(a3[0] - a0[0], a3[1] - a0[1])) : 0,
+              k = px > 0 ? Math.max(figur.kmin || 1, Math.min(figur.kmax || 14, (figur.ziel || 60) / px)) : figur.kmin || 1;
+            if (px * k < 26) {
+              // aus der Ferne (Umkreisen) zu klein für die Figur: Marke
+              o.fillStyle = "#ffb703";
+              o.strokeStyle = "#fff";
+              o.lineWidth = 2;
+              o.beginPath();
+              o.arc(pc[0], pc[1], 7, 0, 7);
+              o.fill();
+              o.stroke();
+            } else {
+            if (imLift && figur.drawLift) {
+              // Liftfahrt: sitzend im Sessel bzw. in der Gondelkabine, am Seil (Ursprung = Seil über dem Fahrer)
+              figInfo.lift = vv > 6 ? "kabine" : "sessel";
+              figInfo.sitzt = true;
+              figur.drawLift(o, p => toScreen(cur[0] + R[0] * p[0] + F[0] * p[1] + U[0] * p[2], cur[1] + R[1] * p[0] + F[1] * p[1] + U[1] * p[2], tz(cur[2] + R[2] * p[0] + F[2] * p[1] + U[2] * p[2])), figur.look, 0, k, figInfo.lift);
+            } else figur.draw(o, p => sp3(wp(p[0], p[1], p[2])), Object.assign({}, figur.look, {hocke: hockeS}), bankS, k);
+            }
+          } else if (pc) {
+            o.fillStyle = "#ffb703";
+            o.strokeStyle = "#fff";
+            o.lineWidth = 2;
+            o.beginPath();
+            o.arc(pc[0], pc[1], 6, 0, 7);
+            o.fill();
+            o.stroke();
+          }
+        }
+      } else if (cine) {
         // Kino: die letzten 100 s der Spur, darunter der Fußpunkt, der Gleitschirm als gezeichnete Figur
         const sec = 2000,
           tp2 = [];
@@ -1410,7 +1917,7 @@
         self.redraw();
       }
       // Bei langsamer Darstellung die Auflösung schrittweise senken (nie unter 1×)
-      const dtm = performance.now() - t0;
+      const dtm = performance.now() - w0;
       ftAvg = ftAvg ? ftAvg * 0.9 + dtm * 0.1 : dtm;
       if (++ftN >= 25) {
         ftN = 0;
@@ -1496,6 +2003,52 @@
       self.redraw();
     };
     self.getShot = () => cam.shot; // (Test) Einstellung im Kino
+    self.groundAt = groundAt; // (Test) Höhe des Geländes (wie gezeichnet) in Metern
+    self.getCam = () => camInfo; // (Test, nur am Boden) letzte Kamera in echten Metern: {mode, eye, target, cur (Fuß), head, frei, lift, kind, near}
+    self.getFigur = () => figInfo; // (Test, nur am Boden) Rahmen der Figur: {F, U, R, N (Geländenormale), neigung, quer, bank, hocke, hang, fuss}
+    self.getLook = () => (bd ? lookW : null);
+    self.getSeilProbe = () => ((probeOn = true), seilProbe); // (Test, nur am Boden) im letzten Bild gezeichnete Seilpunkte im Bild: [x, y, z, 1 sichtbar / 0 verdeckt] (schaltet die Aufzeichnung ein)
+    self.getSeile = () => seile; // (Test, nur am Boden) dichte Seillinien je Lift: [{x, y, g, z, d}]
+    self.getMasten = () => masten; // (Test, nur am Boden) Liftstützen je Lift: [{x, y, g (Gelände), z (Seil)}]
+    self.setLook = l => {
+      if (!bd || (l !== "schnee" && l !== "karte")) return;
+      lookW = l;
+      self.redraw();
+    };
+    /** (Test, nur am Boden) Kamera in vielen Bildern ohne Zeichnen rechnen: je Zeit ein Bild mit fester Bildzeit opt.dt (ms, Vorgabe 100); opt.kino = ms, um die die Kino-Uhr je Bild vorrückt (so kommen alle Einstellungen dran);
+        opt.zoom, opt.yaw, opt.pitch setzen die Ansicht; Ergebnis: Liste der getCam()-Werte mit t. */
+    self.simKamera = (modus, zeiten, opt = {}) => {
+      if (!bd || !ready) return [];
+      const out = [],
+        t00 = base.time(),
+        mode0 = mode;
+      self.setMode(modus);
+      if (opt.zoom) zoom = opt.zoom;
+      if (opt.yaw !== undefined) yaw = opt.yaw;
+      if (opt.pitch !== undefined) pitch = opt.pitch;
+      simDt = opt.dt || 100;
+      simNur = true;
+      try {
+        for (const ms of zeiten) {
+          self.setT(ms);
+          if (opt.kino) cam.camClock += opt.kino;
+          paint();
+          if (camInfo) out.push(Object.assign({t: ms, shot: cam.shot}, camInfo));
+        }
+      } finally {
+        simDt = 0;
+        simNur = false;
+        self.setMode(mode0);
+        self.setT(t00);
+      }
+      return out;
+    };
+    /** (Test, nur am Boden) Höhe der Spur über dem Gelände je Punkt: {art, dz} */
+    self.spurHoehen = () => {
+      const o = [];
+      for (let i = sum.takeoffIdx; i <= sum.landingIdx; i++) o.push([BD.art ? BD.art[i] : 0, pts[i][2] - groundAt(pts[i][0], pts[i][1])]);
+      return o;
+    };
     self.getDet = () => DET.map(L => ({z: L.z, on: L.on, key: L.key, bad: L.bad, st: L.st})); // (Test) scharfe Bodenbilder
     const meshInfo = M => (M ? {zd: M.zd, gnx: M.gnx, gny: M.gny, w: Math.abs(M.x1 - M.x0), h: Math.abs(M.y1 - M.y0)} : null);
     self.getMesh = () => ({inner: meshInfo(inner), outer: meshInfo(outer)}); // (Test) Größe der Netze in Metern

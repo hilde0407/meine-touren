@@ -150,6 +150,21 @@ def langer_tag(zyklen=12, **kw):
     return d
 
 
+def grober_tag(zyklen=18, schritt=14, **kw):
+    """3.108.1: Skitag wie von einer Uhr mit grober Abtastung (etwa alle 14 s, rund 1500 Punkte), lange Lifte (3 km, 700 m) und lange Abfahrten mit Schwüngen; gibt (Tag, Punkte alle `schritt` Sekunden) zurück."""
+    kw = {"rausch_lage": 2.0, "rausch_hoehe": 2.0, "seed": 5, "alt": 1400.0, "kurs": 40.0, **kw}
+    d = Tag(**kw)
+    for k in range(zyklen):
+        d.kurs = 40.0 + (k % 3) * 6                                           # Lift bergauf, Abfahrt auf einer anderen Piste zurück (der Tag bleibt im selben Skigebiet)
+        d.stand(40)
+        d.lift(3000, 690, 4.0, halt_nach=1500, halt=40)
+        d.stand(30)
+        d.kurs = 220.0 + (k % 3) * 6
+        d.abfahrt(3000, 23, 10.0, kurven=8)
+    d.stand(30)
+    return d, d.pts[::schritt]
+
+
 def gpx(pts, start=START, name="Skitag (synthetisch)", stil="garmin", zeit=True, hoehe=True, mit_erw=True, typ="alpine_skiing"):
     """GPX-Text. stil: "garmin" (gpxtpx: Puls und Geschwindigkeit), "zepp" (ns3:, Puls) oder "schlicht" (nur Lage, Höhe, Zeit)."""
     ns = {"garmin": "gpxtpx", "zepp": "ns3", "schlicht": ""}[stil]
