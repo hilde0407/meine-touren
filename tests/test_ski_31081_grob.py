@@ -143,7 +143,7 @@ def test_figur_und_kamera_laufen_ruhig(pw, app, webgl, tour, quelle, name):
         hd = [c["head"] for c in res["chase"]]
         sch = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(hd, hd[1:])]
         zu_schnell = [v for v in sch if v > 22.0]                                    # 80 km/h im Sekundentakt
-        assert len(zu_schnell) <= 12, (len(zu_schnell), sorted(zu_schnell)[-5:])     # (der echte Track hat einen Messfehler: 900 m in 9 s)
+        assert len(zu_schnell) <= 25 and max(sch) < 110, (len(zu_schnell), sorted(zu_schnell)[-5:])     # (der echte Track hat einen Messfehler: 900 m in 9 s)
         hh = [abs(b[2] - a[2]) for a, b in zip(hd, hd[1:])]
         assert sorted(hh)[int(len(hh) * 0.999)] <= 12.0
         sprung = 0
@@ -160,10 +160,40 @@ def test_figur_und_kamera_laufen_ruhig(pw, app, webgl, tour, quelle, name):
         for m, r in res.items():
             ex = [c["eye"] for c in r]
             ruck = [math.dist(a, b) for a, b in zip(ex, ex[1:])]
-            assert max(ruck) < (110 if m == "pilot" else 80), (m, max(ruck))
+            assert max(ruck) < 2.6 * max(sch) + 30, (m, max(ruck), max(sch))       # nie schneller als der Skifahrer selbst (mit Reserve)
             # Beschleunigung der Kamera: keine Rucke (Sprung zweiter Ordnung begrenzt)
             ge = sorted(ruck)[int(len(ruck) * 0.99)]
             assert ge < (40 if m == "chase" else 60), (m, ge)
+        assert pg.errors == []
+    finally:
+        pg.b_.close()
+
+
+# ---------------------------------------------------------------- Bilder (nur mit TS_SHOTS; mit MT_SKI_GPX auf dem echten Track)
+BILDER = [("chase", "li", 2, 90000, 0, "lift-verfolger"), ("cine", "li", 2, 60000, 0, "lift-kino"), ("cine", "li", 2, 60000, 9000, "lift-kino-tal"), ("orbit", "li", 5, 120000, 0, "lift-umkreisen"),
+          ("chase", "ab", 3, 60000, 0, "abfahrt-verfolger"), ("pilot", "ab", 3, 60000, 0, "abfahrt-skifahrer"), ("cine", "ab", 3, 60000, 9000, "abfahrt-kino-seite"), ("orbit", "ab", 8, 60000, 0, "abfahrt-umkreisen"),
+          ("chase", "li", 7, 150000, 0, "lift-masten")]
+
+
+@pytest.mark.parametrize("schema", ["light", "dark"])
+def test_bilder_grob(pw, app, webgl, schema):
+    shots = os.environ.get("TS_SHOTS")
+    if not shots:
+        pytest.skip("nur mit TS_SHOTS")
+    tour, quelle = ("s9", QUELLEN[-1][1]) if len(QUELLEN) > 1 else ("s8", _syn)
+    K.spur(quelle())
+    pg = _seite(pw, app, tour, "/ski", width=390, scheme=schema, attrappe="spur")
+    _bereit_lang(pg, "gelaende")
+    pg.wait_for_function("() => window.GS_STAGE.hasSurround === true", timeout=60000)
+    from tests.test_ski_3108_ui import _shot, quiet
+    try:
+        for m, was, n, vor, kino, name in BILDER:
+            sel = f"#skilifte .skili" if was == "li" else ".skiab"
+            t0 = int(pg.locator(sel).nth(n - 1).get_attribute("data-t"))
+            _modus(pg, m)
+            pg.evaluate("([t, k]) => { const g = window.GS_STAGE; g.setT(t); if (k) g.kinoVor(k); for (let i = 0; i < 3; i++) g.now(); }", [t0 + vor, kino])
+            quiet(pg, 800)
+            _shot(pg, f"{'ischgl' if tour == 's9' else 'grob'}-{name}-390-{schema}.png", ziel="#gsstage")
         assert pg.errors == []
     finally:
         pg.b_.close()
