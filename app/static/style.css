@@ -5,13 +5,13 @@
 @font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url(vendor/fonts/barlow-semi-condensed-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(vendor/fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(vendor/fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2")}
-:root{--bg:#e9ede7;--surface:#f6f8f3;--ink:#0e2a2b;--mut:#5b6f6c;--rule:#c9d3cc;--soft:#dbe3dc;--forest:#0e2a2b;--yellow:#f2c230;--yellow-ink:#241d00;--bars:#17494a;--accent2:#d0652a;
+:root{--skiblk:#111111;--bg:#e9ede7;--surface:#f6f8f3;--ink:#0e2a2b;--mut:#5b6f6c;--rule:#c9d3cc;--soft:#dbe3dc;--forest:#0e2a2b;--yellow:#f2c230;--yellow-ink:#241d00;--bars:#17494a;--accent2:#d0652a;
 --hike:#2f8f5f;--bike:#d0792a;--ebike:#c9a21c;--ski:#3b7fb0;--snow:#7a5fb0;--run:#c0504d;--other:#78857f;--water:#1f8aa8;
 /* 3.60.1 eigene Kartenfarbe je Sportart (--sp-<Schlüssel>, sCol in 01-grundlagen.js; Chip-Punkt, Legende und Strecke gleich): je Kategorie eigene Töne, untereinander deutlich verschieden, Kontrast ≥ 3:1 zur Karte */
 --sp-hike:#2f8f5f;--sp-walk:#4f8a14;--sp-mountaineering:#14553a;--sp-climbing:#5d4a2a;--sp-nordicwalking:#55704a;--sp-jogging:#c62828;--sp-trailrun:#7b1f3a;--sp-touringbicycle:#d26a1a;--sp-racebike:#d0207a;--sp-mtb:#7a3b0c;--sp-mtb_easy:#857500;--sp-e_touringbicycle:#b06f00;--sp-e_mtb:#8e5a9e;--sp-bikepacking:#a33a1a;--sp-skialpin:#2f6fc0;--sp-skitour:#1d3f8f;--sp-nordic:#3c8fd6;--sp-snowboard:#4b3fb0;--sp-snowshoe:#9a5cc8;--sp-kayak:#0e8f9c;--sp-rowing:#1a4f7a;--sp-dragonboat:#c2185b;--sp-rafting:#2b7fa8;--sp-boat:#5a6f86;--sp-skateboard:#3f3f3f;--sp-skaten:#a23c8c;--sp-horse:#a0522d;--sp-paraglide:#6d4c9f;--sp-other:#78857f;
 
 --gs-up:#2c7d54;--gs-down:#b2443f;--gs-th:rgba(242,194,48,.3);--d:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;--b:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--r:6px}
-@media (prefers-color-scheme:dark){:root{--gs-up:#6fd1a0;--gs-down:#f08a84;--gs-th:rgba(242,194,48,.26);--bg:#0b1718;--surface:#10272a;--ink:#e3ece8;--mut:#8aa5a1;--rule:#25403f;--soft:#183234;--forest:#071314;--bars:#6fb5a5;--yellow-ink:#241d00}}
+@media (prefers-color-scheme:dark){:root{--skiblk:#aab3c2;--gs-up:#6fd1a0;--gs-down:#f08a84;--gs-th:rgba(242,194,48,.26);--bg:#0b1718;--surface:#10272a;--ink:#e3ece8;--mut:#8aa5a1;--rule:#25403f;--soft:#183234;--forest:#071314;--bars:#6fb5a5;--yellow-ink:#241d00}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--b);-webkit-font-smoothing:antialiased;min-height:100vh;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900' fill='none' stroke='%230e2a2b' stroke-opacity='.055' stroke-width='1.2'%3E%3Cpath d='M-20 220C120 120 260 300 420 210S700 90 920 200'/%3E%3Cpath d='M-20 262C130 170 270 340 425 252S690 140 920 242'/%3E%3Cpath d='M-20 304C140 220 280 380 430 294S680 190 920 284'/%3E%3Cpath d='M-20 640C150 560 250 700 430 620S720 560 920 650'/%3E%3Cpath d='M-20 684C160 610 260 740 436 664S716 606 920 694'/%3E%3Cpath d='M-20 728C170 660 270 780 442 708S712 652 920 738'/%3E%3Cpath d='M300 -20C380 120 300 220 360 330S520 420 480 560S560 760 520 920'/%3E%3Cpath d='M340 -20C420 120 340 230 400 340S560 430 520 570S600 770 560 920'/%3E%3C/svg%3E");background-attachment:fixed}
@@ -3115,5 +3115,5 @@ html.mob .skimap{height:300px}
 .skil{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .skil2{opacity:.9}
 @media (max-width:480px){.skifarbe{max-width:none}}
-/* 3.108.0: schwarze Stufe im dunklen Modus sichtbar (Raute und Profillinie; Karte und 3D haben einen hellen Rand) */
-@media (prefers-color-scheme:dark){.skisym.sk3{background:#aab3c2!important}.skisym.sk3,.skisym.sk0,.skisym.sk1,.skisym.sk2{box-shadow:none}.gsprof path.skil[stroke="#111111"]{stroke:#d5dbe6}}
+/* 3.108.0: schwarze Stufe im dunklen Modus sichtbar (Variable --skiblk, im dunklen Block oben heller; Karte und 3D haben einen hellen Rand) */
+.skisym.sk3{background:var(--skiblk)!important}.gsprof path.skil[stroke="#111111"]{stroke:var(--skiblk)}
