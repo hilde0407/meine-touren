@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.108.0](3.108.0.md) – Ski Alpin: eigene Ansicht für Skitage (Seite „Ski“): Abfahrten, Lifte und Pausen erkannt, Geschwindigkeit und Gefälle je Abfahrt, Karte und 3D mit farbigen Abfahrten, Tagesbilanz, Skifahrer-Sicht und Kino mit gezeichnetem Skifahrer; Leitfaden Regel 41
 - [3.107.0](3.107.0.md) – Gleitschirm: 3D-Flug wie in der App „Flugbuch“ (größere Umgebung, scharfe Bodenbilder, Kamera Umkreisen wie dort, neu Kino, Vollbild mit Bedienung über dem Bild, Zoomgrenzen im Kachel-Proxy)
 - [3.106.0](3.106.0.md) – Gleitschirm: im Tempo-Regler ist immer die nächstliegende Schnellwahl-Stufe markiert; sichtbarer Knopf „3D-Strecke“ in der Karte „Flug“; keine Höhenkorrektur aus dem Geländemodell mehr (Tourseite, Sammelkorrekturen, Datenpflege; Server 409 mit Grund), die gemessene Flughöhe gilt, „Original wiederherstellen“ bleibt
 - [3.105.7](3.105.7.md) – Ursache des zufälligen Layoutsprungs am Foto-Streifen der Tourseite behoben: Der Einstieg „Auswertung dieser Tour“ erschien spät und wuchs in Schritten; sein Platz steht jetzt von Anfang an (Platzhalter), neuer Test mit verzögerten Antworten

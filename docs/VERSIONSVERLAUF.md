@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.108.0 – Ski Alpin: eigene Ansicht für Skitage
+
+- Neue Seite **Ski** (`#/tour/<id>/ski`) und Karte „Ski“ auf der Tourseite, nur bei Sportart Ski alpin (auch in einer Liste); ohne Zeit oder Höhe „Keine Skidaten“ mit Grund.
+- Der Tag wird in **Abfahrten, Lifte, Pausen** zerlegt (Glättung, Mindestdauer und -abstieg, Hysterese, Rauschen und Lücken); je Abfahrt Höchst- und Durchschnittsgeschwindigkeit, Strecke, Abstieg, mittleres und steilstes Gefälle in % und °.
+- Karte und 3D mit farbigen Abfahrten (Gefälle grün/blau/rot/schwarz mit Form und Linienbreite, Geschwindigkeit, Abfahrt), Lifte grau gestrichelt; Liste der Abfahrten (Antippen springt in Karte und 3D); Tagesbilanz und Liftliste.
+- 3D-Abfahrten mit Kameras Umkreisen, Verfolger, Skifahrer-Sicht, Kino (gezeichneter Skifahrer), Tempo-Regler und Vollbild; dieselben Bausteine wie der 3D-Flug.
+
 ## Version 3.107.0 – Gleitschirm: 3D-Flug wie in der App „Flugbuch“
 
 - Mehr Landschaft: neben dem feinen Netz im Fluggebiet eine deutlich größere, gröbere Umgebung mit Nebel; Boden mit Mipmaps und scharfen Bodenbildern (Stufe 17/18), die dem Piloten folgen.

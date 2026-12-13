@@ -957,8 +957,8 @@ async function route() {
   }
   const [path, qs] = (location.hash || "#/dash").replace(/^#\/?/, "").split("?");
   const [k0 = "dash", name, sub] = path.split("/");
-  const k = k0 === "tour" && sub === "auswertung" ? "tourauswertung" : k0 === "tour" && sub === "flug" ? "tourflug" : k0;      // #/tour/<id>/auswertung = Unterseite der Tour (3.16.0); #/tour/<id>/flug = Flug-Ansicht der Gleitschirmflüge (3.105.0)
-  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.k === (k === "tour" || k === "tourauswertung" || k === "tourflug" || k === "story" || k === "flight" || k === "plan" ? "tours" : k === "tripsheet" || k === "trip" ? "trips" : k === "area" ? "areas" : k)));
+  const k = k0 === "tour" && sub === "auswertung" ? "tourauswertung" : k0 === "tour" && sub === "flug" ? "tourflug" : k0 === "tour" && sub === "ski" ? "tourski" : k0;      // #/tour/<id>/auswertung = Unterseite der Tour (3.16.0); #/tour/<id>/flug = Flug-Ansicht der Gleitschirmflüge (3.105.0); #/tour/<id>/ski = Ski-Ansicht der Skitage (3.108.0)
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.k === (k === "tour" || k === "tourauswertung" || k === "tourflug" || k === "tourski" || k === "story" || k === "flight" || k === "plan" ? "tours" : k === "tripsheet" || k === "trip" ? "trips" : k === "area" ? "areas" : k)));
   document.querySelectorAll(".uimod").forEach(m => m.remove());
   closeFloaters();
   clearInterval(pollTimer);
@@ -973,9 +973,9 @@ async function route() {
   if (k !== "search" && $("#gs")) $("#gs").value = "";
   $("#main").className = k === "map" ? "wide" : "";
   window.scrollTo(0, 0);
-  if ((k === "tour" || k === "tourauswertung" || k === "tourflug") && /^#\/(trip|album)\//.test(window._cur || ""))
+  if ((k === "tour" || k === "tourauswertung" || k === "tourflug" || k === "tourski") && /^#\/(trip|album)\//.test(window._cur || ""))
     window._from = window._cur; // Rücksprung zur Reise bzw. zum Album merken
-  else if (k !== "tour" && k !== "tourauswertung" && k !== "tourflug" && k !== "flight") window._from = null;
+  else if (k !== "tour" && k !== "tourauswertung" && k !== "tourflug" && k !== "tourski" && k !== "flight") window._from = null;
   window._cur = location.hash;
   const tok = (window._rt = (window._rt || 0) + 1); // nur die zuletzt geöffnete Seite darf Fehler anzeigen
   try {

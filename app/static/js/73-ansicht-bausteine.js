@@ -251,14 +251,15 @@
 
     /* Verfolger (Meine Touren, unverändert seit 3.105.5): hinter und über dem Piloten, weich nachgeführt. c: cur, zoom, dtc (ms), ground(x,y), heading(t, w), tn */
     chase(st, c) {
-      const h = c.heading(c.tn, 5000);
+      const h = c.heading(c.tn, 5000),
+        sk = c.sk || 1; // Maßstab der Abstände (Sportarten mit Läufer statt Gleitschirm: kleiner)
       if (h !== null) st.hdg = h;
       const fx = Math.sin(st.hdg),
         fy = Math.cos(st.hdg),
         D = 1 / c.zoom,
-        e = [c.cur[0] - fx * 110 * D, c.cur[1] - fy * 110 * D, c.cur[2] + 35 * D],
-        tg = [c.cur[0] + fx * 15, c.cur[1] + fy * 15, c.cur[2]];
-      e[2] = Math.max(e[2], c.ground(e[0], e[1]) + 12);
+        e = [c.cur[0] - fx * 110 * sk * D, c.cur[1] - fy * 110 * sk * D, c.cur[2] + 35 * sk * D],
+        tg = [c.cur[0] + fx * 15 * sk, c.cur[1] + fy * 15 * sk, c.cur[2]];
+      e[2] = Math.max(e[2], c.ground(e[0], e[1]) + Math.max(4, 12 * sk));
       if (!st.camE) {
         st.camE = e.slice();
         st.camT = tg.slice();
@@ -271,10 +272,10 @@
         }
       }
       return {
-        eye: [st.camE[0], st.camE[1], Math.max(st.camE[2], c.ground(st.camE[0], st.camE[1]) + 8)],
+        eye: [st.camE[0], st.camE[1], Math.max(st.camE[2], c.ground(st.camE[0], st.camE[1]) + Math.max(3, 8 * sk))],
         target: st.camT.slice(),
         fov: 0.95,
-        near: 5,
+        near: Math.max(0.5, 5 * sk),
         far: 120000,
         sky: [0.6, 0.77, 0.93],
         fog: 0.00003,
@@ -286,7 +287,8 @@
        c: wie bei chase, dazu playing, speed (Flugsekunden je Sekunde), dtc (ms), at(t) → Position, los(...). Ergebnis: eye/target in echten Metern (nicht überhöht), lift = Anhebung der Kamera. */
     cine(st, c) {
       st.camClock += c.dtc;
-      const sp = Math.max(1, c.playing ? c.speed : 1),
+      const sk = c.sk || 1,
+        sp = Math.max(1, c.playing ? c.speed : 1),
         k = Math.floor(st.camClock / SHOT),
         kind = SHOTS[k % SHOTS.length],
         h = c.heading(c.tn, 5000);
@@ -302,18 +304,18 @@
         st.camK = k;
         const A = c.at(c.tn + (7000 * Math.min(sp, 30)) / 10 + 3000),
           sd = k % 2 ? 1 : -1;
-        st.camAnchor = kind === "side" ? [A[0] + rx * 150 * D * sd, A[1] + ry * 150 * D * sd, A[2] + 12 * D] : [A[0], A[1], A[2] + 25 * D];
+        st.camAnchor = kind === "side" ? [A[0] + rx * 150 * sk * D * sd, A[1] + ry * 150 * sk * D * sd, A[2] + 12 * sk * D] : [A[0], A[1], A[2] + 25 * sk * D];
       }
       st.shot = kind;
       let e;
-      if (kind === "chase") e = [P[0] - fx * 110 * D, P[1] - fy * 110 * D, P[2] + 35 * D];
+      if (kind === "chase") e = [P[0] - fx * 110 * sk * D, P[1] - fy * 110 * sk * D, P[2] + 35 * sk * D];
       else if (kind === "orbit") {
         const ang = st.camClock * 0.00032 + k;
-        e = [P[0] + Math.sin(ang) * 170 * D, P[1] + Math.cos(ang) * 170 * D, P[2] + 55 * D];
-      } else if (kind === "high") e = [P[0] - fx * 200 * D, P[1] - fy * 200 * D, P[2] + 260 * D];
+        e = [P[0] + Math.sin(ang) * 170 * sk * D, P[1] + Math.cos(ang) * 170 * sk * D, P[2] + 55 * sk * D];
+      } else if (kind === "high") e = [P[0] - fx * 200 * sk * D, P[1] - fy * 200 * sk * D, P[2] + 260 * sk * D];
       else e = st.camAnchor.slice();
-      const tg = [P[0] + fx * 15, P[1] + fy * 15, P[2]];
-      e[2] = Math.max(e[2], c.ground(e[0], e[1]) + 12);
+      const tg = [P[0] + fx * 15 * sk, P[1] + fy * 15 * sk, P[2]];
+      e[2] = Math.max(e[2], c.ground(e[0], e[1]) + Math.max(4, 12 * sk));
       let sprung = false;
       if (!st.camE) {
         st.camE = e.slice();
@@ -329,16 +331,16 @@
         }
       }
       // Freie Sicht auf den Piloten: Kamera so weit anheben, bis kein Gelände dazwischen liegt
-      const ez0 = Math.max(st.camE[2], c.ground(st.camE[0], st.camE[1]) + 8);
+      const ez0 = Math.max(st.camE[2], c.ground(st.camE[0], st.camE[1]) + Math.max(3, 8 * sk));
       let lift = 0;
-      while (lift < 500 * D && !c.los(st.camE[0], st.camE[1], ez0 + lift, st.camT[0], st.camT[1], Math.max(st.camT[2], gCur + 3), 6)) lift += 12 * D;
+      while (lift < 500 * sk * D && !c.los(st.camE[0], st.camE[1], ez0 + lift, st.camT[0], st.camT[1], Math.max(st.camT[2], gCur + Math.max(1.5, 3 * sk)), Math.max(2, 6 * sk))) lift += Math.max(2, 12 * sk) * D;
       st.camLift += (lift - st.camLift) * (c.dtc ? 1 - Math.exp(-c.dtc / 350) : 1);
       const dist = Math.hypot(e[0] - st.camE[0], e[1] - st.camE[1], e[2] - st.camE[2]);
       return {
         eye: [st.camE[0], st.camE[1], ez0 + st.camLift],
         target: st.camT.slice(),
         fov: 0.95,
-        near: 5,
+        near: Math.max(0.5, 5 * sk),
         far: 120000,
         sky: [0.6, 0.77, 0.93],
         fog: 0.00003,

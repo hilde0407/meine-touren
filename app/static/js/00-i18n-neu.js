@@ -4781,4 +4781,87 @@ Anpassen nicht möglich: {} || Adjusting not possible: {} || Adaptation impossib
 Bei Gleitschirmflügen gilt die gemessene Flughöhe, keine Geländehöhe. || For paragliding flights the measured flight altitude applies, not the terrain elevation. || Pour les vols en parapente, c’est l’altitude de vol mesurée qui compte, pas l’altitude du terrain. || En los vuelos en parapente vale la altitud de vuelo medida, no la altitud del terreno.
 Diese Tour wurde früher mit dem Geländemodell korrigiert: Mit „Original wiederherstellen“ kommt die gemessene Flughöhe zurück. || This tour was corrected earlier with the terrain model: “Restore original” brings back the measured flight altitude. || Ce parcours a été corrigé auparavant avec le modèle de terrain : « Restaurer l’original » rétablit l’altitude de vol mesurée. || Esta ruta se corrigió antes con el modelo del terreno: «Restaurar el original» devuelve la altitud de vuelo medida.
 Bei Gleitschirmflügen gilt die gemessene Flughöhe (Barometer oder GPS), keine Geländehöhe. Das Geländemodell beschreibt den Boden unter dem Flug und würde die Höhe des Flugs verfälschen. Die Höhe wird deshalb nicht aus dem Geländemodell korrigiert; die Höhe aus der Uhr (Messwert) und das Wiederherstellen einer früheren Korrektur bleiben möglich. || For paragliding flights the measured flight altitude (barometer or GPS) applies, not the terrain elevation. The terrain model describes the ground under the flight and would distort the altitude of the flight. The altitude is therefore not corrected from the terrain model; the altitude from the watch (a measurement) and restoring an earlier correction remain possible. || Pour les vols en parapente, c’est l’altitude de vol mesurée (baromètre ou GPS) qui compte, pas l’altitude du terrain. Le modèle de terrain décrit le sol sous le vol et fausserait l’altitude du vol. L’altitude n’est donc pas corrigée à partir du modèle de terrain ; l’altitude de la montre (une mesure) et la restauration d’une correction antérieure restent possibles. || En los vuelos en parapente vale la altitud de vuelo medida (barómetro o GPS), no la altitud del terreno. El modelo del terreno describe el suelo bajo el vuelo y falsearía la altitud del vuelo. Por eso la altitud no se corrige con el modelo del terreno; la altitud del reloj (una medición) y la restauración de una corrección anterior siguen siendo posibles.
+Abfahrten ansehen › || View runs › || Voir les descentes › || Ver descensos ›
+Abfahrten, Lifte, Geschwindigkeit, Gefälle und 3D-Abfahrten dieses Skitags || Runs, lifts, speed, gradient and 3D runs of this ski day || Descentes, remontées, vitesse, pente et descentes en 3D de cette journée de ski || Descensos, remontes, velocidad, pendiente y descensos en 3D de este día de esquí
+Skitag wird geladen … || Loading ski day … || Chargement de la journée de ski … || Cargando el día de esquí …
+Die Skidaten konnten nicht geladen werden. || The ski data could not be loaded. || Les données de ski n’ont pas pu être chargées. || No se pudieron cargar los datos de esquí.
+Kein Skitag || Not a ski day || Pas une journée de ski || No es un día de esquí
+Keine Skidaten || No ski data || Pas de données de ski || Sin datos de esquí
+Die Ski-Ansicht gibt es nur für Touren mit der Sportart Ski alpin. Auf der Tour änderst du die Sportart mit „Sportart ändern …“. || The ski view is only available for tours with the sport Alpine skiing. On the tour, change the sport with “Change sport …”. || La vue ski n’existe que pour les parcours du sport Ski alpin. Sur le parcours, vous changez le sport avec « Changer de sport … ». || La vista de esquí solo existe para rutas del deporte Esquí alpino. En la ruta se cambia el deporte con «Cambiar deporte …».
+Die Strecke dieser Tour hat keine Zeitangaben. Ohne Zeit lässt sich der Skitag nicht auswerten. || The track of this tour has no time stamps. Without time the ski day cannot be analysed. || Le tracé de ce parcours n’a pas d’horodatage. Sans heure, la journée de ski ne peut pas être analysée. || El recorrido de esta ruta no tiene marcas de tiempo. Sin hora no se puede analizar el día de esquí.
+Die Strecke dieser Tour hat keine Höhenangaben. Ohne Höhe lässt sich der Skitag nicht auswerten. || The track of this tour has no elevation data. Without elevation the ski day cannot be analysed. || Le tracé de ce parcours n’a pas d’altitude. Sans altitude, la journée de ski ne peut pas être analysée. || El recorrido de esta ruta no tiene datos de altitud. Sin altitud no se puede analizar el día de esquí.
+Die Strecke dieser Tour hat zu wenige Punkte für eine Ski-Auswertung. || The track of this tour has too few points for a ski analysis. || Le tracé de ce parcours a trop peu de points pour une analyse de ski. || El recorrido de esta ruta tiene muy pocos puntos para un análisis de esquí.
+Die Aufzeichnung zeigt keinen Skitag: Sie ist zu kurz oder die Höhe ändert sich kaum. || The recording does not show a ski day: it is too short or the elevation hardly changes. || L’enregistrement ne montre pas de journée de ski : il est trop court ou l’altitude change à peine. || La grabación no muestra un día de esquí: es demasiado corta o la altitud apenas cambia.
+In der Aufzeichnung wurde keine Abfahrt erkannt. || No run was detected in the recording. || Aucune descente n’a été détectée dans l’enregistrement. || No se detectó ningún descenso en la grabación.
+Skifahrer-Sicht || Skier’s view || Vue du skieur || Vista del esquiador
+Skifahrer-Sicht: Der Blick geht in Fahrtrichtung. Ziehen schaut sich um, zwei Finger oder das Mausrad zoomen, „Ansicht zurücksetzen“ richtet den Blick wieder nach vorn. || Skier’s view: you look in the direction of travel. Dragging looks around, two fingers or the mouse wheel zoom, “Reset view” points the view forward again. || Vue du skieur : le regard suit le sens de la descente. Glisser permet de regarder autour, deux doigts ou la molette zooment, « Réinitialiser la vue » remet le regard vers l’avant. || Vista del esquiador: la mirada va en el sentido de la marcha. Arrastrar permite mirar alrededor, dos dedos o la rueda del ratón hacen zoom, «Restablecer vista» vuelve a dirigir la mirada hacia delante.
+Die Spur ist für die Darstellung an das Gelände angepasst; die Höhenwerte stammen aus der Datei. || The trace is adjusted to the terrain for display; the elevation values come from the file. || La trace est adaptée au relief pour l’affichage ; les valeurs d’altitude proviennent du fichier. || La traza se ajusta al terreno para mostrarla; los valores de altitud proceden del archivo.
+3D-Abfahrten || 3D runs || Descentes en 3D || Descensos en 3D
+Abfahrt || Run || Descente || Descenso
+Abfahrten || Runs || Descentes || Descensos
+Abfahrt {} || Run {} || Descente {} || Descenso {}
+Abfahrt {}: zum Zeitpunkt springen || Run {}: jump to this time || Descente {} : sauter à ce moment || Descenso {}: saltar a este momento
+Lift {}: zum Zeitpunkt springen || Lift {}: jump to this time || Remontée {} : sauter à ce moment || Remonte {}: saltar a este momento
+{} Abfahrt || {} run || {} descente || {} descenso
+{} Abfahrten || {} runs || {} descentes || {} descensos
+{} Lift || {} lift || {} remontée || {} remonte
+{} Lifte || {} lifts || {} remontées || {} remontes
+Lift || Lift || Remontée || Remonte
+Lifte || Lifts || Remontées || Remontes
+Farbe || Colour || Couleur || Color
+Gefälle || Gradient || Pente || Pendiente
+Ganzen Tag zeigen || Show whole day || Afficher toute la journée || Mostrar todo el día
+Karte der Abfahrten || Map of the runs || Carte des descentes || Mapa de los descensos
+Eine Abfahrt in der Liste oder auf der Karte antippen hebt sie hervor. || Tapping a run in the list or on the map highlights it. || Toucher une descente dans la liste ou sur la carte la met en évidence. || Al tocar un descenso en la lista o en el mapa se resalta.
+Farbe je Abfahrt, die Nummer steht an der Karte || One colour per run, the number is on the map || Une couleur par descente, le numéro est sur la carte || Un color por descenso, el número está en el mapa
+gestrichelt || dashed || en pointillés || discontinua
+grün || green || vert || verde
+blau || blue || bleu || azul
+rot || red || rouge || rojo
+schwarz || black || noir || negro
+bis {} % || up to {} % || jusqu’à {} % || hasta {} %
+{} bis {} % || {} to {} % || {} à {} % || {} a {} %
+ab {} % || from {} % || à partir de {} % || desde {} %
+unter {} km/h || under {} km/h || moins de {} km/h || menos de {} km/h
+{} bis {} km/h || {} to {} km/h || {} à {} km/h || {} a {} km/h
+ab {} km/h || from {} km/h || à partir de {} km/h || desde {} km/h
+Höhenprofil des Skitags || Elevation profile of the ski day || Profil d’altitude de la journée de ski || Perfil de altitud del día de esquí
+Abschnitt || Section || Section || Tramo
+Zwischenstück || Connecting stretch || Tronçon intermédiaire || Tramo intermedio
+Fahrt || Ride || Trajet || Trayecto
+Schnellste Abfahrt || Fastest run || Descente la plus rapide || Descenso más rápido
+Steilste Abfahrt || Steepest run || Descente la plus raide || Descenso más empinado
+Längste Abfahrt || Longest run || Descente la plus longue || Descenso más largo
+Größter Abstieg || Greatest descent || Plus grand dénivelé négatif || Mayor desnivel negativo
+schnellste || fastest || la plus rapide || más rápido
+steilste || steepest || la plus raide || más empinado
+längste || longest || la plus longue || más largo
+Strecke Abfahrten || Distance of the runs || Distance des descentes || Distancia de los descensos
+Höchste Geschwindigkeit || Top speed || Vitesse maximale || Velocidad máxima
+Steilstes Gefälle || Steepest gradient || Pente maximale || Pendiente máxima
+Geschwindigkeit Ø {} || Speed avg. {} || Vitesse moy. {} || Velocidad media {}
+Gefälle Ø {} || Gradient avg. {} || Pente moy. {} || Pendiente media {}
+Aktive Zeit || Active time || Temps actif || Tiempo activo
+Dauer ohne Pausen || Duration without breaks || Durée sans pauses || Duración sin pausas
+Auf der Piste || On the slope || Sur la piste || En la pista
+in den Abfahrten || in the runs || dans les descentes || en los descensos
+Im Lift || In lifts || En remontée || En el remonte
+Pausen || Breaks || Pauses || Pausas
+Übrige Zeit || Remaining time || Temps restant || Tiempo restante
+Zwischenstücke und Fahrten || Connecting stretches and rides || Tronçons intermédiaires et trajets || Tramos intermedios y trayectos
+Summe der Abfahrten || Sum of the runs || Somme des descentes || Suma de los descensos
+Aufstieg in Liften || Ascent in lifts || Dénivelé positif en remontée || Desnivel positivo en remontes
+Originaldatei || Original file || Fichier d’origine || Archivo original
+gespeicherte Strecke || stored track || tracé enregistré || recorrido guardado
+mit Geschwindigkeit der Uhr || with speed from the watch || avec la vitesse de la montre || con la velocidad del reloj
+enthält eine Lücke || contains a gap || contient une lacune || contiene un hueco
+In der Aufzeichnung fehlen Stücke. Dort sind Strecke und Geschwindigkeit nur geschätzt. || Parts of the recording are missing. There, distance and speed are only estimated. || Des parties de l’enregistrement manquent. À cet endroit, la distance et la vitesse ne sont qu’estimées. || Faltan partes de la grabación. Allí la distancia y la velocidad son solo estimadas.
+Alle Werte sind aus den GPS-Daten berechnet (Schätzung). Die Farbe einer Abfahrt folgt dem Gefälle (grün bis 15 %, blau bis 25 %, rot bis 40 %, darüber schwarz); sie muss nicht die Farbe der ausgeschilderten Piste sein. || All values are calculated from the GPS data (estimate). The colour of a run follows the gradient (green up to 15 %, blue up to 25 %, red up to 40 %, black above); it need not match the colour of the signposted piste. || Toutes les valeurs sont calculées à partir des données GPS (estimation). La couleur d’une descente suit la pente (vert jusqu’à 15 %, bleu jusqu’à 25 %, rouge jusqu’à 40 %, noir au-delà) ; elle ne correspond pas forcément à la couleur de la piste balisée. || Todos los valores se calculan a partir de los datos GPS (estimación). El color de un descenso sigue la pendiente (verde hasta 15 %, azul hasta 25 %, rojo hasta 40 %, negro por encima); no tiene por qué coincidir con el color de la pista señalizada.
+Es gilt die Höhe aus der Datei (Uhr). || The elevation from the file (watch) applies. || L’altitude du fichier (montre) fait foi. || Se usa la altitud del archivo (reloj).
+Seilbahn || Cable car || Téléphérique || Teleférico
+Gondel oder Sessellift || Gondola or chairlift || Télécabine ou télésiège || Telecabina o telesilla
+Schlepplift oder Sessellift || Drag lift or chairlift || Téléski ou télésiège || Telesquí o telesilla
+Die Art des Lifts ist aus der Geschwindigkeit geschätzt. || The type of lift is estimated from the speed. || Le type de remontée est estimé d’après la vitesse. || El tipo de remonte se estima por la velocidad.
+An diesem Tag wurde kein Lift erkannt. || No lift was detected on this day. || Aucune remontée n’a été détectée ce jour-là. || No se detectó ningún remonte ese día.
+Tagesbilanz || Day summary || Bilan de la journée || Balance del día
 `;

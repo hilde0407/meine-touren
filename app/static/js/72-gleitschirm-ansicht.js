@@ -179,6 +179,35 @@ VIEWS.tourflug = async id => {
   gsBauen(t, fixes, a, s, takt, wind, wertung, geladen.quelle);
 };
 
+/* Bedienleiste (Wiedergabe, Zeitregler, Tempo, Kamera, Karte) und Bühne der 3D-Ansicht; Wörter über o, damit andere Sportarten (js/77-ski-ansicht.js) dieselbe Ansicht mit eigenen Beschriftungen bauen:
+   o.pilot = Beschriftung der Kamera „pilot“ (Vorgabe „Pilotensicht“), o.opt = weitere Auswahlfelder neben „Kamera“ und „Karte“, o.label = Name der Bühne (Vorgabe „3D-Flug“), o.hud = Lesefeld im Bild, o.hint = Hinweis unter dem Bild */
+function gsBar3dHtml(dauerS, o = {}) {
+  return `<div class="gsbar" id="gsbar"><button type="button" class="sbtn sb-ui" id="gsplay" aria-label="Abspielen" title="Abspielen">${sbIcon("play")}</button>
+    <input type="range" class="gsseek" id="gsseek" min="0" max="1000" value="0" step="1" aria-label="Zeitregler"><span class="gstime" id="gstime" aria-hidden="true">0:00 / ${gsMS(dauerS)}</span></div>
+    <div class="gstempo" id="gstempo"><div class="gstk"><label for="gsspd">Tempo</label><output class="gsspdv" id="gsspdv" for="gsspd">60×</output></div>
+    <input type="range" class="gsseek gsspd" id="gsspd" min="0" max="${GsRechnung.TEMPO.schritte}" step="1" value="66">
+    <div class="gsstufen" id="gsstufen" role="group" aria-label="Schnellwahl">${GsRechnung.TEMPO.stufen.map(f => `<button type="button" class="gstb" id="gsspd-${f}" data-f="${f}" aria-pressed="false">${f}×</button>`).join("")}</div></div>
+    <div class="gsopt">
+    <label class="gsol" id="gscamw" hidden><span>Kamera</span><select id="gscam"><option value="orbit">Umkreisen</option><option value="chase">Verfolger</option><option value="pilot">${o.pilot || "Pilotensicht"}</option><option value="cine">Kino</option></select></label>
+    <label class="gsol" id="gsstylew" hidden><span>Karte</span><select id="gsstyle"><option value="map">Karte</option><option value="sat">Satellit</option></select></label>${o.opt || ""}</div>`;
+}
+function gsStageHtml(bar3d, o = {}) {
+  return `<div class="gs3d" id="gs3d"><div class="gsstage" id="gsstage" tabindex="0" role="group" aria-label="${o.label || "3D-Flug"}" data-ansicht="laedt">
+    <canvas class="gsgl" id="gsgl" hidden></canvas><canvas class="gsov" id="gsov"></canvas>
+    <div class="gshud" id="gshud">${o.hud || '<span><i>Zeit</i> <b id="gshz">0:00</b></span><span><i>Höhe</i> <b id="gsha">–</b></span><span><i>Steigen</i> <b id="gshv">–</b></span><span id="gshgw" hidden><i>über Grund</i> <b id="gshg">–</b></span>'}</div>
+    <div class="gstools" id="gstools">${gsKnopf("gszoomin", "Vergrößern", gsIcon(GS_PFAD.plus))}${gsKnopf("gszoomout", "Verkleinern", gsIcon(GS_PFAD.minus))}${gsKnopf("gsreset", "Ansicht zurücksetzen", sbIcon("reload"))}${gsKnopf("gsexup", "Gelände stärker überhöhen", gsIcon(GS_PFAD.hoeher))}${gsKnopf(
+      "gsexdn",
+      "Gelände weniger überhöhen",
+      gsIcon(GS_PFAD.flacher)
+    )}${gsKnopf(
+      "gsfs",
+      "Vollbild",
+      sbIcon("fs")
+    )}</div>
+    <div class="gsmsg" id="gsmsg" role="status" hidden></div><div class="gsattr" id="gsattr"></div></div><div class="gsctl" id="gsctl">${bar3d}</div></div>
+    <p class="mut gshint" id="gshint">${o.hint || `<span>${GS_HINT}</span> <span>${GS_HINT_HOEHE}</span>`}</p>`;
+}
+
 function gsBauen(t, fixes, a, s, takt, wind, wertung, quelle) {
   const sec = (id, icon, title, badge, body, def = true) => tlSecHtml({id: "gs" + id, key: "gs_" + id, icon, title, badge, body, def});
   const th = a.thermals,
@@ -194,28 +223,7 @@ function gsBauen(t, fixes, a, s, takt, wind, wertung, quelle) {
   )}${fig(gsVor(s.maxClimb), "m/s", "Max. Steigen")}${fig(String(s.thermalCount), "", "Thermiken")}</div>`;
 
   /* --- 3D-Flug --- */
-  const bar3d = `<div class="gsbar" id="gsbar"><button type="button" class="sbtn sb-ui" id="gsplay" aria-label="Abspielen" title="Abspielen">${sbIcon("play")}</button>
-    <input type="range" class="gsseek" id="gsseek" min="0" max="1000" value="0" step="1" aria-label="Zeitregler"><span class="gstime" id="gstime" aria-hidden="true">0:00 / ${gsMS((t1 - t0) / 1000)}</span></div>
-    <div class="gstempo" id="gstempo"><div class="gstk"><label for="gsspd">Tempo</label><output class="gsspdv" id="gsspdv" for="gsspd">60×</output></div>
-    <input type="range" class="gsseek gsspd" id="gsspd" min="0" max="${GsRechnung.TEMPO.schritte}" step="1" value="66">
-    <div class="gsstufen" id="gsstufen" role="group" aria-label="Schnellwahl">${GsRechnung.TEMPO.stufen.map(f => `<button type="button" class="gstb" id="gsspd-${f}" data-f="${f}" aria-pressed="false">${f}×</button>`).join("")}</div></div>
-    <div class="gsopt">
-    <label class="gsol" id="gscamw" hidden><span>Kamera</span><select id="gscam"><option value="orbit">Umkreisen</option><option value="chase">Verfolger</option><option value="pilot">Pilotensicht</option><option value="cine">Kino</option></select></label>
-    <label class="gsol" id="gsstylew" hidden><span>Karte</span><select id="gsstyle"><option value="map">Karte</option><option value="sat">Satellit</option></select></label></div>`;
-  const stage = `<div class="gs3d" id="gs3d"><div class="gsstage" id="gsstage" tabindex="0" role="group" aria-label="3D-Flug" data-ansicht="laedt">
-    <canvas class="gsgl" id="gsgl" hidden></canvas><canvas class="gsov" id="gsov"></canvas>
-    <div class="gshud" id="gshud"><span><i>Zeit</i> <b id="gshz">0:00</b></span><span><i>Höhe</i> <b id="gsha">–</b></span><span><i>Steigen</i> <b id="gshv">–</b></span><span id="gshgw" hidden><i>über Grund</i> <b id="gshg">–</b></span></div>
-    <div class="gstools" id="gstools">${gsKnopf("gszoomin", "Vergrößern", gsIcon(GS_PFAD.plus))}${gsKnopf("gszoomout", "Verkleinern", gsIcon(GS_PFAD.minus))}${gsKnopf("gsreset", "Ansicht zurücksetzen", sbIcon("reload"))}${gsKnopf("gsexup", "Gelände stärker überhöhen", gsIcon(GS_PFAD.hoeher))}${gsKnopf(
-      "gsexdn",
-      "Gelände weniger überhöhen",
-      gsIcon(GS_PFAD.flacher)
-    )}${gsKnopf(
-      "gsfs",
-      "Vollbild",
-      sbIcon("fs")
-    )}</div>
-    <div class="gsmsg" id="gsmsg" role="status" hidden></div><div class="gsattr" id="gsattr"></div></div><div class="gsctl" id="gsctl">${bar3d}</div></div>
-    <p class="mut gshint" id="gshint"><span>${GS_HINT}</span> <span>${GS_HINT_HOEHE}</span></p>`;
+  const stage = gsStageHtml(gsBar3dHtml((t1 - t0) / 1000));
 
   /* --- Höhenprofil --- */
   const prof = `<div class="gsprof" id="gsprof" role="img" aria-label="Höhenprofil des Flugs"><svg id="gsps" viewBox="0 0 1000 150" preserveAspectRatio="none" focusable="false"></svg>
@@ -338,7 +346,9 @@ function gsProfil(fixes, a, s, th) {
   $("#gsaxt1").textContent = gsUhr(fixes[i1].t);
 }
 
-function gsStage(t, fixes, a, s) {
+/* opt (nur andere Sportarten, js/77-ski-ansicht.js; ohne opt gilt alles wie beim Gleitschirm): opt.hooks = zusätzliche Hooks der 3D-Ansicht (Figur, Spur, Kamera, aufGelaende), opt.hud(z, set) = Lesefeld im Bild,
+   opt.onFrame(z) = nach jedem Bild, opt.hinweise = {pilot, kino} Hinweistexte, opt.hinweisPlus = ein weiterer Hinweis, opt.scrollen = false: ein Sprung in einer Liste scrollt nicht zur Bühne */
+function gsStage(t, fixes, a, s, opt = {}) {
   const box = $("#gs3d"),
     st = $("#gsstage"),
     ov = $("#gsov"),
@@ -382,7 +392,9 @@ function gsStage(t, fixes, a, s) {
     const terrain = !!inst && inst.kind === "terrain",
       kam = $("#gscam").value;
     st.dataset.kamera = terrain ? kam : "";
-    const teile = [terrain && kam === "pilot" ? GS_HINT_PILOT : terrain && kam === "cine" ? GS_HINT_KINO : GS_HINT, GS_HINT_HOEHE];
+    const hw = opt.hinweise || {},
+      teile = [terrain && kam === "pilot" ? hw.pilot || GS_HINT_PILOT : terrain && kam === "cine" ? hw.kino || GS_HINT_KINO : GS_HINT, GS_HINT_HOEHE];
+    if (opt.hinweisPlus) teile.push(opt.hinweisPlus);
     if (inst && !terrain) teile.push(GS_HINT_EINFACH);
     $("#gshint").innerHTML = teile.map(x => `<span>${x}</span>`).join(" ");
   };
@@ -395,10 +407,13 @@ function gsStage(t, fixes, a, s) {
   const frame = z => {
     haltT = z.t;
     set("gshz", gsMS((z.t - t0) / 1000));
-    set("gsha", fmtHm(z.alt));
-    set("gshv", gsVor(z.vario) + " m/s");
-    $("#gshgw").hidden = z.agl == null;
-    if (z.agl != null) set("gshg", fmtHm(Math.max(0, z.agl)));
+    if (opt.hud) opt.hud(z, set);
+    else {
+      set("gsha", fmtHm(z.alt));
+      set("gshv", gsVor(z.vario) + " m/s");
+      $("#gshgw").hidden = z.agl == null;
+      if (z.agl != null) set("gshg", fmtHm(Math.max(0, z.agl)));
+    }
     const f = (z.t - t0) / Math.max(1, t1 - t0),
       sk = $("#gsseek");
     sk.value = String(Math.round(f * 1000));
@@ -411,6 +426,7 @@ function gsStage(t, fixes, a, s) {
     }
     st.dataset.t = String(Math.round(z.t));
     st.dataset.idx = String(z.idx);
+    if (opt.onFrame) opt.onFrame(z);
   };
   const playIcon = on => {
     const b = $("#gsplay");
@@ -421,7 +437,7 @@ function gsStage(t, fixes, a, s) {
     b.setAttribute("aria-pressed", String(on));
   };
   playIcon(false);
-  const hooks = {onFrame: frame, onStop: () => playIcon(false), style: $("#gsstyle").value};
+  const hooks = {...(opt.hooks || {}), onFrame: frame, onStop: () => playIcon(false), style: $("#gsstyle").value};
   const melde = (text, retry) => {
     msg.hidden = !text;
     msg.innerHTML = text ? `<span>${text}</span>${retry ? '<button type="button" class="btn alt sm" id="gsretry">Noch einmal versuchen</button>' : ""}` : "";
@@ -598,7 +614,7 @@ function gsStage(t, fixes, a, s) {
   const springe = b => {
     seek(+b.dataset.t || t0);
     const r = st.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > innerHeight) st.scrollIntoView({block: "nearest"});
+    if (opt.scrollen !== false && (r.top < 0 || r.bottom > innerHeight)) st.scrollIntoView({block: "nearest"});
   };
   $("#gsbody").addEventListener("click", e => {
     const b = e.target.closest(".gsth");
