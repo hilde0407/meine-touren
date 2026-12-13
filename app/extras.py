@@ -343,12 +343,13 @@ TILE_UP = {
     "sat": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     "dem": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",     # 3.105.0: Höhenkacheln (Terrarium) für das Gelände der Flug-Ansicht
 }
+TILE_MAXZ = {"osm": 19, "topo": 17, "sat": 19, "dem": 15}     # 3.107.0: höchste Stufe je Anbieter (Terrarium-Höhenkacheln gibt es bis 15; der 3D-Flug braucht Karte/Satellit bis 18, Höhen bis 14); darüber 404, nie ein Abruf beim Anbieter
 TILE_TTL = 14 * 86400
 TILE_DIR = config.TILE_CACHE
 UA = {"User-Agent": "MeineTouren/1.0 (privates Selbsthosting; https://github.com/hilde0407/meine-touren)"}
 
 
-TILE_RATE = 600            # Abrufe je Minute und Benutzer bzw. Adresse (großzügig: eine große Karte lädt 30–80 Kacheln auf einmal)
+TILE_RATE = 1200           # Abrufe je Minute und Benutzer bzw. Adresse (großzügig: eine große Karte lädt 30–80 Kacheln auf einmal, das Gelände des 3D-Flugs etwa 250 beim Start und dann je Bodenbild bis zu 16)
 TILE_DOWN_S = 30           # nach einem Fehler beim Anbieter wird er so lange nicht erneut angefragt (kurz gehalten: nie über 60 s)
 _TILE_HITS: dict = {}
 _TILE_DOWN: dict = {}
@@ -373,7 +374,7 @@ def _tile_limit(key, now=None):
 
 @router.get("/tiles/{style}/{z}/{x}/{y}")
 def api_tile(style: str, z: int, x: int, y: int, request: Request):
-    if style not in TILE_UP or not (0 <= z <= 19) or x < 0 or y < 0 or x >= 2 ** z or y >= 2 ** z:
+    if style not in TILE_UP or not (0 <= z <= TILE_MAXZ.get(style, 0)) or x < 0 or y < 0 or x >= 2 ** z or y >= 2 ** z:
         raise HTTPException(404)
     wait = _tile_limit(ctx.uid() or (request.client.host if request.client else "-"))
     if wait:

@@ -3037,9 +3037,25 @@ html.mob .gsstage{aspect-ratio:3/4}
 .gsopt{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px}
 .gsol{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 120px;max-width:200px}.gsol[hidden]{display:none}.gsol span{font-size:13px;color:var(--mut)}.gsol select{min-height:44px;width:100%}
 .gshint{margin:8px 0 0;font-size:14px}
-.gs3d.gsfull{position:fixed;inset:0;z-index:1500;background:var(--bg);padding:8px;display:flex;flex-direction:column;height:100vh;height:100dvh}
-.gs3d.gsfull .gsstage{flex:1 1 auto;aspect-ratio:auto;max-height:none;min-height:0}
-.gs3d.gsfull .gsopt{margin-bottom:4px}
+.gstools{flex-wrap:wrap-reverse;align-content:flex-start;max-height:calc(100% - 84px)}
+.gstools.off,.gsctl.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+.gstools,.gsctl{transition:opacity .25s}
+.gstools .sbtn:disabled{opacity:.4;cursor:default}
+/* 3.107.0 Vollbild (AnsichtVollbild): Fullscreen-API, sonst fixierte Ebene über der ganzen Seite; die Bedienung liegt über dem Bild und blendet sich nach einigen Sekunden aus */
+.gs3d.gsfull{position:fixed;inset:0;z-index:1500;background:#0e2230;padding:0;display:block;height:100vh;height:100dvh;width:100%}
+.gs3d.gsfull .gsstage{position:absolute;inset:0;aspect-ratio:auto;max-height:none;min-height:0;border-radius:0;width:100%;height:100%}
+.gs3d.gsfull .gsctl{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:62%;overflow:auto;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(8,18,28,.86);color:#fff}
+.gs3d.gsfull .gsbar{margin-top:0}.gs3d.gsfull .gsopt{margin-top:6px}
+.gs3d.gsfull .gstime,.gs3d.gsfull .gstk label,.gs3d.gsfull .gsol span{color:rgba(255,255,255,.9)}
+.gs3d.gsfull .gsspdv{color:#fff}
+.gs3d.gsfull .gsctl .sbtn.sb-ui{--sb-bg:rgba(255,255,255,.18);--sb-bg-h:rgba(255,255,255,.28);--sb-bg-a:rgba(255,255,255,.36);--sb-fg:#fff}
+.gs3d.gsfull .gsctl .sbtn.sb-ui[aria-pressed=true]{--sb-bg:rgba(255,255,255,.9);--sb-bg-h:#fff;--sb-fg:#000}
+.gs3d.gsfull .gstb{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.45)}
+.gs3d.gsfull .gstb:hover{background:rgba(255,255,255,.24)}.gs3d.gsfull .gstb[aria-pressed=true]{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}
+.gs3d.gsfull .gstools{z-index:2;top:56px;bottom:auto;max-height:calc(100% - 64px)}
+.gs3d.gsfull .gsmsg{bottom:auto;top:56px;right:72px}
+.gs3d.gsfull .gsattr{bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+@media (max-height:500px){.gs3d.gsfull .gsctl{right:64px;display:flex;flex-wrap:wrap;gap:0 16px;align-items:flex-end}.gs3d.gsfull .gsbar{flex:1 1 100%}.gs3d.gsfull .gstempo{flex:1 1 280px;margin-top:0}.gs3d.gsfull .gsopt{flex:1 1 200px}}
 html.gsfs,html.gsfs body{overflow:hidden}
 .gsprof{position:relative;height:176px;padding-bottom:22px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .gsprof svg{position:absolute;left:0;top:0;width:100%;height:calc(100% - 22px);display:block}

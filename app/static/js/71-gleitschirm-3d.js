@@ -1,7 +1,11 @@
-/* =====================  3.105.0 Gleitschirmflüge: 3D-Flug (einfache Ansicht und Geländeansicht)  =====================
+/* =====================  3.105.0 Gleitschirmflüge: 3D-Flug (einfache Ansicht und Geländeansicht); ab 3.107.0 Gelände und Kamera wie in Flugbuch  =====================
    Portiert aus der Android-App „Flugbuch“ (js/view3d.js: Pseudo-3D auf Canvas; js/terrain3d.js: WebGL-Gelände). Beide haben dieselbe Schnittstelle:
      new GsView3D(overlayCanvas, fixes, vario, sum, hooks)                  einfache Ansicht (Canvas 2D, keine Netzabrufe, läuft überall)
      new GsTerrain3D(glCanvas, overlayCanvas, fixes, vario, sum, hooks)     Gelände: Höhenmodell (AWS Terrain Tiles, Terrarium) als Netz, OSM-Karte oder Esri-Satellit als Textur, die Flugspur darüber.
+   Ab 3.107.0 (alles aus Flugbuch js/terrain3d.js übernommen): feines Netz im Fluggebiet (bis 25 Höhenkacheln, Textur bis 16×16 Kacheln) UND grobe, deutlich größere Umgebung (loadOuter, Loch im Innennetz,
+   Nebel), Mipmaps und anisotrope Filterung, dem Piloten folgende scharfe Bodenbilder (DET: Stufe 17 und 18, je 4×4 Kacheln, „Keine Bilddaten“-Erkennung beim Satellitenbild), Kamera Umkreisen (wie Flugbuch)
+   und Kino (wechselnde Einstellungen); die Kamera-Rechnung steht in js/73-ansicht-bausteine.js (Kamera3D), das Vollbild dort (AnsichtVollbild). hooks.figur = {draw(ctx, proj, look, bank, k), look}: die im Kino gezeichnete Figur
+   (Vorgabe: Gleitschirm, js/74-gleitschirm-figur.js; Ski Alpin liefert später eine eigene). Test-Merker: hasSurround, getDet(), getShot(), getExag().
    Kacheln laden nur über den Kachel-Zwischenspeicher des eigenen Servers (/tiles/dem|osm|sat/z/x/y, wie die Karten und der 3D-Flug der Tour); der Browser spricht nie selbst mit Fremdservern.
    hooks: onReady(texOk), onFail(error) → die Seite zeigt dann die einfache Ansicht, onStyleFail(stil), onFrame(zustand) bei jedem Bild, onStop() am Ende der Wiedergabe.
    Methoden: setT(ms) / getT(), play(an), speed (Flugsekunden je Sekunde), isPlaying(), zoomBy(f), turn(dyaw, dpitch), resetView(), setMode("orbit"|"chase"|"pilot") (nur Gelände; „pilot“ = Pilotensicht ab 3.105.5: Kamera am Gleitschirm, Blick in Flugrichtung, Kurs/Nick/Rollen aus GsRechnung.pilotKamera, Ziehen schaut sich um), setStyle("map"|"sat"),
@@ -26,15 +30,35 @@
     },
     lonOf = (x, z) => (x / 2 ** z) * 360 - 180,
     latOf = (y, z) => (180 / Math.PI) * Math.atan(Math.sinh(Math.PI - (2 * Math.PI * y) / 2 ** z));
+  /* Kacheln über den eigenen Server, höchstens 10 gleichzeitig: die Zeitgrenze (20 s) läuft erst ab dem Start des Abrufs, nicht schon in der Warteschlange (das Gelände holt über 200 Kacheln auf einmal) */
+  let ladend = 0;
+  const warte = [];
   function loadImg(url) {
     return new Promise((res, rej) => {
-      const i = new Image(),
-        to = setTimeout(() => rej(new Error("Kachel (Zeit abgelaufen)")), 20000);
-      i.crossOrigin = "anonymous";
-      i.referrerPolicy = "strict-origin-when-cross-origin"; // nur für die Weiterleitung zum Anbieter, wenn der Server keine Kachel hat (OSM sperrt Abrufe ohne Herkunft)
-      i.onload = () => (clearTimeout(to), res(i));
-      i.onerror = () => (clearTimeout(to), rej(new Error("Kachel")));
-      i.src = url;
+      const los = () => {
+        ladend++;
+        let fin = false;
+        const i = new Image(),
+          fertig = fn => v => {
+            if (fin) return;
+            fin = true;
+            clearTimeout(to);
+            ladend--;
+            if (warte.length) warte.shift()();
+            fn(v);
+          },
+          to = setTimeout(() => {
+            i.src = "";
+            fertig(rej)(new Error("Kachel (Zeit abgelaufen)"));
+          }, 20000);
+        i.crossOrigin = "anonymous";
+        i.referrerPolicy = "strict-origin-when-cross-origin"; // nur für die Weiterleitung zum Anbieter, wenn der Server keine Kachel hat (OSM sperrt Abrufe ohne Herkunft)
+        i.onload = () => fertig(res)(i);
+        i.onerror = () => fertig(rej)(new Error("Kachel"));
+        i.src = url;
+      };
+      if (ladend < 10) los();
+      else warte.push(los);
     });
   }
   // ---- kleine Matrix-Hilfen (spaltenweise, wie WebGL) ----
@@ -165,7 +189,10 @@
     // Gesten: ein Finger/Maus dreht und neigt, zwei Finger zoomen; Rad zoomt; Tasten wie die Knöpfe
     const ptrs = new Map();
     let lastD = 0;
+    let tapS = null,
+      lastTap = 0;
     overlay.addEventListener("pointerdown", e => {
+      tapS = ptrs.size === 0 ? {x: e.clientX, y: e.clientY, t: Date.now()} : null; // ein Finger, kurz, ohne Ziehen = Tipp
       try {
         overlay.setPointerCapture(e.pointerId);
       } catch (x) {
@@ -189,6 +216,14 @@
       }
     });
     const up = e => {
+      const s = tapS;
+      tapS = null;
+      if (s && ptrs.size === 1 && e.type === "pointerup" && Date.now() - s.t < 350 && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 8 && o.tap) {
+        const now = Date.now(),
+          dbl = now - lastTap < 320;
+        lastTap = dbl ? 0 : now;
+        o.tap(dbl);
+      }
       ptrs.delete(e.pointerId);
       lastD = 0;
     };
@@ -395,6 +430,7 @@
     self.kind = "simple";
     self.exaggeration = zex;
     self.setMode = () => {};
+    self.exaggerate = () => {};
     self.setStyle = () => {};
     self.resetView = () => {
       yaw = -0.6;
@@ -422,7 +458,8 @@
       lon0 = fixes[0].lon,
       ky = 111320,
       kx = 111320 * Math.cos((lat0 * Math.PI) / 180),
-      pts = fixes.map(f => [(f.lon - lon0) * kx, (f.lat - lat0) * ky, f.alt]);
+      pts = fixes.map(f => [(f.lon - lon0) * kx, (f.lat - lat0) * ky, f.alt]),
+      figur = hooks.figur || (root.GsGlider ? {draw: root.GsGlider.draw, look: root.GsGlider.DEF} : null);
     // ---- Flugspur ausdünnen (Douglas-Peucker in 3D, Meter), höchstens ~1400 Punkte; je Abschnitt Farbklasse nach mittlerem Steigen ----
     const trk = (() => {
       const i0 = sum.takeoffIdx,
@@ -485,7 +522,6 @@
       W = 0,
       H = 0,
       dpr = 1,
-      grid = null,
       style = hooks.style && TEX[hooks.style] ? hooks.style : "map",
       yaw = 0.6,
       pitch = 0.55,
@@ -495,9 +531,13 @@
       dprCap = 2,
       ftAvg = 0,
       ftN = 0,
-      camE = null,
-      camT = null,
       camLast = 0,
+      frameLast = 0,
+      cineT = 0,
+      camNach = false,
+      bankS = 0,
+      sphR = 1,
+      sphZ = 0,
       hdg = 0,
       pil = null, // Pilotensicht: {kurs, nick, rollen} (nachgeführt), pilT: Zeit des letzten Bildes, look*: Umschauen per Ziehen/Pfeiltasten, pilCam: letzter Kamerazustand (Tests)
       pilT = 0,
@@ -506,7 +546,25 @@
       lookYaw = 0,
       lookPitch = 0,
       pilCam = null;
-    let gl, prog, buf, idxBuf, nIdx, tex, heights = null, minZ = 1e9, maxZ = -1e9, cx = 0, cy = 0, span = 1, baseR = 1000, midZ = 0, maxTex = 2048, MAXG = 250, idxType = 0x1403, mvp = null;
+    const cam = Kamera3D.neu();
+    let gl, prog, minZ = 1e9, maxZ = -1e9, cx = 0, cy = 0, span = 1, midZ = 0, maxTex = 2048, MAXG = 250, mvp = null, inner = null, outer = null;
+    const U = {};
+    // zwei kleine, scharfe Bodenbilder (Stufe 17 und 18), die dem Piloten folgen
+    const DET = [
+      {z: 17, tex: null, rect: null, key: "", bad: "", busy: false, on: false, X: 0, Y: 0, st: ""},
+      {z: 18, tex: null, rect: null, key: "", bad: "", busy: false, on: false, X: 0, Y: 0, st: ""},
+    ];
+    const TILES = new Map();
+    const tile = url => {
+      let p = TILES.get(url);
+      if (!p) {
+        if (TILES.size > 160) TILES.clear();
+        p = loadImg(url);
+        TILES.set(url, p);
+        p.catch(() => TILES.delete(url));
+      }
+      return p;
+    };
 
     // ---- Ausdehnung des Flugs ----
     let a = 90,
@@ -538,12 +596,131 @@
       if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
-    // Textur: Karte bzw. Satellitenbild eine Stufe feiner als das Höhenmodell, höchstens 8 × 8 Kacheln (64) – schont Handy und Kartenserver
-    async function loadTex(st) {
-      const {tx0, ty0, tw, th, zd} = grid,
-        side = Math.max(2, Math.min(8, Math.floor(maxTex / 256)));
+    /** Höhenmodell für ein Gebiet laden und als Gitter aufbereiten. B = {a: Süd, b: Nord, c: West, d: Ost}. */
+    async function makeMesh(B, maxTiles, maxG, zTop) {
+      let zd = zTop;
+      const cnt = z => (Math.floor(mx(B.d, z)) - Math.floor(mx(B.c, z)) + 1) * (Math.floor(my(B.a, z)) - Math.floor(my(B.b, z)) + 1);
+      while (zd > 5 && cnt(zd) > maxTiles) zd--;
+      const tx0 = Math.floor(mx(B.c, zd)),
+        tx1 = Math.floor(mx(B.d, zd)),
+        ty0 = Math.floor(my(B.b, zd)),
+        ty1 = Math.floor(my(B.a, zd)),
+        tw = tx1 - tx0 + 1,
+        th = ty1 - ty0 + 1,
+        dem = document.createElement("canvas");
+      dem.width = tw * 256;
+      dem.height = th * 256;
+      const dc = dem.getContext("2d", {willReadFrequently: true});
+      await Promise.all(
+        [...Array(tw * th)].map(async (_, k) => {
+          const x = tx0 + (k % tw),
+            y = ty0 + Math.floor(k / tw);
+          dc.drawImage(await loadImg(DEM(zd, x, y)), (x - tx0) * 256, (y - ty0) * 256);
+        })
+      );
+      const px = dc.getImageData(0, 0, dem.width, dem.height).data,
+        gnx = Math.min(maxG, tw * 256),
+        gny = Math.min(maxG, th * 256),
+        hgt = new Float32Array(gnx * gny),
+        xs = new Float32Array(gnx),
+        ys = new Float32Array(gny),
+        e = (x, y) => {
+          const i = (y * dem.width + x) * 4;
+          return px[i] * 256 + px[i + 1] + px[i + 2] / 256 - 32768;
+        },
+        sample = (u, v) => {
+          // u, v in 0..1 über das Kachelfeld
+          const fx = u * (dem.width - 1),
+            fy = v * (dem.height - 1),
+            x0 = Math.floor(fx),
+            y0 = Math.floor(fy),
+            x1 = Math.min(dem.width - 1, x0 + 1),
+            y1 = Math.min(dem.height - 1, y0 + 1),
+            tx = fx - x0,
+            ty = fy - y0;
+          return (e(x0, y0) * (1 - tx) + e(x1, y0) * tx) * (1 - ty) + (e(x0, y1) * (1 - tx) + e(x1, y1) * tx) * ty;
+        };
+      for (let i = 0; i < gnx; i++) xs[i] = (lonOf(tx0 + (i / (gnx - 1)) * tw, zd) - lon0) * kx;
+      for (let j = 0; j < gny; j++) ys[j] = (latOf(ty0 + (j / (gny - 1)) * th, zd) - lat0) * ky;
+      let mn = 1e9,
+        mxz = -1e9;
+      for (let j = 0; j < gny; j++)
+        for (let i = 0; i < gnx; i++) {
+          const h = sample(i / (gnx - 1), j / (gny - 1));
+          hgt[j * gnx + i] = h;
+          if (h < mn) mn = h;
+          if (h > mxz) mxz = h;
+        }
+      // Ecken: Position, Texturkoordinate, Normale (für die Schattierung)
+      const inter = new Float32Array(gnx * gny * 8);
+      for (let j = 0; j < gny; j++)
+        for (let i = 0; i < gnx; i++) {
+          const i0 = Math.max(0, i - 1),
+            i1 = Math.min(gnx - 1, i + 1),
+            j0 = Math.max(0, j - 1),
+            j1 = Math.min(gny - 1, j + 1),
+            hx = ((hgt[j * gnx + i1] - hgt[j * gnx + i0]) * zex) / (xs[i1] - xs[i0] || 1),
+            hy = ((hgt[j1 * gnx + i] - hgt[j0 * gnx + i]) * zex) / (ys[j1] - ys[j0] || -1),
+            nn = norm([-hx, -hy, 1]),
+            o = (j * gnx + i) * 8;
+          inter[o] = xs[i];
+          inter[o + 1] = ys[j];
+          inter[o + 2] = hgt[j * gnx + i];
+          inter[o + 3] = i / (gnx - 1);
+          inter[o + 4] = j / (gny - 1);
+          inter[o + 5] = nn[0];
+          inter[o + 6] = nn[1];
+          inter[o + 7] = nn[2];
+        }
+      return {zd, tx0, ty0, tw, th, gnx, gny, hgt, inter, x0: xs[0], x1: xs[gnx - 1], y0: ys[0], y1: ys[gny - 1], mn, mx: mxz, tex: null, texOk: false, hole: null};
+    }
+    function gpuMesh(M) {
+      const {gnx, gny} = M,
+        big = gnx * gny > 65535;
+      M.buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, M.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, M.inter, gl.STATIC_DRAW);
+      M.inter = null;
+      const idx = big ? new Uint32Array((gnx - 1) * (gny - 1) * 6) : new Uint16Array((gnx - 1) * (gny - 1) * 6);
+      let q = 0;
+      for (let j = 0; j < gny - 1; j++)
+        for (let i = 0; i < gnx - 1; i++) {
+          const p0 = j * gnx + i,
+            p1 = p0 + 1,
+            p2 = p0 + gnx,
+            p3 = p2 + 1;
+          idx[q++] = p0;
+          idx[q++] = p2;
+          idx[q++] = p1;
+          idx[q++] = p1;
+          idx[q++] = p2;
+          idx[q++] = p3;
+        }
+      M.idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      M.nIdx = idx.length;
+      M.type = big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+      M.tex = gl.createTexture();
+    }
+    function drawMesh(M) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, M.buf);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, M.idxBuf);
+      gl.vertexAttribPointer(U.p, 3, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribPointer(U.t, 2, gl.FLOAT, false, 32, 12);
+      gl.vertexAttribPointer(U.n, 3, gl.FLOAT, false, 32, 20);
+      gl.bindTexture(gl.TEXTURE_2D, M.tex);
+      gl.uniform1f(U.hasTex, M.texOk ? 1 : 0);
+      const h = M.hole;
+      gl.uniform4f(U.hole, h ? h[0] : 0, h ? h[1] : 0, h ? h[2] : 0, h ? h[3] : 0);
+      gl.drawElements(gl.TRIANGLES, M.nIdx, M.type, 0);
+    }
+    // Textur eines Netzes: Karte bzw. Satellitenbild feiner als das Höhenmodell, begrenzt auf side Kacheln je Seite und total insgesamt
+    async function meshTex(M, st, side, total) {
+      const {tx0, ty0, tw, th, zd} = M;
+      side = Math.max(2, Math.min(side, Math.floor(maxTex / 256)));
       let zt = Math.min(zd + 4, 18);
-      while (zt > zd && (tw << (zt - zd) > side || th << (zt - zd) > side || (tw << (zt - zd)) * (th << (zt - zd)) > 64)) zt--;
+      while (zt > zd && (tw << (zt - zd) > side || th << (zt - zd) > side || (tw << (zt - zd)) * (th << (zt - zd)) > total)) zt--;
       const f = 2 ** (zt - zd),
         ttw = tw * f,
         tth = th * f,
@@ -569,19 +746,21 @@
         // auf Zweierpotenz skalieren, damit Mipmaps (scharf aus der Ferne, ohne Flimmern) möglich sind
         const pot = v => Math.min(maxTex, 2 ** Math.ceil(Math.log2(v))),
           pw = pot(tc.width),
-          ph = pot(tc.height),
-          pc = document.createElement("canvas");
+          ph = pot(tc.height);
+        if (pw === tc.width && ph === tc.height) return {tc, texOk, zt};
+        const pc = document.createElement("canvas");
         pc.width = pw;
         pc.height = ph;
         const px2 = pc.getContext("2d");
         px2.imageSmoothingQuality = "high";
         px2.drawImage(tc, 0, 0, pw, ph);
-        return {tc: pc, texOk};
+        return {tc: pc, texOk, zt};
       }
-      return {tc, texOk};
+      return {tc, texOk, zt};
     }
-    function upload(tc, texOk) {
-      gl.bindTexture(gl.TEXTURE_2D, tex);
+    function upload(t, tc, texOk) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, t);
       if (texOk) {
         try {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc);
@@ -611,26 +790,89 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       const ani = gl.getExtension("EXT_texture_filter_anisotropic") || gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
-      if (ani && texOk) gl.texParameterf(gl.TEXTURE_2D, ani.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(ani.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
+      if (ani && texOk) gl.texParameterf(gl.TEXTURE_2D, ani.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(16, gl.getParameter(ani.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.useProgram(prog);
-      gl.uniform1f(gl.getUniformLocation(prog, "hasTex"), texOk ? 1 : 0);
-      self.texOk = texOk;
       return texOk;
+    }
+    /** Scharfes Bodenbild um den Piloten (4×4 Kacheln der Stufe L.z) nachladen, wenn er den mittleren Bereich verlässt. */
+    async function detUpdate(L, lon, lat) {
+      if (L.busy) return;
+      const fx = mx(lon, L.z),
+        fy = my(lat, L.z);
+      if (L.on && L.st === style && fx > L.X + 1 && fx < L.X + 3 && fy > L.Y + 1 && fy < L.Y + 3) return;
+      const X = Math.round(fx) - 2,
+        Y = Math.round(fy) - 2,
+        st = style,
+        key = st + L.z + "/" + X + "/" + Y;
+      if (key === L.key || key === L.bad) return;
+      L.busy = true;
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 1024;
+        const c2 = cv.getContext("2d");
+        await Promise.all(
+          [...Array(16)].map(async (_, k) => {
+            c2.drawImage(await tile(TEX[st].url(L.z, X + (k % 4), Y + (k >> 2))), (k % 4) * 256, (k >> 2) * 256);
+          })
+        );
+        if (base.isDead() || st !== style) return;
+        if (st === "sat") {
+          // „Keine Bilddaten“-Kacheln sind einfarbig: dann lieber das gröbere Bild behalten
+          const sc = document.createElement("canvas");
+          sc.width = sc.height = 16;
+          const s2 = sc.getContext("2d", {willReadFrequently: true});
+          s2.drawImage(cv, 0, 0, 16, 16);
+          const q = s2.getImageData(0, 0, 16, 16).data;
+          let m = 0,
+            v = 0;
+          for (let i = 0; i < q.length; i += 4) m += q[i + 1];
+          m /= 256;
+          for (let i = 0; i < q.length; i += 4) v += (q[i + 1] - m) ** 2;
+          if (v / 256 < 3) throw new Error("leer");
+        }
+        if (!L.tex) L.tex = gl.createTexture();
+        if (!upload(L.tex, cv, true)) throw new Error("Textur");
+        const xW = (lonOf(X, L.z) - lon0) * kx,
+          yN = (latOf(Y, L.z) - lat0) * ky;
+        L.rect = [xW, yN, 1 / ((lonOf(X + 4, L.z) - lon0) * kx - xW), 1 / (yN - (latOf(Y + 4, L.z) - lat0) * ky)];
+        L.X = X;
+        L.Y = Y;
+        L.key = key;
+        L.st = st;
+        L.on = true;
+        self.redraw();
+      } catch (e) {
+        L.bad = key;
+      } finally {
+        L.busy = false;
+      }
     }
     /** Karte ↔ Satellit umschalten (Gelände bleibt). */
     self.setStyle = async st => {
       if (!ready || st === style || !TEX[st]) return;
-      const r = await loadTex(st);
+      const r = await meshTex(inner, st, 16, 144);
       if (base.isDead()) return;
       if (!r.texOk) {
         if (hooks.onStyleFail) hooks.onStyleFail(st);
         return;
       }
       style = st;
-      upload(r.tc, true);
+      inner.texOk = upload(inner.tex, r.tc, true);
+      self.texOk = inner.texOk;
+      for (const L of DET) {
+        L.on = false;
+        L.key = L.bad = "";
+      }
       self.redraw();
+      if (outer) {
+        const o = outer,
+          r2 = await meshTex(o, st, 8, 64);
+        if (!base.isDead() && style === st) {
+          o.texOk = upload(o.tex, r2.tc, r2.texOk);
+          self.redraw();
+        }
+      }
     };
     self.getStyle = () => style;
     self.attribution = () => TEX[style].attr + " · Höhen: AWS Terrain Tiles";
@@ -641,68 +883,12 @@
       const u32 = !!gl.getExtension("OES_element_index_uint");
       maxTex = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048);
       MAXG = u32 ? 320 : 250; // Gitterpunkte je Seite (Uint16-Indizes erlauben nur 250)
-      idxType = u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
-      // DEM-Zoom: höchstens 4×4 Kacheln
-      let zd = 14;
-      while (zd > 6 && (Math.floor(mx(d, zd)) - Math.floor(mx(c, zd)) + 1) * (Math.floor(my(a, zd)) - Math.floor(my(b, zd)) + 1) > 25) zd--;
-      const tx0 = Math.floor(mx(c, zd)),
-        tx1 = Math.floor(mx(d, zd)),
-        ty0 = Math.floor(my(b, zd)),
-        ty1 = Math.floor(my(a, zd)),
-        tw = tx1 - tx0 + 1,
-        th = ty1 - ty0 + 1,
-        dem = document.createElement("canvas");
-      dem.width = tw * 256;
-      dem.height = th * 256;
-      const dc = dem.getContext("2d", {willReadFrequently: true});
-      await Promise.all(
-        [...Array(tw * th)].map(async (_, k) => {
-          const x = tx0 + (k % tw),
-            y = ty0 + Math.floor(k / tw);
-          dc.drawImage(await loadImg(DEM(zd, x, y)), (x - tx0) * 256, (y - ty0) * 256);
-        })
-      );
+      // Fluggebiet: höchstens 25 Höhenkacheln
+      const M = await makeMesh({a, b, c, d}, 25, MAXG, 14);
       if (base.isDead()) return;
-      const px = dc.getImageData(0, 0, dem.width, dem.height).data,
-        gnx = Math.min(MAXG, tw * 256),
-        gny = Math.min(MAXG, th * 256),
-        hgt = new Float32Array(gnx * gny),
-        verts = new Float32Array(gnx * gny * 5);
-      const sample = (u, v) => {
-        const fx = u * (dem.width - 1),
-          fy = v * (dem.height - 1),
-          x0 = Math.floor(fx),
-          y0 = Math.floor(fy),
-          x1 = Math.min(dem.width - 1, x0 + 1),
-          y1 = Math.min(dem.height - 1, y0 + 1),
-          tx = fx - x0,
-          ty = fy - y0,
-          e = (x, y) => {
-            const i = (y * dem.width + x) * 4;
-            return px[i] * 256 + px[i + 1] + px[i + 2] / 256 - 32768;
-          };
-        return (e(x0, y0) * (1 - tx) + e(x1, y0) * tx) * (1 - ty) + (e(x0, y1) * (1 - tx) + e(x1, y1) * tx) * ty;
-      };
-      for (let j = 0; j < gny; j++)
-        for (let i = 0; i < gnx; i++) {
-          const u = i / (gnx - 1),
-            v = j / (gny - 1),
-            lon = lonOf(tx0 + u * tw, zd),
-            lat = latOf(ty0 + v * th, zd),
-            h = sample(u, v),
-            o = (j * gnx + i) * 5;
-          hgt[j * gnx + i] = h;
-          minZ = Math.min(minZ, h);
-          maxZ = Math.max(maxZ, h);
-          verts[o] = (lon - lon0) * kx;
-          verts[o + 1] = (lat - lat0) * ky;
-          verts[o + 2] = h;
-          verts[o + 3] = u;
-          verts[o + 4] = v;
-        }
-      heights = {hgt, gnx, gny, verts};
-      grid = {tx0, ty0, tw, th, zd};
-      const {tc, texOk: t0} = await loadTex(style);
+      minZ = M.mn;
+      maxZ = M.mx;
+      const t0 = await meshTex(M, style, 16, 144);
       if (base.isDead()) return;
       // Zentrum / Größe
       let mnx = 1e9,
@@ -718,24 +904,6 @@
       cx = (mnx + mxx) / 2;
       cy = (mny + mxy) / 2;
       span = Math.max(mxx - mnx, mxy - mny, 800);
-      // Normalen für die Schattierung
-      const nrm = new Float32Array(gnx * gny * 3);
-      for (let j = 0; j < gny; j++)
-        for (let i = 0; i < gnx; i++) {
-          const i0 = Math.max(0, i - 1),
-            i1 = Math.min(gnx - 1, i + 1),
-            j0 = Math.max(0, j - 1),
-            j1 = Math.min(gny - 1, j + 1),
-            dx = verts[(j * gnx + i1) * 5] - verts[(j * gnx + i0) * 5],
-            dy = verts[(j1 * gnx + i) * 5 + 1] - verts[(j0 * gnx + i) * 5 + 1],
-            hx = ((hgt[j * gnx + i1] - hgt[j * gnx + i0]) * zex) / (dx || 1),
-            hy = ((hgt[j1 * gnx + i] - hgt[j0 * gnx + i]) * zex) / (dy || -1),
-            nn = norm([-hx, -hy, 1]),
-            o = (j * gnx + i) * 3;
-          nrm[o] = nn[0];
-          nrm[o + 1] = nn[1];
-          nrm[o + 2] = nn[2];
-        }
       // WebGL
       const sh = (t, s) => {
         const o = gl.createShader(t);
@@ -747,59 +915,42 @@
       prog = gl.createProgram();
       gl.attachShader(
         prog,
-        sh(gl.VERTEX_SHADER, "attribute vec3 p;attribute vec2 t;attribute vec3 n;uniform mat4 m;uniform float ze;uniform float z0;varying vec2 vt;varying vec3 vn;varying float vh;void main(){vt=t;vn=n;vh=p.z;gl_Position=m*vec4(p.xy,(p.z-z0)*ze,1.0);}")
+        sh(
+          gl.VERTEX_SHADER,
+          "attribute vec3 p;attribute vec2 t;attribute vec3 n;uniform mat4 m;uniform float ze;uniform float z0;varying vec2 vt;varying vec3 vn;varying float vh;varying vec2 vw;varying float vd;void main(){vt=t;vn=n;vh=p.z;vw=p.xy;gl_Position=m*vec4(p.xy,(p.z-z0)*ze,1.0);vd=gl_Position.w;}"
+        )
       );
       gl.attachShader(
         prog,
         sh(
           gl.FRAGMENT_SHADER,
-          "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vt;varying vec3 vn;varying float vh;uniform sampler2D s;uniform float hasTex;uniform float zf0;uniform float zf1;void main(){vec3 L=normalize(vec3(-0.5,-0.6,0.7));float l=0.45+0.75*max(dot(normalize(vn),L),0.0);vec3 base=mix(mix(vec3(0.35,0.5,0.3),vec3(0.62,0.58,0.5),clamp((vh-zf0)/(zf1-zf0),0.0,1.0)),texture2D(s,vt).rgb,hasTex);gl_FragColor=vec4(base*l,1.0);}"
+          "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vt;varying vec3 vn;varying float vh;varying vec2 vw;varying float vd;uniform sampler2D s;uniform sampler2D d1;uniform sampler2D d2;uniform float hasTex;uniform float zf0;uniform float zf1;uniform float a1;uniform float a2;uniform float fog;uniform vec4 r1;uniform vec4 r2;uniform vec4 hole;uniform vec3 sky;" +
+            "float edge(vec2 u){vec2 q=min(u,1.0-u);return smoothstep(0.0,0.12,min(q.x,q.y));}" +
+            "void main(){if(hole.z>hole.x&&vw.x>hole.x&&vw.x<hole.z&&vw.y>hole.y&&vw.y<hole.w)discard;" +
+            "vec3 L=normalize(vec3(-0.5,-0.6,0.7));float l=0.45+0.75*max(dot(normalize(vn),L),0.0);vec3 tx=texture2D(s,vt).rgb;" +
+            "if(a1>0.0){vec2 u=vec2((vw.x-r1.x)*r1.z,(r1.y-vw.y)*r1.w);tx=mix(tx,texture2D(d1,u).rgb,edge(u)*a1);}" +
+            "if(a2>0.0){vec2 u=vec2((vw.x-r2.x)*r2.z,(r2.y-vw.y)*r2.w);tx=mix(tx,texture2D(d2,u).rgb,edge(u)*a2);}" +
+            "vec3 base=mix(mix(vec3(0.35,0.5,0.3),vec3(0.62,0.58,0.5),clamp((vh-zf0)/(zf1-zf0),0.0,1.0)),tx,hasTex);gl_FragColor=vec4(mix(base*l,sky,1.0-exp(-vd*fog)),1.0);}"
         )
       );
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("Shader");
       gl.useProgram(prog);
-      const inter = new Float32Array(gnx * gny * 8);
-      for (let k = 0; k < gnx * gny; k++) {
-        inter.set(verts.subarray(k * 5, k * 5 + 3), k * 8);
-        inter.set(verts.subarray(k * 5 + 3, k * 5 + 5), k * 8 + 3);
-        inter.set(nrm.subarray(k * 3, k * 3 + 3), k * 8 + 5);
+      for (const k of ["m", "ze", "z0", "hasTex", "zf0", "zf1", "a1", "a2", "fog", "r1", "r2", "hole", "sky", "s", "d1", "d2"]) U[k] = gl.getUniformLocation(prog, k);
+      for (const k of ["p", "t", "n"]) {
+        U[k] = gl.getAttribLocation(prog, k);
+        gl.enableVertexAttribArray(U[k]);
       }
-      buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, inter, gl.STATIC_DRAW);
-      const loc = nm => gl.getAttribLocation(prog, nm);
-      gl.enableVertexAttribArray(loc("p"));
-      gl.vertexAttribPointer(loc("p"), 3, gl.FLOAT, false, 32, 0);
-      gl.enableVertexAttribArray(loc("t"));
-      gl.vertexAttribPointer(loc("t"), 2, gl.FLOAT, false, 32, 12);
-      gl.enableVertexAttribArray(loc("n"));
-      gl.vertexAttribPointer(loc("n"), 3, gl.FLOAT, false, 32, 20);
-      const idx = idxType === 0x1405 ? new Uint32Array((gnx - 1) * (gny - 1) * 6) : new Uint16Array((gnx - 1) * (gny - 1) * 6);
-      let q = 0;
-      for (let j = 0; j < gny - 1; j++)
-        for (let i = 0; i < gnx - 1; i++) {
-          const p0 = j * gnx + i,
-            p1 = p0 + 1,
-            p2 = p0 + gnx,
-            p3 = p2 + 1;
-          idx[q++] = p0;
-          idx[q++] = p2;
-          idx[q++] = p1;
-          idx[q++] = p1;
-          idx[q++] = p2;
-          idx[q++] = p3;
-        }
-      idxBuf = gl.createBuffer();
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-      nIdx = idx.length;
-      tex = gl.createTexture();
-      const texOk = upload(tc, t0);
-      gl.uniform1f(gl.getUniformLocation(prog, "zf0"), minZ);
-      gl.uniform1f(gl.getUniformLocation(prog, "zf1"), maxZ + 1);
+      gl.uniform1i(U.s, 0);
+      gl.uniform1i(U.d1, 1);
+      gl.uniform1i(U.d2, 2);
+      gpuMesh(M);
+      M.texOk = upload(M.tex, t0.tc, t0.texOk);
+      self.texOk = M.texOk;
+      inner = M;
+      gl.uniform1f(U.zf0, minZ);
+      gl.uniform1f(U.zf1, maxZ + 1);
       gl.enable(gl.DEPTH_TEST);
-      baseR = span * 1.6;
       {
         let g = 0,
           t2 = 0,
@@ -813,21 +964,64 @@
       }
       size();
       ready = true;
-      if (hooks.onReady) hooks.onReady(texOk);
-      base.now();
+      if (hooks.onReady) hooks.onReady(M.texOk);
+      self.now();
+      loadOuter();
+    }
+    // Umgebung: deutlich größeres Gebiet in gröberer Auflösung, wird nachgeladen, sobald das Fluggebiet steht
+    async function loadOuter() {
+      try {
+        const ph = Math.max(b - a, 0.05),
+          pw = Math.max(d - c, 0.075),
+          M = await makeMesh({a: a - ph, b: b + ph, c: c - pw, d: d + pw}, 16, 180, Math.max(6, inner.zd - 1));
+        if (base.isDead()) return;
+        const t = await meshTex(M, style, 8, 64);
+        if (base.isDead()) return;
+        gpuMesh(M);
+        M.texOk = upload(M.tex, t.tc, t.texOk);
+        // im Fluggebiet zeichnet nur das feine Netz; ein schmaler Rand überlappt, damit keine Lücke entsteht
+        const cw = (Math.abs(M.x1 - M.x0) / (M.gnx - 1)) * 1.5,
+          ch = (Math.abs(M.y0 - M.y1) / (M.gny - 1)) * 1.5;
+        M.hole = [Math.min(inner.x0, inner.x1) + cw, Math.min(inner.y0, inner.y1) + ch, Math.max(inner.x0, inner.x1) - cw, Math.max(inner.y0, inner.y1) - ch];
+        outer = M;
+        self.hasSurround = true;
+        self.redraw();
+      } catch (e) {
+        console.warn("Umgebung:", e && e.message); // Umgebung ist Zugabe: ohne sie bleibt das feine Netz
+      }
     }
 
-    // Höhe des Geländes an Position (Meter-Koordinaten) – für Fußpunkte der Flugspur
+    // Höhe des Geländes an Position (Meter-Koordinaten), zwischen den Gitterpunkten gemittelt
+    function gAt(M, x, y, clamp) {
+      let fx = ((x - M.x0) / (M.x1 - M.x0)) * (M.gnx - 1),
+        fy = ((y - M.y0) / (M.y1 - M.y0)) * (M.gny - 1);
+      if (fx < 0 || fy < 0 || fx > M.gnx - 1 || fy > M.gny - 1) {
+        if (!clamp) return null;
+        fx = Math.max(0, Math.min(M.gnx - 1, fx));
+        fy = Math.max(0, Math.min(M.gny - 1, fy));
+      }
+      const i = Math.min(M.gnx - 2, Math.floor(fx)),
+        j = Math.min(M.gny - 2, Math.floor(fy)),
+        u = fx - i,
+        v = fy - j,
+        o = j * M.gnx + i,
+        h = M.hgt;
+      return (h[o] * (1 - u) + h[o + 1] * u) * (1 - v) + (h[o + M.gnx] * (1 - u) + h[o + M.gnx + 1] * u) * v;
+    }
     function groundAt(x, y) {
-      if (!heights) return minZ;
-      const {gnx, gny, verts} = heights,
-        x0 = verts[0],
-        x1 = verts[(gnx - 1) * 5],
-        y0 = verts[1],
-        y1 = verts[(gny - 1) * gnx * 5 + 1],
-        i = Math.max(0, Math.min(gnx - 1, Math.round(((x - x0) / (x1 - x0)) * (gnx - 1)))),
-        j = Math.max(0, Math.min(gny - 1, Math.round(((y - y0) / (y1 - y0)) * (gny - 1))));
-      return heights.hgt[j * gnx + i];
+      if (!inner) return minZ;
+      let h = gAt(inner, x, y, false);
+      if (h === null && outer) h = gAt(outer, x, y, false);
+      return h === null ? gAt(inner, x, y, true) : h;
+    }
+    /** Freie Sicht von der Kamera (e) zum Ziel (t), Höhen in echten Metern. margin = Mindestabstand zum Gelände an der Kamera, zum Ziel hin abnehmend. */
+    function los(ex, ey, ez, tx, ty, tzr, margin) {
+      if (ez < groundAt(ex, ey) + margin) return false;
+      for (let k = 1; k <= 22; k++) {
+        const u = k / 24;
+        if (ez + (tzr - ez) * u < groundAt(ex + (tx - ex) * u, ey + (ty - ey) * u) + margin * (1 - u)) return false;
+      }
+      return true;
     }
     // Catmull-Rom-Kurve durch die Messpunkte: weiche Bewegung statt Knicken zwischen den Fixes
     const cr = (i, u) => {
@@ -868,16 +1062,23 @@
       const t0 = performance.now(),
         tn = base.time(),
         pos = base.idxOf(tn),
-        tz = v => (v - minZ) * zex,
+        playing = self.isPlaying(),
         cur = atT(tn),
         chase = mode === "chase",
-        pilot = mode === "pilot" && !!root.GsRechnung;
+        cine = mode === "cine",
+        pilot = mode === "pilot" && !!root.GsRechnung,
+        zv = cine ? 1 : zex, // im Kino wirklichkeitsgetreu, sonst überhöht
+        tz = v => (v - minZ) * zv,
+        dtf = frameLast ? Math.min(120, t0 - frameLast) : 0,
+        gCur = groundAt(cur[0], cur[1]),
+        agl = cur[2] - gCur;
+      frameLast = t0;
+      let K; // Ergebnis der Kamera: eye, target (schon in Bildhöhen), fov, near, far, sky, fog, needDet
       if (pilot) {
         // Pilotensicht: Auge am Gleitschirm (Flughöhe + 2 m, nie unter dem Gelände), Blick in Flugrichtung; Kurs, Nick und Rollen kommen als Zeitfunktion aus den Messpunkten
-        const G = root.GsRechnung,
-          spiel = self.isPlaying();
-        if (spiel !== pilSpiel) {
-          pilSpiel = spiel; // Beginn oder Ende der Wiedergabe: die Zeit seit dem letzten Bild zählt nicht (kein Ruck)
+        const G = root.GsRechnung;
+        if (playing !== pilSpiel) {
+          pilSpiel = playing; // Beginn oder Ende der Wiedergabe: die Zeit seit dem letzten Bild zählt nicht (kein Ruck)
           camLast = 0;
         }
         const dtc = camLast ? Math.min(50, t0 - camLast) : 0,
@@ -891,7 +1092,7 @@
         }
         pilT = tn;
         // in der Pause weiter nachführen, bis das Ziel erreicht ist (weich, nie ein Sprung)
-        if (!self.isPlaying() && Math.max(Math.abs(G.bogenDiff(pil.kurs, ziel.kurs)), Math.abs(pil.nick - ziel.nick), Math.abs(pil.rollen - ziel.rollen)) > 0.002) pilNach = true;
+        if (!playing && Math.max(Math.abs(G.bogenDiff(pil.kurs, ziel.kurs)), Math.abs(pil.nick - ziel.nick), Math.abs(pil.rollen - ziel.rollen)) > 0.002) pilNach = true;
         const h = pil.kurs + lookYaw,
           pn = Math.max(-1.3, Math.min(1.3, pil.nick + lookPitch)),
           ea = Math.max(cur[2] + 2, groundAt(cur[0], cur[1]) + 2.5),
@@ -901,155 +1102,254 @@
           up = [Math.cos(h) * sr, -Math.sin(h) * sr, Math.cos(pil.rollen)],
           fov = 2 * Math.atan(Math.tan(0.55) / Math.max(0.6, Math.min(4, zoom)));
         pilCam = {kurs: pil.kurs, nick: pil.nick, rollen: pil.rollen, lookYaw, lookPitch, alt: ea, fov};
-        mvp = mul(persp(fov, W / H, 2, 60000), lookAt(eye, [eye[0] + dir[0] * 100, eye[1] + dir[1] * 100, eye[2] + dir[2] * 100], up));
-        gl.clearColor(0.55, 0.74, 0.92, 1);
+        K = {eye, target: [eye[0] + dir[0] * 100, eye[1] + dir[1] * 100, eye[2] + dir[2] * 100], up, fov, near: 2, far: 120000, sky: [0.6, 0.77, 0.93], fog: 0.00003, needDet: true};
       } else if (chase) {
         // Verfolgerkamera: hinter und über dem Piloten, weich nachgeführt (die Flugrichtung kommt aus dem Verlauf der Spur)
-        const h = heading(tn, 5000);
-        if (h !== null) hdg = h;
         const dtc = camLast ? Math.min(120, t0 - camLast) : 0;
         camLast = t0;
-        const fx = Math.sin(hdg),
-          fy = Math.cos(hdg),
-          D = 1 / zoom,
-          e = [cur[0] - fx * 110 * D, cur[1] - fy * 110 * D, cur[2] + 35 * D],
-          tg = [cur[0] + fx * 15, cur[1] + fy * 15, cur[2]];
-        e[2] = Math.max(e[2], groundAt(e[0], e[1]) + 12);
-        if (!camE) {
-          camE = e.slice();
-          camT = tg.slice();
-        } else {
-          const a1 = 1 - Math.exp(-dtc / 500),
-            a2 = 1 - Math.exp(-dtc / 300);
-          for (let i = 0; i < 3; i++) {
-            camE[i] += (e[i] - camE[i]) * a1;
-            camT[i] += (tg[i] - camT[i]) * a2;
+        K = Kamera3D.chase(cam, {cur, zoom, dtc, tn, ground: groundAt, heading});
+        K.eye[2] = tz(K.eye[2]);
+        K.target[2] = tz(K.target[2]);
+      } else if (cine) {
+        // Kamerafahrt (Flugbuch): wechselnde Einstellungen, weich nachgeführt, Sichtprüfung auf den Piloten
+        if (playing !== pilSpiel) {
+          pilSpiel = playing;
+          camLast = 0;
+        }
+        const dtc = camLast ? Math.min(120, t0 - camLast) : 0;
+        camLast = t0;
+        if (cam.camE && Math.abs(tn - cineT) > Math.max(20000, self.speed * 400)) cam.camE = cam.camT = null; // großer Zeitsprung: Kamera springt mit
+        cineT = tn;
+        K = Kamera3D.cine(cam, {cur, zoom, dtc, tn, playing, speed: self.speed, ground: groundAt, los, heading, at: atT});
+        K.eye[2] = tz(K.eye[2]);
+        K.target[2] = tz(K.target[2]);
+        if (K.unruhig && !playing) camNach = true;
+      } else {
+        // Außenansicht (Flugbuch): bei Zoom 1 passt der ganze Flug ins Bild; je weiter herangezoomt, desto mehr folgt die Kamera dem Piloten
+        if (sphZ !== zex) {
+          sphZ = zex;
+          sphR = 400;
+          for (const k of trk) {
+            const q = pts[k];
+            sphR = Math.max(sphR, Math.hypot(q[0] - cx, q[1] - cy, (q[2] - midZ) * zex));
           }
         }
-        mvp = mul(persp(0.95, W / H, 5, 60000), lookAt([camE[0], camE[1], tz(Math.max(camE[2], groundAt(camE[0], camE[1]) + 8))], [camT[0], camT[1], tz(camT[2])], [0, 0, 1]));
-        gl.clearColor(0.55, 0.74, 0.92, 1);
-      } else {
-        const target = [cx, cy, (midZ - minZ) * zex],
-          r = (baseR / zoom) * (W < H ? Math.min(2.2, (H / W) * 0.8) : 1),
-          eye = [target[0] + r * Math.sin(yaw) * Math.cos(pitch), target[1] - r * Math.cos(yaw) * Math.cos(pitch), target[2] + r * Math.sin(pitch)];
-        mvp = mul(persp(0.8, W / H, r * 0.02, r * 12), lookAt(eye, target, [0, 0, 1]));
-        gl.clearColor(0.1, 0.2, 0.33, 1);
+        K = Kamera3D.orbit(cam, {cur, zoom, W, H, zex, minZ, cx, cy, midZ, sphR, yaw, pitch, span, playing, dtf, los});
       }
+      mvp = mul(persp(K.fov, W / H, K.near, K.far), lookAt(K.eye, K.target, K.up || [0, 0, 1]));
+      const sky = K.sky;
+      gl.clearColor(sky[0], sky[1], sky[2], 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(prog);
-      gl.uniformMatrix4fv(gl.getUniformLocation(prog, "m"), false, mvp);
-      gl.uniform1f(gl.getUniformLocation(prog, "ze"), zex);
-      gl.uniform1f(gl.getUniformLocation(prog, "z0"), minZ);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
-      gl.drawElements(gl.TRIANGLES, nIdx, idxType, 0);
+      gl.uniformMatrix4fv(U.m, false, mvp);
+      gl.uniform1f(U.ze, zv);
+      gl.uniform1f(U.z0, minZ);
+      gl.uniform1f(U.fog, K.fog);
+      gl.uniform3f(U.sky, sky[0], sky[1], sky[2]);
+      for (let k = 0; k < 2; k++) {
+        const L = DET[k],
+          on = K.needDet && L.on;
+        gl.uniform1f(k ? U.a2 : U.a1, on ? 1 : 0);
+        if (on) {
+          gl.activeTexture(gl.TEXTURE1 + k);
+          gl.bindTexture(gl.TEXTURE_2D, L.tex);
+          gl.uniform4f(k ? U.r2 : U.r1, L.rect[0], L.rect[1], L.rect[2], L.rect[3]);
+        }
+      }
+      gl.activeTexture(gl.TEXTURE0);
+      if (outer) {
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(2, 8);
+        drawMesh(outer);
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+      }
+      drawMesh(inner);
+      // Scharfes Bodenbild nachladen (nur bei ruhiger Wiedergabe, sonst wäre es veraltet, bevor es ankommt)
+      if (K.needDet && (!playing || self.speed <= 20)) {
+        const lon = lon0 + cur[0] / kx,
+          lat = lat0 + cur[1] / ky;
+        detUpdate(DET[0], lon, lat);
+        if (agl < 300) detUpdate(DET[1], lon, lat);
+      }
       // Überlagerung: Flugspur
       const o = overlay.getContext("2d");
       o.setTransform(dpr, 0, 0, dpr, 0, 0);
       o.clearRect(0, 0, W, H);
       o.lineCap = "round";
       o.lineJoin = "round";
-      const P2 = [],
-        C2 = [];
-      for (let k = 0; k < trk.length && trk[k] <= pos; k++) {
-        if (k > 0 && trk[k] === trk[k - 1] + 1) {
-          // weit auseinanderliegende Messpunkte (seltene Aufzeichnung): weich dazwischen
-          const dts = (fixes[trk[k]].t - fixes[trk[k - 1]].t) / 1000;
-          if (dts > 3) {
-            const kk = Math.min(10, Math.ceil(dts / 3));
-            for (let j = 1; j < kk; j++) {
-              const w = cr(trk[k - 1], j / kk);
-              P2.push(toScreen(w[0], w[1], tz(w[2])));
-              C2.push(trkCls[k - 1]);
+      let cs = null;
+      if (cine) {
+        // Kino: die letzten 100 s der Spur, darunter der Fußpunkt, der Gleitschirm als gezeichnete Figur
+        const sec = 2000,
+          tp2 = [];
+        for (let tt = Math.max(fixes[sum.takeoffIdx].t, tn - 100000); tt < tn; tt += sec) {
+          const q = atT(tt);
+          q.push(vario[base.idxOf(tt)]);
+          tp2.push(q);
+        }
+        const qn = cur.slice();
+        qn.push(vario[Math.min(pos, n - 1)]);
+        tp2.push(qn);
+        for (const pass of [0, 1]) {
+          let prev = null;
+          for (let i = 0; i < tp2.length; i++) {
+            const p = toScreen(tp2[i][0], tp2[i][1], tz(tp2[i][2]));
+            if (prev && p) {
+              o.strokeStyle = pass ? KLASSE[varioCls(tp2[i][3])] : "rgba(0,0,0,.65)";
+              o.lineWidth = pass ? 3 : 5.5;
+              o.beginPath();
+              o.moveTo(prev[0], prev[1]);
+              o.lineTo(p[0], p[1]);
+              o.stroke();
+            }
+            prev = p;
+          }
+        }
+        const hx = Math.cos(cam.hdg),
+          hy = -Math.sin(cam.hdg), // quer zur Flugrichtung (rechts)
+          pc = toScreen(cur[0], cur[1], tz(cur[2])),
+          gp = toScreen(cur[0], cur[1], tz(gCur));
+        if (gp && pc) {
+          o.strokeStyle = "rgba(255,255,255,.4)";
+          o.lineWidth = 1;
+          o.beginPath();
+          o.moveTo(pc[0], pc[1]);
+          o.lineTo(gp[0], gp[1]);
+          o.stroke();
+        }
+        if (figur && pc) {
+          // Schräglage aus der Drehrate, Größe so, dass die Figur auch aus der Ferne erkennbar bleibt
+          const hA = heading(tn - 1500, 1500),
+            hB = heading(tn + 1500, 1500);
+          let bank = 0;
+          if (hA !== null && hB !== null) {
+            const dh = Math.atan2(Math.sin(hB - hA), Math.cos(hB - hA)),
+              A = atT(tn - 1500),
+              B = atT(tn + 1500),
+              v = Math.hypot(B[0] - A[0], B[1] - A[1]) / 3;
+            bank = Math.max(-0.7, Math.min(0.7, Math.atan((v * (dh / 3)) / 9.81)));
+          }
+          bankS += (bank - bankS) * (dtf ? 1 - Math.exp(-dtf / 400) : 1);
+          const fwx = Math.sin(cam.hdg),
+            fwy = Math.cos(cam.hdg),
+            a1 = toScreen(cur[0] - hx * 5.5, cur[1] - hy * 5.5, tz(cur[2] + 4)),
+            a2 = toScreen(cur[0] + hx * 5.5, cur[1] + hy * 5.5, tz(cur[2] + 4)),
+            a3 = toScreen(cur[0], cur[1], tz(cur[2] + 11)),
+            px = a1 && a2 && a3 ? Math.max(Math.hypot(a1[0] - a2[0], a1[1] - a2[1]), Math.hypot(a3[0] - pc[0], a3[1] - pc[1])) : 0, // sichtbare Größe von 11 m
+            k = px > 0 ? Math.max(1.5, Math.min(12, 46 / px)) : 1.5;
+          figur.draw(o, p => toScreen(cur[0] + hx * p[0] + fwx * p[1], cur[1] + hy * p[0] + fwy * p[1], tz(cur[2] + p[2])), figur.look, bankS, k);
+        } else if (pc) {
+          o.fillStyle = "#ffb703";
+          o.strokeStyle = "#fff";
+          o.lineWidth = 2;
+          o.beginPath();
+          o.arc(pc[0], pc[1], 6, 0, 7);
+          o.fill();
+          o.stroke();
+        }
+      } else {
+        const P2 = [],
+          C2 = [];
+        for (let k = 0; k < trk.length && trk[k] <= pos; k++) {
+          if (k > 0 && trk[k] === trk[k - 1] + 1) {
+            // weit auseinanderliegende Messpunkte (seltene Aufzeichnung): weich dazwischen
+            const dts = (fixes[trk[k]].t - fixes[trk[k - 1]].t) / 1000;
+            if (dts > 3) {
+              const kk = Math.min(10, Math.ceil(dts / 3));
+              for (let j = 1; j < kk; j++) {
+                const w = cr(trk[k - 1], j / kk);
+                P2.push(toScreen(w[0], w[1], tz(w[2])));
+                C2.push(trkCls[k - 1]);
+              }
             }
           }
+          const q = pts[trk[k]];
+          P2.push(toScreen(q[0], q[1], tz(q[2])));
+          if (k > 0) C2.push(trkCls[k - 1]);
         }
-        const q = pts[trk[k]];
-        P2.push(toScreen(q[0], q[1], tz(q[2])));
-        if (k > 0) C2.push(trkCls[k - 1]);
-      }
-      const cs = pilot ? null : toScreen(cur[0], cur[1], tz(cur[2])); // in der Pilotensicht sitzt die Kamera im Punkt
-      if (P2.length) {
-        C2.push(C2.length ? C2[C2.length - 1] : 0);
-        P2.push(cs);
-      } else P2.push(cs);
-      // Schatten: ein Linienzug
-      o.strokeStyle = "rgba(0,0,0,.65)";
-      o.lineWidth = 6;
-      o.beginPath();
-      let pen = false;
-      for (const p of P2) {
-        if (!p) {
-          pen = false;
-          continue;
-        }
-        if (pen) o.lineTo(p[0], p[1]);
-        else {
-          o.moveTo(p[0], p[1]);
-          pen = true;
-        }
-      }
-      o.stroke();
-      // Farbe: je Farbklasse zusammenhängende Läufe in einem Zug
-      o.lineWidth = 3.5;
-      let runC = -1;
-      pen = false;
-      for (let i = 1; i < P2.length; i++) {
-        const a0 = P2[i - 1],
-          b0 = P2[i],
-          c0 = C2[i - 1] | 0;
-        if (!a0 || !b0) {
-          if (pen) {
-            o.stroke();
+        cs = pilot ? null : toScreen(cur[0], cur[1], tz(cur[2])); // in der Pilotensicht sitzt die Kamera im Punkt
+        if (P2.length) {
+          C2.push(C2.length ? C2[C2.length - 1] : 0);
+          P2.push(cs);
+        } else P2.push(cs);
+        // Schatten: ein Linienzug
+        o.strokeStyle = "rgba(0,0,0,.65)";
+        o.lineWidth = 6;
+        o.beginPath();
+        let pen = false;
+        for (const p of P2) {
+          if (!p) {
             pen = false;
+            continue;
           }
-          continue;
+          if (pen) o.lineTo(p[0], p[1]);
+          else {
+            o.moveTo(p[0], p[1]);
+            pen = true;
+          }
         }
-        if (c0 !== runC || !pen) {
-          if (pen) o.stroke();
-          o.strokeStyle = KLASSE[c0];
-          o.beginPath();
-          o.moveTo(a0[0], a0[1]);
-          runC = c0;
-          pen = true;
-        }
-        o.lineTo(b0[0], b0[1]);
-      }
-      if (pen) o.stroke();
-      // Fußpunkt-Linien zum Gelände, etwa 40 über die Spur verteilt
-      const stp = Math.max(1, Math.round(trk.length / 40));
-      o.strokeStyle = "rgba(255,255,255,.3)";
-      o.lineWidth = 1;
-      o.beginPath();
-      for (let k = 0; k < trk.length && trk[k] <= pos; k += stp) {
-        const q = pts[trk[k]],
-          p = P2[k],
-          g = toScreen(q[0], q[1], tz(groundAt(q[0], q[1])));
-        if (p && g) {
-          o.moveTo(p[0], p[1]);
-          o.lineTo(g[0], g[1]);
-        }
-      }
-      o.stroke();
-      const s0 = toScreen(pts[sum.takeoffIdx][0], pts[sum.takeoffIdx][1], tz(pts[sum.takeoffIdx][2]));
-      if (s0) {
-        o.fillStyle = "#9fb";
-        o.beginPath();
-        o.arc(s0[0], s0[1], 5, 0, 7);
-        o.fill();
-      }
-      if (cs) {
-        o.fillStyle = "#ffb703";
-        o.strokeStyle = "#fff";
-        o.lineWidth = 2;
-        o.beginPath();
-        o.arc(cs[0], cs[1], 7, 0, 7);
-        o.fill();
         o.stroke();
+        // Farbe: je Farbklasse zusammenhängende Läufe in einem Zug
+        o.lineWidth = 3.5;
+        let runC = -1;
+        pen = false;
+        for (let i = 1; i < P2.length; i++) {
+          const a0 = P2[i - 1],
+            b0 = P2[i],
+            c0 = C2[i - 1] | 0;
+          if (!a0 || !b0) {
+            if (pen) {
+              o.stroke();
+              pen = false;
+            }
+            continue;
+          }
+          if (c0 !== runC || !pen) {
+            if (pen) o.stroke();
+            o.strokeStyle = KLASSE[c0];
+            o.beginPath();
+            o.moveTo(a0[0], a0[1]);
+            runC = c0;
+            pen = true;
+          }
+          o.lineTo(b0[0], b0[1]);
+        }
+        if (pen) o.stroke();
+        // Fußpunkt-Linien zum Gelände, etwa 40 über die Spur verteilt
+        const stp = Math.max(1, Math.round(trk.length / 40));
+        o.strokeStyle = "rgba(255,255,255,.3)";
+        o.lineWidth = 1;
+        o.beginPath();
+        for (let k = 0; k < trk.length && trk[k] <= pos; k += stp) {
+          const q = pts[trk[k]],
+            p = P2[k],
+            g = toScreen(q[0], q[1], tz(groundAt(q[0], q[1])));
+          if (p && g) {
+            o.moveTo(p[0], p[1]);
+            o.lineTo(g[0], g[1]);
+          }
+        }
+        o.stroke();
+        const s0 = toScreen(pts[sum.takeoffIdx][0], pts[sum.takeoffIdx][1], tz(pts[sum.takeoffIdx][2]));
+        if (s0) {
+          o.fillStyle = "#9fb";
+          o.beginPath();
+          o.arc(s0[0], s0[1], 5, 0, 7);
+          o.fill();
+        }
+        if (cs) {
+          o.fillStyle = "#ffb703";
+          o.strokeStyle = "#fff";
+          o.lineWidth = 2;
+          o.beginPath();
+          o.arc(cs[0], cs[1], 7, 0, 7);
+          o.fill();
+          o.stroke();
+        }
       }
-      if (hooks.onFrame) hooks.onFrame(zustand(fixes, vario, sum, tn, base.idxOf, cur[2] - groundAt(cur[0], cur[1])));
-      if (pilNach) {
-        pilNach = false;
+      if (hooks.onFrame) hooks.onFrame(zustand(fixes, vario, sum, tn, base.idxOf, agl));
+      if (pilNach || camNach) {
+        pilNach = camNach = false;
         self.redraw();
       }
       // Bei langsamer Darstellung die Auflösung schrittweise senken (nie unter 1×)
@@ -1078,13 +1378,13 @@
           self.redraw();
           return;
         }
-        if (mode === "chase") return;
+        if (mode === "chase" || mode === "cine") return;
         yaw -= dx * 0.008;
         pitch = Math.max(0.08, Math.min(1.45, pitch + dy * 0.005));
         self.redraw();
       },
       zoom: f => {
-        zoom = Math.max(0.3, Math.min(8, zoom * f));
+        zoom = Math.max(0.3, Math.min(12, zoom * f));
         self.redraw();
       },
       turnBy: (dy, dp) => {
@@ -1094,29 +1394,47 @@
           self.redraw();
           return;
         }
-        if (mode === "chase") return;
+        if (mode === "chase" || mode === "cine") return;
         yaw -= dy;
         pitch = Math.max(0.08, Math.min(1.45, pitch + dp));
         self.redraw();
       },
+      tap: dbl => {
+        if (mode === "cine") {
+          Kamera3D.naechsteEinstellung(cam); // Tipp im Kino: sofort die nächste Einstellung
+          self.redraw();
+        } else if (dbl && mode === "orbit") self.resetView(); // Doppeltipp: Ansicht zurücksetzen
+      },
     });
     self.kind = "terrain";
     self.trackPoints = trk.length; // (Test) Zahl der gezeichneten Spurpunkte
+    self.hasSurround = false; // (Test) die grobe Umgebung ist geladen
     self.setMode = m => {
-      mode = m === "chase" ? "chase" : m === "pilot" ? "pilot" : "orbit";
-      camE = camT = null;
+      mode = Kamera3D.MODI.includes(m) ? m : "orbit";
+      Kamera3D.zuruecksetzen(cam);
       pil = null;
       lookYaw = lookPitch = 0;
       camLast = 0;
+      frameLast = 0;
       zoom = 1;
       self.redraw();
     };
     self.getMode = () => mode;
+    self.exaggerate = f => {
+      zex = Math.max(1, Math.min(4, zex * f));
+      sphZ = 0;
+      self.redraw();
+    };
+    self.getExag = () => zex;
+    self.getShot = () => cam.shot; // (Test) Einstellung im Kino
+    self.getDet = () => DET.map(L => ({z: L.z, on: L.on, key: L.key, bad: L.bad, st: L.st})); // (Test) scharfe Bodenbilder
+    const meshInfo = M => (M ? {zd: M.zd, gnx: M.gnx, gny: M.gny, w: Math.abs(M.x1 - M.x0), h: Math.abs(M.y1 - M.y0)} : null);
+    self.getMesh = () => ({inner: meshInfo(inner), outer: meshInfo(outer)}); // (Test) Größe der Netze in Metern
     self.resetView = () => {
       yaw = 0.6;
       pitch = 0.55;
       zoom = 1;
-      camE = camT = null;
+      Kamera3D.zuruecksetzen(cam);
       lookYaw = lookPitch = 0;
       self.redraw();
     };

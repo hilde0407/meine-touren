@@ -44,7 +44,9 @@ const gsLsSet = (k, v) => {
 const GS_HINT = "Ziehen dreht und neigt, zwei Finger oder das Mausrad zoomen.",
   GS_HINT_PILOT = "Pilotensicht: Der Blick geht in Flugrichtung. Ziehen schaut sich um, zwei Finger oder das Mausrad zoomen, „Ansicht zurücksetzen“ richtet den Blick wieder nach vorn.",
   GS_HINT_HOEHE = "Die Höhe ist überhöht dargestellt.",
-  GS_HINT_EINFACH = "In der einfachen Ansicht gibt es nur diese Kamera: Umkreisen, Verfolger und Pilotensicht brauchen das Gelände.";
+  GS_HINT_KINO = "Kino: Die Kamera wechselt alle paar Sekunden die Einstellung. Ein Tipp aufs Bild wechselt sofort.",
+  GS_HINT_VOLL = "Tipp aufs Bild blendet die Bedienung ein und aus.",
+  GS_HINT_EINFACH = "In der einfachen Ansicht gibt es nur diese Kamera: Umkreisen, Verfolger, Pilotensicht und Kino brauchen das Gelände.";
 const GS_KEINE = {
   "keine-zeit": "Die Strecke dieser Tour hat keine Zeitangaben. Ohne Zeit lässt sich der Flug nicht auswerten.",
   "keine-hoehe": "Die Strecke dieser Tour hat keine Höhenangaben. Ohne Höhe lässt sich der Flug nicht auswerten.",
@@ -62,11 +64,25 @@ function gsEintragHtml(t) {
 }
 
 const gsIcon = d => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
-const GS_PFAD = {plus: "M12 5v14M5 12h14", minus: "M5 12h14"};
+const GS_PFAD = {
+  plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
+  hoeher: "M3 19l6.5-10 4 6 2.5-3.5L21 19zM18 3v5M15.5 5.5L18 3l2.5 2.5", // Gelände stärker überhöhen (Symbol wie in Flugbuch)
+  flacher: "M3 19l6.5-10 4 6 2.5-3.5L21 19zM18 8V3M15.5 5.5L18 8l2.5-2.5",
+};
 const gsKnopf = (id, label, svg, cls = "") => `<button type="button" class="sbtn ${cls}" id="${id}" aria-label="${label}" title="${label}">${svg}</button>`;
 
-let GS_STAGE = null; // laufende 3D-Ansicht (wird beim Verlassen der Seite beendet)
+let GS_STAGE = null, // laufende 3D-Ansicht (wird beim Verlassen der Seite beendet)
+  GS_VOLL = null; // Vollbild-Baustein der laufenden Ansicht (js/73-ansicht-bausteine.js)
 function gsAufraeumen() {
+  if (GS_VOLL) {
+    try {
+      GS_VOLL.destroy();
+    } catch (e) {
+      /* egal */
+    }
+    GS_VOLL = null;
+  }
   if (GS_STAGE) {
     try {
       GS_STAGE.destroy();
@@ -184,17 +200,21 @@ function gsBauen(t, fixes, a, s, takt, wind, wertung, quelle) {
     <input type="range" class="gsseek gsspd" id="gsspd" min="0" max="${GsRechnung.TEMPO.schritte}" step="1" value="66">
     <div class="gsstufen" id="gsstufen" role="group" aria-label="Schnellwahl">${GsRechnung.TEMPO.stufen.map(f => `<button type="button" class="gstb" id="gsspd-${f}" data-f="${f}" aria-pressed="false">${f}×</button>`).join("")}</div></div>
     <div class="gsopt">
-    <label class="gsol" id="gscamw" hidden><span>Kamera</span><select id="gscam"><option value="orbit">Umkreisen</option><option value="chase">Verfolger</option><option value="pilot">Pilotensicht</option></select></label>
+    <label class="gsol" id="gscamw" hidden><span>Kamera</span><select id="gscam"><option value="orbit">Umkreisen</option><option value="chase">Verfolger</option><option value="pilot">Pilotensicht</option><option value="cine">Kino</option></select></label>
     <label class="gsol" id="gsstylew" hidden><span>Karte</span><select id="gsstyle"><option value="map">Karte</option><option value="sat">Satellit</option></select></label></div>`;
   const stage = `<div class="gs3d" id="gs3d"><div class="gsstage" id="gsstage" tabindex="0" role="group" aria-label="3D-Flug" data-ansicht="laedt">
     <canvas class="gsgl" id="gsgl" hidden></canvas><canvas class="gsov" id="gsov"></canvas>
     <div class="gshud" id="gshud"><span><i>Zeit</i> <b id="gshz">0:00</b></span><span><i>Höhe</i> <b id="gsha">–</b></span><span><i>Steigen</i> <b id="gshv">–</b></span><span id="gshgw" hidden><i>über Grund</i> <b id="gshg">–</b></span></div>
-    <div class="gstools" id="gstools">${gsKnopf("gszoomin", "Vergrößern", gsIcon(GS_PFAD.plus))}${gsKnopf("gszoomout", "Verkleinern", gsIcon(GS_PFAD.minus))}${gsKnopf("gsreset", "Ansicht zurücksetzen", sbIcon("reload"))}${gsKnopf(
+    <div class="gstools" id="gstools">${gsKnopf("gszoomin", "Vergrößern", gsIcon(GS_PFAD.plus))}${gsKnopf("gszoomout", "Verkleinern", gsIcon(GS_PFAD.minus))}${gsKnopf("gsreset", "Ansicht zurücksetzen", sbIcon("reload"))}${gsKnopf("gsexup", "Gelände stärker überhöhen", gsIcon(GS_PFAD.hoeher))}${gsKnopf(
+      "gsexdn",
+      "Gelände weniger überhöhen",
+      gsIcon(GS_PFAD.flacher)
+    )}${gsKnopf(
       "gsfs",
       "Vollbild",
       sbIcon("fs")
     )}</div>
-    <div class="gsmsg" id="gsmsg" role="status" hidden></div><div class="gsattr" id="gsattr"></div></div>${bar3d}</div>
+    <div class="gsmsg" id="gsmsg" role="status" hidden></div><div class="gsattr" id="gsattr"></div></div><div class="gsctl" id="gsctl">${bar3d}</div></div>
     <p class="mut gshint" id="gshint"><span>${GS_HINT}</span> <span>${GS_HINT_HOEHE}</span></p>`;
 
   /* --- Höhenprofil --- */
@@ -355,16 +375,21 @@ function gsStage(t, fixes, a, s) {
   };
   tempoZeigen(true);
   $("#gsstyle").value = gsLs("stil") === "sat" ? "sat" : "map";
-  const KAMERAS = ["orbit", "chase", "pilot"];
+  const KAMERAS = Kamera3D.MODI; // Umkreisen, Verfolger, Pilotensicht, Kino
   $("#gscam").value = KAMERAS.includes(gsLs("kamera")) ? gsLs("kamera") : "orbit";
   /* Hinweis unter der Ansicht: je nach Kamera und Ansicht */
   const hinweis = () => {
     const terrain = !!inst && inst.kind === "terrain",
       kam = $("#gscam").value;
     st.dataset.kamera = terrain ? kam : "";
-    const teile = [terrain && kam === "pilot" ? GS_HINT_PILOT : GS_HINT, GS_HINT_HOEHE];
+    const teile = [terrain && kam === "pilot" ? GS_HINT_PILOT : terrain && kam === "cine" ? GS_HINT_KINO : GS_HINT, GS_HINT_HOEHE];
     if (inst && !terrain) teile.push(GS_HINT_EINFACH);
     $("#gshint").innerHTML = teile.map(x => `<span>${x}</span>`).join(" ");
+  };
+  /* Überhöhung (höher/tiefer) gibt es wie in Flugbuch nur beim Umkreisen */
+  const exagKnoepfe = () => {
+    const ok = !!inst && inst.kind === "terrain" && $("#gscam").value === "orbit";
+    $("#gsexup").disabled = $("#gsexdn").disabled = !ok;
   };
   /* Anzeige bei jedem Bild: Lesefeld, Regler, Zeit, Zeiger im Profil */
   const frame = z => {
@@ -420,7 +445,8 @@ function gsStage(t, fixes, a, s) {
     inst.speed = tempo();
     inst.setT(haltT);
     playIcon(false);
-    $("#gscamw").hidden = $("#gsstylew").hidden = inst.kind !== "terrain";
+    $("#gscamw").hidden = $("#gsstylew").hidden = $("#gsexup").hidden = $("#gsexdn").hidden = inst.kind !== "terrain";
+    exagKnoepfe();
     st.dataset.ansicht = inst.kind === "terrain" ? "gelaende" : "einfach";
     attr();
     hinweis();
@@ -491,7 +517,10 @@ function gsStage(t, fixes, a, s) {
     gsLsSet("kamera", $("#gscam").value);
     if (inst) inst.setMode($("#gscam").value);
     hinweis();
+    exagKnoepfe();
   };
+  $("#gsexup").onclick = () => inst && inst.exaggerate && inst.exaggerate(1.3);
+  $("#gsexdn").onclick = () => inst && inst.exaggerate && inst.exaggerate(1 / 1.3);
   $("#gsstyle").onchange = () => {
     gsLsSet("stil", $("#gsstyle").value);
     if (inst && inst.kind === "terrain") {
@@ -501,23 +530,37 @@ function gsStage(t, fixes, a, s) {
   $("#gszoomin").onclick = () => inst && inst.zoomBy(1.3);
   $("#gszoomout").onclick = () => inst && inst.zoomBy(1 / 1.3);
   $("#gsreset").onclick = () => inst && inst.resetView();
-  const voll = on => {
-    box.classList.toggle("gsfull", on);
-    document.documentElement.classList.toggle("gsfs", on);
-    const b = $("#gsfs");
-    b.innerHTML = sbIcon(on ? "fsx" : "fs");
-    const l = on ? "Vollbild beenden" : "Vollbild";
-    b.setAttribute("aria-label", l);
-    b.title = l;
-    b.setAttribute("aria-pressed", String(on));
-    if (on) st.focus({preventScroll: true});
-    if (inst) requestAnimationFrame(() => inst.resize());
-  };
-  $("#gsfs").onclick = () => voll(!box.classList.contains("gsfull"));
+  /* Vollbild (Baustein AnsichtVollbild): Fullscreen-API, sonst fixierte Ebene; die Bedienung liegt im Vollbild über dem Bild und blendet sich aus */
+  const fsb = $("#gsfs");
+  const voll = AnsichtVollbild({
+    box,
+    stage: st,
+    ctl: [$("#gsctl"), $("#gstools")],
+    cls: "gsfull",
+    htmlCls: "gsfs",
+    tapNurZeigen: () => !!inst && inst.getMode && inst.getMode() === "cine", // im Kino wechselt der Tipp die Einstellung; die Bedienung erscheint nur
+    onResize: () => inst && !inst.isDead() && inst.resize(),
+    onChange: on => {
+      fsb.innerHTML = sbIcon(on ? "fsx" : "fs");
+      const l = on ? "Vollbild beenden" : "Vollbild";
+      fsb.setAttribute("aria-label", l);
+      fsb.title = l;
+      fsb.setAttribute("aria-pressed", String(on));
+      st.dataset.voll = on ? "1" : "";
+      if (on) {
+        st.focus({preventScroll: true});
+        melde(GS_HINT_VOLL, false);
+        setTimeout(() => {
+          if (msg.textContent === GS_HINT_VOLL || msg.textContent === (typeof window.TL === "function" ? window.TL(GS_HINT_VOLL) : GS_HINT_VOLL)) melde("", false);
+        }, 3500);
+      }
+    },
+  });
+  GS_VOLL = voll;
+  fsb.onclick = () => voll.toggle();
   st.addEventListener("keydown", e => {
     if (!inst) return;
     const k = e.key;
-    if (k === "Escape" && box.classList.contains("gsfull")) return (e.preventDefault(), voll(false));
     const m = {ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.06], ArrowDown: [0, 0.06]}[k];
     if (m) return (e.preventDefault(), inst.turn(m[0], m[1]));
     if (k === "+" || k === "=") return (e.preventDefault(), inst.zoomBy(1.2));

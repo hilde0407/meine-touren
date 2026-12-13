@@ -309,6 +309,9 @@ def test_gelaende_abspielen_regler_thermik_stil_vollbild(pw, app, webgl, width, 
         bb = pg.locator("#gsstage").bounding_box()
         assert bb["width"] >= vp["width"] - 20 and bb["height"] >= vp["height"] * 0.5, (bb, vp)
         _shot(pg, f"flug-vollbild-{width}-{scheme}.png")
+        if pg.evaluate("() => document.querySelector('#gsctl').classList.contains('off')"):        # 3.107.0: die Bedienung blendet sich im Vollbild nach einigen Sekunden aus; ein Tipp aufs Bild holt sie zurück
+            bb2 = pg.locator("#gsstage").bounding_box()
+            pg.mouse.click(bb2["x"] + bb2["width"] / 2, bb2["y"] + bb2["height"] / 2)
         pg.click("#gsfs")
         expect(pg.locator("#gs3d")).not_to_have_class("gs3d gsfull")
         _shot(pg, f"flug-gelaende-{width}-{scheme}.png")

@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.107.0](3.107.0.md) – Gleitschirm: 3D-Flug wie in der App „Flugbuch“ (größere Umgebung, scharfe Bodenbilder, Kamera Umkreisen wie dort, neu Kino, Vollbild mit Bedienung über dem Bild, Zoomgrenzen im Kachel-Proxy)
 - [3.106.0](3.106.0.md) – Gleitschirm: im Tempo-Regler ist immer die nächstliegende Schnellwahl-Stufe markiert; sichtbarer Knopf „3D-Strecke“ in der Karte „Flug“; keine Höhenkorrektur aus dem Geländemodell mehr (Tourseite, Sammelkorrekturen, Datenpflege; Server 409 mit Grund), die gemessene Flughöhe gilt, „Original wiederherstellen“ bleibt
 - [3.105.7](3.105.7.md) – Ursache des zufälligen Layoutsprungs am Foto-Streifen der Tourseite behoben: Der Einstieg „Auswertung dieser Tour“ erschien spät und wuchs in Schritten; sein Platz steht jetzt von Anfang an (Platzhalter), neuer Test mit verzögerten Antworten
 - [3.105.6](3.105.6.md) – Fehlerbehebung: Dialog „Tournamen angleichen“ war seit 3.103.0 zerlegt (Klassenname des Notiz-Knopfes kollidierte); Notiz-Knopf heißt jetzt `gfnotb`; „Mögliche doppelte Touren“ nur bei überlappenden Zeiträumen (mehrere Flüge am Tag sind keine Doppelten).

@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.107.0 – Gleitschirm: 3D-Flug wie in der App „Flugbuch“
+
+- Mehr Landschaft: neben dem feinen Netz im Fluggebiet eine deutlich größere, gröbere Umgebung mit Nebel; Boden mit Mipmaps und scharfen Bodenbildern (Stufe 17/18), die dem Piloten folgen.
+- Kamera Umkreisen wie in Flugbuch; neu **Kino** (wechselnde Einstellungen, Tipp wechselt, gezeichneter Gleitschirm); Knöpfe „Gelände stärker/weniger überhöhen“.
+- Vollbild mit Browser-Schnittstelle (Ersatzebene auf dem iPhone), Bedienung über dem Bild mit Ein/Aus per Tipp; Zurück und Escape verlassen zuerst das Vollbild.
+- Kachel-Zwischenspeicher: höchste Stufe je Anbieter, Abrufgrenze 1200 je Minute.
+
 ## Version 3.106.0 – Gleitschirm: Tempo-Schnellwahl, 3D-Strecke sichtbar, keine Höhenkorrektur aus dem Gelände
 
 - Im Tempo-Regler der Flug-Seite ist immer die nächstliegende Stufe (15×/60×/240×) markiert, auch zwischen den Stufen.

@@ -156,7 +156,7 @@ def test_pilotensicht_waehlbar_blick_nick_rollen_umschauen_und_zurueck(pw, app, 
         _bereit(pg, "gelaende")
         # Vorgabe bleibt Umkreisen; Pilotensicht steht im selben Schalter
         assert pg.input_value("#gscam") == "orbit" and pg.evaluate("() => window.GS_STAGE.getView().mode") == "orbit"
-        assert pg.locator("#gscam option").all_inner_texts() == ["Umkreisen", "Verfolger", "Pilotensicht"]
+        assert pg.locator("#gscam option").all_inner_texts() == ["Umkreisen", "Verfolger", "Pilotensicht", "Kino"]
         expect(pg.locator("#gshint")).not_to_contain_text("Pilotensicht")
         bb = pg.locator("#gscam").bounding_box()
         assert bb["height"] >= 44
