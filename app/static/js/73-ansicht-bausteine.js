@@ -30,6 +30,7 @@
       tapS = null;
     const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null,
       kannApi = () => !!(box.requestFullscreen || box.webkitRequestFullscreen),
+      dauer = () => o.dauer || root.AV_DAUER || 4000, // root.AV_DAUER: reiner Test-Haken (ms), in der Produktion nie gesetzt
       groesse = () => {
         if (o.onResize) {
           requestAnimationFrame(() => o.onResize());
@@ -46,7 +47,7 @@
     function poke() {
       zeigen();
       clearTimeout(hideT);
-      if (on) hideT = setTimeout(verstecken, o.dauer || 4000);
+      if (on) hideT = setTimeout(verstecken, dauer());
     }
     function aendern() {
       box.classList.toggle(cls, on);
@@ -54,7 +55,7 @@
       box.dataset.vollbild = on ? (apiAktiv ? "api" : "ersatz") : "";
       zeigen();
       clearTimeout(hideT);
-      if (on) hideT = setTimeout(verstecken, o.dauer || 4000);
+      if (on) hideT = setTimeout(verstecken, dauer());
       if (o.onChange) o.onChange(on);
       groesse();
     }

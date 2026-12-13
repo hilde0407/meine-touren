@@ -10,6 +10,9 @@ import pytest
 from playwright.sync_api import expect
 
 from tests.helpers_ui import T, quiet  # noqa: E402
+
+TL = 60000        # Wartezeit für Zustände auf langsamen Rechnern (CI: 2 Worker, Software-WebGL)
+LANG = 600000     # Ausblendzeit der Bedienung im Vollbild während der Tests (Haken window.AV_DAUER): blendet sich nie von selbst aus
 from tests.test_gleitschirm_3105_ui import DEM, NO_WEBGL, OSM, ROOT, SAT, _png, app, pw, webgl  # noqa: F401,E402
 
 try:
@@ -25,6 +28,7 @@ def _seite(pw, app, width=1280, height=None, scheme="light", lang="de", init=Non
     ctx = b.new_context(locale="de-DE", viewport={"width": width, "height": height or (900 if width > 500 else 844)}, color_scheme=scheme, device_scale_factor=1, reduced_motion="reduce",
                         service_workers="block", has_touch=(width < 500) if touch is None else touch)
     ctx.add_init_script("try { if (!sessionStorage.getItem('init')) { localStorage.clear(); sessionStorage.setItem('init', '1'); } localStorage.setItem('lang', %r); } catch (e) {}" % lang)
+    ctx.add_init_script("window.AV_DAUER = %d;" % LANG)
     if init:
         ctx.add_init_script(init)
     pg = ctx.new_page()
@@ -58,7 +62,7 @@ def _seite(pw, app, width=1280, height=None, scheme="light", lang="de", init=Non
 
 
 def _bereit(pg, umgebung=False):
-    pg.wait_for_selector("#gsstage", timeout=T)
+    pg.wait_for_selector("#gsstage", timeout=TL)
     pg.wait_for_function("() => document.querySelector('#gsstage').dataset.ansicht === 'gelaende'", timeout=60000)
     if umgebung:
         pg.wait_for_function("() => window.GS_STAGE && window.GS_STAGE.hasSurround === true", timeout=60000)
@@ -67,7 +71,7 @@ def _bereit(pg, umgebung=False):
 
 def _modus(pg, m):
     pg.select_option("#gscam", m)
-    pg.wait_for_function("(m) => window.GS_STAGE.getView().mode === m", arg=m, timeout=T)
+    pg.wait_for_function("(m) => window.GS_STAGE.getView().mode === m", arg=m, timeout=TL)
 
 
 def _mitte(pg):
@@ -146,14 +150,14 @@ def test_vier_kameras_reihenfolge_gemerkt_und_hoeher_tiefer(pw, app, webgl):
         assert pg.evaluate("() => window.GS_STAGE.getExag()") < e0 or e0 <= 1.2
         for m in ("chase", "pilot", "cine", "orbit"):
             _modus(pg, m)
-            expect(pg.locator("#gsstage")).to_have_attribute("data-kamera", m)
+            expect(pg.locator("#gsstage")).to_have_attribute("data-kamera", m, timeout=TL)
             assert pg.evaluate("() => localStorage.getItem('mt_gs_kamera')") == m
             assert pg.locator("#gsexup").is_disabled() == (m != "orbit")                # höher/tiefer nur beim Umkreisen
         _modus(pg, "cine")
         pg.reload()                                                                     # Wahl wird gemerkt
         _bereit(pg)
         assert pg.input_value("#gscam") == "cine" and pg.evaluate("() => window.GS_STAGE.getView().mode") == "cine"
-        expect(pg.locator("#gshint")).to_contain_text("Kino")
+        expect(pg.locator("#gshint")).to_contain_text("Kino", timeout=TL)
         assert pg.errors == []
     finally:
         pg.b_.close()
@@ -163,24 +167,29 @@ def test_kino_tipp_wechselt_die_einstellung(pw, app, webgl):
     pg = _seite(pw, app, init="localStorage.setItem('mt_gs_kamera', 'cine');")
     try:
         _bereit(pg)
-        pg.wait_for_function("() => window.GS_STAGE.getShot() === 'chase'", timeout=T)
+        pg.wait_for_function("() => window.GS_STAGE.getShot() === 'chase'", timeout=TL)
         folge = ["side", "orbit", "front", "high", "chase"]
         x, y = _mitte(pg)
         for s in folge:
             pg.mouse.click(x, y)
-            pg.wait_for_function("(s) => window.GS_STAGE.getShot() === s", arg=s, timeout=T)
+            pg.wait_for_function("(s) => window.GS_STAGE.getShot() === s", arg=s, timeout=TL)
         assert pg.errors == []
     finally:
         pg.b_.close()
 
 
-def test_kino_wechselt_von_selbst_nach_9_sekunden(pw, app, webgl):
+def test_kino_wechselt_nach_9_sekunden_der_kino_uhr(pw, app, webgl):
+    """Die Kino-Uhr zählt je Bild höchstens 120 ms (kein Sprung bei langsamer Darstellung); die Uhr wird deshalb über den Test-Haken kinoVor vorgestellt."""
     pg = _seite(pw, app, init="localStorage.setItem('mt_gs_kamera', 'cine');")
     try:
         _bereit(pg)
-        pg.click("#gsspd-15"); pg.click("#gsplay")
-        pg.wait_for_function("() => window.GS_STAGE.getShot() !== 'chase'", timeout=30000)
-        assert pg.evaluate("() => window.GS_STAGE.getShot()") == "side"
+        pg.wait_for_function("() => window.GS_STAGE.getShot() === 'chase'", timeout=TL)
+        pg.click("#gsspd-15"); pg.click("#gsplay")                                        # auch in der Wiedergabe
+        pg.evaluate("() => window.GS_STAGE.kinoVor(8000)")
+        pg.wait_for_function("() => window.GS_STAGE.getShot() === 'chase'", timeout=TL)    # noch keine 9 s (die Wiedergabe zählt etwas dazu)
+        pg.evaluate("() => window.GS_STAGE.kinoVor(9000)")
+        pg.wait_for_function("() => window.GS_STAGE.getShot() !== 'chase'", timeout=TL)
+        assert pg.evaluate("() => window.GS_STAGE.getShot()") in ("side", "orbit")
     finally:
         pg.b_.close()
 
@@ -192,7 +201,7 @@ def test_bisherige_kameras_funktionieren_weiter(pw, app, webgl):
         for m in ("chase", "pilot"):
             _modus(pg, m)
             pg.locator("#gsseek").fill("400")
-            pg.wait_for_function("() => document.querySelector('#gshz').textContent !== '0:00'", timeout=T)
+            pg.wait_for_function("() => document.querySelector('#gshz').textContent !== '0:00'", timeout=TL)
             if m == "pilot":
                 assert pg.evaluate("() => window.GS_STAGE.getPilot() && window.GS_STAGE.getPilot().alt > 0")
         pg.evaluate("() => window.GS_STAGE.setMode('pilot')")
@@ -203,9 +212,17 @@ def test_bisherige_kameras_funktionieren_weiter(pw, app, webgl):
 
 
 # ---------------------------------------------------------------- Vollbild
+def _aus(pg, kurz=1500):
+    """Bedienung im Vollbild ausblenden lassen: Ausblendzeit per Test-Haken kurz (oder, mit kurz=None, die echte Vorgabe von 4 s), neu starten, warten, danach wieder „nie von selbst“."""
+    pg.evaluate("(k) => { if (k) window.AV_DAUER = k; else delete window.AV_DAUER; }", kurz)
+    pg.dispatch_event("#gsspd-60", "pointerdown")                                    # Bedienung angefasst: Ausblendzeit startet neu
+    pg.wait_for_function("() => document.querySelector('#gsctl').classList.contains('off')", timeout=TL)
+    pg.evaluate("(l) => { window.AV_DAUER = l; }", LANG)
+
+
 def _voll_an(pg):
     pg.click("#gsfs")
-    pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild !== ''", timeout=T)
+    pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild !== ''", timeout=TL)
 
 
 @pytest.mark.kern
@@ -216,20 +233,20 @@ def test_vollbild_api_betreten_und_verlassen(pw, app, webgl, width):
         _bereit(pg)
         n0 = pg.evaluate("() => history.length")
         _voll_an(pg)
-        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === 'api' || !document.fullscreenEnabled", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === 'api' || !document.fullscreenEnabled", timeout=TL)
         if pg.evaluate("() => document.fullscreenEnabled"):
             assert pg.evaluate("() => document.fullscreenElement && document.fullscreenElement.id") == "gs3d"      # echtes Vollbild (Fullscreen-API)
-        expect(pg.locator("#gsfs")).to_have_attribute("aria-label", "Vollbild beenden")
+        expect(pg.locator("#gsfs")).to_have_attribute("aria-label", "Vollbild beenden", timeout=TL)
         assert pg.evaluate("() => history.length") == n0 + 1                                                    # Verlaufseintrag für „Zurück“
         vp = pg.viewport_size
         bk = pg.locator("#gs3d").bounding_box()
         assert abs(bk["width"] - vp["width"]) <= 2 and abs(bk["height"] - vp["height"]) <= 2, (bk, vp)
-        pg.wait_for_function("(w) => Math.abs(document.querySelector('#gsgl').width - w) <= 2", arg=vp["width"], timeout=T)   # Zeichenfläche neu berechnet
+        pg.wait_for_function("(w) => Math.abs(document.querySelector('#gsgl').width - w) <= 2", arg=vp["width"], timeout=TL)   # Zeichenfläche neu berechnet
         pg.click("#gsfs")
-        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=T)
-        pg.wait_for_function("() => !document.fullscreenElement", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=TL)
+        pg.wait_for_function("() => !document.fullscreenElement", timeout=TL)
         assert "gsfull" not in pg.get_attribute("#gs3d", "class")
-        expect(pg.locator("#gsfs")).to_have_attribute("aria-label", "Vollbild")
+        expect(pg.locator("#gsfs")).to_have_attribute("aria-label", "Vollbild", timeout=TL)
         assert pg.url.endswith("#/tour/f1/flug") and pg.errors == []
     finally:
         pg.b_.close()
@@ -252,19 +269,19 @@ def test_vollbild_ersatzebene_ohne_api_zurueck_und_escape(pw, app, webgl):
         assert abs(bb["width"] - vp["width"]) <= 2 and abs(bb["height"] - vp["height"]) <= 2, bb
         # Zurück (Handy-Taste) verlässt zuerst das Vollbild, nicht die Seite
         pg.go_back()
-        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=TL)
         assert pg.url.endswith("#/tour/f1/flug") and pg.locator("#gsstage").count() == 1
         # Escape
         _voll_an(pg)
         pg.keyboard.press("Escape")
-        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=TL)
         assert pg.url.endswith("#/tour/f1/flug")
         # Knopf nimmt den Verlaufseintrag zurück: ein späteres „Zurück“ führt zur Tourseite
         _voll_an(pg)
         pg.click("#gsfs")
-        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=TL)
         pg.go_back()
-        pg.wait_for_selector("#gsein", timeout=T)
+        pg.wait_for_selector("#gsein", timeout=TL)
         assert pg.errors == []
     finally:
         pg.b_.close()
@@ -284,31 +301,31 @@ def test_vollbild_bedienung_ueber_dem_bild_ein_aus_und_bedienbar(pw, app, webgl,
         # bedienbar: Tempo, Kamera, Wiedergabe, Zeitleiste
         pg.click("#gsspd-240"); assert pg.evaluate("() => localStorage.getItem('mt_gs_tempo')") == "240"
         pg.select_option("#gscam", "chase"); assert pg.evaluate("() => window.GS_STAGE.getView().mode") == "chase"
-        pg.click("#gsplay"); expect(pg.locator("#gsplay")).to_have_attribute("aria-label", "Pause"); pg.click("#gsplay")
+        pg.click("#gsplay"); expect(pg.locator("#gsplay")).to_have_attribute("aria-label", "Pause", timeout=TL); pg.click("#gsplay")
         pg.locator("#gsseek").fill("600")
-        pg.wait_for_function("() => +document.querySelector('#gsstage').dataset.t > 0 && document.querySelector('#gshz').textContent !== '0:00'", timeout=T)
+        pg.wait_for_function("() => +document.querySelector('#gsstage').dataset.t > 0 && document.querySelector('#gshz').textContent !== '0:00'", timeout=TL)
         for sel in ("#gsplay", "#gsfs", "#gszoomin", "#gsspd-60", "#gsseek"):
             b2 = pg.locator(sel).bounding_box()
             assert b2["width"] >= 44 and b2["height"] >= 44, (sel, b2)
         # nach einigen Sekunden aus
-        pg.wait_for_function("() => document.querySelector('#gsctl').classList.contains('off')", timeout=9000)
-        pg.wait_for_function("() => getComputedStyle(document.querySelector('#gsctl')).visibility === 'hidden'", timeout=T)
+        _aus(pg)
+        pg.wait_for_function("() => getComputedStyle(document.querySelector('#gsctl')).visibility === 'hidden'", timeout=TL)
         assert pg.evaluate("() => document.querySelector('#gstools').classList.contains('off')")
         # Tipp aufs Bild: ein
         x, y = _mitte(pg)
         pg.mouse.click(x, y)
-        pg.wait_for_function("() => !document.querySelector('#gsctl').classList.contains('off')", timeout=T)
+        pg.wait_for_function("() => !document.querySelector('#gsctl').classList.contains('off')", timeout=TL)
         # Tipp aufs Bild: aus
         pg.mouse.click(x, y)
-        pg.wait_for_function("() => document.querySelector('#gsctl').classList.contains('off')", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gsctl').classList.contains('off')", timeout=TL)
         # Ziehen ist kein Tipp
         pg.mouse.click(x, y)
-        pg.wait_for_function("() => !document.querySelector('#gsctl').classList.contains('off')", timeout=T)
+        pg.wait_for_function("() => !document.querySelector('#gsctl').classList.contains('off')", timeout=TL)
         pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 60, y + 30, steps=4); pg.mouse.up()
         assert ctl() is False
         # außerhalb des Vollbilds bleibt die Bedienung immer sichtbar
         pg.click("#gsfs")
-        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=TL)
         assert ctl() is False and pg.evaluate("() => getComputedStyle(document.querySelector('#gsctl')).visibility") == "visible"
         x, y = _mitte(pg)
         pg.mouse.click(x, y)
@@ -323,11 +340,11 @@ def test_vollbild_kino_tipp_wechselt_einstellung_und_zeigt_nur_bedienung(pw, app
     try:
         _bereit(pg)
         _voll_an(pg)
-        pg.wait_for_function("() => document.querySelector('#gsctl').classList.contains('off')", timeout=9000)
+        _aus(pg, None)                                                                   # hier die echte Vorgabe (4 s)
         s0 = pg.evaluate("() => window.GS_STAGE.getShot()")
         x, y = _mitte(pg)
         pg.mouse.click(x, y)
-        pg.wait_for_function("(s) => window.GS_STAGE.getShot() !== s", arg=s0, timeout=T)
+        pg.wait_for_function("(s) => window.GS_STAGE.getShot() !== s", arg=s0, timeout=TL)
         assert pg.evaluate("() => document.querySelector('#gsctl').classList.contains('off')") is False     # im Kino: Tipp blendet nur ein
         pg.mouse.click(x, y)
         assert pg.evaluate("() => document.querySelector('#gsctl').classList.contains('off')") is False
@@ -341,13 +358,13 @@ def test_vollbild_drehen_berechnet_zeichenflaeche_neu(pw, app, webgl):
         _bereit(pg)
         _voll_an(pg)
         pg.set_viewport_size({"width": 844, "height": 390})                              # Handy gedreht
-        pg.wait_for_function("() => Math.abs(document.querySelector('#gsgl').width - 844) <= 2 && Math.abs(document.querySelector('#gsgl').height - 390) <= 2", timeout=T)
+        pg.wait_for_function("() => Math.abs(document.querySelector('#gsgl').width - 844) <= 2 && Math.abs(document.querySelector('#gsgl').height - 390) <= 2", timeout=TL)
         # Querformat: Bedienung nimmt nicht das ganze Bild ein
         h = pg.locator("#gsctl").bounding_box()["height"]
         assert h <= 390 * 0.62 + 1, h
         pg.click("#gsfs")
         pg.set_viewport_size({"width": 390, "height": 844})
-        pg.wait_for_function("() => document.querySelector('#gsgl').getBoundingClientRect().width < 400", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gsgl').getBoundingClientRect().width < 400", timeout=TL)
         assert pg.errors == []
     finally:
         pg.b_.close()
@@ -359,7 +376,7 @@ def test_seite_verlassen_beendet_vollbild(pw, app, webgl):
         _bereit(pg)
         _voll_an(pg)
         pg.evaluate("() => { location.hash = '#/tour/f1'; }")
-        pg.wait_for_selector("#gsein", timeout=T)
+        pg.wait_for_selector("#gsein", timeout=TL)
         assert pg.evaluate("() => document.documentElement.classList.contains('gsfs')") is False
     finally:
         pg.b_.close()
@@ -371,10 +388,10 @@ def test_ohne_webgl_kein_kamera_kino_und_vollbild_geht(pw, app):
     try:
         pg.wait_for_function("() => document.querySelector('#gsstage') && document.querySelector('#gsstage').dataset.ansicht === 'einfach'", timeout=60000)
         assert pg.locator("#gscamw").is_hidden() and pg.locator("#gsexup").is_hidden() and pg.locator("#gsexdn").is_hidden()
-        expect(pg.locator("#gshint")).to_contain_text("Kino")
+        expect(pg.locator("#gshint")).to_contain_text("Kino", timeout=TL)
         _voll_an(pg)
         pg.click("#gsfs")
-        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=T)
+        pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=TL)
         assert pg.errors == []
     finally:
         pg.b_.close()
@@ -503,7 +520,7 @@ def test_screenshots_querformat_vollbild(pw, app, webgl):
         _voll_an(pg)
         pg.wait_for_timeout(3000)
         _shot(pg, "vollbild-querformat-844x390.png")
-        pg.wait_for_function("() => document.querySelector('#gsctl').classList.contains('off')", timeout=9000)
+        _aus(pg)
         pg.wait_for_timeout(600)
         _shot(pg, "vollbild-querformat-aus-844x390.png")
     finally:

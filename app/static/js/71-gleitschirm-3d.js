@@ -1426,6 +1426,10 @@
       self.redraw();
     };
     self.getExag = () => zex;
+    self.kinoVor = ms => {
+      cam.camClock += ms; // (Test) Kino-Uhr vorstellen, statt echte Sekunden abzuwarten (die Uhr zählt je Bild höchstens 120 ms)
+      self.redraw();
+    };
     self.getShot = () => cam.shot; // (Test) Einstellung im Kino
     self.getDet = () => DET.map(L => ({z: L.z, on: L.on, key: L.key, bad: L.bad, st: L.st})); // (Test) scharfe Bodenbilder
     const meshInfo = M => (M ? {zd: M.zd, gnx: M.gnx, gny: M.gny, w: Math.abs(M.x1 - M.x0), h: Math.abs(M.y1 - M.y0)} : null);
