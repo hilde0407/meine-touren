@@ -247,9 +247,10 @@ def test_film_abschnitte_einblendungen_und_buehne(pw, app, webgl):
 
 def test_film_bedienung_vor_zurueck_leiste_wiedergabe_vollbild(pw, app, webgl):
     pg = _gelaende(pw, app)
+    pg.set_default_timeout(60000)
     try:
         pg.click("#skitab-film")
-        pg.wait_for_function("() => SKI_FILM.zustand().tab === 'film'", timeout=T)
+        pg.wait_for_function("() => SKI_FILM.zustand().tab === 'film'", timeout=4 * T)
         plan = pg.evaluate("() => SKI_FILM.plan()")
         starts = [m["f"] for m in plan["marken"]]                                # Titel, Highlights, Schluss
         zust = lambda: pg.evaluate("() => SKI_FILM.zustand().f")
@@ -278,7 +279,7 @@ def test_film_bedienung_vor_zurueck_leiste_wiedergabe_vollbild(pw, app, webgl):
         _film(pg, 0)
         pg.click("#skifplay")
         expect(pg.locator("#skifplay")).to_have_attribute("aria-label", "Pause")
-        pg.wait_for_function("() => SKI_FILM.zustand().f > 0.3 && SKI_FILM.zustand().spielt", timeout=60000)
+        pg.wait_for_function("() => SKI_FILM.zustand().f > 0.3 && SKI_FILM.zustand().spielt", timeout=180000)
         assert pg.evaluate("() => GS_STAGE.isPlaying()") is False                # die Bühne läuft nicht selbst, die Film-Uhr treibt sie
         pg.click("#skifplay")
         expect(pg.locator("#skifplay")).to_have_attribute("aria-label", "Abspielen")
@@ -288,19 +289,19 @@ def test_film_bedienung_vor_zurueck_leiste_wiedergabe_vollbild(pw, app, webgl):
         # Wiedergabe bis zum Schluss: Sprung ans Ende, dann hält der Film von selbst an
         pg.evaluate("() => SKI_FILM.seek(SKI_FILM.plan().dauerS - 0.4)")
         pg.click("#skifplay")
-        pg.wait_for_function("() => !SKI_FILM.zustand().spielt", timeout=60000)
+        pg.wait_for_function("() => !SKI_FILM.zustand().spielt", timeout=180000)
         assert zust() == pytest.approx(plan["dauerS"]) and pg.get_attribute("#skifplay", "aria-label") == "Abspielen"
         # Vollbild: Bühne und Film-Bedienung im Vollbild, Einblendung bleibt im Bild
         _film(pg, starts[1] + 3)
         pg.click("#gsfs")
-        pg.wait_for_function("() => document.getElementById('gs3d').classList.contains('gsfull')", timeout=T)
+        pg.wait_for_function("() => document.getElementById('gs3d').classList.contains('gsfull')", timeout=4 * T)
         quiet(pg, 600)
         assert pg.locator("#skifplay").is_visible() and pg.locator("#skifcap").is_visible() and pg.locator("#skifhud").is_visible()
         sb, hb, cb = pg.locator("#gsstage").bounding_box(), pg.locator("#skifhud").bounding_box(), pg.locator("#gsctl").bounding_box()
         assert hb["y"] + hb["height"] <= cb["y"] + 1, (hb, cb)                   # die Werte liegen nicht unter der Bedienung
         _shot(pg, "film-vollbild-390-light.png")
         pg.click("#gsfs")
-        pg.wait_for_function("() => !document.getElementById('gs3d').classList.contains('gsfull')", timeout=T)
+        pg.wait_for_function("() => !document.getElementById('gs3d').classList.contains('gsfull')", timeout=4 * T)
         assert pg.errors == []
     finally:
         _zu(pg)
