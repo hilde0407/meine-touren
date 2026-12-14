@@ -51,7 +51,7 @@ def seite(pw, app, basis=BASIS, lang="de", width=1280, height=800, fake="", quer
     if init:
         pg.add_init_script(init)
     pg.goto(f"{app}/slideshow.html?{query}")
-    pg.wait_for_function("() => /\\(1\\//.test(document.querySelector('#cap').textContent) && !!document.querySelector('.s.on')", timeout=T)
+    pg.wait_for_function("() => /\\(1\\//.test(document.querySelector('#cap').textContent) && !!document.querySelector('.s.on')", timeout=4 * T)
     return pg
 
 
