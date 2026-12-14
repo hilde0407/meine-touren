@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.109.0 – Ski: Tagesübersicht und Tagesfilm
+
+- Neue Reiter **Tagesübersicht** (Standard), **Tagesfilm** und **Einzelne Abfahrt** (bisherige Echtzeit-Ansicht).
+- Übersicht: ganzer Tag im Gelände, Abfahrten nach Geschwindigkeit, Lifte dünn mit Stützen; Antippen einer Abfahrt hebt sie hervor und zeigt Geschwindigkeit, Höhe, Gefälle, Länge, Dauer.
+- Film: 45 bis 60 s Zeitraffer (Titel, bis zu fünf Highlights, Lifte als Schwenk, Tagesbilanz) mit fester Einblendung und Höhenprofil; Abspielen, Vor/Zurück, Zeitleiste, Vollbild.
+
 ## Version 3.108.1 – Ski-3D als Skifahrt am Boden
 
 - Gelände als **Schneelandschaft** (Hillshade, Fels an steilen Flanken, Himmelsverlauf, Nachtwinter), Schalter **Darstellung** Schnee/Karte.

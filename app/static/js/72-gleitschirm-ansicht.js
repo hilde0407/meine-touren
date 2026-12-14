@@ -347,7 +347,7 @@ function gsProfil(fixes, a, s, th) {
 }
 
 /* opt (nur andere Sportarten, js/77-ski-ansicht.js; ohne opt gilt alles wie beim Gleitschirm): opt.hooks = zusätzliche Hooks der 3D-Ansicht (Figur, Spur, Kamera, aufGelaende), opt.hud(z, set) = Lesefeld im Bild,
-   opt.onFrame(z) = nach jedem Bild, opt.hinweise = {pilot, kino} Hinweistexte, opt.hinweisPlus = ein weiterer Hinweis, opt.scrollen = false: ein Sprung in einer Liste scrollt nicht zur Bühne */
+   opt.onFrame(z) = nach jedem Bild, opt.bereit(inst) = die 3D-Ansicht steht (3.109.0), opt.taste(e) = Tastendruck selbst behandeln (true = erledigt), opt.hinweise = {pilot, kino} Hinweistexte, opt.hinweisPlus = ein weiterer Hinweis, opt.scrollen = false: ein Sprung in einer Liste scrollt nicht zur Bühne */
 function gsStage(t, fixes, a, s, opt = {}) {
   const box = $("#gs3d"),
     st = $("#gsstage"),
@@ -472,6 +472,7 @@ function gsStage(t, fixes, a, s, opt = {}) {
     const v = new GsView3D(ov, fixes, a.vario, s, hooks);
     uebernehmen(v);
     melde(grund, retry);
+    if (opt.bereit) opt.bereit(v);
     v.now();
   };
   function starteGelaende() {
@@ -496,6 +497,7 @@ function gsStage(t, fixes, a, s, opt = {}) {
         uebernehmen(g);
         melde(texOk ? "" : "Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt.", false);
         g.setMode($("#gscam").value);
+        if (opt.bereit) opt.bereit(g);
         g.now();
       },
       onFail: e => {
@@ -576,6 +578,7 @@ function gsStage(t, fixes, a, s, opt = {}) {
   fsb.onclick = () => voll.toggle();
   st.addEventListener("keydown", e => {
     if (!inst) return;
+    if (opt.taste && opt.taste(e)) return; // 3.109.0: die Ski-Seite behandelt die Tasten von Tagesübersicht und Tagesfilm selbst
     const k = e.key;
     const m = {ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.06], ArrowDown: [0, 0.06]}[k];
     if (m) return (e.preventDefault(), inst.turn(m[0], m[1]));

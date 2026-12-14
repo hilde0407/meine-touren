@@ -43,6 +43,8 @@ PRUEFEN = """
 def _bereit_lang(pg, ansicht):
     """Wie _bereit, aber großzügig: auf einem ausgelasteten Rechner (CI) brauchen Seite und Gelände länger; nichts hängt an der Zeit."""
     pg.wait_for_selector("#gsstage, #gskeine", timeout=90000)
+    if pg.locator("#skitab-einzel").count():                      # 3.109.0: Standard ist die Tagesübersicht
+        pg.click("#skitab-einzel")
     pg.wait_for_function("(a) => { const s = document.querySelector('#gsstage'); return !!s && s.dataset.ansicht === a; }", arg=ansicht, timeout=120000)
     quiet(pg, 1200)
 

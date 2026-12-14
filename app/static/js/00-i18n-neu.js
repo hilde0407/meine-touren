@@ -4865,4 +4865,23 @@ Schlepplift oder Sessellift || Drag lift or chairlift || Téléski ou télésiè
 Die Art des Lifts ist aus der Geschwindigkeit geschätzt. || The type of lift is estimated from the speed. || Le type de remontée est estimé d’après la vitesse. || El tipo de remonte se estima por la velocidad.
 An diesem Tag wurde kein Lift erkannt. || No lift was detected on this day. || Aucune remontée n’a été détectée ce jour-là. || No se detectó ningún remonte ese día.
 Tagesbilanz || Day summary || Bilan de la journée || Balance del día
+Tagesübersicht || Day overview || Aperçu de la journée || Resumen del día
+Tagesfilm || Day film || Film de la journée || Película del día
+Einzelne Abfahrt || Single run || Une descente || Un descenso
+Skitag in 3D || Ski day in 3D || Journée de ski en 3D || Día de esquí en 3D
+Skitag || Ski day || Journée de ski || Día de esquí
+Eine Abfahrt antippen zeigt ihre Werte. || Tap a run to see its values. || Touchez une descente pour voir ses valeurs. || Toca un descenso para ver sus valores.
+Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Abfahrt antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück. || Drag to rotate, two fingers or the mouse wheel zoom. Tapping a run highlights it, a double tap resets the view. || Glisser pour tourner, deux doigts ou la molette zooment. Toucher une descente la met en évidence, un double toucher rétablit la vue. || Arrastrar gira, dos dedos o la rueda del ratón hacen zoom. Tocar un descenso lo resalta, un doble toque restablece la vista.
+Der Tagesfilm zeigt die besten Stellen des Tages im Zeitraffer, nicht in Echtzeit. Jede Abfahrt in Echtzeit gibt es unter „Einzelne Abfahrt“. || The day film shows the best moments of the day in time-lapse, not in real time. Every run in real time is under “Single run”. || Le film de la journée montre les meilleurs moments en accéléré, pas en temps réel. Chaque descente en temps réel se trouve sous « Une descente ». || La película del día muestra los mejores momentos en cámara rápida, no en tiempo real. Cada descenso en tiempo real está en «Un descenso».
+Der Tagesfilm braucht das 3D-Gelände. In der einfachen Ansicht gibt es ihn nicht. || The day film needs the 3D terrain. It is not available in the simple view. || Le film de la journée a besoin du terrain en 3D. Il n’existe pas dans la vue simple. || La película del día necesita el terreno en 3D. No existe en la vista sencilla.
+Voriges Highlight || Previous highlight || Moment précédent || Momento anterior
+Nächstes Highlight || Next highlight || Moment suivant || Momento siguiente
+Zeitleiste || Timeline || Chronologie || Línea de tiempo
+Höchste Stelle || Highest point || Point le plus haut || Punto más alto
+Beste Abfahrt || Best run || Meilleure descente || Mejor descenso
+Gute Abfahrt || Good run || Belle descente || Buen descenso
+Auswahl aufheben || Clear selection || Annuler la sélection || Quitar la selección
+In Echtzeit ansehen || View in real time || Voir en temps réel || Ver en tiempo real
+Ø {} · max. {} || avg. {} · max. {} || moy. {} · max. {} || media {} · máx. {}
+Ø {} ({}) · max. {} || avg. {} ({}) · max. {} || moy. {} ({}) · max. {} || media {} ({}) · máx. {}
 `;

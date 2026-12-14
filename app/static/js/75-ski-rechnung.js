@@ -573,6 +573,162 @@
     return out;
   }
 
-  root.SkiRechnung = {C, distanceM, parseGpx, pruefe, bereinige, analyze, spur, profil, idxAt, stufeGef, stufeTempo, STUFE_NAME, FARBEN_GEF, FARBEN_TEMPO, FARBEN_AB, FARBE_LIFT, FARBE_ZW};
+
+  /* =====================  3.109.0 Tagesfilm: Highlights und Zeitplan (reine Rechnung, deterministisch, ohne Zeit und Bildrate)  =====================
+     highlights(a, opt?) → [{nr (Abfahrt, ab 1), arten (Kennungen, die diese Abfahrt gewonnen hat), i0, i1 (Punktindizes des gezeigten Stücks), fokus (Punktindex der Stelle), t0, t1 (ms), spanS, ganz (ganze Abfahrt)}] in zeitlicher Reihenfolge.
+     Kennungen (HL_ARTEN): schnellste (höchste Geschwindigkeit), laengste (Strecke), steilste (steilstes Stück), hoechste (Abfahrt vom höchsten Punkt), beste (Gefälle Ø × Geschwindigkeit Ø), gut (auffüllen, nächstbeste nach dieser Wertung).
+     Jede Wertung nimmt die Gewinnerin des Tages; gewinnt dieselbe Abfahrt mehrere, wird sie einmal gezeigt (mit mehreren Kennungen). Hat der Tag weniger als FILM.MIN_HL (4) verschiedene Gewinnerinnen, aber mehr Abfahrten,
+     wird mit den nächstbesten Abfahrten (Wertung „beste“) auf FILM.MIN_HL aufgefüllt (Kennung „gut“). Höchstens FILM.MAX_HL (5). Zeigt wird die ganze Abfahrt, bei der längsten immer, sonst höchstens FENSTER_S Sekunden um die Stelle.
+     filmPlan(a, opt?) → {dauerS, segmente, highlights, marken}; segmente = [{art: "titel" | "lift" | "highlight" | "ende", f0, f1 (Filmsekunden), dauerS, t0, t1 (ms der Aufzeichnung, bei titel und ende der ganze Tag), i0, i1, lapse (Aufzeichnungssekunden je Filmsekunde),
+       hl (Index in highlights oder −1), nr (Abfahrt bzw. Lift), arten, schuss (Kameraeinstellung: "chase" | "side" | "slope" | "lift" | "tal" | "orbit"), k (laufende Nummer des Schnitts)}]; marken = [{f, art, hl}] (Titel, jedes Highlight, Schluss) für Vor und Zurück.
+     filmAt(plan, f) → {f, seg (Index), art, u (0…1 im Abschnitt), t (ms), idx (Punktindex), lapse, hl, schuss, k, blende (0…1: Überblendung am Schnitt, 1 = voll)}.
+     filmSprung(plan, f, richtung) → f der nächsten (richtung > 0) bzw. vorherigen Marke (zurück: ist das aktuelle Highlight schon länger als 1 s im Gang, beginnt es von vorn). */
+  const FILM = {
+    TITEL_S: 4, // Titelkarte
+    ENDE_S: 7, // Tagesbilanz am Schluss
+    LIFT_S: 2, // ein Lift als schneller Schwenk
+    HL_MIN_S: 5, // Dauer eines Highlights, mindestens
+    HL_MAX_S: 8, // … und höchstens
+    HL_ZEIT: 12, // Aufzeichnungssekunden je Filmsekunde, die ein Highlight „von Natur aus“ braucht (Dauer = Stück / 12, begrenzt auf 5 bis 8 s)
+    FENSTER_S: 240, // Stück einer langen Abfahrt (außer der längsten): höchstens so viele Aufzeichnungssekunden
+    MAX_HL: 5,
+    MIN_HL: 4, // bis hierher wird aufgefüllt, wenn der Tag genug Abfahrten hat
+    GESAMT_MAX_S: 60, // der Film wird nie länger
+    BLENDE_S: 0.4, // Überblendung am Schnitt (Filmsekunden)
+    LIFT_MIN_S: 20, // kürzere Lifte werden nicht gezeigt
+  };
+  const HL_ARTEN = ["schnellste", "laengste", "steilste", "hoechste", "beste", "gut"];
+  const hlWert = {
+    schnellste: s => s.vMaxKmh,
+    laengste: s => s.streckeM,
+    steilste: s => s.gefMaxPct,
+    hoechste: s => s.hoechstM,
+    beste: s => s.gefMittelPct * s.vAvgKmh,
+  };
+  function highlights(a, opt) {
+    const ab = a.abfahrten,
+      o = Object.assign({}, FILM, opt || {});
+    if (!ab.length) return [];
+    // Gewinnerin je Wertung (bei Gleichstand die frühere Abfahrt: deterministisch)
+    const sieger = art => ab.reduce((b, s) => (b === null || hlWert[art](s) > hlWert[art](b) ? s : b), null);
+    const gew = new Map(); // Abfahrt → Kennungen
+    const nimm = (s, art) => gew.set(s, (gew.get(s) || []).concat(art));
+    for (const art of ["schnellste", "laengste", "steilste", "hoechste", "beste"]) nimm(sieger(art), art);
+    // zu viele verschiedene Gewinnerinnen: die mit den meisten Kennungen, dann die nach „beste“ bleiben
+    let liste = [...gew.keys()];
+    if (liste.length > o.MAX_HL) {
+      liste.sort((x, y) => gew.get(y).length - gew.get(x).length || hlWert.beste(y) - hlWert.beste(x) || x.nr - y.nr);
+      for (const s of liste.slice(o.MAX_HL)) gew.delete(s);
+      liste = liste.slice(0, o.MAX_HL);
+    }
+    // auffüllen mit den nächstbesten
+    const ziel = Math.min(o.MIN_HL, ab.length);
+    if (liste.length < ziel) {
+      const rest = ab.filter(s => !gew.has(s)).sort((x, y) => hlWert.beste(y) - hlWert.beste(x) || x.nr - y.nr);
+      for (const s of rest) {
+        if (liste.length >= ziel) break;
+        gew.set(s, ["gut"]);
+        liste.push(s);
+      }
+    }
+    liste.sort((x, y) => x.t0 - y.t0);
+    const t = a.t;
+    return liste.map(s => {
+      const arten = gew.get(s).slice().sort((x, y) => HL_ARTEN.indexOf(x) - HL_ARTEN.indexOf(y)),
+        erste = arten[0];
+      let fokus;
+      if (erste === "schnellste") {
+        fokus = s.a;
+        for (let i = s.a; i <= s.e; i++) if (a.vKmh[i] > a.vKmh[fokus]) fokus = i;
+      } else if (erste === "steilste") {
+        fokus = s.a;
+        for (let i = s.a; i <= s.e; i++) if (a.gef[i] > a.gef[fokus]) fokus = i;
+      } else if (erste === "hoechste") fokus = s.a;
+      else fokus = (s.a + s.e) >> 1;
+      let i0 = s.a,
+        i1 = s.e;
+      const ganz0 = (t[s.e] - t[s.a]) / 1000 <= o.FENSTER_S || arten.includes("laengste");
+      if (!ganz0) {
+        // Stück um die Stelle: FENSTER_S Sekunden, in die Abfahrt geschoben
+        let w0 = t[fokus] - (o.FENSTER_S * 1000) / 2,
+          w1 = w0 + o.FENSTER_S * 1000;
+        if (w0 < t[s.a]) (w0 = t[s.a]), (w1 = w0 + o.FENSTER_S * 1000);
+        if (w1 > t[s.e]) (w1 = t[s.e]), (w0 = w1 - o.FENSTER_S * 1000);
+        i0 = Math.max(s.a, idxAt(t, w0));
+        i1 = Math.min(s.e, idxAt(t, w1));
+        if (i1 <= i0) i1 = Math.min(s.e, i0 + 1);
+      }
+      const spanS = (t[i1] - t[i0]) / 1000;
+      return {nr: s.nr, arten, i0, i1, fokus, t0: t[i0], t1: t[i1], spanS, ganz: i0 === s.a && i1 === s.e};
+    });
+  }
+
+  const SCHUESSE = ["chase", "side", "slope"]; // Einstellungen der Highlights nacheinander (Verfolger, Seite, Hang von oben)
+  function filmPlan(a, opt) {
+    const o = Object.assign({}, FILM, opt || {}),
+      t = a.t,
+      hls = highlights(a, opt),
+      segs = [],
+      tAnf = t[a.startIdx],
+      tEnd = t[a.endeIdx];
+    const hlDauer = hls.map(h => Math.max(o.HL_MIN_S, Math.min(o.HL_MAX_S, h.spanS / o.HL_ZEIT)));
+    // Lifte: der letzte Lift vor jedem Highlight (nach dem vorigen Highlight), nur wenn er lang genug ist
+    const lifte = hls.map((h, k) => {
+      const vor = k ? hls[k - 1].t1 : -Infinity;
+      let l = null;
+      for (const x of a.lifte) if (x.t1 <= h.t0 + 1000 && x.t0 >= vor - 1000 && x.dauerS >= o.LIFT_MIN_S) l = x;
+      return l;
+    });
+    // Gesamtdauer begrenzen: nur die Highlights werden bei Bedarf kürzer (nie unter HL_MIN_S)
+    const fest = o.TITEL_S + o.ENDE_S + lifte.filter(Boolean).length * o.LIFT_S;
+    const summe = hlDauer.reduce((x, y) => x + y, 0);
+    if (hls.length && fest + summe > o.GESAMT_MAX_S) {
+      const f = Math.max(0, o.GESAMT_MAX_S - fest) / summe;
+      for (let k = 0; k < hlDauer.length; k++) hlDauer[k] = Math.max(o.HL_MIN_S, hlDauer[k] * f);
+    }
+    let f = 0,
+      kNr = 0;
+    const add = (art, dauerS, x) => {
+      segs.push(Object.assign({art, f0: f, f1: f + dauerS, dauerS, hl: -1, nr: 0, arten: [], k: kNr++}, x));
+      f += dauerS;
+    };
+    add("titel", o.TITEL_S, {t0: tAnf, t1: tEnd, i0: a.startIdx, i1: a.endeIdx, lapse: 0, schuss: "orbit"});
+    let lift = 0;
+    hls.forEach((h, k) => {
+      const l = lifte[k];
+      if (l) add("lift", o.LIFT_S, {t0: l.t0, t1: l.t1, i0: l.a, i1: l.e, lapse: l.dauerS / o.LIFT_S, nr: l.nr, schuss: lift++ % 2 ? "tal" : "lift"});
+      add("highlight", hlDauer[k], {t0: h.t0, t1: h.t1, i0: h.i0, i1: h.i1, lapse: h.spanS / hlDauer[k], hl: k, nr: h.nr, arten: h.arten, schuss: SCHUESSE[k % SCHUESSE.length]});
+    });
+    add("ende", o.ENDE_S, {t0: tAnf, t1: tEnd, i0: a.startIdx, i1: a.endeIdx, lapse: 0, schuss: "orbit"});
+    const marken = segs.filter(s => s.art === "titel" || s.art === "highlight" || s.art === "ende").map(s => ({f: s.f0, art: s.art, hl: s.hl}));
+    return {dauerS: f, segmente: segs, highlights: hls, marken};
+  }
+  function filmAt(plan, f) {
+    const segs = plan.segmente,
+      ff = Math.max(0, Math.min(plan.dauerS, +f || 0));
+    let k = segs.length - 1;
+    for (let i = 0; i < segs.length; i++)
+      if (ff < segs[i].f1) {
+        k = i;
+        break;
+      }
+    const s = segs[k],
+      u = s.dauerS > 0 ? Math.max(0, Math.min(1, (ff - s.f0) / s.dauerS)) : 0,
+      tm = s.art === "titel" ? s.t0 : s.art === "ende" ? s.t1 : s.t0 + (s.t1 - s.t0) * u;
+    return {f: ff, seg: k, art: s.art, u, t: tm, idx: s.i0, lapse: s.lapse, hl: s.hl, nr: s.nr, schuss: s.schuss, k: s.k, blende: Math.max(0, 1 - (ff - s.f0) / FILM.BLENDE_S)};
+  }
+  function filmSprung(plan, f, richtung) {
+    const m = plan.marken,
+      e = 1e-6;
+    if (richtung > 0) {
+      for (const x of m) if (x.f > f + 0.05) return x.f;
+      return plan.dauerS;
+    }
+    let best = 0;
+    for (const x of m) if (x.f <= f - 1 + e) best = x.f;
+    return best;
+  }
+
+  root.SkiRechnung = {FILM, HL_ARTEN, highlights, filmPlan, filmAt, filmSprung, C, distanceM, parseGpx, pruefe, bereinige, analyze, spur, profil, idxAt, stufeGef, stufeTempo, STUFE_NAME, FARBEN_GEF, FARBEN_TEMPO, FARBEN_AB, FARBE_LIFT, FARBE_ZW};
   if (typeof module !== "undefined" && module.exports) module.exports = root.SkiRechnung;
 })(typeof window !== "undefined" ? window : globalThis);

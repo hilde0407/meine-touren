@@ -16,6 +16,7 @@
      die Spur liegt auf dem Gelände (Lifte hängen am Seil), die Figur steht am Boden (Neigung aus der Geländenormalen, Kurvenlage, Hocke bei Tempo), alle Kameras (Kamera3D.boden) bleiben über dem Gelände und haben freie Sicht auf den Sportler,
      Winterdarstellung (Schnee, Himmelsverlauf, Nacht) mit Umschalter setLook("schnee" | "karte"); verdeckte Teile der Spur sind blass. Test-Haken: getCam(), groundAt(x, y), simKamera(modus, zeiten, opt), getFigur(), spurHoehen(), getLook().
      Ohne hooks.boden bleibt alles wie bisher (Gleitschirm).
+   3.109.0 (nur am Boden): setUebersicht({sel, fokus} | null) = ganzer Tag, keine Figur, Abfahrt gelb hervorgehoben; setFilm(Zeitraffer), setKinoUhr(ms), setView({yaw, pitch, zoom}), setTNow(ms), pick(x, y) → {nr, i, d}; hooks.onTap(treffer), hooks.boden.nr (Abfahrtsnummer je Punkt).
    Methoden: setT(ms) / getT(), play(an), speed (Flugsekunden je Sekunde), isPlaying(), zoomBy(f), turn(dyaw, dpitch), resetView(), setMode("orbit"|"chase"|"pilot") (nur Gelände; „pilot“ = Pilotensicht ab 3.105.5: Kamera am Gleitschirm, Blick in Flugrichtung, Kurs/Nick/Rollen aus GsRechnung.pilotKamera, Ziehen schaut sich um), setStyle("map"|"sat"),
    resize(), destroy(), state() → {t, idx, alt, vario, agl}. Zeichnet nur, was sich geändert hat (Bild auf Abruf, in der Wiedergabe mit requestAnimationFrame). Die Spur wird ausgedünnt
    (Douglas-Peucker in 3D, höchstens ~1400 Punkte): Flüge mit Sekundentakt und mehreren Stunden bleiben flüssig. */
@@ -172,6 +173,11 @@
       t = Math.max(tMin, Math.min(tMax, ms));
       self.redraw();
     };
+    /* 3.109.0 Zeit setzen und sofort zeichnen (Tagesfilm: ein Bild je Schritt der Film-Uhr, kein zweites Bild über redraw) */
+    self.setTNow = ms => {
+      t = Math.max(tMin, Math.min(tMax, ms));
+      if (!dead && !playing) o.paint();
+    };
     self.redraw = () => {
       if (dead || pend || playing) return;
       pend = true;
@@ -252,7 +258,8 @@
         const now = Date.now(),
           dbl = now - lastTap < 320;
         lastTap = dbl ? 0 : now;
-        o.tap(dbl);
+        const rc = overlay.getBoundingClientRect();
+        o.tap(dbl, e.clientX - rc.left, e.clientY - rc.top);
       }
       ptrs.delete(e.pointerId);
       lastD = 0;
@@ -344,13 +351,14 @@
     let base = {
       idxOf: null,
     };
+    let ueb = null; // 3.109.0 Tagesübersicht (wie GsTerrain3D.setUebersicht, ohne Gelände): ganze Spur, gewählte Abfahrt gelb unterlegt, keine Marke der aktuellen Stelle
     function paint() {
       if (!W) size();
       if (!W || !H) return;
       const tn = base.time(),
-        end = base.idxOf(tn),
-        fr = end < n - 1 && fixes[end + 1].t > fixes[end].t ? (tn - fixes[end].t) / (fixes[end + 1].t - fixes[end].t) : 0,
-        cur = end < n - 1 ? [0, 1, 2].map(k => pts[end][k] + (pts[end + 1][k] - pts[end][k]) * fr) : pts[end].slice();
+        end = ueb ? landing : base.idxOf(tn),
+        fr = !ueb && end < n - 1 && fixes[end + 1].t > fixes[end].t ? (tn - fixes[end].t) / (fixes[end + 1].t - fixes[end].t) : 0,
+        cur = end < n - 1 && !ueb ? [0, 1, 2].map(k => pts[end][k] + (pts[end + 1][k] - pts[end][k]) * fr) : pts[end].slice();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       // Bodenraster
@@ -394,6 +402,22 @@
         ctx.lineTo(b[0], b[1]);
       }
       ctx.stroke();
+      if (ueb && ueb.sel) {
+        // gewählte Abfahrt: dunkler Rand und gelber Streifen unter der Spur
+        for (const [fb, lw] of [["rgba(0,0,0,.6)", 11], ["#ffd400", 7]]) {
+          ctx.strokeStyle = fb;
+          ctx.lineWidth = lw;
+          ctx.lineCap = "round";
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          for (let i = Math.max(takeoff, ueb.sel[0]); i <= Math.min(landing, ueb.sel[1]); i++) {
+            const p = proj(pts[i][0], pts[i][1], pts[i][2]);
+            if (i === Math.max(takeoff, ueb.sel[0])) ctx.moveTo(p[0], p[1]);
+            else ctx.lineTo(p[0], p[1]);
+          }
+          ctx.stroke();
+        }
+      }
       // Flugbahn in Variofarben (je Farbklasse zusammenhängend)
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
@@ -421,7 +445,7 @@
       }
       const cp = proj(cur[0], cur[1], cur[2]);
       if (pen) {
-        ctx.lineTo(cp[0], cp[1]);
+        if (!ueb) ctx.lineTo(cp[0], cp[1]);
         ctx.stroke();
       }
       ctx.setLineDash([]);
@@ -431,13 +455,15 @@
       ctx.beginPath();
       ctx.arc(s0[0], s0[1], 5, 0, 7);
       ctx.fill();
-      ctx.fillStyle = "#ffb703";
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cp[0], cp[1], 7, 0, 7);
-      ctx.fill();
-      ctx.stroke();
+      if (!ueb) {
+        ctx.fillStyle = "#ffb703";
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cp[0], cp[1], 7, 0, 7);
+        ctx.fill();
+        ctx.stroke();
+      }
       if (hooks.onFrame) hooks.onFrame(zustand(fixes, vario, sum, tn, base.idxOf, null));
     }
     base = grundlage(self, {
@@ -460,8 +486,47 @@
         pitch = Math.max(0.1, Math.min(1.5, pitch + dp));
         self.redraw();
       },
+      tap: (dbl, px, py) => {
+        if (!ueb) return;
+        if (dbl) self.resetView();
+        else if (hooks.onTap) hooks.onTap(self.pick(px, py));
+      },
     });
     self.kind = "simple";
+    self.setUebersicht = o => {
+      if (!hooks.boden) return;
+      ueb = o ? {sel: o.sel || null, fokus: o.fokus != null ? o.fokus : null} : null;
+      self.redraw();
+    };
+    self.getUebersicht = () => (ueb ? {sel: ueb.sel ? ueb.sel.slice() : null, fokus: ueb.fokus} : null);
+    self.setFilm = () => {};
+    self.setKinoUhr = () => {};
+    self.setView = (v, still) => {
+      if (v.yaw !== undefined) yaw = v.yaw;
+      if (v.pitch !== undefined) pitch = Math.max(0.1, Math.min(1.5, v.pitch));
+      if (v.zoom !== undefined) zoom = Math.max(0.4, Math.min(6, v.zoom));
+      if (!still) self.redraw();
+    };
+    self.pick = (px, py, maxD = 26) => {
+      const B = hooks.boden;
+      if (!B || !B.art) return null;
+      let best = null,
+        pa = null;
+      for (let i = takeoff; i <= landing; i++) {
+        const ab = B.art[i] === 0,
+          q = ab ? proj(pts[i][0], pts[i][1], pts[i][2]) : null;
+        if (ab && pa && B.art[i - 1] === 0 && (!B.nr || B.nr[i] === B.nr[i - 1])) {
+          const dx = q[0] - pa[0],
+            dy = q[1] - pa[1],
+            L = dx * dx + dy * dy,
+            u = L ? Math.max(0, Math.min(1, ((px - pa[0]) * dx + (py - pa[1]) * dy) / L)) : 0,
+            d = Math.hypot(px - pa[0] - u * dx, py - pa[1] - u * dy);
+          if (d <= maxD && (!best || d < best.d)) best = {nr: B.nr ? B.nr[i] : 0, i: u < 0.5 ? i - 1 : i, d};
+        }
+        pa = q;
+      }
+      return best;
+    };
     self.setSpur = sp => {
       SPH.sp = sp || null;
       self.redraw();
@@ -592,10 +657,14 @@
       pilT = 0,
       pilNach = false,
       pilSpiel = false,
+      ueb = null, // 3.109.0 Tagesübersicht: {sel: [i0, i1] | null, fokus: Punktindex | null}; ganze Spur, keine Figur, Umkreisen um die Mitte oder die gewählte Abfahrt
+      filmSpeed = 0, // 3.109.0 Tagesfilm: Zeitraffer-Faktor (Aufzeichnungssekunden je Filmsekunde); > 0 behandelt die Kameras wie bei einer Wiedergabe mit diesem Tempo
+      projFn = null,
       lookYaw = 0,
       lookPitch = 0,
       pilCam = null;
     const cam = Kamera3D.neu();
+    const spd = () => (filmSpeed > 0 ? filmSpeed : self.speed);
     let skyP = null, skyU = null, skyB = null, lookW = bd && BD.look === "karte" ? "karte" : "schnee", camInfo = null, figInfo = null, simDt = 0, simClock = 0, hdgF = 0, hockeS = 0, bankB = 0, masten = [], seile = [], seilProbe = [], probeOn = false, subC = new Map();
     let gl, prog, minZ = 1e9, maxZ = -1e9, cx = 0, cy = 0, span = 1, midZ = 0, maxTex = 2048, MAXG = 250, mvp = null, inner = null, outer = null;
     const U = {};
@@ -1304,9 +1373,9 @@
       const t0 = simDt ? (simClock += simDt) : performance.now(),
         w0 = performance.now(),
         tn = base.time(),
-        pos = base.idxOf(tn),
-        playing = self.isPlaying(),
-        cur = atT(tn),
+        pos = ueb ? n - 1 : base.idxOf(tn),
+        playing = self.isPlaying() || filmSpeed > 0,
+        cur = ueb ? (ueb.fokus != null ? [pts[ueb.fokus][0], pts[ueb.fokus][1], groundAt(pts[ueb.fokus][0], pts[ueb.fokus][1])] : [cx, cy, midZ]) : atT(tn),
         chase = mode === "chase",
         cine = mode === "cine",
         pilot = mode === "pilot" && !!root.GsRechnung,
@@ -1324,9 +1393,9 @@
         // ---- Ansicht am Boden (Ski): Sportler auf dem Boden bzw. am Seil, Kameras mit Gewähr (Kamera3D.boden) ----
         const B = Kamera3D.boden,
           G = root.GsRechnung,
-          sp = playing ? self.speed : 1,
+          sp = playing ? spd() : 1,
           fen = Math.max(4000, Math.min(12000, sp * 120));
-        hang = hangAt(tn, pos);
+        hang = ueb ? 0 : hangAt(tn, pos);
         fuss = [cur[0], cur[1], cur[2] - hang];
         if (playing !== pilSpiel) {
           pilSpiel = playing;
@@ -1334,7 +1403,7 @@
         }
         const dtc = camLast ? Math.min(120, t0 - camLast) : 0;
         camLast = t0;
-        if (Math.abs(tn - cineT) > Math.max(8000, self.speed * 400)) {
+        if (Math.abs(tn - cineT) > Math.max(8000, spd() * 400)) {
           cam.camE = cam.camT = null; // großer Zeitsprung: die Kamera springt mit
           pil = null;
         }
@@ -1349,8 +1418,8 @@
             for (const k of trk) sphR = Math.max(sphR, Math.hypot(pts[k][0] - cx, pts[k][1] - cy, pts[k][2] - midZ));
           }
           K0 = B.orbit(cam, {cur: fuss, zoom, W, H, cx, cy, midZ, sphR, yaw, pitch, playing, dtf, ground: groundAt});
-        } else if (mode === "chase") K0 = B.chase(cam, {cur: fuss, zoom, dtc, tn, heading, ground: groundAt, speed: self.speed, playing});
-        else if (mode === "cine") K0 = B.cine(cam, {cur: fuss, zoom, dtc, tn, heading, at: atT, ground: groundAt, speed: self.speed, playing, imLift: hang > 1.6});
+        } else if (mode === "chase") K0 = B.chase(cam, {cur: fuss, zoom, dtc, tn, heading, ground: groundAt, speed: spd(), playing});
+        else if (mode === "cine") K0 = B.cine(cam, {cur: fuss, zoom, dtc, tn, heading, at: atT, ground: groundAt, speed: spd(), playing, imLift: hang > 1.6});
         else {
           // Skifahrer-Sicht: Auge am Sportler, Blick in Fahrtrichtung, Nick folgt dem Hang, Rollen aus der Kurve
           const P = B.pilot({cur: fuss, ground: groundAt, auge: KAM.auge}),
@@ -1511,7 +1580,7 @@
       }
       drawMesh(inner);
       // Scharfes Bodenbild nachladen (nur bei ruhiger Wiedergabe, sonst wäre es veraltet, bevor es ankommt)
-      if (K.needDet && (!playing || self.speed <= 20)) {
+      if (K.needDet && (!playing || spd() <= 20)) {
         const lon = lon0 + cur[0] / kx,
           lat = lat0 + cur[1] / ky;
         detUpdate(DET[0], lon, lat);
@@ -1545,12 +1614,15 @@
           P2 = [],
           C2 = [],
           V2 = [],
-          drin = p => p && p[0] > -30 && p[0] < W + 30 && p[1] > -30 && p[1] < H + 30,
-          punkt = (x, y, z) => {
-            const p = toScreen(x, y, tz(z));
-            P2.push(p);
-            V2.push(drin(p) ? sicht([x, y, z]) : true);
-          };
+          T2 = [], // Punktindex je Stück der Spur (für die Auswahl in der Tagesübersicht)
+          drin = p => p && p[0] > -30 && p[0] < W + 30 && p[1] > -30 && p[1] < H + 30;
+        let tagI = 0;
+        const punkt = (x, y, z) => {
+          const p = toScreen(x, y, tz(z));
+          P2.push(p);
+          V2.push(drin(p) ? sicht([x, y, z]) : true);
+          T2.push(tagI);
+        };
         for (let k = 0; k < trk.length && trk[k] <= pos; k++) {
           if (k > 0 && trk[k] === trk[k - 1] + 1) {
             const dts = (fixes[trk[k]].t - fixes[trk[k - 1]].t) / 1000;
@@ -1570,6 +1642,7 @@
                   }
                   subC.set(k, sub);
                 }
+                tagI = trk[k - 1];
                 for (const w of sub) {
                   punkt(w[0], w[1], w[2]);
                   C2.push(trkCls[k - 1]);
@@ -1585,15 +1658,20 @@
             }
           }
           const q = pts[trk[k]];
+          tagI = trk[k];
           punkt(q[0], q[1], q[2]);
           if (k > 0) C2.push(trkCls[k - 1]);
         }
-        const cPos = mode === "pilot" ? null : toScreen(cur[0], cur[1], tz(cur[2]));
+        const cPos = mode === "pilot" || ueb ? null : toScreen(cur[0], cur[1], tz(cur[2]));
         if (cPos || P2.length) {
           C2.push(C2.length ? C2[C2.length - 1] : 0);
           P2.push(cPos);
           V2.push(true);
+          T2.push(tagI);
         }
+        projFn = (x, y, z) => toScreen(x, y, tz(z));
+        const sel = ueb && ueb.sel ? ueb.sel : null,
+          imSel = i => !!sel && T2[i] >= sel[0] && T2[i] <= sel[1];
         const runs = [];
         let run = null;
         for (let i = 1; i < P2.length; i++) {
@@ -1604,9 +1682,10 @@
             continue;
           }
           const vis = V2[i - 1] && V2[i],
-            c0 = C2[i - 1] | 0;
-          if (!run || run.vis !== vis || run.c !== c0) {
-            run = {vis, c: c0, p: [a0]};
+            c0 = C2[i - 1] | 0,
+            sl = imSel(i) && imSel(i - 1);
+          if (!run || run.vis !== vis || run.c !== c0 || run.sl !== sl) {
+            run = {vis, c: c0, sl, p: [a0]};
             runs.push(run);
           }
           run.p.push(b0);
@@ -1616,7 +1695,7 @@
         o.lineWidth = 1.4;
         seilProbe = [];
         const nah = q => Math.hypot(q.x - eyeR[0], q.y - eyeR[1]) < 3200;
-        for (const dicht of seile) {
+        for (const dicht of ueb ? [] : seile) {
           let vor = null;
           for (const q of dicht) {
             if (!nah(q)) {
@@ -1636,12 +1715,14 @@
           }
         }
         for (const run of masten) {
+          let mi = -1;
           for (const a of run) {
-            if (!nah(a)) continue;
+            mi++;
+            if (ueb ? mi % 3 : !nah(a)) continue; // Übersicht: nur jede dritte Stütze (angedeutet)
             const f = toScreen(a.x, a.y, tz(a.g)),
               t = toScreen(a.x, a.y, tz(a.z));
             if (f && t && drin(t) && sicht([a.x, a.y, a.z]) && sicht([a.x, a.y, a.g + 2])) {
-              o.lineWidth = 2;
+              o.lineWidth = ueb ? 1.2 : 2;
               o.beginPath();
               o.moveTo(f[0], f[1]);
               o.lineTo(t[0], t[1]);
@@ -1659,9 +1740,24 @@
         o.strokeStyle = wl && !(BD.dunkel && BD.dunkel()) ? "rgba(26,40,70,.62)" : SPH.halo(); // auf weißem Schnee ein dunkler Rand, bei Nacht und Karte ein heller
         o.lineWidth = 6;
         o.setLineDash([]);
-        for (const r of runs) if (r.vis) bahn(r);
+        const dimm = sel ? 0.42 : 1; // gewählte Abfahrt: alles andere zurückgenommen
         for (const r of runs) {
-          o.globalAlpha = r.vis ? 1 : 0.3;
+          if (r.vis) {
+            o.globalAlpha = r.sl || !sel ? 1 : dimm;
+            bahn(r);
+          }
+        }
+        if (sel) {
+          // Unterlage der gewählten Abfahrt: dunkler Rand, gelber Streifen
+          for (const [fb, lw] of [["rgba(0,0,0,.6)", 13], ["#ffd400", 9]]) {
+            o.globalAlpha = 1;
+            o.strokeStyle = fb;
+            o.lineWidth = lw;
+            for (const r of runs) if (r.sl && SPH.strich(r.c).length === 0) bahn(r);
+          }
+        }
+        for (const r of runs) {
+          o.globalAlpha = (r.vis ? 1 : 0.3) * (r.sl || !sel ? 1 : dimm);
           o.strokeStyle = SPH.farbe(r.c);
           o.setLineDash(SPH.strich(r.c));
           o.lineWidth = r.vis ? SPH.breite(r.c, 3.5) : 2;
@@ -1679,7 +1775,7 @@
           o.fill();
           o.stroke();
         }
-        if (mode !== "pilot") {
+        if (mode !== "pilot" && !ueb) {
           // Der Sportler: Fuß auf dem Schnee (am Seil unter der Spur), Neigung aus der Geländenormalen und der Fahrtrichtung, Kurvenlage, Hocke bei Tempo
           const B = Kamera3D.boden,
             ff = B.figurRahmen(groundAt, fuss, hdgF),
@@ -1963,7 +2059,13 @@
         pitch = Math.max(0.08, Math.min(1.45, pitch + dp));
         self.redraw();
       },
-      tap: dbl => {
+      tap: (dbl, px, py) => {
+        if (ueb) {
+          // Tagesübersicht: Tipp wählt die Abfahrt unter dem Finger (oder hebt die Wahl auf), Doppeltipp setzt die Ansicht zurück
+          if (dbl) self.resetView();
+          else if (hooks.onTap) hooks.onTap(self.pick(px, py));
+          return;
+        }
         if (mode === "cine") {
           Kamera3D.naechsteEinstellung(cam); // Tipp im Kino: sofort die nächste Einstellung
           self.redraw();
@@ -1992,6 +2094,53 @@
       self.redraw();
     };
     self.getMode = () => mode;
+    /* 3.109.0 Tagesübersicht (nur am Boden): o = {sel: [Punktindex von, bis] | null (hervorgehobene Abfahrt), fokus: Punktindex | null (Umkreisen und Heranzoomen um diese Stelle statt um die Mitte)} oder null (aus: Einzelansicht mit Figur).
+       Die ganze Spur ist sichtbar (unabhängig von der Zeit), keine Figur. */
+    self.setUebersicht = o => {
+      if (!bd) return;
+      ueb = o ? {sel: o.sel || null, fokus: o.fokus != null ? o.fokus : null} : null;
+      sphZ = 0;
+      cam.orbP = null;
+      self.redraw();
+    };
+    self.getUebersicht = () => (ueb ? {sel: ueb.sel ? ueb.sel.slice() : null, fokus: ueb.fokus} : null);
+    /* Tagesfilm: Zeitraffer-Faktor (Aufzeichnungssekunden je Filmsekunde, 0 = aus); die Kameras rechnen dann wie bei einer Wiedergabe mit diesem Tempo, ohne dass die Zeit von selbst läuft */
+    self.setFilm = f => {
+      filmSpeed = Math.max(0, +f || 0);
+    };
+    self.getFilm = () => filmSpeed;
+    /* Kino-Uhr (ms) setzen: so wählt der Film die Einstellung (Verfolger, Seite, Hang von oben) selbst; die Uhr zählt je Bild noch die echte Bildzeit dazu */
+    self.setKinoUhr = ms => {
+      cam.camClock = Math.max(0, +ms || 0);
+    };
+    /* Ansicht (Umkreisen) setzen: {yaw, pitch, zoom}; fehlende Werte bleiben */
+    self.setView = (v, still) => {
+      if (v.yaw !== undefined) yaw = v.yaw;
+      if (v.pitch !== undefined) pitch = Math.max(0.08, Math.min(1.45, v.pitch));
+      if (v.zoom !== undefined) zoom = Math.max(0.3, Math.min(12, v.zoom));
+      if (!still) self.redraw();
+    };
+    /* Abfahrt unter dem Finger (Bildpunkt px, py in der Leinwand): {nr, i (Punktindex des nächsten Stücks), d (Bildpunkte)} oder null; nur Stücke, die als Abfahrt gelten (hooks.boden.art = 0, hooks.boden.nr = Nummer) */
+    self.projiziere = i => (projFn && pts[i] ? projFn(pts[i][0], pts[i][1], groundAt(pts[i][0], pts[i][1]) + 0.12) : null); // (Test) Bildpunkt eines Messpunkts im letzten Bild
+    self.pick = (px, py, maxD = 26) => {
+      if (!bd || !projFn || !BD.art) return null;
+      let best = null,
+        pa = null;
+      for (let i = sum.takeoffIdx; i <= sum.landingIdx; i++) {
+        const ab = BD.art[i] === 0;
+        const q = ab ? projFn(pts[i][0], pts[i][1], groundAt(pts[i][0], pts[i][1]) + 0.12) : null;
+        if (ab && pa && BD.art[i - 1] === 0 && q && (!BD.nr || BD.nr[i] === BD.nr[i - 1])) {
+          const dx = q[0] - pa[0],
+            dy = q[1] - pa[1],
+            L = dx * dx + dy * dy,
+            u = L ? Math.max(0, Math.min(1, ((px - pa[0]) * dx + (py - pa[1]) * dy) / L)) : 0,
+            d = Math.hypot(px - pa[0] - u * dx, py - pa[1] - u * dy);
+          if (d <= maxD && (!best || d < best.d)) best = {nr: BD.nr ? BD.nr[i] : 0, i: u < 0.5 ? i - 1 : i, d};
+        }
+        pa = q;
+      }
+      return best;
+    };
     self.exaggerate = f => {
       zex = Math.max(1, Math.min(4, zex * f));
       sphZ = 0;

@@ -127,8 +127,10 @@ def _seite(pw, app, tour="s1", hash_="/ski", width=1280, height=None, scheme="li
     return pg
 
 
-def _bereit(pg, ansicht=None):
+def _bereit(pg, ansicht=None, einzel=True):
     pg.wait_for_selector("#gsstage, #gskeine", timeout=T)
+    if einzel and pg.locator("#skitab-einzel").count():          # 3.109.0: Standard ist die Tagesübersicht; die älteren Tests prüfen die Einzelansicht in Echtzeit
+        pg.click("#skitab-einzel")
     if ansicht:
         pg.wait_for_function("(a) => { const s = document.querySelector('#gsstage'); return !!s && s.dataset.ansicht === a; }", arg=ansicht, timeout=60000)
     quiet(pg, 1200)
