@@ -1,4 +1,4 @@
-"""3.108.0 – Ski Alpin: Ski-Ansicht (Browser, Chromium; 390 und 1280 px, hell/dunkel, Deutsch, Englisch, Französisch, Spanisch).
+"""3.108.0 (ab 3.110.0 nur noch Einstieg, Fehlerfälle, Schnittstelle und Testhilfen; die Tagesübersicht prüft test_ski_3110_ui.py) – Ski Alpin (Browser, Chromium; 390 und 1280 px, hell/dunkel, Deutsch, Englisch, Französisch, Spanisch).
 Seiten: Tourseite (#/tour/<id>) mit der Karte „Ski“ nur bei Sportart Ski alpin (auch in einer Liste), Unterseite #/tour/<id>/ski mit Kennzahlen, Karte (Farbe nach Gefälle, Geschwindigkeit, Abfahrt),
 Liste der Abfahrten, 3D-Abfahrten (Bühne der Flug-Seite mit Skifahrer-Figur), Höhenprofil, Tagesbilanz und Lifte. Alle Daten sind konstruiert (tests/ski_fixture.py, 1 Hz, drei Abfahrten mit Liften, Rauschen).
 Kacheln werden im Browser nachgestellt (page.route auf /tiles/dem|osm|sat/…); nie ein Fremdserver. Der Geländeweg läuft mit echtem WebGL (Chromium headless, SwiftShader); steht WebGL nicht zur Verfügung,
@@ -127,10 +127,8 @@ def _seite(pw, app, tour="s1", hash_="/ski", width=1280, height=None, scheme="li
     return pg
 
 
-def _bereit(pg, ansicht=None, einzel=True):
+def _bereit(pg, ansicht=None):
     pg.wait_for_selector("#gsstage, #gskeine", timeout=T)
-    if einzel and pg.locator("#skitab-einzel").count():          # 3.109.0: Standard ist die Tagesübersicht; die älteren Tests prüfen die Einzelansicht in Echtzeit
-        pg.click("#skitab-einzel")
     if ansicht:
         pg.wait_for_function("(a) => { const s = document.querySelector('#gsstage'); return !!s && s.dataset.ansicht === a; }", arg=ansicht, timeout=60000)
     quiet(pg, 1200)
@@ -203,179 +201,6 @@ def test_ohne_zeit_hoehe_abfahrt_keine_skidaten(pw, app, tour, grund):
         expect(pg.locator("#gskeine h2")).to_have_text("Keine Skidaten")
         expect(pg.locator("#gskeine")).to_contain_text(grund)
         assert pg.locator("#gsstage").count() == 0 and pg.errors == []
-    finally:
-        pg.b_.close()
-
-
-# ---------------------------------------------------------------- Inhalt
-def test_kennzahlen_liste_bilanz_und_karte(pw, app):
-    pg = _seite(pw, app, "s1", "/ski", init=NO_WEBGL)
-    try:
-        _bereit(pg, "einfach")
-        figs = pg.locator("#skifigs .fig")
-        assert figs.count() == 6
-        txt = [figs.nth(i).inner_text().replace("\n", " ") for i in range(6)]
-        assert txt[0].startswith("3") and "Abfahrten" in txt[0]
-        assert re.match(r"1\.1\d\d m|1\.16\d", txt[1].replace(" ", "").replace(" ", "")) or "Abstieg" in txt[1]
-        assert txt[5].startswith("3") and "Lifte" in txt[5]
-        items = pg.locator("#skiabl .skiab")
-        assert items.count() == 3
-        assert [items.nth(i).locator(".skistufe").first.inner_text().strip() for i in range(3)] == ["blau", "rot", "schwarz"]
-        # Karte: Linien und drei Nummern
-        pg.wait_for_function("() => document.querySelectorAll('.skinr').length === 3", timeout=T)
-        assert pg.locator("#skimap .leaflet-tile").count() > 0 or pg.tiles
-        assert pg.locator("#skileg li").count() == 5            # vier Stufen und Lift
-        # Tagesbilanz
-        dl = pg.locator("#skidaten").inner_text()
-        for w in ("Auf der Piste", "Im Lift", "Pausen", "Abstieg", "Aufstieg in Liften", "Längste Abfahrt", "Schnellste Abfahrt", "Steilste Abfahrt", "Höchster Punkt", "Tiefster Punkt"):
-            assert w in dl, w
-        assert pg.locator("#skilifte .skili").count() == 3
-        assert pg.errors == [] and pg.fremd == []
-    finally:
-        pg.b_.close()
-
-
-def test_abfahrt_antippen_hebt_hervor_und_springt_im_3d(pw, app):
-    pg = _seite(pw, app, "s1", "/ski", init=NO_WEBGL)
-    try:
-        _bereit(pg, "einfach")
-        t0 = int(pg.get_attribute("#gsstage", "data-t") or 0)
-        pg.click("#skiab-2")
-        pg.wait_for_function("(t) => +document.querySelector('#gsstage').dataset.t > t + 600000", arg=t0, timeout=T)
-        expect(pg.locator("#skiab-2")).to_have_attribute("aria-pressed", "true")
-        assert pg.locator("#skiall").is_visible()
-        # nochmal antippen: Wahl aufgehoben
-        pg.click("#skiab-2")
-        expect(pg.locator("#skiab-2")).to_have_attribute("aria-pressed", "false")
-        pg.click("#skiab-3")
-        pg.click("#skiall")
-        expect(pg.locator("#skiab-3")).to_have_attribute("aria-pressed", "false")
-        assert pg.errors == []
-    finally:
-        pg.b_.close()
-
-
-def test_farbe_wechselt_karte_legende_profil(pw, app):
-    pg = _seite(pw, app, "s1", "/ski", init=NO_WEBGL)
-    try:
-        _bereit(pg, "einfach")
-        pg.select_option("#skimod", "tempo")
-        expect(pg.locator("#skileg")).to_contain_text("unter 20 km/h")
-        expect(pg.locator("#skimod3")).to_have_value("tempo")
-        pg.select_option("#skimod3", "abfahrt")
-        expect(pg.locator("#skimod")).to_have_value("abfahrt")
-        expect(pg.locator("#skileg")).to_contain_text("Farbe je Abfahrt")
-        pg.reload()
-        _bereit(pg, "einfach")
-        expect(pg.locator("#skimod")).to_have_value("abfahrt")                      # gemerkt
-        pg.select_option("#skimod", "gefaelle")
-        expect(pg.locator("#skileg")).to_contain_text("grün")
-        assert pg.errors == []
-    finally:
-        pg.b_.close()
-
-
-def test_original_und_gespeicherte_strecke(pw, app):
-    pg = _seite(pw, app, "s6", "/ski", init=NO_WEBGL)
-    try:
-        _bereit(pg, "einfach")
-        assert "gespeicherte Strecke" in pg.locator("#skidaten").inner_text()
-        pg.goto(app["url"] + "/#/tour/s1/ski")
-        pg.wait_for_selector("#skidaten", timeout=T)
-        quiet(pg, 600)
-        assert "Originaldatei" in pg.locator("#skidaten").inner_text()
-    finally:
-        pg.b_.close()
-
-
-# ---------------------------------------------------------------- 3D mit WebGL
-def _modus(pg, m):
-    pg.select_option("#gscam", m)
-    pg.wait_for_function("(m) => window.GS_STAGE.getView().mode === m", arg=m, timeout=T)
-
-
-def test_3d_gelaende_spur_figur_im_kino(pw, app, webgl):
-    pg = _seite(pw, app, "s1", "/ski", attrappe=bool(os.environ.get("TS_SHOTS")))
-    try:
-        _bereit(pg, "gelaende")
-        pg.wait_for_function("() => window.GS_STAGE.hasSurround === true", timeout=60000)
-        assert pg.evaluate("() => typeof window.GS_STAGE.hoehenVersatz") == "number"
-        assert pg.evaluate("() => window.GS_STAGE.trackPoints") > 20
-        _modus(pg, "cine")
-        pg.click("#skiab-2")
-        quiet(pg, 800)
-        _shot(pg, "ski-3d-kino-1280-light.png", ziel="#gsstage")
-        assert pg.errors == []
-    finally:
-        pg.b_.close()
-
-
-# ---------------------------------------------------------------- Bilder und Layout (390 px)
-@pytest.mark.parametrize("breite,schema", [(390, "light"), (390, "dark"), (1280, "light"), (1280, "dark")])
-def test_layout_und_bilder(pw, app, breite, schema):
-    pg = _seite(pw, app, "s1", "/ski", width=breite, scheme=schema, init=NO_WEBGL, attrappe=bool(os.environ.get("TS_SHOTS")))
-    try:
-        _bereit(pg, "einfach")
-        pg.wait_for_function("() => document.querySelectorAll('.skinr').length === 3", timeout=T)
-        quiet(pg, 800)
-        assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
-        kleine = pg.evaluate("""() => [...document.querySelectorAll('#skiabl .skiab, #skigo, #skiall, #skimod, #ski3dl')]
-            .filter(e => e.offsetParent && e.getBoundingClientRect().height < 43.5).map(e => e.id || e.className)""")
-        assert kleine == []
-        for d in pg.locator("details.tlsec").all():
-            d.evaluate("e => e.open = true")
-        _shot(pg, f"ski-ansicht-{breite}-{schema}.png")
-        pg.select_option("#skimod", "tempo")
-        quiet(pg, 500)
-        pg.evaluate("document.querySelector('#skimap').scrollIntoView()")
-        _shot(pg, f"ski-karte-tempo-{breite}-{schema}.png", ziel="#skimap")
-        assert pg.errors == []
-    finally:
-        pg.b_.close()
-
-
-@pytest.mark.parametrize("breite,schema", [(390, "light"), (1280, "dark")])
-def test_3d_bilder(pw, app, webgl, breite, schema):
-    pg = _seite(pw, app, "s1", "/ski", width=breite, scheme=schema, attrappe=bool(os.environ.get("TS_SHOTS")))
-    try:
-        _bereit(pg, "gelaende")
-        pg.wait_for_function("() => window.GS_STAGE.hasSurround === true", timeout=60000)
-        for m in ("orbit", "chase", "pilot", "cine"):
-            _modus(pg, m)
-            pg.click("#skiab-2")
-            quiet(pg, 1200)
-            _shot(pg, f"ski-3d-{m}-{breite}-{schema}.png", ziel="#gsstage")
-        assert pg.errors == []
-    finally:
-        pg.b_.close()
-
-
-# ---------------------------------------------------------------- Sprachen
-DEUTSCH = re.compile(r"\b(Abfahrt\w*|Gefälle|Tagesbilanz|Geschwindigkeit|Skitag|Lifte|Pausen|Strecke|Höhe\w*|Dauer|Aufstieg\w*|Zwischenstück\w*|grün|schwarz|Zeitpunkt|Skidaten|antippen)\b")
-
-
-@pytest.mark.parametrize("lang", ["en", "fr", "es"])
-def test_sprachen_ohne_deutsche_reste(pw, app, lang):
-    pg = _seite(pw, app, "s1", "/ski", init=NO_WEBGL, lang=lang)
-    try:
-        _bereit(pg, "einfach")
-        for d in pg.locator("details.tlsec").all():
-            d.evaluate("e => e.open = true")
-        pg.wait_for_function("() => document.querySelectorAll('.skinr').length === 3", timeout=T)
-        pg.select_option("#skimod", "tempo")
-        txt = pg.evaluate("""() => { const o = [document.querySelector('#gsbody').innerText];
-            document.querySelectorAll('#gsbody [aria-label],#gsbody [title]').forEach(e => o.push(e.getAttribute('aria-label') || '', e.getAttribute('title') || ''));
-            document.querySelectorAll('#gsbody option').forEach(e => o.push(e.textContent)); return o.join('\\n'); }""")
-        assert not DEUTSCH.search(txt), DEUTSCH.search(txt).group(0)
-        for tour in ("s2", "h1"):
-            pg.goto(app["url"] + f"/#/tour/{tour}/ski")
-            pg.wait_for_selector("#gskeine", timeout=T)
-            quiet(pg, 500)
-            assert not DEUTSCH.search(pg.inner_text("#gskeine")), pg.inner_text("#gskeine")
-        pg.goto(app["url"] + "/#/tour/s1")
-        pg.wait_for_selector("#skiein", timeout=T)
-        assert not DEUTSCH.search(pg.inner_text("#skiein"))
-        assert pg.errors == []
     finally:
         pg.b_.close()
 

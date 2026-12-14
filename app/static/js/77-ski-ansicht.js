@@ -1,11 +1,10 @@
-/* =====================  3.108.0 Ski Alpin: Sonderansicht „Ski“ (#/tour/<id>/ski)  =====================
-   Gilt für Touren mit Sportart Ski alpin (skialpin; auch in einer Liste mit weiteren Sportarten) und nur mit Zeit und Höhe in der Strecke. Aufbau wie die Flug-Ansicht der Gleitschirmflüge (js/72-gleitschirm-ansicht.js):
-   Die Tourseite (#/tour/<id>) bekommt bei solchen Touren nur die Einstiegskarte „Ski“ (skiEintragHtml, aufgerufen in 03-tour.js); die Unterseite lädt die Strecke in voller Auflösung (GET /api/tours/<id>/ski-gpx,
-   app/flug.py) und rechnet im Browser (js/75-ski-rechnung.js): Kennzahlen · Karte mit farbigen Abfahrten (Farbe nach Gefälle, Geschwindigkeit oder Abfahrt, Lifte grau gestrichelt) · Liste der Abfahrten (Antippen
-   springt auf Karte und in die 3D-Ansicht) · 3D-Abfahrten (die 3D-Ansicht und das Vollbild der Flug-Seite mit der Figur Skifahrer, js/76-ski-figur.js) · Höhenprofil · Tagesbilanz · Lifte. Die Bühne (3D, Tempo, Kamera,
-   Vollbild) ist die der Flug-Seite (gsStage), hier mit Hooks für Spur, Figur, Kamera und Gelände parametrisiert. Leitfaden Regel 41. Alles Ausgewertete ist eine Schätzung aus den GPS-Daten. */
-/* 3.109.0 Oben auf der Seite drei Reiter über einer gemeinsamen 3D-Bühne: Tagesübersicht (Standard: ganzer Tag im Gelände, Abfahrten nach Geschwindigkeit gefärbt, Lifte dünn mit angedeuteten Stützen, Antippen einer Abfahrt
-   hebt sie hervor und zeigt ihre Werte), Tagesfilm (45 bis 60 s Zeitraffer der besten Stellen, Plan und Auswahl aus SkiRechnung.filmPlan, Uhr des Films hier) und Einzelne Abfahrt (die bisherige Echtzeit-Ansicht). */
+/* =====================  Ski Alpin: Seite „Ski“ (#/tour/<id>/ski) mit der Tagesübersicht (ab 3.108.0, neu gefasst in 3.110.0)  =====================
+   Gilt für Touren mit Sportart Ski alpin (skialpin; auch in einer Liste mit weiteren Sportarten) und nur mit Zeit und Höhe in der Strecke. Die Tourseite (#/tour/<id>) bekommt bei solchen Touren nur die Einstiegskarte „Ski“
+   (skiEintragHtml, aufgerufen in 03-tour.js); die Unterseite lädt die Strecke in voller Auflösung (GET /api/tours/<id>/ski-gpx, app/flug.py) und rechnet im Browser (js/75-ski-rechnung.js).
+   Aufbau von oben nach unten: Kennzahlen (Abfahrten, Abstieg, Strecke, Höchste Geschwindigkeit, Höchster Punkt, Dauer) · Tagesübersicht (3D-Gelände im Winterlook mit allen Abfahrten als Linien, Färbung nach Tempo, Gefälle oder Tageszeit
+   mit Legende, Start- und Zielnummern der Abfahrten sowie Lifte mit Stationen und Nummer als Marken im Bild, darunter die Wertekarte der gewählten Abfahrt mit Höhenprofil) · Abfahrten (Liste in der Reihenfolge des Tages mit Tempo-Balken;
+   Antippen hebt die Abfahrt hervor und die Kamera fliegt hin) · Karte (Leaflet, dieselben Farben) · Höhenprofil · Tagesbilanz · Lifte. Die Bühne (3D, Zoom, Vollbild) nutzt dieselben Bausteine wie die Flug-Seite (GsTerrain3D / GsView3D,
+   AnsichtVollbild); ohne WebGL gilt die einfache Ansicht. Leitfaden Regel 41. Alles Ausgewertete ist eine Schätzung aus den GPS-Daten. */
 const SKI_SPORT = "skialpin";
 /* Ist die Tour ein Skitag? Steht eine Liste in der Sportart („hike,skialpin“), zählt der Skitag, sobald skialpin dabei ist. */
 const skiIstSki = t =>
@@ -25,35 +24,31 @@ const SKI_KEINE = {
   "keine-abfahrt": "In der Aufzeichnung wurde keine Abfahrt erkannt.",
   keine: "Für diese Tour liegt keine Strecke vor.",
 };
-const SKI_HINT_PILOT = "Skifahrer-Sicht: Der Blick geht in Fahrtrichtung. Ziehen schaut sich um, zwei Finger oder das Mausrad zoomen, „Ansicht zurücksetzen“ richtet den Blick wieder nach vorn.",
-  SKI_HINT_BODEN = "Die Spur liegt für die Darstellung auf dem Schnee, Lifte hängen am Seil; die Höhenwerte stammen aus der Datei.";
 const SKI_STUFEN = [
   {k: "gruen", n: "grün", bis: "bis 15 %"},
   {k: "blau", n: "blau", bis: "15 bis 25 %"},
   {k: "rot", n: "rot", bis: "25 bis 40 %"},
   {k: "schwarz", n: "schwarz", bis: "ab 40 %"},
 ];
-const SKI_TEMPO = ["unter 20 km/h", "20 bis 40 km/h", "40 bis 60 km/h", "ab 60 km/h"];
-const SKI_TABS = [
-  ["tag", "Tagesübersicht"],
-  ["film", "Tagesfilm"],
-  ["einzel", "Einzelne Abfahrt"],
+const SKI_TEMPO = ["unter 20 km/h", "20 bis 35 km/h", "35 bis 50 km/h", "ab 50 km/h"];
+const SKI_MODI = [
+  ["tempo", "Tempo"],
+  ["gefaelle", "Gefälle"],
+  ["zeit", "Tageszeit"],
 ];
-const SKI_HINT_TAG = "Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Abfahrt antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück.",
-  SKI_HINT_FILM = "Der Tagesfilm zeigt die besten Stellen des Tages im Zeitraffer, nicht in Echtzeit. Jede Abfahrt in Echtzeit gibt es unter „Einzelne Abfahrt“.",
-  SKI_FILM_OHNE = "Der Tagesfilm braucht das 3D-Gelände. In der einfachen Ansicht gibt es ihn nicht.";
-const SKI_HL = {schnellste: "Schnellste Abfahrt", laengste: "Längste Abfahrt", steilste: "Steilste Abfahrt", hoechste: "Höchste Stelle", beste: "Beste Abfahrt", gut: "Gute Abfahrt"};
+const SKI_HINT = "Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Abfahrt antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück.";
 const SKI_LIFT = {seilbahn: "Seilbahn", gondel: "Gondel oder Sessellift", schlepp: "Schlepplift oder Sessellift"};
+const SKI_MARK = {kreis: 8, ring: 7, stat: 4}; // Halbmesser der Marken im Bild (Bildpunkte)
 
 /* Einstiegskarte auf der Tourseite (nur bei Skitagen): kein Laden der Daten, nur der Weg zur Unterseite; daneben der Knopf „3D-Strecke“ (allgemeine Ansicht #/flight/<id>) wie bei den Gleitschirmflügen */
 function skiEintragHtml(t) {
   if (!skiIstSki(t)) return "";
   const id = encodeURIComponent(String(t.id));
   return `<section class="gsein skiein" id="skiein" aria-labelledby="skieh"><span class="gseic">${symHtml("sp:skialpin", 26)}</span><div class="gseb"><h2 class="gseh" id="skieh">Ski</h2>
-    <p class="gset">Abfahrten, Lifte, Geschwindigkeit, Gefälle und 3D-Abfahrten dieses Skitags</p></div><a class="btn alt gsego" id="skigo" href="#/tour/${id}/ski">Abfahrten ansehen ›</a><a class="btn ghost sm gs3dl" id="ski3dl" href="#/flight/${id}" title="Die Strecke im 3D-Gelände ansehen">3D-Strecke</a></section>`;
+    <p class="gset">Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags</p></div><a class="btn alt gsego" id="skigo" href="#/tour/${id}/ski">Abfahrten ansehen ›</a><a class="btn ghost sm gs3dl" id="ski3dl" href="#/flight/${id}" title="Die Strecke im 3D-Gelände ansehen">3D-Strecke</a></section>`;
 }
 
-let SKI = null; // Zustand der geöffneten Ski-Seite: {a, spur, modus, sel, ...}
+let SKI = null; // Zustand der geöffneten Ski-Seite: {A, t, modus, sel, spur, start, ...}
 async function skiLade(id) {
   let r;
   try {
@@ -118,21 +113,27 @@ VIEWS.tourski = async id => {
 const skiSym = (stufe, farbe) => `<i class="skisym sk${stufe}" style="background:${farbe}" aria-hidden="true"></i>`;
 const skiStufeHtml = s => `<span class="skistufe">${skiSym(s, SkiRechnung.FARBEN_GEF[s])}<span>${SKI_STUFEN[s].n}</span></span>`;
 const skiGrad = g => `${fmtZahl(g, 0)}°`;
+const skiDunkel = () => !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+const skiLeise = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-/* Legende zur Einfärbung: Form (Kreis, Quadrat, Dreieck, Raute) und Name neben der Farbe, dazu Breite der Linie */
-function skiLegendeHtml(modus) {
+/* Legende zur gewählten Färbung: Farbe, Breite bzw. Form und Name; dazu Lifte und die Marken im Bild */
+function skiLegendeHtml(modus, S) {
   const R = SkiRechnung;
   let li = "";
-  if (modus === "gefaelle")
-    li = SKI_STUFEN.map((s, i) => `<li>${skiSym(i, R.FARBEN_GEF[i])}<span class="skilt"><b>${s.n}</b> <small>${s.bis}</small></span></li>`).join("");
-  else if (modus === "tempo")
-    li = SKI_TEMPO.map((s, i) => `<li><i class="skisw" style="background:${R.FARBEN_TEMPO[i]};height:${3 + i * 1.5}px" aria-hidden="true"></i><span class="skilt"><small>${s}</small></span></li>`).join("");
-  else li = `<li><span class="skipal" aria-hidden="true">${R.FARBEN_AB.map(c => `<i style="background:${c}"></i>`).join("")}</span><span class="skilt"><small>Farbe je Abfahrt, die Nummer steht an der Karte</small></span></li>`;
-  li += `<li><i class="skisw skiswl" aria-hidden="true"></i><span class="skilt"><b>Lift</b> <small>gestrichelt</small></span></li>`;
+  if (modus === "gefaelle") li = SKI_STUFEN.map((s, i) => `<li>${skiSym(i, R.FARBEN_GEF[i])}<span class="skilt"><b>${s.n}</b> <small>${s.bis}</small></span></li>`).join("");
+  else if (modus === "tempo") li = SKI_TEMPO.map((s, i) => `<li><i class="skisw" style="background:${R.FARBEN_TEMPO[i]};height:${3 + i * 1.5}px" aria-hidden="true"></i><span class="skilt"><small>${s}</small></span></li>`).join("");
+  else {
+    const t0 = S.t0,
+      dt = Math.max(1, S.t1 - S.t0);
+    li = R.FARBEN_ZEIT.map((c, i) => `<li><i class="skisw" style="background:${c}" aria-hidden="true"></i><span class="skilt"><small>${gsUhr(t0 + (dt * i) / 5)}</small></span></li>`).join("");
+  }
+  li += `<li><i class="skisw skiswl" aria-hidden="true"></i><span class="skilt"><b>Lift</b> <small>gestrichelt, Nummer L1, L2 …</small></span></li>`;
+  li += `<li><i class="skimk skimk1" aria-hidden="true"></i><span class="skilt"><small>Start</small></span><i class="skimk skimk2" aria-hidden="true"></i><span class="skilt"><small>Ziel einer Abfahrt</small></span></li>`;
   return li;
 }
+const skiModusHtml = () =>
+  `<div class="skimodus" id="skimodus" role="group" aria-label="Färben nach"><span class="skiml">Färben nach</span>${SKI_MODI.map(([k, l]) => `<button type="button" class="gstb skimb" data-m="${k}" aria-pressed="false">${l}</button>`).join("")}</div>`;
 const skiLookHtml = () => `<label class="gsol skilook"><span>Darstellung</span><select id="skilook"><option value="schnee">Schnee</option><option value="karte">Karte</option></select></label>`;
-const skiFarbeHtml = id => `<label class="gsol skifarbe"><span>Farbe</span><select id="${id}" class="skimod"><option value="gefaelle">Gefälle</option><option value="tempo">Geschwindigkeit</option><option value="abfahrt">Abfahrt</option></select></label>`;
 
 function skiBauen(t, A, quelle) {
   const R = SkiRechnung,
@@ -140,56 +141,51 @@ function skiBauen(t, A, quelle) {
     fixes = A.fixes,
     sec = (id, icon, title, badge, body, def = true) => tlSecHtml({id: "ski" + id, key: "ski_" + id, icon, title, badge, body, def});
   const t0 = fixes[A.startIdx].t,
-    t1 = fixes[A.endeIdx].t,
-    dauerS = (t1 - t0) / 1000;
+    t1 = fixes[A.endeIdx].t;
   const fig = (v, u, l) => `<div class="fig"><div class="v">${v}${u ? `<span class="u">${u}</span>` : ""}</div><div class="l">${l}</div></div>`;
+  const dauer = fmtDauerTeile(t1 - t0 > 0 ? (t1 - t0) / 1000 : 0);
   const figs = `<div class="figs sm gsfigs skifigs" id="skifigs">${fig(fmtZahl(S.abfahrtAnzahl, 0), "", "Abfahrten")}${fig(fmtZahl(S.abstiegM, 0), "m", "Abstieg")}${fig(fmtKm(S.pistenM / 1000, {einheit: false}), "km", "Strecke Abfahrten")}${fig(
     fmtZahl(S.vMaxKmh, 0),
     "km/h",
     "Höchste Geschwindigkeit"
-  )}${fig(fmtZahl(S.gefMaxPct, 0), "%", "Steilstes Gefälle")}${fig(fmtZahl(S.liftAnzahl, 0), "", "Lifte")}</div>`;
+  )}${fig(fmtZahl(S.hoechstM, 0), "m", "Höchster Punkt")}${fig(dauer.v, dauer.u, "Dauer")}</div>`;
   const row = (l, v, k = "") => `<div class="gsr"><dt>${l}</dt><dd>${v}${k ? `<small>${k}</small>` : ""}</dd></div>`;
 
-  /* --- Karte --- */
-  const karte = `<div class="skiktl">${skiFarbeHtml("skimod")}<button type="button" class="btn alt sm" id="skiall" hidden>Ganzen Tag zeigen</button></div>
-    <ul class="skileg" id="skileg" aria-label="Legende"></ul>
-    <div class="skimap" id="skimap" role="group" aria-label="Karte der Abfahrten"></div>
-    <p class="mut gshint" id="skimaphint">Eine Abfahrt in der Liste oder auf der Karte antippen hebt sie hervor.</p>`;
+  /* --- Tagesübersicht (Bühne, Färbung, Legende, Wertekarte) --- */
+  const stage = `<div class="gs3d skibuehne" id="gs3d"><div class="gsstage" id="gsstage" tabindex="0" role="group" aria-label="Tagesübersicht in 3D" data-ansicht="laedt">
+    <canvas class="gsgl" id="gsgl" hidden></canvas><canvas class="gsov" id="gsov"></canvas>
+    <div class="gshud skiwahl" id="gshud" hidden></div>
+    <div class="gstools" id="gstools">${gsKnopf("gszoomin", "Vergrößern", gsIcon(GS_PFAD.plus))}${gsKnopf("gszoomout", "Verkleinern", gsIcon(GS_PFAD.minus))}${gsKnopf("gsreset", "Ansicht zurücksetzen", sbIcon("reload"))}${gsKnopf("gsexup", "Gelände stärker überhöhen", gsIcon(GS_PFAD.hoeher))}${gsKnopf(
+      "gsexdn",
+      "Gelände weniger überhöhen",
+      gsIcon(GS_PFAD.flacher)
+    )}${gsKnopf("gsfs", "Vollbild", sbIcon("fs"))}</div>
+    <div class="gsmsg" id="gsmsg" role="status" hidden></div><div class="gsattr" id="gsattr"></div></div>
+    <div class="gsctl skictl" id="gsctl"><div class="gsopt skiopt">${skiModusHtml()}${skiLookHtml()}</div><ul class="skileg" id="skileg" aria-label="Legende"></ul></div></div>
+    <p class="mut gshint" id="gshint"><span>${SKI_HINT}</span> <span>${GS_HINT_HOEHE}</span></p>
+    <div class="skikarte" id="skikarte" hidden></div><p class="mut skikarte0" id="skikarte0">Eine Abfahrt antippen zeigt ihre Werte.</p>`;
 
-  /* --- Abfahrten --- */
+  /* --- Abfahrten (Reihenfolge des Tages, Tempo-Balken) --- */
+  const vTop = Math.max(1, ...A.abfahrten.map(s => s.vMaxKmh));
   const liste = `<ol class="gsthl skiabl" id="skiabl">${A.abfahrten
     .map((s, i) => {
-      const bild = `${fmtKm(s.streckeM / 1000)} · ${fmtAb(s.verlustM)}`;
-      return `<li><button type="button" class="gsth skiab" id="skiab-${s.nr}" data-i="${i}" data-t="${s.t0}" aria-pressed="false" aria-label="Abfahrt ${s.nr}: zum Zeitpunkt springen"><span class="gsthn">${s.nr}</span>
+      const bild = `${fmtKm(s.streckeM / 1000)} · ${fmtAb(s.verlustM)}`,
+        f = (s.vMaxKmh / vTop).toFixed(3);
+      return `<li><button type="button" class="gsth skiab" id="skiab-${s.nr}" data-i="${i}" aria-pressed="false" aria-label="Abfahrt ${s.nr}: hervorheben"><span class="gsthn">${s.nr}</span>
       <span class="gsthm"><b>${gsUhr(s.t0)}</b><span class="gsthv">${bild}</span>${skiStufeHtml(s.stufe)}${A.summary.schnellste === s ? '<span class="gsbest">schnellste</span>' : ""}${
         A.summary.steilste === s ? '<span class="gsbest">steilste</span>' : ""
       }${A.summary.laengste === s ? '<span class="gsbest">längste</span>' : ""}</span>
-      <small class="gsths"><span>Geschwindigkeit Ø ${fmtTempo(s.vAvgKmh, {d: 0})}</span> · <span>max. ${fmtTempo(s.vMaxKmh, {d: 0})}</span> · <span>Gefälle Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)})</span> · <span>max. ${fmtPct(s.gefMaxPct)} (${skiGrad(
+      <span class="skitb"><span class="skitbar" aria-hidden="true"><i style="--f:${f};--c:${R.FARBEN_TEMPO[R.stufeTempo(s.vMaxKmh)]}"></i></span><span class="skitv">${fmtTempo(s.vMaxKmh, {d: 0})}</span></span>
+      <small class="gsths"><span>Geschwindigkeit Ø ${fmtTempo(s.vAvgKmh, {d: 0})}</span> · <span>Gefälle Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)})</span> · <span>max. ${fmtPct(s.gefMaxPct)} (${skiGrad(
         s.gefMaxGrad
       )})</span>${s.luecke ? ' · <span class="skiluecke">enthält eine Lücke</span>' : ""}</small></button></li>`;
     })
     .join("")}</ol>`;
 
-  /* --- 3D-Abfahrten --- */
-  const hud = `<span><i>Zeit</i> <b id="gshz">0:00</b></span><span><i>Abschnitt</i> <b id="skihabs">–</b></span><span><i>Höhe</i> <b id="gsha">–</b></span><span><i>Geschwindigkeit</i> <b id="gshv">–</b></span><span id="gshgw" hidden><i>Gefälle</i> <b id="gshg">–</b></span>`;
-  const legende3 = `<ul class="skileg" id="skileg3" aria-label="Legende"></ul>`;
-  const panels =
-    `<div class="skipn" id="skip-tag"><div class="skitagleg"><b>Geschwindigkeit</b><ul class="skileg" id="skileg4" aria-label="Legende"></ul></div>
-      <div class="skikarte" id="skikarte" hidden></div><p class="mut skikarte0" id="skikarte0">Eine Abfahrt antippen zeigt ihre Werte.</p></div>` +
-    `<div class="skipn" id="skip-film" hidden><div class="skifbar">${["prev", "play", "next"]
-      .map((k, i) => `<button type="button" class="sbtn sb-ui" id="skif${k}" aria-label="${["Voriges Highlight", "Abspielen", "Nächstes Highlight"][i]}" title="${["Voriges Highlight", "Abspielen", "Nächstes Highlight"][i]}">${sbIcon(k)}</button>`)
-      .join("")}<div class="skifseekw"><input type="range" class="gsseek" id="skifseek" min="0" max="1000" value="0" step="1" aria-label="Zeitleiste"><span class="skifticks" id="skifticks" aria-hidden="true"></span></div>
-      <span class="gstime" id="skiftime" aria-hidden="true">0:00 / 0:00</span></div><p class="mut skifnote" id="skifnote" hidden></p></div>` +
-    `<div class="skipn" id="skip-einzel" hidden>${gsBar3dHtml(dauerS, {pilot: "Skifahrer-Sicht", opt: skiFarbeHtml("skimod3") + skiLookHtml()})}${legende3}</div>`;
-  const stage = gsStageHtml(panels, {
-    label: "Skitag in 3D",
-    hud,
-    hint: `<span>${SKI_HINT_TAG}</span>`,
-  });
-  const tabs = `<div class="skitabs" id="skitabs" role="tablist" aria-label="Ansicht">${SKI_TABS.map(
-    ([k, l]) => `<button type="button" role="tab" class="skitab" id="skitab-${k}" data-tab="${k}" aria-selected="${k === "tag"}" tabindex="${k === "tag" ? 0 : -1}" aria-controls="skipanel">${l}</button>`
-  ).join("")}</div>`;
-  const tag = `<section class="skitag" id="skitag" aria-label="Skitag in 3D">${tabs}<div id="skipanel" role="tabpanel" aria-labelledby="skitab-tag">${stage}</div></section>`;
+  /* --- Karte --- */
+  const karte = `<div class="skiktl"><button type="button" class="btn alt sm" id="skiall" hidden>Ganzen Tag zeigen</button></div>
+    <div class="skimap" id="skimap" role="group" aria-label="Karte der Abfahrten"></div>
+    <p class="mut gshint" id="skimaphint">Eine Abfahrt in der Liste oder auf der Karte antippen hebt sie hervor.</p>`;
 
   /* --- Höhenprofil --- */
   const prof = `<div class="gsprof" id="gsprof" role="img" aria-label="Höhenprofil des Skitags"><svg id="gsps" viewBox="0 0 1000 150" preserveAspectRatio="none" focusable="false"></svg>
@@ -223,18 +219,18 @@ function skiBauen(t, A, quelle) {
     `</dl>`;
   const hinweise =
     (S.luecken ? '<p class="mut gsnote" id="skinote-luecke">In der Aufzeichnung fehlen Stücke. Dort sind Strecke und Geschwindigkeit nur geschätzt.</p>' : "") +
-    '<p class="mut gsnote">Alle Werte sind aus den GPS-Daten berechnet (Schätzung). Die Farbe einer Abfahrt folgt dem Gefälle (grün bis 15 %, blau bis 25 %, rot bis 40 %, darüber schwarz); sie muss nicht die Farbe der ausgeschilderten Piste sein.</p>' +
+    '<p class="mut gsnote">Alle Werte sind aus den GPS-Daten berechnet (Schätzung). Das Gefälle wird über Stücke von mindestens 100 m Strecke gemessen, Ausreißer über 80 % zählen nicht. Die Gefälle-Farbe (grün bis 15 %, blau bis 25 %, rot bis 40 %, darüber schwarz) muss nicht die Farbe der ausgeschilderten Piste sein.</p>' +
     '<p class="mut gsnote">Es gilt die Höhe aus der Datei (Uhr).</p>';
 
-  /* --- Lifte --- */
+  /* --- Lifte (gleiche Lifte tragen dieselbe Nummer) --- */
   const lifte = A.lifte.length
     ? `<ol class="gsthl skilifte" id="skilifte">${A.lifte
         .map(
-          (s, i) => `<li><button type="button" class="gsth skili" data-i="${i}" data-t="${s.t0}" aria-label="Lift ${s.nr}: zum Zeitpunkt springen"><span class="gsthn skin2">${s.nr}</span>
+          (s, i) => `<li><button type="button" class="gsth skili" data-i="${i}" aria-label="Lift ${s.liftNr}: zeigen"><span class="gsthn skin2">L${s.liftNr}</span>
       <span class="gsthm"><b>${gsUhr(s.t0)}</b><span class="gsthv">${fmtAuf(s.gewinnM)}</span><span class="skistufe"><span>${SKI_LIFT[s.liftArt]}</span></span></span>
       <small class="gsths"><span>${fmtDauer(s.dauerS)}</span> · <span>${fmtKm(s.streckeM / 1000)}</span>${s.luecke ? ' · <span class="skiluecke">enthält eine Lücke</span>' : ""}</small></button></li>`
         )
-        .join("")}</ol><p class="mut gsnote">Die Art des Lifts ist aus der Geschwindigkeit geschätzt.</p>`
+        .join("")}</ol><p class="mut gsnote">Die Art des Lifts ist aus der Geschwindigkeit geschätzt. Gleiche Lifte (Tal- und Bergstation am selben Ort) tragen dieselbe Nummer.</p>`
     : '<p class="mut" id="skilinone">An diesem Tag wurde kein Lift erkannt.</p>';
 
   $("#gsload").hidden = true;
@@ -242,46 +238,92 @@ function skiBauen(t, A, quelle) {
   body.hidden = false;
   body.innerHTML =
     figs +
-    tag +
     `<div class="gsgrp">` +
-    sec("map", "map", "Karte", fmtKm(S.gesamtM / 1000), karte) +
+    sec("tag", "gs3d", "Tagesübersicht", "", stage) +
     sec("ab", "skiab", "Abfahrten", fmtAnzahl(S.abfahrtAnzahl, "Abfahrt", "Abfahrten"), liste) +
+    sec("map", "map", "Karte", fmtKm(S.gesamtM / 1000), karte, false) +
     sec("prof", "prof", "Höhenprofil", "", prof) +
     sec("bilanz", "gswert", "Tagesbilanz", "", daten + hinweise) +
     tlSecHtml({id: "skili", key: "ski_li", icon: "skilift", title: "Lifte", badge: fmtAnzahl(S.liftAnzahl, "Lift", "Lifte"), body: lifte, def: false}) +
     `</div>`;
 
-  SKI = {A, t, t0, t1, modus: ["gefaelle", "tempo", "abfahrt"].includes(gsLs("skifarbe")) ? gsLs("skifarbe") : "gefaelle", spur: {}, sel: -1, layer: null, sidx: A.startIdx, tab: "tag", ort: ""};
-  Object.assign(SKI.spur, R.spur(A, SKI.modus));
-  skiTagBauen();
+  const m0 = gsLs("skifarbe");
+  SKI = {A, t, t0, t1, modus: R.MODI.includes(m0) ? m0 : "tempo", spur: null, sel: -1, layer: null, marken: [], start: skiStartansicht(A), dunkel: skiDunkel()};
+  SKI.spur = R.spur(A, SKI.modus, SKI.dunkel);
   skiKarte();
   skiFarbe(SKI.modus, true);
   skiStage();
   skiBedienung();
-  skiTabBedienung();
+  skiHebe();
 }
 
-/* ---------- Farbe (Gefälle, Geschwindigkeit, Abfahrt) ---------- */
+/* Startansicht: Kamera talwärts vom Tag (Ebene durch die Höhen der Abfahrten: bergab zeigt −(b, c)), 49° Blickwinkel; zoom 0 = so nah, dass der ganze Tag das Bild füllt */
+function skiStartansicht(A) {
+  const fx = A.fixes,
+    lat0 = fx[A.startIdx].lat,
+    lon0 = fx[A.startIdx].lon,
+    kx = 111320 * Math.cos((lat0 * Math.PI) / 180),
+    ky = 111320;
+  let n = 0,
+    sx = 0,
+    sy = 0,
+    sz = 0;
+  const P = [];
+  for (let i = A.startIdx; i <= A.endeIdx; i++)
+    if (A.kindIdx[i] === 0) {
+      const p = [(fx[i].lon - lon0) * kx, (fx[i].lat - lat0) * ky, A.alt[i]];
+      P.push(p);
+      sx += p[0];
+      sy += p[1];
+      sz += p[2];
+      n++;
+    }
+  let yaw = 0.6;
+  if (n > 3) {
+    sx /= n;
+    sy /= n;
+    sz /= n;
+    let xx = 0,
+      yy = 0,
+      xy = 0,
+      xz = 0,
+      yz = 0;
+    for (const p of P) {
+      const x = p[0] - sx,
+        y = p[1] - sy,
+        z = p[2] - sz;
+      xx += x * x;
+      yy += y * y;
+      xy += x * y;
+      xz += x * z;
+      yz += y * z;
+    }
+    const det = xx * yy - xy * xy;
+    if (Math.abs(det) > 1e-6) {
+      const b = (xz * yy - yz * xy) / det,
+        c = (yz * xx - xz * xy) / det;
+      if (Math.hypot(b, c) > 0.02) yaw = Math.atan2(-b, c); // Kamera auf der Talseite: Blick bergauf
+    }
+  }
+  return {yaw, pitch: 0.85, zoom: 0};
+}
+
+/* ---------- Farbe (Tempo, Gefälle, Tageszeit) ---------- */
 function skiFarbe(modus, erst) {
   const S = SKI;
   if (!S) return;
   S.modus = modus;
   gsLsSet("skifarbe", modus);
-  Object.assign(S.spur, SkiRechnung.spur(S.A, modus));
-  for (const id of ["skimod", "skimod3"]) {
+  S.spur = SkiRechnung.spur(S.A, modus, S.dunkel);
+  document.querySelectorAll("#skimodus .skimb").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === modus)));
+  for (const id of ["skileg", "skileg2"]) {
     const e = document.getElementById(id);
-    if (e) e.value = modus;
+    if (e) e.innerHTML = skiLegendeHtml(modus, S);
   }
-  for (const id of ["skileg", "skileg2", "skileg3"]) {
-    const e = document.getElementById(id);
-    if (e) e.innerHTML = skiLegendeHtml(modus);
-  }
-  const lt = document.getElementById("skileg4");
-  if (lt) lt.innerHTML = skiLegendeHtml("tempo"); // Tagesübersicht: immer nach Geschwindigkeit
   if (!erst) {
     skiZeichne();
     const g = window.GS_STAGE;
-    if (g && g.setSpur && S.tab === "einzel") g.setSpur(S.spur);
+    if (g && g.setSpur) g.setSpur(S.spur);
   }
   skiProfil();
 }
@@ -301,9 +343,15 @@ function skiKarte() {
   skiZeichne();
   // die Karte steckt in einem Abschnitt, der zugeklappt sein kann: beim Aufklappen neu messen
   const d = document.getElementById("tls-skimap");
-  if (d) d.addEventListener("toggle", () => d.open && map && map.invalidateSize());
+  if (d)
+    d.addEventListener("toggle", () => {
+      if (d.open && map) {
+        map.invalidateSize();
+        map.fitBounds(S.bounds);
+      }
+    });
 }
-/* Linienzüge nach Klasse: erst Rand (hell), dann Farbe; Lifte grau gestrichelt, Nummern an den Abfahrten */
+/* Linienzüge nach Klasse: erst Rand (hell), dann Farbe; Lifte gestrichelt, Nummern an den Abfahrten */
 function skiZeichne() {
   const S = SKI,
     A = S.A,
@@ -341,9 +389,7 @@ function skiZeichne() {
       if (lat.length < 2) continue;
       L.polyline(lat, {color: "#ffffff", weight: w + 3, opacity: 0.85, interactive: false, lineCap: "round", lineJoin: "round"}).addTo(S.layer);
       const pl = L.polyline(lat, {color: sp.farben[r[2]], weight: w, opacity: 1, dashArray: sp.strich[r[2]] ? "8 7" : null, lineCap: "round", lineJoin: "round", interactive: ab});
-      if (ab) {
-        pl.on("click", () => skiSpringe(r[4] - 1, "karte"));
-      }
+      if (ab) pl.on("click", () => skiWaehle(r[4] - 1, "karte"));
       pl.addTo(S.layer);
     }
   }
@@ -354,20 +400,18 @@ function skiZeichne() {
         keyboard: false,
         title: `Abfahrt ${s.nr}`,
       });
-    m.on("click", () => skiSpringe(s.nr - 1, "karte"));
+    m.on("click", () => skiWaehle(s.nr - 1, "karte"));
     m.addTo(S.layer);
   }
-  skiHebe();
+  skiHebeKarte();
 }
-/* Gewählte Abfahrt hervorheben (breite helle Linie mit Rand darunter) und die Karte darauf einpassen */
-function skiHebe(passen) {
+/* Gewählte Abfahrt auf der Karte hervorheben (breite helle Linie mit Rand darunter) */
+function skiHebeKarte(passen) {
   const S = SKI;
   if (!S || !S.selLayer) return;
   S.selLayer.clearLayers();
   const all = document.getElementById("skiall");
   if (all) all.hidden = S.sel < 0;
-  document.querySelectorAll("#skiabl .skiab").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === S.sel)));
-  skiTagSync();
   if (S.sel < 0) {
     if (passen && map) map.fitBounds(S.bounds);
     return;
@@ -380,22 +424,96 @@ function skiHebe(passen) {
   S.selLayer.eachLayer(l => l.bringToBack && l.bringToBack());
   if (passen && map) map.fitBounds(L.latLngBounds(lat).pad(0.25), {maxZoom: 17});
 }
-/* Eine Abfahrt wählen (Liste, Karte oder Marke): Karte hebt sie hervor, die 3D-Ansicht springt an ihren Anfang; nochmal antippen hebt die Wahl auf */
-function skiSpringe(i, aus) {
+
+/* ---------- Auswahl einer Abfahrt (Liste, Bild, Karte) ---------- */
+/* i = Index in A.abfahrten (−1 = keine). aus: "liste" (nochmal antippen hebt die Wahl auf), "bild" (ohne Kameraflug bei leerem Tipp), "karte" */
+function skiWaehle(i, aus) {
   const S = SKI;
-  if (!S || i < 0 || i >= S.A.abfahrten.length) return;
-  S.sel = S.sel === i && aus !== "karte" ? -1 : i;
-  if (S.tab === "film") skiTab("tag");
+  if (!S || i < -1 || i >= S.A.abfahrten.length) return;
+  S.sel = S.sel === i && aus === "liste" ? -1 : i;
   skiHebe(true);
-  if (S.sel >= 0 && window.GS_STAGE && S.tab === "einzel") window.GS_STAGE.setT(S.A.abfahrten[S.sel].t0);
-  const m = document.getElementById("skimap");
-  if (m && S.sel >= 0) {
-    const r = m.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > innerHeight) m.scrollIntoView({block: "nearest"});
+  if (S.sel >= 0 && aus === "liste") {
+    // aus der Liste: die Bühne in den Blick holen
+    const st = document.getElementById("gsstage");
+    if (st) {
+      const r = st.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) st.scrollIntoView({block: "nearest", behavior: skiLeise() ? "auto" : "smooth"});
+    }
   }
 }
+function skiHebe(passen) {
+  const S = SKI;
+  if (!S) return;
+  document.querySelectorAll("#skiabl .skiab").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === S.sel)));
+  skiHebeKarte(passen);
+  const s = S.sel >= 0 ? S.A.abfahrten[S.sel] : null,
+    k = document.getElementById("skikarte"),
+    k0 = document.getElementById("skikarte0"),
+    hud = document.getElementById("gshud");
+  if (k && k0) {
+    k.hidden = !s;
+    k0.hidden = !!s;
+    if (s) k.innerHTML = skiKarteHtml(s);
+  }
+  if (hud) {
+    hud.hidden = !s;
+    hud.innerHTML = s ? `<span><i>Abfahrt</i> <b>${s.nr}</b></span><span><i>Geschwindigkeit</i> <b>${fmtTempo(s.vMaxKmh, {d: 0})}</b></span><span><i>Gefälle</i> <b>${fmtPct(s.gefMaxPct)}</b></span>` : "";
+  }
+  const g = window.GS_STAGE;
+  if (g && g.setUebersicht) g.setUebersicht({sel: s ? [s.a, s.e] : null});
+  else if (g) g.redraw();
+}
+/* Tipp ins Bild: hit = {nr, i, d} der Abfahrt unter dem Finger oder null (Wahl aufheben) */
+function skiTipp(hit) {
+  const S = SKI;
+  if (!S) return;
+  const neu = hit && hit.nr ? hit.nr - 1 : -1;
+  if (neu === S.sel) return;
+  S.sel = neu;
+  skiHebe(true);
+}
+/* Wertekarte der gewählten Abfahrt: Werte und Höhenprofil (nach der gewählten Färbung) */
+function skiKarteHtml(s) {
+  const dl = (l, v) => `<div class="skikr"><dt>${l}</dt><dd>${v}</dd></div>`;
+  return `<div class="skikh"><span class="skikn" aria-hidden="true">${s.nr}</span><b>Abfahrt ${s.nr}</b><span class="skikz">${gsUhr(s.t0)}</span>${skiStufeHtml(s.stufe)}<button type="button" class="skikx" id="skikx" aria-label="Auswahl aufheben" title="Auswahl aufheben">${sbIcon("x")}</button></div>
+    <dl class="skikdl">${dl("Geschwindigkeit", `Ø ${fmtTempo(s.vAvgKmh, {d: 0})} · max. ${fmtTempo(s.vMaxKmh, {d: 0})}`)}${dl("Höhe", `${fmtHm(s.hStart)} → ${fmtHm(s.hEnde)} <small>(${fmtAb(s.verlustM)})</small>`)}${dl(
+    "Gefälle",
+    `Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)}) · max. ${fmtPct(s.gefMaxPct)}`
+  )}${dl("Länge", fmtKm(s.streckeM / 1000))}${dl("Dauer", fmtDauer(s.dauerS))}</dl>
+    <div class="skikprof" id="skikprof" role="img" aria-label="Höhenprofil der Abfahrt">${skiProfilAb(s)}<span class="skikpa">${fmtHm(s.hStart)}</span><span class="skikpb">${fmtHm(s.hEnde)}</span></div>`;
+}
+/* Höhenprofil einer Abfahrt (SVG, x = Strecke, Farbe nach der gewählten Färbung) */
+function skiProfilAb(s) {
+  const S = SKI,
+    A = S.A,
+    sp = S.spur,
+    cols = SkiRechnung.profil(A, s.a, s.e, 110),
+    W = 300,
+    H = 64,
+    pad = 5;
+  let mn = 1e9,
+    mx = -1e9;
+  for (const c of cols) {
+    mn = Math.min(mn, c.lo);
+    mx = Math.max(mx, c.hi);
+  }
+  const L0 = Math.max(1, A.cum[s.e] - A.cum[s.a]),
+    rg = Math.max(10, mx - mn),
+    pts = cols.map(c => [((A.cum[c.i] - A.cum[s.a]) / L0) * W, H - pad - (((c.lo + c.hi) / 2 - mn) / rg) * (H - 2 * pad), sp.cls[c.i]]);
+  if (pts.length < 2) return "";
+  let svg = `<path class="skifa2" d="M${pts[0][0].toFixed(1)},${H} L${pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L")} L${pts[pts.length - 1][0].toFixed(1)},${H}Z"/>`;
+  let k = 0;
+  while (k < pts.length - 1) {
+    const c = pts[k][2];
+    let j = k;
+    while (j + 1 < pts.length - 1 && pts[j + 1][2] === c) j++;
+    svg += `<path class="skil" stroke="${sp.farben[c]}" stroke-width="3" d="M${pts.slice(k, j + 2).map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L")}"/>`;
+    k = j + 1;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" focusable="false" aria-hidden="true">${svg}</svg>`;
+}
 
-/* ---------- Höhenprofil ---------- */
+/* ---------- Höhenprofil des Tages ---------- */
 function skiProfil() {
   const S = SKI,
     A = S.A,
@@ -428,7 +546,6 @@ function skiProfil() {
     if (kd !== 2) svg += `<path class="skil${kd === 1 ? " skili2" : ""}" stroke="${sp.farben[c]}" stroke-width="${kd === 0 ? 3 : 2}"${sp.strich[c] ? ' stroke-dasharray="6 5"' : ""} d="M${pts.slice(k, j + 2).map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L")}"/>`;
     k = j + 1;
   }
-  svg += `<line class="gscur" id="gscur" x1="0" x2="0" y1="0" y2="${H}"/>`;
   e.innerHTML = svg;
   $("#gsaxhi").textContent = fmtHm(mx);
   $("#gsaxlo").textContent = fmtHm(mn);
@@ -436,47 +553,282 @@ function skiProfil() {
   $("#gsaxt1").textContent = gsUhr(S.t1);
 }
 
-/* ---------- 3D (Bühne der Flug-Seite mit Hooks für Ski) ---------- */
+/* ---------- Marken im Bild: Start- und Zielnummern der Abfahrten, Lifte mit Stationen und Nummer ----------
+   Wird von der 3D-Ansicht nach den Linien aufgerufen (hooks.zeichne). Kollisionsarm: jede Marke sucht einen freien Platz im Ring um ihren Punkt; die gewählte Abfahrt wird immer gezeichnet,
+   alles andere nur, wo Platz ist (zuerst Starts, dann Lifte, zuletzt Ziele). Verdeckte Punkte (hinter dem Gelände) sind abgeblendet. */
+const SKI_OFFS = [[0, 0], [0, -15], [15, 0], [-15, 0], [0, 15], [11, -11], [-11, -11], [11, 11], [-11, 11], [0, -26], [26, 0], [-26, 0], [0, 26]];
+function skiMarken(o, api) {
+  const S = SKI;
+  if (!S) return;
+  const A = S.A,
+    sel = S.sel,
+    nacht = api.dunkel,
+    ink = nacht ? "#f2f5f9" : "#16202b",
+    papier = nacht ? "#16202b" : "#ffffff",
+    bel = [],
+    gez = [];
+  const frei = (x, y, r) => x > r && y > r && x < api.W - r && y < api.H - r && bel.every(b => Math.hypot(b.x - x, b.y - y) >= b.r + r + 1);
+  const platz = (p, r, pflicht) => {
+    for (const [dx, dy] of SKI_OFFS) {
+      const x = p[0] + dx,
+        y = p[1] + dy;
+      if (frei(x, y, r)) return [x, y];
+    }
+    return pflicht ? [p[0], p[1]] : null;
+  };
+  o.save();
+  o.font = "700 11px system-ui, -apple-system, 'Segoe UI', sans-serif";
+  o.textAlign = "center";
+  o.textBaseline = "middle";
+  // Stationen der Lifte (kleine Punkte, ohne Kollisionsprüfung): Tal gefüllt, Berg hohl
+  for (const g of A.liftGruppen) {
+    const l = g.erste,
+      lo = A.alt[l.a] <= A.alt[l.e] ? [l.a, l.e] : [l.e, l.a],
+      dim = sel >= 0 ? 0.6 : 1;
+    [[lo[0], true], [lo[1], false]].forEach(([i, tal]) => {
+      const p = api.pt(i);
+      if (!p) return;
+      o.globalAlpha = (api.sichtbar(i) ? 1 : 0.5) * dim;
+      o.beginPath();
+      o.arc(p[0], p[1], SKI_MARK.stat, 0, 7);
+      o.fillStyle = tal ? ink : papier;
+      o.fill();
+      o.lineWidth = 2;
+      o.strokeStyle = tal ? papier : ink;
+      o.stroke();
+      gez.push({art: tal ? "tal" : "berg", nr: g.nr, x: p[0], y: p[1], r: SKI_MARK.stat});
+    });
+  }
+  const zeichneKreis = (p, r, text, fuell, rand, schrift, alpha, art, nr) => {
+    o.globalAlpha = alpha;
+    o.beginPath();
+    o.arc(p[0], p[1], r, 0, 7);
+    o.fillStyle = fuell;
+    o.fill();
+    o.lineWidth = 2;
+    o.strokeStyle = rand;
+    o.stroke();
+    o.fillStyle = schrift;
+    o.fillText(text, p[0], p[1] + 0.5);
+    bel.push({x: p[0], y: p[1], r});
+    gez.push({art, nr, x: p[0], y: p[1], r});
+  };
+  const zeichneKapsel = (p, text, alpha, nr) => {
+    const w = o.measureText(text).width + 8;
+    o.globalAlpha = alpha;
+    o.beginPath();
+    if (o.roundRect) o.roundRect(p[0] - w / 2, p[1] - 8, w, 16, 8);
+    else o.rect(p[0] - w / 2, p[1] - 8, w, 16);
+    o.fillStyle = nacht ? "#dfe4ec" : "#323a47";
+    o.fill();
+    o.lineWidth = 2;
+    o.strokeStyle = nacht ? "#16202b" : "#ffffff";
+    o.stroke();
+    o.fillStyle = nacht ? "#16202b" : "#ffffff";
+    o.fillText(text, p[0], p[1] + 0.5);
+    bel.push({x: p[0], y: p[1], r: Math.max(w / 2, 9)});
+    gez.push({art: "lift", nr, x: p[0], y: p[1], r: w / 2});
+  };
+  const farbeKreis = (s, ziel) => {
+    const gew = sel === s.nr - 1;
+    if (gew) return ziel ? ["#fff3b0", "#16202b", "#16202b"] : ["#ffd400", "#16202b", "#16202b"];
+    return ziel ? [papier, ink, ink] : [ink, papier, papier];
+  };
+  const abfahrt = (s, ziel) => {
+    const i = ziel ? s.e : s.a,
+      p0 = api.pt(i);
+    if (!p0) return;
+    const gew = sel === s.nr - 1,
+      r = ziel ? SKI_MARK.ring : SKI_MARK.kreis,
+      p = platz(p0, r, gew);
+    if (!p) return;
+    const [fu, ra, sc] = farbeKreis(s, ziel);
+    zeichneKreis(p, r, String(s.nr), fu, ra, sc, (api.sichtbar(i) ? 1 : 0.5) * (sel >= 0 && !gew ? 0.7 : 1), ziel ? "ziel" : "start", s.nr);
+  };
+  // 1. die gewählte Abfahrt (immer), 2. Starts, 3. Lifte, 4. Ziele
+  if (sel >= 0) {
+    abfahrt(A.abfahrten[sel], false);
+    abfahrt(A.abfahrten[sel], true);
+  }
+  for (const s of A.abfahrten) if (s.nr - 1 !== sel) abfahrt(s, false);
+  for (const g of A.liftGruppen) {
+    const l = g.erste,
+      i = (l.a + l.e) >> 1,
+      p0 = api.pt(i);
+    if (!p0) continue;
+    const p = platz(p0, 10, false);
+    if (p) zeichneKapsel(p, `L${g.nr}`, (api.sichtbar(i) ? 1 : 0.5) * (sel >= 0 ? 0.7 : 1), g.nr);
+  }
+  for (const s of A.abfahrten) if (s.nr - 1 !== sel) abfahrt(s, true);
+  o.restore();
+  S.marken = gez;
+}
+
+/* ---------- 3D (Bausteine der Flug-Seite: GsTerrain3D, GsView3D, AnsichtVollbild) ---------- */
 function skiStage() {
   const S = SKI,
     A = S.A,
-    KIND = ["Abfahrt", "Lift", "Pause", "Zwischenstück", "Fahrt"],
-    tl = x => (typeof window.TL === "function" ? window.TL(x) : x);
-  const hooks = {
-    get spur() {
-      return S.spur;
-    },
-    figur: SkiFigur.hook,
-    kamera: {auge: 1.7},
-    onTap: hit => skiTagTipp(hit),
-    // Ansicht am Boden (Ski): Spur auf dem Schnee, Lifte am Seil, Kameras über dem Gelände mit freier Sicht, Winterdarstellung (Schnee oder Karte, bei dunklem Modus Nacht)
-    boden: {
-      art: A.kindIdx,
-      nr: A.abNr,
-      ueberhoehung: 1.25,
-      dunkel: () => !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches),
-      get look() {
-        return gsLs("skilook") === "karte" ? "karte" : "schnee";
+    box = $("#gs3d"),
+    st = $("#gsstage"),
+    ov = $("#gsov"),
+    msg = $("#gsmsg");
+  let inst = null,
+    gl = $("#gsgl"),
+    glBenutzt = false;
+  const sumo = {takeoffIdx: A.startIdx, landingIdx: A.endeIdx},
+    hooks = {
+      spur: S.spur,
+      zeichne: skiMarken,
+      onTap: hit => skiTipp(hit),
+      style: "map",
+      // Ansicht am Boden: Spur auf dem Schnee, Lifte am Seil, Kamera über dem Gelände mit freier Sicht, Winterdarstellung (Schnee oder Karte, bei dunklem Modus Nacht)
+      boden: {
+        art: A.kindIdx,
+        nr: A.abNr,
+        ueberhoehung: 1.3,
+        dunkel: () => S.dunkel,
+        get look() {
+          return gsLs("skilook") === "karte" ? "karte" : "schnee";
+        },
       },
+    };
+  const melde = (text, retry) => {
+    msg.hidden = !text;
+    msg.innerHTML = text ? `<span>${text}</span>${retry ? '<button type="button" class="btn alt sm" id="gsretry">Noch einmal versuchen</button>' : ""}` : "";
+    if (retry && $("#gsretry")) $("#gsretry").onclick = () => starteGelaende();
+  };
+  const exag = () => {
+    const ok = !!inst && inst.kind === "terrain";
+    $("#gsexup").hidden = $("#gsexdn").hidden = !ok;
+  };
+  const uebernehmen = neu => {
+    if (inst) {
+      try {
+        inst.destroy();
+      } catch (e) {
+        /* egal */
+      }
+    }
+    inst = neu;
+    GS_STAGE = inst;
+    window.GS_STAGE = inst;
+    exag();
+    st.dataset.ansicht = inst.kind === "terrain" ? "gelaende" : "einfach";
+    $("#gsattr").textContent = inst.kind === "terrain" ? inst.attribution() : "";
+    inst.setStartansicht(S.start);
+    inst.setUebersicht({sel: S.sel >= 0 ? [A.abfahrten[S.sel].a, A.abfahrten[S.sel].e] : null, fliegen: false});
+    if (inst.kind === "terrain") $("#skilook").disabled = false;
+    else $("#skilook").disabled = true; // Schnee oder Karte gibt es nur mit Gelände
+  };
+  const einfach = (grund, retry) => {
+    gl.hidden = true;
+    const v = new GsView3D(ov, A.fixes, A.vz, sumo, hooks);
+    uebernehmen(v);
+    melde(grund, retry);
+    v.now();
+  };
+  function starteGelaende() {
+    if (!gsWebgl()) return einfach("Dieser Browser kann kein WebGL. Das 3D-Gelände ist nicht möglich, es gilt die einfache Ansicht.", false);
+    melde("Gelände wird geladen …", false);
+    if (!inst) st.dataset.ansicht = "laedt";
+    if (glBenutzt) {
+      // ein beendeter WebGL-Kontext lässt sich auf derselben Leinwand nicht neu anlegen: frische Leinwand
+      const n = document.createElement("canvas");
+      n.id = "gsgl";
+      n.className = gl.className;
+      gl.replaceWith(n);
+      gl = n;
+    }
+    glBenutzt = true;
+    gl.hidden = false;
+    let fertig = false;
+    const g = new GsTerrain3D(gl, ov, A.fixes, A.vz, sumo, {
+      ...hooks,
+      onReady: texOk => {
+        fertig = true;
+        uebernehmen(g);
+        melde(texOk ? "" : "Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt.", false);
+        g.now();
+      },
+      onFail: e => {
+        if (fertig) return;
+        console.warn("Gelände:", e && e.message);
+        g.destroy();
+        einfach("Die Höhendaten sind nicht erreichbar. Es gilt die einfache Ansicht ohne Gelände.", true);
+      },
+    });
+    GS_STAGE = g;
+  }
+  starteGelaende();
+
+  $("#gszoomin").onclick = () => inst && inst.zoomBy(1.3);
+  $("#gszoomout").onclick = () => inst && inst.zoomBy(1 / 1.3);
+  $("#gsreset").onclick = () => inst && inst.resetView();
+  $("#gsexup").onclick = () => inst && inst.exaggerate && inst.exaggerate(1.3);
+  $("#gsexdn").onclick = () => inst && inst.exaggerate && inst.exaggerate(1 / 1.3);
+  /* Vollbild (Baustein AnsichtVollbild): Fullscreen-API, sonst fixierte Ebene; die Bedienung liegt im Vollbild über dem Bild und blendet sich aus */
+  const fsb = $("#gsfs");
+  const voll = AnsichtVollbild({
+    box,
+    stage: st,
+    ctl: [$("#gsctl"), $("#gstools")],
+    cls: "gsfull",
+    htmlCls: "gsfs",
+    onResize: () => inst && !inst.isDead() && inst.resize(),
+    onChange: on => {
+      fsb.innerHTML = sbIcon(on ? "fsx" : "fs");
+      const l = on ? "Vollbild beenden" : "Vollbild";
+      fsb.setAttribute("aria-label", l);
+      fsb.title = l;
+      fsb.setAttribute("aria-pressed", String(on));
+      st.dataset.voll = on ? "1" : "";
+      if (on) {
+        st.focus({preventScroll: true});
+        melde(GS_HINT_VOLL, false);
+        setTimeout(() => {
+          if (msg.textContent === GS_HINT_VOLL || msg.textContent === (typeof window.TL === "function" ? window.TL(GS_HINT_VOLL) : GS_HINT_VOLL)) melde("", false);
+        }, 3500);
+      }
     },
-  };
-  const hud = (z, set) => {
-    const i = Math.max(0, Math.min(A.fixes.length - 1, z.idx)),
-      kd = A.kindIdx[i],
-      ab = kd === 0 ? A.abNr[i] : 0;
-    set("skihabs", tl(kd === 0 ? `Abfahrt ${ab}` : KIND[kd]));
-    set("gsha", fmtHm(A.alt[i]));
-    set("gshv", fmtTempo(A.vKmh[i], {d: 0}));
-    $("#gshgw").hidden = kd !== 0;
-    if (kd === 0) set("gshg", fmtPct(Math.max(0, A.gef[i])));
-  };
-  gsStage(S.t, A.fixes, {vario: A.vz}, {takeoffIdx: A.startIdx, landingIdx: A.endeIdx}, {hooks, hud, hinweise: {pilot: SKI_HINT_PILOT}, scrollen: false, bereit: skiBereit, taste: skiTaste});
+  });
+  GS_VOLL = voll;
+  fsb.onclick = () => voll.toggle();
+  st.addEventListener("keydown", e => {
+    if (!inst) return;
+    const k = e.key,
+      m = {ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.06], ArrowDown: [0, 0.06]}[k];
+    if (m) return (e.preventDefault(), inst.turn(m[0], m[1]));
+    if (k === "+" || k === "=") return (e.preventDefault(), inst.zoomBy(1.2));
+    if (k === "-" || k === "_") return (e.preventDefault(), inst.zoomBy(1 / 1.2));
+    if (k === "Home") return (e.preventDefault(), inst.resetView());
+  });
+  if (window.ResizeObserver) {
+    let fr = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(fr);
+      fr = requestAnimationFrame(() => inst && !inst.isDead() && st.isConnected && inst.resize());
+    }).observe(st);
+  }
+  // Wechsel zwischen hellem und dunklem Modus: Lifte und Marken in der passenden Farbe
+  if (window.matchMedia) {
+    const mq = matchMedia("(prefers-color-scheme: dark)"),
+      wechsel = () => {
+        if (SKI !== S) return mq.removeEventListener("change", wechsel);
+        S.dunkel = skiDunkel();
+        S.spur = SkiRechnung.spur(A, S.modus, S.dunkel);
+        skiFarbe(S.modus);
+      };
+    mq.addEventListener("change", wechsel);
+  }
 }
 
 /* ---------- Bedienung ---------- */
 function skiBedienung() {
   const S = SKI;
-  for (const id of ["skimod", "skimod3"]) document.getElementById(id).onchange = e => skiFarbe(e.target.value);
+  $("#skimodus").addEventListener("click", e => {
+    const b = e.target.closest(".skimb");
+    if (b) skiFarbe(b.dataset.m);
+  });
   const lk = document.getElementById("skilook");
   lk.value = gsLs("skilook") === "karte" ? "karte" : "schnee";
   lk.onchange = () => {
@@ -486,354 +838,28 @@ function skiBedienung() {
   $("#skiall").onclick = () => {
     S.sel = -1;
     skiHebe(true);
+    if (window.GS_STAGE) window.GS_STAGE.resetView();
   };
   $("#gsbody").addEventListener("click", e => {
     const b = e.target.closest(".skiab");
-    if (b) skiSpringe(+b.dataset.i);
-  });
-}
-
-/* =====================  3.109.0 Tagesübersicht und Tagesfilm  ===================== */
-/* Vorbereitung nach dem Aufbau der Seite: Spur nach Geschwindigkeit, Filmplan, Einblendungen im Bild */
-function skiTagBauen() {
-  const S = SKI,
-    R = SkiRechnung,
-    t = S.t,
-    fig = (v, u, l) => `<div class="skiffg"><b>${v}${u ? `<small>${u}</small>` : ""}</b><span>${l}</span></div>`;
-  S.spurTag = R.spur(S.A, "tempo");
-  S.spurTag.breite = S.spurTag.breite.slice();
-  S.spurTag.breite[S.spurTag.lift] = 1.6; // Lifte nur als dünne Linie
-  S.plan = R.filmPlan(S.A);
-  S.ort = typeof Gebiete !== "undefined" && Gebiete.regionText ? Gebiete.regionText(t) : "";
-  S.film = {f: 0, play: false, raf: 0, last: 0, seg: -1, orb: null, prof: null};
-  const Z = S.A.summary;
-  const titel = `<span class="skifeb">Skitag</span><h3 class="skifh1">${esc(t.name)}</h3><p class="skifsub">${S.ort ? `<span>${esc(S.ort)}</span> · ` : ""}<span>${fmtDatum(t.date)}</span></p>
-    <div class="skiffigs">${fig(fmtZahl(Z.abfahrtAnzahl, 0), "", "Abfahrten")}${fig(fmtZahl(Z.abstiegM, 0), "m", "Abstieg")}${fig(fmtKm(Z.pistenM / 1000, {einheit: false}), "km", "Strecke Abfahrten")}</div>`;
-  const ende = `<span class="skifeb">Tagesbilanz</span><div class="skiffigs skiffigs6">${fig(fmtZahl(Z.abfahrtAnzahl, 0), "", "Abfahrten")}${fig(fmtZahl(Z.abstiegM, 0), "m", "Abstieg")}${fig(fmtKm(Z.pistenM / 1000, {einheit: false}), "km", "Strecke Abfahrten")}${fig(
-    fmtZahl(Z.vMaxKmh, 0),
-    "km/h",
-    "Höchste Geschwindigkeit"
-  )}${fig(fmtZahl(Z.gefMaxPct, 0), "%", "Steilstes Gefälle")}${fig(fmtDauerHtml(Z.aktivS), "", "Aktive Zeit")}</div>`;
-  $("#gsstage").insertAdjacentHTML(
-    "beforeend",
-    `<div class="skifov" id="skifov" hidden><div class="skifcap" id="skifcap" hidden></div>
-      <div class="skifhud" id="skifhud" hidden><div class="skifwerte"><span><i>Geschwindigkeit</i><b id="skifv">–</b></span><span><i>Höhe</i><b id="skifh">–</b></span><span id="skifgw"><i>Gefälle</i><b id="skifg">–</b></span></div>
-        <div class="skifprof" aria-hidden="true"><svg id="skifprof" viewBox="0 0 300 56" preserveAspectRatio="none" focusable="false"></svg><span class="skifdot" id="skifdot"></span></div></div>
-      <div class="skifkarte skiftitel" id="skiftitel" hidden>${titel}</div><div class="skifkarte skifende" id="skifende" hidden>${ende}</div><div class="skifade" id="skifade"></div></div>`
-  );
-  // Marken der Highlights auf der Zeitleiste
-  const D = Math.max(1, S.plan.dauerS);
-  $("#skifticks").innerHTML = S.plan.marken
-    .filter(m => m.art === "highlight")
-    .map(m => `<i style="left:${((m.f / D) * 100).toFixed(2)}%"></i>`)
-    .join("");
-  skiFilmZeit();
-  window.SKI_FILM = {
-    plan: () => S.plan,
-    seek: f => skiFilmSetze(f),
-    zustand: () => ({f: S.film.f, seg: S.film.seg, tab: S.tab, spielt: S.film.play}),
-    play: on => skiFilmAn(on),
-  };
-}
-
-function skiKarteHtml(s) {
-  const dl = (l, v) => `<div class="skikr"><dt>${l}</dt><dd>${v}</dd></div>`;
-  return `<div class="skikh"><span class="skikn" aria-hidden="true">${s.nr}</span><b>Abfahrt ${s.nr}</b><span class="skikz">${gsUhr(s.t0)}</span>${skiStufeHtml(s.stufe)}<button type="button" class="skikx" id="skikx" aria-label="Auswahl aufheben" title="Auswahl aufheben">${sbIcon("x")}</button></div>
-    <dl class="skikdl">${dl("Geschwindigkeit", `Ø ${fmtTempo(s.vAvgKmh, {d: 0})} · max. ${fmtTempo(s.vMaxKmh, {d: 0})}`)}${dl("Höhe", `${fmtHm(s.hStart)} → ${fmtHm(s.hEnde)} <small>(${fmtAb(s.verlustM)})</small>`)}${dl(
-    "Gefälle",
-    `Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)}) · max. ${fmtPct(s.gefMaxPct)}`
-  )}${dl("Länge", fmtKm(s.streckeM / 1000))}${dl("Dauer", fmtDauer(s.dauerS))}</dl>
-    <button type="button" class="btn alt sm" id="skikecht">In Echtzeit ansehen</button>`;
-}
-
-/* Karte der gewählten Abfahrt und Hervorhebung im 3D-Bild */
-function skiTagSync() {
-  const S = SKI;
-  if (!S) return;
-  const k = document.getElementById("skikarte"),
-    k0 = document.getElementById("skikarte0");
-  if (!k || !k0) return;
-  const s = S.sel >= 0 ? S.A.abfahrten[S.sel] : null;
-  k.hidden = !s;
-  k0.hidden = !!s;
-  if (s) k.innerHTML = skiKarteHtml(s);
-  const g = window.GS_STAGE;
-  if (g && g.setUebersicht && S.tab === "tag") g.setUebersicht({sel: s ? [s.a, s.e] : null, fokus: s ? (s.a + s.e) >> 1 : null});
-}
-/* Tipp ins Bild der Tagesübersicht: hit = {nr, i, d} der Abfahrt unter dem Finger oder null (Wahl aufheben) */
-function skiTagTipp(hit) {
-  const S = SKI;
-  if (!S || S.tab !== "tag") return;
-  const neu = hit && hit.nr ? hit.nr - 1 : -1;
-  if (neu === S.sel) return;
-  S.sel = neu;
-  skiHebe(true);
-}
-
-/* ---------- Reiter ---------- */
-function skiTab(name) {
-  const S = SKI;
-  if (!S || !SKI_TABS.some(x => x[0] === name)) return;
-  const inst = window.GS_STAGE;
-  if (S.tab === "film" && name !== "film") skiFilmAn(false);
-  if (S.tab === "einzel" && name !== "einzel" && inst) S.einzelT = inst.getT();
-  S.tab = name;
-  for (const [k] of SKI_TABS) {
-    const b = document.getElementById("skitab-" + k),
-      pn = document.getElementById("skip-" + k);
-    b.setAttribute("aria-selected", String(k === name));
-    b.tabIndex = k === name ? 0 : -1;
-    pn.hidden = k !== name;
-  }
-  document.getElementById("skipanel").setAttribute("aria-labelledby", "skitab-" + name);
-  $("#gsstage").dataset.tab = name;
-  skiTabAnwenden();
-}
-function skiTabAnwenden() {
-  const S = SKI,
-    inst = window.GS_STAGE;
-  if (!S) return;
-  const st = $("#gsstage");
-  st.dataset.tab = S.tab;
-  $("#skifov").hidden = S.tab !== "film";
-  if (!inst || (inst.isDead && inst.isDead())) return;
-  const hw = html => ($("#gshint").innerHTML = `<span>${html}</span>`);
-  if (S.tab !== "einzel" && inst.isPlaying()) $("#gsplay").click(); // die Echtzeit-Wiedergabe hält an
-  if (S.tab === "tag") {
-    S.film.orb = null;
-    inst.setFilm(0);
-    inst.setMode("orbit");
-    inst.setSpur(S.spurTag);
-    inst.setView({yaw: 0.6, pitch: 0.8, zoom: 1.2});
-    skiTagSync();
-    hw(SKI_HINT_TAG);
-  } else if (S.tab === "film") {
-    const ok = inst.kind === "terrain";
-    S.film.orb = null;
-    S.film.seg = -1;
-    inst.setSpur(S.spurTag);
-    $("#skifnote").hidden = ok;
-    if (!ok) $("#skifnote").textContent = SKI_FILM_OHNE;
-    for (const id of ["skifprev", "skifplay", "skifnext", "skifseek"]) document.getElementById(id).disabled = !ok;
-    hw(SKI_HINT_FILM);
-    if (ok) skiFilmSetze(S.film.f);
-  } else {
-    inst.setFilm(0);
-    inst.setUebersicht(null);
-    inst.setSpur(S.spur);
-    $("#gscam").onchange(); // Kamera und Hinweis der Einzelansicht wie zuvor
-    if (S.einzelT) inst.setT(S.einzelT);
-  }
-}
-function skiBereit() {
-  skiTabAnwenden();
-}
-function skiTabBedienung() {
-  const S = SKI;
-  $("#skitabs").addEventListener("click", e => {
-    const b = e.target.closest(".skitab");
-    if (b) skiTab(b.dataset.tab);
-  });
-  $("#skitabs").addEventListener("keydown", e => {
-    const i = SKI_TABS.findIndex(x => x[0] === S.tab),
-      d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!d) return;
-    e.preventDefault();
-    const n = SKI_TABS[(i + d + SKI_TABS.length) % SKI_TABS.length][0];
-    skiTab(n);
-    document.getElementById("skitab-" + n).focus();
-  });
-  $("#skitag").addEventListener("click", e => {
+    if (b) return skiWaehle(+b.dataset.i, "liste");
     if (e.target.closest("#skikx")) {
       S.sel = -1;
       skiHebe(true);
-    } else if (e.target.closest("#skikecht") && S.sel >= 0) {
-      const t0 = S.A.abfahrten[S.sel].t0;
-      skiTab("einzel");
-      if (window.GS_STAGE) window.GS_STAGE.setT(t0);
+      return;
+    }
+    const li = e.target.closest(".skili");
+    if (li) {
+      // ein Lift: die Kamera fliegt hin, die Karte zeigt ihn
+      const l = S.A.lifte[+li.dataset.i],
+        g = window.GS_STAGE;
+      if (g && g.fliegeZu && g.ansichtFuer) g.fliegeZu(g.ansichtFuer([l.a, l.e]), 700);
+      if (map) map.fitBounds(L.latLngBounds([[S.A.fixes[l.a].lat, S.A.fixes[l.a].lon], [S.A.fixes[l.e].lat, S.A.fixes[l.e].lon]]).pad(0.3), {maxZoom: 17});
+      const st = document.getElementById("gsstage");
+      if (st) {
+        const r = st.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > innerHeight) st.scrollIntoView({block: "nearest", behavior: skiLeise() ? "auto" : "smooth"});
+      }
     }
   });
-  // Film: Bedienung
-  $("#skifplay").onclick = () => skiFilmAn(!S.film.play);
-  $("#skifprev").onclick = () => skiFilmSetze(SkiRechnung.filmSprung(S.plan, S.film.f, -1));
-  $("#skifnext").onclick = () => skiFilmSetze(SkiRechnung.filmSprung(S.plan, S.film.f, 1));
-  $("#skifseek").oninput = () => {
-    S.film.last = 0;
-    skiFilmSetze((+$("#skifseek").value / 1000) * S.plan.dauerS);
-  };
-}
-function skiTaste(e) {
-  const S = SKI;
-  if (!S || S.tab === "einzel") return false;
-  if (S.tab === "film") {
-    if (e.key === " ") skiFilmAn(!S.film.play);
-    else if (e.key === "ArrowRight") skiFilmSetze(SkiRechnung.filmSprung(S.plan, S.film.f, 1));
-    else if (e.key === "ArrowLeft") skiFilmSetze(SkiRechnung.filmSprung(S.plan, S.film.f, -1));
-    else return false;
-    e.preventDefault();
-    return true;
-  }
-  if (e.key === " ") {
-    e.preventDefault();
-    return true;
-  }
-  return false;
-}
-
-/* ---------- Tagesfilm ---------- */
-const skiMS = s => `${Math.floor(Math.max(0, s) / 60)}:${fmtPad2(Math.floor(Math.max(0, s)) % 60)}`;
-function skiFilmZeit() {
-  const S = SKI;
-  $("#skiftime").textContent = `${skiMS(S.film.f)} / ${skiMS(S.plan.dauerS)}`;
-  $("#skifseek").value = String(Math.round((S.film.f / Math.max(0.001, S.plan.dauerS)) * 1000));
-}
-function skiFilmAn(on) {
-  const S = SKI;
-  if (!S) return;
-  const F = S.film;
-  if (on === F.play) return;
-  const inst = window.GS_STAGE;
-  if (on && (!inst || inst.kind !== "terrain" || S.tab !== "film")) return;
-  F.play = on;
-  const b = document.getElementById("skifplay");
-  b.innerHTML = sbIcon(on ? "pause" : "play");
-  const l = on ? "Pause" : "Abspielen";
-  b.setAttribute("aria-label", l);
-  b.title = l;
-  b.setAttribute("aria-pressed", String(on));
-  cancelAnimationFrame(F.raf);
-  if (!on) {
-    skiFilmSetze(F.f);
-    return;
-  }
-  if (F.f >= S.plan.dauerS - 0.01) F.f = 0;
-  F.last = 0;
-  const step = now => {
-    if (!F.play || SKI !== S) return;
-    const dt = F.last ? Math.min(0.1, (now - F.last) / 1000) : 0;
-    F.last = now;
-    skiFilmSetze(F.f + dt);
-    if (F.f >= S.plan.dauerS - 1e-6) return skiFilmAn(false);
-    F.raf = requestAnimationFrame(step);
-  };
-  F.raf = requestAnimationFrame(step);
-}
-/* Alt (m) zu einer Zeit, linear zwischen den Messpunkten */
-function skiAltAt(tm) {
-  const A = SKI.A,
-    i = SkiRechnung.idxAt(A.t, tm),
-    j = Math.min(A.t.length - 1, i + 1),
-    u = j > i ? Math.max(0, Math.min(1, (tm - A.t[i]) / (A.t[j] - A.t[i]))) : 0;
-  return {alt: A.alt[i] + (A.alt[j] - A.alt[i]) * u, v: A.vKmh[i] + (A.vKmh[j] - A.vKmh[i]) * u, gef: A.gef[i] + (A.gef[j] - A.gef[i]) * u, kind: A.kindIdx[i]};
-}
-/* Einblendungen eines Abschnitts (Beschriftung, Profil, Karten) – nur beim Wechsel des Abschnitts */
-function skiFilmSeg(z) {
-  const S = SKI,
-    F = S.film,
-    seg = S.plan.segmente[z.seg],
-    A = S.A,
-    cap = $("#skifcap");
-  const karte = a => (document.getElementById(a).hidden = true);
-  karte("skiftitel");
-  karte("skifende");
-  $("#skifhud").hidden = true;
-  cap.hidden = true;
-  F.prof = null;
-  if (seg.art === "titel") return void ($("#skiftitel").hidden = false);
-  if (seg.art === "ende") return void ($("#skifende").hidden = false);
-  const nHl = S.plan.highlights.length;
-  let eins, zwei;
-  if (seg.art === "lift") {
-    const l = A.lifte[seg.nr - 1];
-    eins = `<span>Lift</span>`;
-    zwei = `<span>${fmtAuf(l.gewinnM)}</span>`;
-  } else {
-    const h = S.plan.highlights[seg.hl],
-      s = A.abfahrten[h.nr - 1],
-      erste = h.arten[0],
-      wert = {
-        schnellste: fmtTempo(s.vMaxKmh, {d: 0}),
-        laengste: fmtKm(s.streckeM / 1000),
-        steilste: fmtPct(s.gefMaxPct),
-        hoechste: fmtHm(s.hoechstM),
-        beste: `Ø ${fmtPct(s.gefMittelPct)} · ${fmtTempo(s.vAvgKmh, {d: 0})}`,
-        gut: fmtKm(s.streckeM / 1000),
-      }[erste];
-    eins = h.arten.map(a => `<span>${SKI_HL[a]}</span>`).join(" · ");
-    zwei = `<span>Abfahrt ${h.nr}</span> · <span>${wert}</span>`;
-  }
-  cap.innerHTML = `<span class="skifc1">${eins}</span><span class="skifc2">${zwei}</span>${seg.art === "highlight" ? `<span class="skifc3">${seg.hl + 1}/${nHl}</span>` : ""}`;
-  cap.hidden = false;
-  $("#skifhud").hidden = false;
-  $("#skifgw").hidden = seg.art === "lift";
-  // kleines Höhenprofil des Abschnitts
-  const cols = SkiRechnung.profil(A, seg.i0, seg.i1, 90),
-    t0 = seg.t0,
-    dt = Math.max(1, seg.t1 - seg.t0);
-  let mn = 1e9,
-    mx = -1e9;
-  for (const c of cols) {
-    mn = Math.min(mn, c.lo);
-    mx = Math.max(mx, c.hi);
-  }
-  const rg = Math.max(10, mx - mn),
-    W = 300,
-    H = 56,
-    pts = cols.map(c => [Math.max(0, Math.min(W, ((A.fixes[c.i].t - t0) / dt) * W)), H - 4 - (((c.lo + c.hi) / 2 - mn) / rg) * (H - 8)]),
-    d = pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" L");
-  $("#skifprof").innerHTML = `<path class="skifa" d="M${pts[0][0].toFixed(1)},${H} L${d} L${pts[pts.length - 1][0].toFixed(1)},${H}Z"/><path class="skifl" d="M${d}"/>`;
-  F.prof = {mn, rg, t0, dt, H};
-}
-/* Film-Uhr auf f (Sekunden) setzen: Anzeige und Bühne; reine Funktion von f (SkiRechnung.filmAt), nichts hängt an der Bildrate */
-function skiFilmSetze(f) {
-  const S = SKI;
-  if (!S || !S.plan) return;
-  const F = S.film,
-    R = SkiRechnung,
-    z = R.filmAt(S.plan, f),
-    inst = window.GS_STAGE;
-  F.f = z.f;
-  skiFilmZeit();
-  if (S.tab !== "film") return;
-  if (z.seg !== F.seg) {
-    F.seg = z.seg;
-    skiFilmSeg(z);
-  }
-  $("#gsstage").dataset.film = `${z.seg}`;
-  $("#skifade").style.opacity = F.play ? String((z.blende * 0.85).toFixed(3)) : "0";
-  const seg = S.plan.segmente[z.seg];
-  if (seg.art === "highlight" || seg.art === "lift") {
-    const a = skiAltAt(z.t);
-    $("#skifv").textContent = fmtTempo(a.v, {d: 0});
-    $("#skifh").textContent = fmtHm(a.alt);
-    $("#skifg").textContent = fmtPct(Math.max(0, a.gef));
-    if (F.prof) {
-      const dot = $("#skifdot");
-      dot.style.left = `${(Math.max(0, Math.min(1, (z.t - F.prof.t0) / F.prof.dt)) * 100).toFixed(2)}%`;
-      dot.style.top = `${((1 - (4 + ((a.alt - F.prof.mn) / F.prof.rg) * (F.prof.H - 8)) / F.prof.H) * 100).toFixed(2)}%`;
-    }
-  }
-  if (!inst || inst.kind !== "terrain") return;
-  const orb = seg.art === "titel" || seg.art === "ende";
-  if (orb !== F.orb) {
-    F.orb = orb;
-    if (orb) {
-      inst.setFilm(0);
-      inst.setUebersicht({});
-      inst.setMode("orbit");
-    } else {
-      inst.setUebersicht(null);
-      inst.setMode("cine");
-    }
-  }
-  if (orb) {
-    inst.setView({yaw: 0.4 + 0.08 * z.f, pitch: 0.75, zoom: 1}, true);
-    inst.setTNow(z.t);
-  } else {
-    // Einstellung: Verfolger 0, Seite 1, Hang von oben 3 (je 9 s im Kino); Lift: Ausblick 0, Blick ins Tal 8 (nur in der Liftfahrt, sonst Verfolger)
-    const k = {chase: 0, side: 1, slope: 3, lift: 0, tal: 8}[z.schuss] || 0;
-    inst.setFilm(z.lapse);
-    inst.setKinoUhr(k * 9000 + z.u * seg.dauerS * 1000);
-    inst.setTNow(z.t);
-  }
 }

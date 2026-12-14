@@ -2,6 +2,13 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.110.0 – Ski: nur noch die Tagesübersicht, neu gestaltet
+
+- Tagesfilm und „Einzelne Abfahrt“ (Echtzeit mit Skifahrer, Sessel, Kabine) sind ganz entfernt.
+- Tagesübersicht: Winterlook ohne Streifen, Startansicht passt alle Abfahrten und Lifte ins Bild, Linien mit Schatten, Färben nach Tempo, Gefälle oder Tageszeit, Start- und Zielnummern, Lifte mit Nummer, Verdecktes abgedunkelt.
+- Abfahrtsliste mit Tempo-Balken; Antippen hebt hervor und die Kamera fliegt hin; Wertekarte mit Höhenprofil.
+- Gefälle nur über Stücke von mindestens 100 m, Ausreißer über 80 % zählen nicht (steilstes Gefälle am Ischgl-Track vorher 83 %, jetzt 57 %).
+
 ## Version 3.109.0 – Ski: Tagesübersicht und Tagesfilm
 
 - Neue Reiter **Tagesübersicht** (Standard), **Tagesfilm** und **Einzelne Abfahrt** (bisherige Echtzeit-Ansicht).

@@ -353,53 +353,26 @@ def test_gps_sprung_wird_entfernt():
 
 # ---------------------------------------------------------------- Farben
 @node
-def test_spur_klassen_gefaelle_tempo_abfahrt():
+def test_spur_klassen_gefaelle_tempo_zeit():
     d = F.muster_tag()
     r = _node("""const p = S.parseGpx(GPX); const a = S.analyze(p.fixes);
-      const g = S.spur(a, 'gefaelle'), t = S.spur(a, 'tempo'), b = S.spur(a, 'abfahrt');
+      const g = S.spur(a, 'gefaelle'), t = S.spur(a, 'tempo'), z = S.spur(a, 'zeit'), x = S.spur(a);
       const mitte = s => s.a + ((s.e - s.a) >> 2);                                  // ein Viertel in die Abfahrt hinein (Abfahrt 2 hat in der Mitte den Gegenanstieg)
       process.stdout.write(JSON.stringify({g: [g.farben.length, g.cls.length, g.lift, g.zwischen, g.strich, g.breite],
-        gm: a.abfahrten.map(s => g.cls[mitte(s)]), tm: a.abfahrten.map(s => t.cls[mitte(s)]), bm: a.abfahrten.map(s => b.cls[mitte(s)]),
-        lift: a.lifte.map(s => [g.cls[mitte(s)], t.cls[mitte(s)], b.cls[mitte(s)]]), pause: g.cls[10], b: [b.farben.length, b.lift]}));""", d.gpx())
+        gm: a.abfahrten.map(s => g.cls[mitte(s)]), tm: a.abfahrten.map(s => t.cls[mitte(s)]), zm: a.abfahrten.map(s => z.cls[mitte(s)]),
+        lift: a.lifte.map(s => [g.cls[mitte(s)], t.cls[mitte(s)], z.cls[mitte(s)]]), pause: g.cls[10], standard: x.farben.length === t.farben.length && x.cls[mitte(a.abfahrten[0])] === t.cls[mitte(a.abfahrten[0])],
+        modi: S.MODI.map(m => m[0] || m.id || m), tempo: [t.farben.length, t.lift]}));""", d.gpx())
     assert r["g"][0] == 6 and r["g"][1] == len(d.pts) and r["g"][2] == 4 and r["g"][3] == 5
     assert r["g"][4] == [False, False, False, False, True, False]                 # nur der Lift ist gestrichelt (Zusatzmerkmal neben der Farbe)
     assert r["g"][5][:4] == sorted(r["g"][5][:4]) and len(set(r["g"][5][:4])) == 4  # je steiler, desto breiter
     assert r["gm"] == [1, 2, 3]                                                    # 22 % blau, 30 % rot, 45 % schwarz
-    assert r["tm"] == [1, 1, 1]                                                    # 39,6 / 32,4 / 25,2 km/h: alle in Stufe 1 (20 bis 40)
-    assert r["bm"] == [0, 1, 2]
-    assert all(x == [4, 4, 8] for x in r["lift"]) and r["pause"] == 5 and r["b"] == [10, 8]
+    assert r["tm"] == [2, 1, 1]                                                    # 39,6 / 32,4 / 25,2 km/h: Stufen 35 bis 50, 20 bis 35, 20 bis 35
+    assert r["zm"] == sorted(r["zm"]) and r["standard"]
+    assert all(x[:2] == [4, 4] for x in r["lift"]) and r["pause"] == 5
 
 
 # ---------------------------------------------------------------- Stufen
 @node
 def test_stufen_grenzen():
-    r = _node("process.stdout.write(JSON.stringify([[0, 14.9, 15, 24.9, 25, 39.9, 40, 80].map(S.stufeGef), [0, 19.9, 20, 39.9, 40, 59.9, 60, 120].map(S.stufeTempo)]));")
+    r = _node("process.stdout.write(JSON.stringify([[0, 14.9, 15, 24.9, 25, 39.9, 40, 80].map(S.stufeGef), [0, 19.9, 20, 34.9, 35, 49.9, 50, 120].map(S.stufeTempo)]));")
     assert r[0] == [0, 0, 1, 1, 2, 2, 3, 3] and r[1] == [0, 0, 1, 1, 2, 2, 3, 3]
-
-
-# ---------------------------------------------------------------- Figur (js/76-ski-figur.js)
-FIG = ROOT / "app" / "static" / "js" / "76-ski-figur.js"
-
-
-@node
-def test_skifigur_rote_jacke_groesse_und_neigung():
-    code = f"""
-    const F = require({json.dumps(str(FIG))}).SkiFigur || globalThis.SkiFigur;
-    const hoch = (b) => {{ const P = F.parts(null, b, 1); return P; }};
-    const P0 = F.parts(null, 0, 1), PR = F.parts(null, 0.5, 1), PL = F.parts(null, -0.5, 1);
-    const alle = (P) => P.prims.flatMap(p => p.pts || [p.a, p.b, p.p].filter(Boolean));
-    const maxZ = (P) => Math.max(...alle(P).map(q => q[2]));
-    const cols = new Set(P0.prims.map(p => p.col));
-    const ctxLog = []; const ctx = new Proxy({{}}, {{ get: (t, k) => k in t ? t[k] : (...a) => {{ ctxLog.push(k); }}, set: (t, k, v) => {{ t[k] = v; if (k === 'fillStyle') ctxLog.push('fill:' + v); return true; }} }});
-    F.draw(ctx, (p) => [200 + p[0] * 50, 300 - p[2] * 50, 1], null, 0.4, 1);
-    const xs = (P) => alle(P).map(q => q[0]);
-    process.stdout.write(JSON.stringify({{ h0: maxZ(P0), cols: [...cols], rot: ctxLog.some(s => String(s).includes('d62828') || /rgb\\(214/.test(String(s))), mid: (Math.max(...xs(PR)) + Math.min(...xs(PR))) / 2, midL: (Math.max(...xs(PL)) + Math.min(...xs(PL))) / 2, mid0: (Math.max(...xs(P0)) + Math.min(...xs(P0))) / 2,
-      hook: F.hook.groesse, jacke: F.look(null).jacke, schlecht: F.look({{jacke: 'rot;x'}}).jacke }}));
-    """
-    r = subprocess.run(["node", "-e", code], capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-    d = json.loads(r.stdout)
-    assert 1.5 <= d["h0"] <= 1.9 and d["hook"] == 1.8
-    assert "#d62828" in d["cols"] and d["rot"]
-    assert d["jacke"] == "#d62828" and d["schlecht"] == "#d62828"       # ungültige Farbe wird ersetzt
-    assert d["mid"] != d["mid0"] and abs(d["mid"] + d["midL"] - 2 * d["mid0"]) < 1e-6      # spiegelsymmetrische Neigung

@@ -3092,7 +3092,6 @@ html.gsfs,html.gsfs body{overflow:hidden}
 .skiein .gseic{color:var(--ink)}
 .skiktl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
 .skiktl .btn{min-height:44px}
-.skifarbe{flex:1 1 140px;max-width:220px}
 .skileg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
 .skileg li{display:inline-flex;align-items:center;gap:6px;min-height:24px}
 .skilt{font-size:14px;color:var(--ink)}.skilt small{font-size:13px;color:var(--mut)}
@@ -3102,8 +3101,7 @@ html.gsfs,html.gsfs body{overflow:hidden}
 .skisym.sk2{clip-path:polygon(50% 0,100% 100%,0 100%);border:0;width:16px;height:15px}
 .skisym.sk3{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;width:17px;height:17px}
 .skisw{display:inline-block;flex:none;width:26px;height:4px;border-radius:2px}
-.skiswl{height:0;border-top:3px dashed #8a8f98;border-radius:0;width:26px}
-.skipal{display:inline-flex;flex:none;gap:2px}.skipal i{display:inline-block;width:12px;height:12px;border-radius:2px}
+.skiswl{height:0;border-top:3px dashed var(--ink);border-radius:0;width:26px;background:none!important}
 .skimap{height:340px;margin-top:10px;border-radius:var(--r);overflow:hidden;border:1px solid var(--rule);background:var(--soft)}
 html.mob .skimap{height:300px}
 .skinr{background:none;border:0}
@@ -3111,21 +3109,25 @@ html.mob .skimap{height:300px}
 .skistufe{display:inline-flex;align-items:center;gap:5px;font-size:14px;color:var(--ink)}
 .skiab[aria-pressed=true]{background:color-mix(in srgb,var(--yellow) 22%,transparent)}
 .skiluecke{color:var(--mut)}
-.gsthn.skin2{background:var(--soft);color:var(--ink)}
+.gsthn.skin2{background:var(--soft);color:var(--ink);font-size:13px}
 .skil{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .skil2{opacity:.9}
-@media (max-width:480px){.skifarbe{max-width:none}}
 /* 3.108.0: schwarze Stufe im dunklen Modus sichtbar (Variable --skiblk, im dunklen Block oben heller; Karte und 3D haben einen hellen Rand) */
 .skisym.sk3{background:var(--skiblk)!important}.gsprof path.skil[stroke="#111111"]{stroke:var(--skiblk)}
 
-/* 3.109.0 Ski: Reiter Tagesübersicht · Tagesfilm · Einzelne Abfahrt über einer gemeinsamen Bühne */
+/* 3.110.0 Ski: Tagesübersicht (3D-Bühne mit Färbung, Legende, Wertekarte) und Abfahrtsliste mit Tempo-Balken */
 .skifigs.figs.sm{margin:0}.skifigs .fig{padding-right:8px}.skifigs .fig .v{font-size:clamp(20px,2.4vw,28px)}.skifigs .fig .l{font-size:12px}
-.skitabs{display:flex;gap:2px;background:var(--soft);border-radius:8px;padding:3px;margin:14px 0 10px}
-.skitab{flex:1 1 0;min-width:0;min-height:44px;padding:6px 6px;border:0;border-radius:6px;background:transparent;color:var(--mut);font:600 15px/1.15 var(--d);cursor:pointer;text-align:center}
-.skitab[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
-.skitab:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
-.skipn[hidden]{display:none}
-.skitagleg{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin-top:10px;font-size:14px}.skitagleg .skileg{margin:0}
+.skibuehne .gsstage{aspect-ratio:1/1}html.mob .skibuehne .gsstage{aspect-ratio:1/1}
+@media (min-width:700px){.skibuehne .gsstage{aspect-ratio:16/10}}
+.skictl .skiopt{align-items:flex-end;margin-top:10px}
+.skimodus{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 280px}
+.skiml{flex:1 1 100%;font-size:13px;color:var(--mut)}
+.skibuehne:not(.gsfull) .gstools .sbtn{width:40px;height:40px;min-width:40px;min-height:40px}
+.skimb{min-width:0;flex:1 1 0;padding:0 8px}
+.skilook{flex:0 1 140px}
+.gshud.skiwahl{right:auto;top:auto;bottom:28px;gap:2px 12px}.gshud.skiwahl[hidden]{display:none}
+.skibuehne:not(.gsfull) .gstools{gap:4px;top:6px;bottom:auto;left:8px;right:8px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-height:none}
+.gs3d.gsfull .skiml,.gs3d.gsfull .skilt,.gs3d.gsfull .skilt small{color:rgba(255,255,255,.9)}
 .skikarte{margin-top:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);color:var(--ink)}.skikarte[hidden]{display:none}
 .skikarte0{margin:10px 0 0;font-size:14px}.skikarte0[hidden]{display:none}
 .skikh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}.skikh b{font:600 16px var(--d)}.skikz{color:var(--mut);font-size:14px}
@@ -3134,29 +3136,16 @@ html.mob .skimap{height:300px}
 .skikx svg{width:22px;height:22px;display:block}
 .skikdl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;margin:8px 0 10px}
 .skikr dt{font-size:12px;color:var(--mut)}.skikr dd{margin:0;font:600 15px var(--d)}.skikr small{font-weight:400;color:var(--mut)}
-.skifbar{display:flex;align-items:center;gap:8px;margin-top:10px}
-.skifseekw{position:relative;flex:1 1 auto;min-width:0}.skifseekw .gsseek{width:100%;display:block}
-.skifticks{position:absolute;left:0;right:0;bottom:2px;height:7px;pointer-events:none}.skifticks i{position:absolute;top:0;width:3px;height:7px;margin-left:-1px;border-radius:2px;background:var(--yellow);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
-.skifnote{margin:8px 0 0;font-size:14px}.skifnote[hidden]{display:none}
-.gsstage[data-tab=tag] .gshud,.gsstage[data-tab=film] .gshud{display:none}
-.gsstage[data-tab=film] #gszoomin,.gsstage[data-tab=film] #gszoomout,.gsstage[data-tab=film] #gsreset,.gsstage[data-tab=film] #gsexup,.gsstage[data-tab=film] #gsexdn{display:none}
-.skifov{position:absolute;inset:0;pointer-events:none;color:#fff;font-family:var(--d)}.skifov[hidden]{display:none}.skifov [hidden]{display:none!important}
-.skifcap{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.6);max-width:calc(100% - 16px);box-sizing:border-box}
-.skifc1{font-weight:700;font-size:16px}.skifc2{font-size:14px;opacity:.92}.skifc3{font-size:13px;opacity:.75;font-variant-numeric:tabular-nums}
-.skifhud{position:absolute;left:8px;right:8px;bottom:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.62)}
-.skifwerte{display:flex;justify-content:space-between;gap:4px 12px}.skifwerte span{display:flex;flex-direction:column;min-width:0}.skifwerte i{font-style:normal;font-size:12px;opacity:.8}
-.skifwerte b{font:700 22px var(--d);font-variant-numeric:tabular-nums;white-space:nowrap}
-.skifprof{position:relative;margin-top:6px;height:44px}.skifprof svg{width:100%;height:100%;display:block}
-.skifa{fill:rgba(255,255,255,.2);stroke:none}.skifl{fill:none;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.skifdot{position:absolute;width:13px;height:13px;margin:-6px 0 0 -6px;border-radius:50%;background:#ffd400;border:2px solid #fff;box-sizing:border-box}
-.skifkarte{position:absolute;left:10px;right:10px;top:50%;transform:translateY(-50%);padding:16px 14px;border-radius:14px;background:rgba(8,18,28,.72);text-align:center;box-sizing:border-box}
-.skifeb{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-.skifh1{margin:4px 0 2px;font:700 26px/1.15 var(--d);overflow-wrap:anywhere}.skifsub{margin:0 0 12px;font-size:15px;opacity:.9}
-.skiffigs{display:flex;justify-content:center;gap:10px 22px;flex-wrap:wrap;margin-top:10px}.skiffg{display:flex;flex-direction:column;align-items:center;min-width:76px}
-.skiffg b{font:700 26px var(--d);font-variant-numeric:tabular-nums}.skiffg b small{font-size:14px;font-weight:600;margin-left:3px}.skiffg span{font-size:12px;opacity:.85}
-.skiffigs6{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
-.skifade{position:absolute;inset:0;background:#000;opacity:0}
-.gs3d.gsfull .skifhud{bottom:116px}
-@media (max-width:480px){.skitab{font-size:14px;padding:6px 3px}.skifh1{font-size:22px}.skifbar .gstime{min-width:64px;font-size:13px}.skifbar{gap:6px}}
+.skikprof{position:relative;height:72px;border-radius:8px;background:var(--surface);overflow:hidden}.skikprof svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.skifa2{fill:color-mix(in srgb,var(--bars) 18%,transparent);stroke:none}
+.skikpa,.skikpb{position:absolute;top:2px;font-size:12px;line-height:16px;color:var(--mut);padding:0 4px;background:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:4px}.skikpa{left:2px}.skikpb{right:2px;top:auto;bottom:2px}
 .skikarte .btn{min-height:44px}
-.skifhud{right:58px}
+.skimk{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;box-sizing:border-box;border:2px solid var(--ink)}
+.skimk1{background:var(--ink)}.skimk2{background:var(--card)}
+.skiab .gsths{grid-column:1/-1}
+.skitb{grid-column:2;display:flex;align-items:center;gap:8px;min-width:0}
+.skitbar{flex:1 1 auto;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;min-width:40px}
+.skitbar i{display:block;height:100%;width:calc(var(--f) * 100%);background:var(--c);border-radius:4px}
+.skitv{flex:none;min-width:64px;text-align:right;font:600 14px var(--d);font-variant-numeric:tabular-nums}
+.skiab[aria-pressed=true] .skitbar{background:color-mix(in srgb,var(--ink) 14%,var(--soft))}
+@media (max-width:480px){.skimb{font-size:14px}}

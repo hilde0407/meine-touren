@@ -4782,7 +4782,6 @@ Bei Gleitschirmflügen gilt die gemessene Flughöhe, keine Geländehöhe. || For
 Diese Tour wurde früher mit dem Geländemodell korrigiert: Mit „Original wiederherstellen“ kommt die gemessene Flughöhe zurück. || This tour was corrected earlier with the terrain model: “Restore original” brings back the measured flight altitude. || Ce parcours a été corrigé auparavant avec le modèle de terrain : « Restaurer l’original » rétablit l’altitude de vol mesurée. || Esta ruta se corrigió antes con el modelo del terreno: «Restaurar el original» devuelve la altitud de vuelo medida.
 Bei Gleitschirmflügen gilt die gemessene Flughöhe (Barometer oder GPS), keine Geländehöhe. Das Geländemodell beschreibt den Boden unter dem Flug und würde die Höhe des Flugs verfälschen. Die Höhe wird deshalb nicht aus dem Geländemodell korrigiert; die Höhe aus der Uhr (Messwert) und das Wiederherstellen einer früheren Korrektur bleiben möglich. || For paragliding flights the measured flight altitude (barometer or GPS) applies, not the terrain elevation. The terrain model describes the ground under the flight and would distort the altitude of the flight. The altitude is therefore not corrected from the terrain model; the altitude from the watch (a measurement) and restoring an earlier correction remain possible. || Pour les vols en parapente, c’est l’altitude de vol mesurée (baromètre ou GPS) qui compte, pas l’altitude du terrain. Le modèle de terrain décrit le sol sous le vol et fausserait l’altitude du vol. L’altitude n’est donc pas corrigée à partir du modèle de terrain ; l’altitude de la montre (une mesure) et la restauration d’une correction antérieure restent possibles. || En los vuelos en parapente vale la altitud de vuelo medida (barómetro o GPS), no la altitud del terreno. El modelo del terreno describe el suelo bajo el vuelo y falsearía la altitud del vuelo. Por eso la altitud no se corrige con el modelo del terreno; la altitud del reloj (una medición) y la restauración de una corrección anterior siguen siendo posibles.
 Abfahrten ansehen › || View runs › || Voir les descentes › || Ver descensos ›
-Abfahrten, Lifte, Geschwindigkeit, Gefälle und 3D-Abfahrten dieses Skitags || Runs, lifts, speed, gradient and 3D runs of this ski day || Descentes, remontées, vitesse, pente et descentes en 3D de cette journée de ski || Descensos, remontes, velocidad, pendiente y descensos en 3D de este día de esquí
 Skitag wird geladen … || Loading ski day … || Chargement de la journée de ski … || Cargando el día de esquí …
 Die Skidaten konnten nicht geladen werden. || The ski data could not be loaded. || Les données de ski n’ont pas pu être chargées. || No se pudieron cargar los datos de esquí.
 Kein Skitag || Not a ski day || Pas une journée de ski || No es un día de esquí
@@ -4794,27 +4793,20 @@ Die Strecke dieser Tour hat zu wenige Punkte für eine Ski-Auswertung. || The tr
 Die Aufzeichnung zeigt keinen Skitag: Sie ist zu kurz oder die Höhe ändert sich kaum. || The recording does not show a ski day: it is too short or the elevation hardly changes. || L’enregistrement ne montre pas de journée de ski : il est trop court ou l’altitude change à peine. || La grabación no muestra un día de esquí: es demasiado corta o la altitud apenas cambia.
 In der Aufzeichnung wurde keine Abfahrt erkannt. || No run was detected in the recording. || Aucune descente n’a été détectée dans l’enregistrement. || No se detectó ningún descenso en la grabación.
 Schnee || Snow || Neige || Nieve
-Skifahrer-Sicht || Skier’s view || Vue du skieur || Vista del esquiador
-Skifahrer-Sicht: Der Blick geht in Fahrtrichtung. Ziehen schaut sich um, zwei Finger oder das Mausrad zoomen, „Ansicht zurücksetzen“ richtet den Blick wieder nach vorn. || Skier’s view: you look in the direction of travel. Dragging looks around, two fingers or the mouse wheel zoom, “Reset view” points the view forward again. || Vue du skieur : le regard suit le sens de la descente. Glisser permet de regarder autour, deux doigts ou la molette zooment, « Réinitialiser la vue » remet le regard vers l’avant. || Vista del esquiador: la mirada va en el sentido de la marcha. Arrastrar permite mirar alrededor, dos dedos o la rueda del ratón hacen zoom, «Restablecer vista» vuelve a dirigir la mirada hacia delante.
 Die Spur liegt für die Darstellung auf dem Schnee, Lifte hängen am Seil; die Höhenwerte stammen aus der Datei. || The trace lies on the snow for display, lifts hang on the cable; the elevation values come from the file. || La trace repose sur la neige pour l’affichage, les remontées sont suspendues au câble ; les valeurs d’altitude proviennent du fichier. || La traza se apoya en la nieve para mostrarla, los remontes cuelgan del cable; los valores de altitud proceden del archivo.
-3D-Abfahrten || 3D runs || Descentes en 3D || Descensos en 3D
 Abfahrt || Run || Descente || Descenso
 Abfahrten || Runs || Descentes || Descensos
 Abfahrt {} || Run {} || Descente {} || Descenso {}
-Abfahrt {}: zum Zeitpunkt springen || Run {}: jump to this time || Descente {} : sauter à ce moment || Descenso {}: saltar a este momento
-Lift {}: zum Zeitpunkt springen || Lift {}: jump to this time || Remontée {} : sauter à ce moment || Remonte {}: saltar a este momento
 {} Abfahrt || {} run || {} descente || {} descenso
 {} Abfahrten || {} runs || {} descentes || {} descensos
 {} Lift || {} lift || {} remontée || {} remonte
 {} Lifte || {} lifts || {} remontées || {} remontes
 Lift || Lift || Remontée || Remonte
 Lifte || Lifts || Remontées || Remontes
-Farbe || Colour || Couleur || Color
 Gefälle || Gradient || Pente || Pendiente
 Ganzen Tag zeigen || Show whole day || Afficher toute la journée || Mostrar todo el día
 Karte der Abfahrten || Map of the runs || Carte des descentes || Mapa de los descensos
 Eine Abfahrt in der Liste oder auf der Karte antippen hebt sie hervor. || Tapping a run in the list or on the map highlights it. || Toucher une descente dans la liste ou sur la carte la met en évidence. || Al tocar un descenso en la lista o en el mapa se resalta.
-Farbe je Abfahrt, die Nummer steht an der Karte || One colour per run, the number is on the map || Une couleur par descente, le numéro est sur la carte || Un color por descenso, el número está en el mapa
 gestrichelt || dashed || en pointillés || discontinua
 grün || green || vert || verde
 blau || blue || bleu || azul
@@ -4857,31 +4849,28 @@ gespeicherte Strecke || stored track || tracé enregistré || recorrido guardado
 mit Geschwindigkeit der Uhr || with speed from the watch || avec la vitesse de la montre || con la velocidad del reloj
 enthält eine Lücke || contains a gap || contient une lacune || contiene un hueco
 In der Aufzeichnung fehlen Stücke. Dort sind Strecke und Geschwindigkeit nur geschätzt. || Parts of the recording are missing. There, distance and speed are only estimated. || Des parties de l’enregistrement manquent. À cet endroit, la distance et la vitesse ne sont qu’estimées. || Faltan partes de la grabación. Allí la distancia y la velocidad son solo estimadas.
-Alle Werte sind aus den GPS-Daten berechnet (Schätzung). Die Farbe einer Abfahrt folgt dem Gefälle (grün bis 15 %, blau bis 25 %, rot bis 40 %, darüber schwarz); sie muss nicht die Farbe der ausgeschilderten Piste sein. || All values are calculated from the GPS data (estimate). The colour of a run follows the gradient (green up to 15 %, blue up to 25 %, red up to 40 %, black above); it need not match the colour of the signposted piste. || Toutes les valeurs sont calculées à partir des données GPS (estimation). La couleur d’une descente suit la pente (vert jusqu’à 15 %, bleu jusqu’à 25 %, rouge jusqu’à 40 %, noir au-delà) ; elle ne correspond pas forcément à la couleur de la piste balisée. || Todos los valores se calculan a partir de los datos GPS (estimación). El color de un descenso sigue la pendiente (verde hasta 15 %, azul hasta 25 %, rojo hasta 40 %, negro por encima); no tiene por qué coincidir con el color de la pista señalizada.
 Es gilt die Höhe aus der Datei (Uhr). || The elevation from the file (watch) applies. || L’altitude du fichier (montre) fait foi. || Se usa la altitud del archivo (reloj).
 Seilbahn || Cable car || Téléphérique || Teleférico
 Gondel oder Sessellift || Gondola or chairlift || Télécabine ou télésiège || Telecabina o telesilla
 Schlepplift oder Sessellift || Drag lift or chairlift || Téléski ou télésiège || Telesquí o telesilla
-Die Art des Lifts ist aus der Geschwindigkeit geschätzt. || The type of lift is estimated from the speed. || Le type de remontée est estimé d’après la vitesse. || El tipo de remonte se estima por la velocidad.
 An diesem Tag wurde kein Lift erkannt. || No lift was detected on this day. || Aucune remontée n’a été détectée ce jour-là. || No se detectó ningún remonte ese día.
 Tagesbilanz || Day summary || Bilan de la journée || Balance del día
 Tagesübersicht || Day overview || Aperçu de la journée || Resumen del día
-Tagesfilm || Day film || Film de la journée || Película del día
-Einzelne Abfahrt || Single run || Une descente || Un descenso
-Skitag in 3D || Ski day in 3D || Journée de ski en 3D || Día de esquí en 3D
 Skitag || Ski day || Journée de ski || Día de esquí
 Eine Abfahrt antippen zeigt ihre Werte. || Tap a run to see its values. || Touchez une descente pour voir ses valeurs. || Toca un descenso para ver sus valores.
-Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Abfahrt antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück. || Drag to rotate, two fingers or the mouse wheel zoom. Tapping a run highlights it, a double tap resets the view. || Glisser pour tourner, deux doigts ou la molette zooment. Toucher une descente la met en évidence, un double toucher rétablit la vue. || Arrastrar gira, dos dedos o la rueda del ratón hacen zoom. Tocar un descenso lo resalta, un doble toque restablece la vista.
-Der Tagesfilm zeigt die besten Stellen des Tages im Zeitraffer, nicht in Echtzeit. Jede Abfahrt in Echtzeit gibt es unter „Einzelne Abfahrt“. || The day film shows the best moments of the day in time-lapse, not in real time. Every run in real time is under “Single run”. || Le film de la journée montre les meilleurs moments en accéléré, pas en temps réel. Chaque descente en temps réel se trouve sous « Une descente ». || La película del día muestra los mejores momentos en cámara rápida, no en tiempo real. Cada descenso en tiempo real está en «Un descenso».
-Der Tagesfilm braucht das 3D-Gelände. In der einfachen Ansicht gibt es ihn nicht. || The day film needs the 3D terrain. It is not available in the simple view. || Le film de la journée a besoin du terrain en 3D. Il n’existe pas dans la vue simple. || La película del día necesita el terreno en 3D. No existe en la vista sencilla.
-Voriges Highlight || Previous highlight || Moment précédent || Momento anterior
-Nächstes Highlight || Next highlight || Moment suivant || Momento siguiente
-Zeitleiste || Timeline || Chronologie || Línea de tiempo
-Höchste Stelle || Highest point || Point le plus haut || Punto más alto
-Beste Abfahrt || Best run || Meilleure descente || Mejor descenso
-Gute Abfahrt || Good run || Belle descente || Buen descenso
 Auswahl aufheben || Clear selection || Annuler la sélection || Quitar la selección
-In Echtzeit ansehen || View in real time || Voir en temps réel || Ver en tiempo real
 Ø {} · max. {} || avg. {} · max. {} || moy. {} · max. {} || media {} · máx. {}
 Ø {} ({}) · max. {} || avg. {} ({}) · max. {} || moy. {} ({}) · max. {} || media {} ({}) · máx. {}
+Tagesübersicht in 3D || Day overview in 3D || Aperçu de la journée en 3D || Resumen del día en 3D
+Tageszeit || Time of day || Heure de la journée || Hora del día
+Höhenprofil || Elevation profile || Profil d’altitude || Perfil de altitud
+Höhenprofil der Abfahrt || Elevation profile of the run || Profil d’altitude de la descente || Perfil de altitud del descenso
+Abfahrt {}: hervorheben || Run {}: highlight || Descente {} : mettre en évidence || Descenso {}: resaltar
+Lift {}: zeigen || Lift {}: show || Remontée {} : afficher || Remonte {}: mostrar
+Ziel einer Abfahrt || End of a run || Arrivée d’une descente || Final de un descenso
+gestrichelt, Nummer L1, L2 … || dashed, number L1, L2 … || en pointillés, numéro L1, L2 … || discontinua, número L1, L2 …
+Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags || Runs, lifts, speed, gradient and 3D day overview of this ski day || Descentes, remontées, vitesse, pente et aperçu 3D de cette journée de ski || Descensos, remontes, velocidad, pendiente y resumen 3D de este día de esquí
+Alle Werte sind aus den GPS-Daten berechnet (Schätzung). Das Gefälle wird über Stücke von mindestens 100 m Strecke gemessen, Ausreißer über 80 % zählen nicht. Die Gefälle-Farbe (grün bis 15 %, blau bis 25 %, rot bis 40 %, darüber schwarz) muss nicht die Farbe der ausgeschilderten Piste sein. || All values are calculated from the GPS data (estimate). The gradient is measured over stretches of at least 100 m, outliers above 80 % are ignored. The gradient colour (green up to 15 %, blue up to 25 %, red up to 40 %, black above) does not have to match the colour of the marked piste. || Toutes les valeurs sont calculées à partir des données GPS (estimation). La pente est mesurée sur des tronçons d’au moins 100 m, les valeurs aberrantes au-dessus de 80 % sont ignorées. La couleur de pente (vert jusqu’à 15 %, bleu jusqu’à 25 %, rouge jusqu’à 40 %, noir au-delà) ne correspond pas forcément à la couleur de la piste balisée. || Todos los valores se calculan a partir de los datos GPS (estimación). La pendiente se mide en tramos de al menos 100 m; los valores atípicos por encima del 80 % se ignoran. El color de la pendiente (verde hasta el 15 %, azul hasta el 25 %, rojo hasta el 40 %, negro por encima) no tiene por qué coincidir con el color de la pista señalizada.
+Die Art des Lifts ist aus der Geschwindigkeit geschätzt. Gleiche Lifte (Tal- und Bergstation am selben Ort) tragen dieselbe Nummer. || The type of lift is estimated from the speed. Identical lifts (valley and top station at the same place) share the same number. || Le type de remontée est estimé d’après la vitesse. Les remontées identiques (stations aval et amont au même endroit) portent le même numéro. || El tipo de remonte se estima por la velocidad. Los remontes iguales (estaciones de valle y de cima en el mismo lugar) llevan el mismo número.
+Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Abfahrt antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück. || Drag to rotate, two fingers or the mouse wheel zoom. Tapping a run highlights it, a double tap resets the view. || Glisser pour tourner, deux doigts ou la molette pour zoomer. Toucher une descente la met en évidence, un double toucher réinitialise la vue. || Arrastrar gira, dos dedos o la rueda del ratón hacen zoom. Tocar un descenso lo resalta, un doble toque restablece la vista.
 `;

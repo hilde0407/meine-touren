@@ -312,8 +312,8 @@ def test_layout_dokumente_pruefen():
 
 def test_version_und_dateien_365():
     from app import config
-    assert config.VERSION.startswith("3.109.0 · Meine Touren")
+    assert config.VERSION.startswith("3.110.0 · Meine Touren")
     html = (ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
     assert "js/68-gebiete.js" in html
-    assert 'const V = "mt-v249"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'SL_APPV = "3.109.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v250"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'SL_APPV = "3.110.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
