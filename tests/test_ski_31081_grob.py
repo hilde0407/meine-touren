@@ -12,6 +12,18 @@ from tests.test_gleitschirm_3105_ui import pw, webgl  # noqa: F401
 from tests.test_ski_3108_ui import _modus, _seite, app  # noqa: F401
 from tests.test_ski_31081_ui import PRUEFEN, _bereit_lang, _zeiten
 
+def _zu(pg):
+    """Browser schließen und warten, bis auch der GPU-Prozess (SwiftShader) weg ist – sonst rechnet er weiter und bremst die nächste Testdatei im selben Worker (Cast-Test)."""
+    try:
+        pg.evaluate("() => { if (window.GS_STAGE && GS_STAGE.destroy) try { GS_STAGE.destroy(); } catch (e) {} }")
+        pg.goto("about:blank")
+    except Exception:
+        pass
+    pg.b_.close()
+    import time
+    time.sleep(1.0)
+
+
 def _kamera(pg, modus):
     _modus(pg, modus)
 
@@ -75,7 +87,7 @@ def test_seile_ueberall_ueber_gelaende_stuetzen_auf_gelaende(pw, app, webgl, tou
                 assert m["z"] >= m["g"]
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        _zu(pg)
 
 
 @pytest.mark.parametrize("tour,quelle,name", QUELLEN)
@@ -107,7 +119,7 @@ def test_verdeckte_seile_werden_nicht_gezeichnet(pw, app, webgl, tour, quelle, n
         assert len(falsch) <= max(2, 0.01 * sicht), falsch[:10]            # nichts durch den Berg (wenige Randfälle an der Kante erlaubt)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        _zu(pg)
 
 
 @pytest.mark.parametrize("tour,quelle,name", QUELLEN)
@@ -125,7 +137,7 @@ def test_alle_kameras_ganzer_tag_bei_grober_abtastung(pw, app, webgl, tour, quel
         assert anzahl > 1500
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        _zu(pg)
 
 
 @pytest.mark.parametrize("tour,quelle,name", QUELLEN)
@@ -166,7 +178,7 @@ def test_figur_und_kamera_laufen_ruhig(pw, app, webgl, tour, quelle, name):
             assert ge < (40 if m == "chase" else 60), (m, ge)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        _zu(pg)
 
 
 # ---------------------------------------------------------------- Bilder (nur mit TS_SHOTS; mit MT_SKI_GPX auf dem echten Track)
@@ -196,4 +208,4 @@ def test_bilder_grob(pw, app, webgl, schema):
             _shot(pg, f"{'ischgl' if tour == 's9' else 'grob'}-{name}-390-{schema}.png", ziel="#gsstage")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        _zu(pg)
