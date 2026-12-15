@@ -233,7 +233,7 @@ def test_server_fehler_rueckfall_ruhe_und_keine_dauerschleife(fresh, monkeypatch
     c = _client()
     q = "/api/tours/sk1/ski-pisten?s=46.99&w=10.98&n=47.05&e=11.05"
     r = c.get(q)
-    assert r.status_code == 502 and "nicht erreichbar" in r.json()["detail"] and n["c"] == 1     # kein Zwischenspeicher: 502, die Seite fällt still zurück
+    assert r.status_code == 502 and "Overpass: HTTP 504" in r.json()["detail"] and n["c"] == 1     # kein Zwischenspeicher: 502, die Seite fällt still zurück
     assert c.get(q).status_code == 502 and n["c"] == 1                                             # Ruhe: kein zweiter Abruf
     pisten._AUS[0] = 0
     n["fehler"] = False
@@ -284,7 +284,7 @@ def test_overpass_wird_nur_mit_rechteck_gefragt():
     """Datenschutz: in der Anfrage steht nur das Rechteck, nichts über Tour, Name oder Zeit."""
     from app import pisten
     q = pisten.anfrage(46.99, 10.98, 47.05, 11.05)
-    assert re.fullmatch(r'\[out:json\]\[timeout:25\];\(way\["piste:type"="downhill"\]\([\d.,]+\);way\["aerialway"~"[^"]+"\]\([\d.,]+\);\);out tags geom \d+;', q)
+    assert re.fullmatch(r'\[out:json\]\[timeout:60\];\(way\["piste:type"="downhill"\]\([\d.,]+\);way\["aerialway"~"[^"]+"\]\([\d.,]+\);\);out tags geom \d+;', q)
 
 
 # ---------------------------------------------------------------- (B) Bild und Video: reine Teile

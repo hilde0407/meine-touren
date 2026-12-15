@@ -165,7 +165,7 @@ const skiModusHtml = () =>
 /* Schalter „Pistennamen aus OpenStreetMap laden“ (Standard an) mit Zustand und Quelle */
 const skiOsmHtml = () =>
   `<div class="skiosmb" id="skiosmb"><label class="skiosmt"><input type="checkbox" id="skiosm" checked> <span>Pistennamen aus OpenStreetMap laden</span></label>
-    <p class="mut skiosmz" id="skiosmz" role="status"></p><button type="button" class="btn ghost sm skiosmn" id="skiosmneu" hidden>Neu laden</button><p class="mut skiosmq">Quelle: © OpenStreetMap-Mitwirkende (ODbL). Abgefragt wird nur der Kartenausschnitt des Skitags, das Ergebnis liegt in dieser Tour gespeichert.</p></div>`;
+    <p class="mut skiosmz" id="skiosmz" role="status"></p><p class="mut skiosmu" id="skiosmu" hidden></p><button type="button" class="btn ghost sm skiosmn" id="skiosmneu" hidden>Neu laden</button><p class="mut skiosmq">Quelle: © OpenStreetMap-Mitwirkende (ODbL). Abgefragt wird nur der Kartenausschnitt des Skitags, das Ergebnis liegt in dieser Tour gespeichert.</p></div>`;
 const skiLookHtml = () => `<label class="gsol skilook"><span>Darstellung</span><select id="skilook"><option value="schnee">Schnee</option><option value="karte">Karte</option></select></label>`;
 
 /* Zeilen der Abfahrtsliste (neu gezeichnet, sobald die Namen aus OpenStreetMap da sind) */
@@ -357,11 +357,15 @@ async function skiOsmLaden(neu) {
   skiOsmZustand();
   const [bs, bw, bn, be] = skiOsmRahmen(A);
   let j = null;
+  o.ursache = "";
   try {
+    // Zahlen immer mit Punkt (toFixed, keine Gebietsschema-Formatierung)
     const r = await fetch(`/api/tours/${encodeURIComponent(S.t.id)}/ski-pisten?s=${bs}&w=${bw}&n=${bn}&e=${be}${neu ? "&neu=1" : ""}`);
     if (r.ok) j = await r.json();
+    else o.ursache = await skiOsmUrsache(r);
   } catch (x) {
     j = null; // keine Verbindung: still zurück auf die Nummern
+    o.ursache = "Keine Verbindung zu Meine Touren (" + String((x && x.name) || "Fehler").slice(0, 40) + ")";
   }
   if (SKI !== S) return;
   if (!j || !Array.isArray(j.ways)) {
@@ -374,6 +378,21 @@ async function skiOsmLaden(neu) {
   o.n = SkiRechnung.osmAnwenden(A, j);
   o.status = !j.ways.length ? "leer" : o.n.abfahrten + o.n.lifte ? (j.gespeichert ? "gespeichert" : "ok") : "keine";
   fertig();
+}
+/* Kurze Ursache aus der Fehlerantwort des Servers (JSON {detail}), sonst „HTTP <Status>“ */
+async function skiOsmUrsache(r) {
+  let t = "";
+  try {
+    const txt = await r.text();
+    try {
+      const d = JSON.parse(txt).detail;
+      t = typeof d === "string" ? d : Array.isArray(d) ? d.map(x => (x && x.msg) || "").join("; ") : "";
+    } catch (e) {
+      t = /^\s*</.test(txt) ? "" : txt;
+    }
+  } catch (e) {}
+  t = String(t || "").replace(/\s+/g, " ").trim().slice(0, 300);
+  return r.status === 401 ? "Nicht angemeldet (HTTP 401)" : t ? `HTTP ${r.status}: ${t}` : `HTTP ${r.status}`;
 }
 function skiOsmZustand() {
   const S = SKI,
@@ -390,6 +409,11 @@ function skiOsmZustand() {
   else if (o.status === "fehler") t = "Die Pistennamen sind gerade nicht erreichbar. Es gelten die Nummern.";
   z.textContent = t;
   z.hidden = !t;
+  const u = document.getElementById("skiosmu");
+  if (u) {
+    u.textContent = o.status === "fehler" && o.ursache ? `Ursache: ${o.ursache}` : "";
+    u.hidden = !u.textContent;
+  }
   if (neu) neu.hidden = !(o.status === "ok" || o.status === "gespeichert" || o.status === "keine" || o.status === "leer" || o.status === "fehler");
 }
 /* Listen, Karte, Marken und Wertekarte mit den (neuen oder entfernten) Namen neu zeichnen */

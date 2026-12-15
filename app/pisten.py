@@ -1,12 +1,14 @@
 """3.111.0 – Namen und Pistenfarben für die Ski-Ansicht aus OpenStreetMap (Overpass).
 
-GET /api/tours/{id}/ski-pisten?s=&w=&n=&e=[&neu=1]   Pisten (piste:type=downhill) und Lifte (aerialway) im Rechteck (Süd, West, Nord, Ost in Grad) um den Skitag.
+GET /api/tours/{id}/ski-pisten?s=&w=&n=&e=[&neu=1]   Pisten (piste:type=downhill) und Lifte (aerialway) im Rechteck (Süd, West, Nord, Ost in Grad; Zahlen mit Punkt) um den Skitag.
     Antwort {v, quelle, lizenz, bbox, ts, gespeichert, ways: [{k: "piste" | "lift", id, n (Name), r (Nummer), d (piste:difficulty), a (aerialway), g: [[lat, lon], …]}]}.
     Das Ergebnis liegt je Tour in der Tabelle tour_pisten (Teil der Datenbank und der Sicherung): ohne Netz oder bei Störung des Dienstes wird das Gespeicherte geliefert (gespeichert: true),
     sonst 502 – die Seite fällt dann still auf „Abfahrt 5“ / „L1“ zurück. Die Zuordnung zu den Abfahrten rechnet der Browser (js/75-ski-rechnung.js).
-    Es geht nur das Rechteck zum Dienst, nie etwas über den Benutzer oder die Tour. Overpass über extras.overpass (zwei Server, kurze Wartezeit); nach einem Fehler 60 s Ruhe (keine Dauerschleife).
+    Es geht nur das Rechteck zum Dienst, nie etwas über den Benutzer oder die Tour. Overpass über extras.overpass (vier Spiegel, Wiederholung bei 429/502/503/504, „remark“-Abbruch zählt als Fehler); nach einem Fehler 20 s Ruhe (keine Dauerschleife; „neu=1“ ignoriert sie).
+    Bei Fehler 502 mit der echten Ursache im Text (z. B. „Overpass: HTTP 429 (overpass-api.de); Zeitüberschreitung (kumi.systems)“) und einer Logzeile.
     Daten © OpenStreetMap-Mitwirkende (ODbL)."""
 import json
+import logging
 import threading
 import time
 
@@ -20,20 +22,22 @@ router = APIRouter()
 MAX_GRAD = 0.4                 # größte Kantenlänge des Rechtecks in Grad (etwa 44 km); ein Skitag liegt weit darunter
 MAX_WEGE = 4000
 GUELTIG_S = 90 * 86400
-RUHE_S = 60
+RUHE_S = 20                    # nach einem Fehler: so lange keine selbsttätige Wiederholung („Neu laden“ ignoriert die Ruhe)
 _LIFTE = "chair_lift|gondola|cable_car|mixed_lift|drag_lift|t-bar|j-bar|platter|rope_tow|magic_carpet|funicular"
 _SPERRE = threading.Lock()
 _AUS = [0.0]
+_LETZT = [""]
+_log = logging.getLogger("meine-touren.pisten")
 
 
-def _overpass(q, timeout=20):
-    """Eigene Hülle, damit Tests den Dienst ersetzen können."""
-    return extras.overpass(q, timeout)
+def _overpass(q, timeout=40):
+    """Eigene Hülle, damit Tests den Dienst ersetzen können. 40 s je Server, bis zu zwei Runden mit kurzer Pause bei 429/502/503/504, höchstens 100 s insgesamt."""
+    return extras.overpass(q, timeout, runden=2, gesamt=100)
 
 
 def anfrage(s, w, n, e):
     box = f"({s:.5f},{w:.5f},{n:.5f},{e:.5f})"
-    return f'[out:json][timeout:25];(way["piste:type"="downhill"]{box};way["aerialway"~"^({_LIFTE})$"]{box};);out tags geom {MAX_WEGE};'
+    return f'[out:json][timeout:60];(way["piste:type"="downhill"]{box};way["aerialway"~"^({_LIFTE})$"]{box};);out tags geom {MAX_WEGE};'
 
 
 def reduziere(elemente):
@@ -97,17 +101,23 @@ def api_ski_pisten(tour_id: str, s: float, w: float, n: float, e: float, neu: in
             alt = None
     if alt and not neu and _deckt(alt[1], box) and time.time() - alt[2] < GUELTIG_S:
         return _antwort(alt[0], alt[1], alt[2], True)
-    fehler = "Der Kartendienst ist nicht erreichbar."
-    if config.TILE_FETCH and time.time() - _AUS[0] >= RUHE_S:
+    fehler = ""
+    if not config.TILE_FETCH:
+        fehler = "Der Abruf von Kartendaten ist abgeschaltet (TILE_FETCH=0)."
+    elif neu or time.time() - _AUS[0] >= RUHE_S:
         with _SPERRE:
             try:
                 wege = reduziere(_overpass(anfrage(*box)))
                 ts = int(time.time())
-                db.execute("INSERT OR REPLACE INTO tour_pisten(id,js,bbox,ts) VALUES(?,?,?,?)", (tour_id, json.dumps(wege, separators=(",", ":")), json.dumps(box), ts))
+                ts_db = ts if wege else ts - GUELTIG_S + 86400          # leeres Ergebnis ist verdächtig: nur einen Tag merken, nicht 90
+                db.execute("INSERT OR REPLACE INTO tour_pisten(id,js,bbox,ts) VALUES(?,?,?,?)", (tour_id, json.dumps(wege, separators=(",", ":")), json.dumps(box), ts_db))
                 return _antwort(wege, box, ts, False)
             except Exception as ex:  # noqa: BLE001  (jeder Fehler des Dienstes: Ruhe, dann Rückfall)
                 _AUS[0] = time.time()
-                fehler = f"Der Kartendienst ist nicht erreichbar ({type(ex).__name__})."
+                _LETZT[0] = fehler = (str(ex) if str(ex).startswith("Overpass:") else f"Overpass: {type(ex).__name__}: {str(ex)[:120]}")
+                _log.warning("Pisten %s: %s", tour_id, fehler)
+    else:
+        fehler = (_LETZT[0] or "Overpass: nicht erreichbar") + " (Pause nach Fehler, „Neu laden“ versucht es sofort)"
     if alt:
         return _antwort(alt[0], alt[1], alt[2], True)       # veraltet oder kleineres Rechteck, aber besser als nichts
     raise HTTPException(502, fehler)

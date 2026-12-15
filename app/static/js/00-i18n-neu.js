@@ -4896,6 +4896,7 @@ Zugeordnet: {} Abfahrten, {} Lifte (von {} und {}) · gespeichert || Matched: {}
 In OpenStreetMap passt hier keine Piste und kein Lift sicher zur Spur. Es gelten die Nummern. || No slope or lift in OpenStreetMap matches the track with certainty. The numbers are used. || Dans OpenStreetMap, aucune piste ni remontée ne correspond avec certitude à la trace. Les numéros sont utilisés. || En OpenStreetMap ninguna pista ni remonte coincide con seguridad con la traza. Se usan los números.
 In OpenStreetMap gibt es hier keine Pisten und Lifte. Es gelten die Nummern. || There are no slopes and lifts in OpenStreetMap here. The numbers are used. || Il n’y a ici ni pistes ni remontées dans OpenStreetMap. Les numéros sont utilisés. || Aquí no hay pistas ni remontes en OpenStreetMap. Se usan los números.
 Die Pistennamen sind gerade nicht erreichbar. Es gelten die Nummern. || The slope names are not available right now. The numbers are used. || Les noms de pistes ne sont pas accessibles pour le moment. Les numéros sont utilisés. || Los nombres de pistas no están disponibles ahora. Se usan los números.
+Ursache: {} || Cause: {} || Cause : {} || Causa: {}
 Neu laden || Reload || Recharger || Volver a cargar
 Piste || Slope || Piste || Pista
 Farbe der Piste laut OpenStreetMap || Colour of the slope according to OpenStreetMap || Couleur de la piste selon OpenStreetMap || Color de la pista según OpenStreetMap

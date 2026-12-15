@@ -332,6 +332,7 @@ def api_altitude(limit: int = 10):
 
 # ---------- Kartenkacheln: Cache-Proxy (nur auf Abruf, kein Massen-Download) ----------
 import os
+import logging
 import time
 
 import requests
@@ -533,20 +534,58 @@ def api_weather(tour_id: str):
 _last_geo = [0.0]
 import threading
 _geo_lock = threading.Lock()
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://lz4.overpass-api.de/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+OVERPASS_UA = {"User-Agent": "MeineTouren/3.112 (privates Selbsthosting; +https://github.com/hilde0407/meine-touren)", "Accept": "application/json"}
+_OV_WIEDER = (429, 502, 503, 504)
+_ovlog = logging.getLogger("meine-touren.overpass")
 
 
-def overpass(q, timeout=12):
-    last = None
-    for u in OVERPASS:                      # zweiter Server als Rückfall, kurze Wartezeit statt minutenlangem Hängen
-        try:
-            r = requests.post(u, data={"data": q}, headers=UA, timeout=timeout)
-            if r.status_code == 200:
-                return r.json().get("elements") or []
-            last = f"HTTP {r.status_code}"
-        except requests.RequestException as ex:
-            last = type(ex).__name__
-    raise RuntimeError(f"Overpass: {last}")
+def _host(u):
+    h = u.split("//", 1)[-1].split("/", 1)[0]
+    return h[len("overpass."):] if h.startswith("overpass.") and h != "overpass.private.coffee" else h
+
+
+def overpass(q, timeout=12, runden=1, gesamt=None, pause=1.5):
+    """Overpass-Abfrage mit Spiegeln. Rückgabe: Elemente. Fehler: RuntimeError("Overpass: <Ursache> (<Server>); …") mit der echten Ursache je Server.
+    HTTP 429/502/503/504 und Abbrüche werden nach kurzer Pause beim nächsten Spiegel wiederholt (bis `runden`). HTTP 200 mit „remark“
+    (runtime error / Zeitüberschreitung) und ohne Elemente gilt als Fehler, denn Overpass antwortet so bei Abbruch."""
+    fehler, ende = [], (time.time() + gesamt if gesamt else None)
+    for runde in range(max(1, runden)):
+        wieder = False
+        for u in OVERPASS:
+            if ende and time.time() >= ende:
+                break
+            h = _host(u)
+            try:
+                r = requests.post(u, data={"data": q}, headers=OVERPASS_UA, timeout=timeout)
+            except requests.RequestException as ex:
+                fehler.append(f"{'Zeitüberschreitung' if isinstance(ex, requests.Timeout) else type(ex).__name__} ({h})")
+                continue
+            if r.status_code != 200:
+                fehler.append(f"HTTP {r.status_code} ({h})")
+                if r.status_code in _OV_WIEDER:
+                    wieder = True
+                    if runden > 1:
+                        time.sleep(min(pause * (runde + 1), 4))
+                continue
+            try:
+                js = r.json()
+            except ValueError:
+                fehler.append(f"keine JSON-Antwort ({h})")
+                continue
+            els = js.get("elements") or []
+            rem = str(js.get("remark") or "").strip()
+            if rem and not els:
+                fehler.append(f"Abbruch: {rem[:60]} ({h})")
+                wieder = True
+                continue
+            return els
+        if not wieder or (ende and time.time() >= ende):
+            break
+    msg = "Overpass: " + ("; ".join(fehler) if fehler else "keine Antwort")
+    _ovlog.warning(msg)
+    raise RuntimeError(msg)
 
 
 def _hav(a, b):

@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.112.2 – Pistennamen robuster
+
+- Bei Störung zeigt die Ski-Ansicht die Ursache (HTTP-Status, Zeitüberschreitung, SSLError je Server); „Neu laden“ ignoriert die Ruhezeit.
+- Overpass: vier Spiegel, Wiederholung bei 429/502/503/504, Antwort 200 mit „remark“ zählt als Fehler; leere Ergebnisse nur einen Tag gemerkt; Fehlermeldung nicht mehr zu „Ortssuche nicht erreichbar“ umgeschrieben.
+
 ## Version 3.112.1 – Sicherheitsprüfung 2026-12
 
 - GPX/TCX in linearer Zeit gelesen (vorher blockierten 230 KB den Server rund 20 s), ungültige Zahlen (NaN, Unendlich, außerhalb des Bereichs) verworfen, gzip-Daten nur mit Obergrenze entpackt, Dateigrenzen beim Import.

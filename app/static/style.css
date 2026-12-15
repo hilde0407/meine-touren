@@ -3215,6 +3215,7 @@ html.mob .skimap{height:300px}
 .skiosmt{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink);cursor:pointer}
 .skiosmt input{width:20px;height:20px;accent-color:var(--bars)}
 .skiosmz{margin:0;font-size:14px;flex:1 1 220px}.skiosmz[hidden]{display:none}
+.skiosmu{margin:2px 0 0;font-size:13px;flex:1 1 100%;overflow-wrap:anywhere}.skiosmu[hidden]{display:none}
 .skiosmq{margin:0;font-size:13px;flex:1 1 100%}
 .skiosmn{min-height:44px}.skiosmn[hidden]{display:none}
 .skiexp{margin-top:10px}.skiexp .btn{min-height:44px}

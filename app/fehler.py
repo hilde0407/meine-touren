@@ -34,6 +34,8 @@ def dienst(text):
 def lesbar(text):
     """Technische Meldung → Grund in einfachen Worten. Meldungen ohne technische Anteile bleiben unverändert."""
     t = str(text or "")
+    if t.startswith("Overpass: "):                              # 3.112.2: die Ursache des Pistenabrufs (HTTP-Status, Zeitüberschreitung, SSLError je Server) ist schon lesbar und soll nicht verschwinden
+        return t
     if DATEI.search(t):                                         # 3.86.0: „[Errno 13] Permission denied“ u. ä. sind Dateifehler, kein Netzfehler (sonst ginge der Hinweis auf die Ordnerrechte verloren)
         return t
     if NETZ.search(t):
