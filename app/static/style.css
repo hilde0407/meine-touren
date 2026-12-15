@@ -3088,6 +3088,62 @@ html.gsfs,html.gsfs body{overflow:hidden}
 .gskeine{margin-top:6px}
 @media (max-width:480px){.gsein{padding:12px}.gsego,.gs3dl{width:100%}.gstime{min-width:76px}}
 
+/* 3.112.0 Touren: Tagesübersicht (#/tour/<id>/uebersicht) für Wandern, Rad und andere Touren; Bühne, Bedienung und Listen sind die der Flug-Seite (gs…), Werte kommen aus data-Attributen (waStile) */
+.tag[data-c]{background:var(--c)}
+.waein .gseic{color:var(--ink)}
+.wafigs.figs.sm{margin:0;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}.wafigs .fig{padding-right:8px}.wafigs .fig .v{font-size:clamp(20px,2.4vw,28px)}.wafigs .fig .l{font-size:12px}
+@media (max-width:480px){.wafigs.figs.sm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wabuehne .gsstage{aspect-ratio:1/1}html.mob .wabuehne .gsstage{aspect-ratio:1/1}
+@media (min-width:700px){.wabuehne .gsstage{aspect-ratio:16/10}}
+.wactl .waopt{align-items:flex-end;margin-top:10px}
+.wamodus{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex:1 1 280px}
+.waml{flex:1 1 100%;font-size:13px;color:var(--mut)}
+.wabuehne:not(.gsfull) .gstools .sbtn{width:40px;height:40px;min-width:40px;min-height:40px}
+.wabuehne:not(.gsfull) .gstools{gap:4px;top:6px;bottom:auto;left:8px;right:8px;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-height:none}
+.wamb{min-width:0;flex:1 1 0;padding:0 8px}
+.walook{flex:0 1 140px}
+.gshud.wawahl{right:auto;top:auto;bottom:28px;gap:2px 12px}.gshud.wawahl[hidden]{display:none}
+.gs3d.gsfull .waml,.gs3d.gsfull .walt,.gs3d.gsfull .walt small{color:rgba(255,255,255,.9)}
+.waleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.waleg li{display:inline-flex;align-items:center;gap:6px;min-height:24px}
+.walt{font-size:14px;color:var(--ink)}.walt small{font-size:13px;color:var(--mut)}
+.waswt{display:inline-block;flex:none;width:26px;height:4px;border-radius:2px;background:var(--c)}
+.waswb0,.waswb4{height:7px}.waswb1,.waswb3{height:5px}.waswb2{height:3px}
+.waswz{height:5px}
+.wamk{display:inline-block;flex:none;width:14px;height:14px;box-sizing:border-box;border:2px solid var(--ink)}
+.wamk1{border-radius:50%;background:var(--ink)}.wamk2{border-radius:50%;background:var(--card)}
+.wamk3{border:0;width:16px;height:15px;background:var(--accent2);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.wamk4{border:0;width:18px;height:12px;border-radius:6px;background:var(--mut)}
+.wakarte{margin-top:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);color:var(--ink)}.wakarte[hidden]{display:none}
+.wakarte0{margin:10px 0 0;font-size:14px}.wakarte0[hidden]{display:none}
+.wakh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}.wakh b{font:600 16px var(--d)}.wakz{color:var(--mut);font-size:14px}
+.wakn{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--yellow);color:var(--yellow-ink);font:700 13px var(--d)}
+.waende{font-size:13px;border:1px solid var(--rule);border-radius:99px;padding:0 8px;color:var(--mut)}
+.gsths .waende{border:0;padding:0}
+.wakx{margin-left:auto;width:44px;height:44px;margin-top:-8px;margin-bottom:-8px;display:grid;place-items:center;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:8px}
+.wakx svg{width:22px;height:22px;display:block}
+.wakdl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;margin:8px 0 10px}
+.wakr dt{font-size:12px;color:var(--mut)}.wakr dd{margin:0;font:600 15px var(--d)}.wakr small{font-weight:400;color:var(--mut)}
+.wakprof{position:relative;height:72px;border-radius:8px;background:var(--surface);overflow:hidden}.wakprof svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wafa2{fill:color-mix(in srgb,var(--bars) 18%,transparent);stroke:none}
+.wal{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.wal2{opacity:.9}
+.wakpa,.wakpb{position:absolute;top:2px;font-size:12px;line-height:16px;color:var(--mut);padding:0 4px;background:color-mix(in srgb,var(--surface) 82%,transparent);border-radius:4px}.wakpa{left:2px}.wakpb{right:2px;top:auto;bottom:2px}
+.wafigs+.gsgrp .waet[aria-pressed=true],.waet[aria-pressed=true]{background:color-mix(in srgb,var(--yellow) 22%,transparent)}
+.waet .gsths{grid-column:1/-1}
+.watb{grid-column:2;display:flex;align-items:center;gap:8px;min-width:0}
+.watbar{flex:1 1 auto;height:8px;border-radius:4px;background:var(--soft);overflow:hidden;min-width:40px}
+.watbar i{display:block;height:100%;width:calc(var(--f) * 100%);background:var(--c);border-radius:4px}
+.watv{flex:none;min-width:64px;text-align:right;font:600 14px var(--d);font-variant-numeric:tabular-nums}
+.waet[aria-pressed=true] .watbar{background:color-mix(in srgb,var(--ink) 14%,var(--soft))}
+.watagk{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:10px 4px 4px;border-bottom:1px solid var(--rule);font-size:15px}.watagk b{font:600 16px var(--d)}.watagk small{color:var(--mut);font-size:13px}
+.waprof{overflow:visible}
+.wapm{position:absolute;left:0;right:0;top:0;height:calc(100% - 22px);pointer-events:none}
+.wapn{position:absolute;top:2px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:var(--ink);color:var(--card);font:700 12px/20px var(--d);text-align:center;transform:translateX(-2px)}
+.wapn.wapsel{background:var(--yellow);color:var(--yellow-ink)}
+.wapg{position:absolute;width:14px;height:12px;margin:-14px 0 0 -7px;background:var(--accent2);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.wasep{stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:3 3}
+.wasel{fill:color-mix(in srgb,var(--yellow) 28%,transparent)}
+
 /* 3.108.0 Ski Alpin: Einstiegskarte und Ski-Ansicht (#/tour/<id>/ski); Bühne, Bedienung und Listen sind die der Flug-Seite (gs…) */
 .skiein .gseic{color:var(--ink)}
 .skiktl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}
@@ -3189,3 +3245,14 @@ html.mob .skimap{height:300px}
 .skizx{position:absolute;top:34px;left:var(--l);transform:translateX(-50%);font-size:12px;line-height:16px;color:var(--mut);white-space:nowrap}
 .skizx::before{content:"";position:absolute;left:50%;top:-6px;height:5px;border-left:1px solid var(--mut)}
 @media (max-width:480px){.skizleg{grid-template-columns:1fr}}
+/* 3.112.0 Gerätecheck (Entwicklermodus): Ampel mit Farbe und Text, Ergebnisliste */
+.gccv{display:block;width:100%;max-width:320px;height:auto;margin-top:12px;border-radius:var(--r-l)}
+.gczeile{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--rule);font-size:14px}
+.gczeile>div{min-width:0;overflow-wrap:anywhere}
+.gcgesamt{display:flex;gap:12px;align-items:center;font-size:18px;font-weight:700;padding-bottom:8px}
+.gcl{flex:none;min-width:108px;text-align:center;padding:4px 8px;border-radius:999px;font-size:13px;font-weight:700;background:var(--soft);color:var(--ink)}
+.gcl[data-s=gruen]{background:var(--dv-ok-bg);color:var(--dv-ok)}
+.gcl[data-s=gelb]{background:var(--dv-warn-bg);color:var(--dv-warn)}
+.gcl[data-s=rot]{background:var(--dv-bad-bg);color:var(--dv-bad)}
+.gctext{width:100%;box-sizing:border-box;margin-top:12px;font:13px/1.4 ui-monospace,monospace;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r);padding:8px}
+@media (max-width:480px){.gcl{min-width:92px}}

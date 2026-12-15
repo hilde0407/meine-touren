@@ -4924,4 +4924,94 @@ Teilen ist nicht möglich: {} || Sharing is not possible: {} || Le partage n’e
 Bild speichern nicht möglich: {} || Cannot save the image: {} || Impossible d’enregistrer l’image : {} || No se puede guardar la imagen: {}
 Alle Werte sind aus den GPS-Daten berechnet (Schätzung). || All values are calculated from the GPS data (estimate). || Toutes les valeurs sont calculées à partir des données GPS (estimation). || Todos los valores se calculan a partir de los datos GPS (estimación).
 Pistennamen || Slope names || Noms des pistes || Nombres de pistas
+Etappen, Pausen, Geschwindigkeit, Steigung und Gelände in 3D dieser Tour || Stages, breaks, speed, gradient and 3D terrain of this tour || Étapes, pauses, vitesse, pente et relief en 3D de cette sortie || Etapas, pausas, velocidad, pendiente y terreno en 3D de esta ruta
+Tagesübersicht ansehen › || View day overview › || Voir l’aperçu de la journée › || Ver resumen del día ›
+Die Strecke dieser Tour hat keine Zeitangaben. Ohne Zeit lässt sich die Tour nicht auswerten. || The track of this tour has no timestamps. Without time the tour cannot be analysed. || Le tracé de cette sortie n’a pas d’horodatage. Sans heure, la sortie ne peut pas être analysée. || El recorrido de esta ruta no tiene marcas de tiempo. Sin hora no se puede analizar la ruta.
+Die Strecke dieser Tour hat keine Höhenangaben. Ohne Höhe lässt sich die Tour nicht auswerten. || The track of this tour has no elevation data. Without elevation the tour cannot be analysed. || Le tracé de cette sortie n’a pas d’altitude. Sans altitude, la sortie ne peut pas être analysée. || El recorrido de esta ruta no tiene datos de altitud. Sin altitud no se puede analizar la ruta.
+Die Strecke dieser Tour hat zu wenige Punkte für eine Tagesübersicht. || The track of this tour has too few points for a day overview. || Le tracé de cette sortie a trop peu de points pour un aperçu de la journée. || El recorrido de esta ruta tiene muy pocos puntos para un resumen del día.
+Die Aufzeichnung ist zu kurz für eine Tagesübersicht. || The recording is too short for a day overview. || L’enregistrement est trop court pour un aperçu de la journée. || La grabación es demasiado corta para un resumen del día.
+Keine Tagesübersicht || No day overview || Pas d’aperçu de la journée || Sin resumen del día
+Für Skitage gibt es die Ansicht „Ski“ auf der Tourseite. || Ski days have their own “Ski” view on the tour page. || Pour les journées de ski, la vue « Ski » se trouve sur la page de la sortie. || Para los días de esquí hay la vista «Esquí» en la página de la ruta.
+Für Gleitschirmflüge gibt es die Ansicht „Flug“ auf der Tourseite. || Paragliding flights have their own “Flight” view on the tour page. || Pour les vols en parapente, la vue « Vol » se trouve sur la page de la sortie. || Para los vuelos en parapente hay la vista «Vuelo» en la página de la ruta.
+Keine Tourdaten || No tour data || Pas de données de sortie || Sin datos de la ruta
+Tour wird geladen … || Loading tour … || Chargement de la sortie … || Cargando la ruta …
+Die Tourdaten konnten nicht geladen werden. || The tour data could not be loaded. || Les données de la sortie n’ont pas pu être chargées. || No se pudieron cargar los datos de la ruta.
+steil bergab || steeply downhill || forte descente || bajada fuerte
+steil bergauf || steeply uphill || forte montée || subida fuerte
+Wendepunkt || Turning point || Point de demi-tour || Punto de giro
+Tagesende || End of day || Fin de journée || Fin del día
+Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Etappe antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück. || Drag to rotate, two fingers or the mouse wheel zoom. Tapping a stage highlights it, a double tap resets the view. || Faites glisser pour tourner, deux doigts ou la molette zooment. Touchez une étape pour la mettre en évidence, un double appui réinitialise la vue. || Arrastra para girar; dos dedos o la rueda del ratón hacen zoom. Tocar una etapa la resalta; un doble toque restablece la vista.
+unter {} m || below {} m || moins de {} m || menos de {} m
+ab {} m || from {} m || à partir de {} m || desde {} m
+{} bis {} m || {} to {} m || {} à {} m || {} a {} m
+unter {} % || below {} % || moins de {} % || menos de {} %
+Start einer Etappe || Start of a stage || Début d’une étape || Inicio de una etapa
+Ende einer Etappe || End of a stage || Fin d’une étape || Fin de una etapa
+Geschwindigkeit Ø || Speed avg. || Vitesse moy. || Velocidad media
+Tourbilanz || Tour summary || Bilan de la sortie || Balance de la ruta
+Eine Etappe antippen zeigt ihre Werte. || Tap a stage to see its values. || Touchez une étape pour voir ses valeurs. || Toca una etapa para ver sus valores.
+Tag {} || Day {} || Jour {} || Día {}
+Etappe {}: hervorheben || Stage {}: highlight || Étape {} : mettre en évidence || Etapa {}: resaltar
+Höhe {} → {} || Elevation {} → {} || Altitude {} → {} || Altitud {} → {}
+Pause {} || Break {} || Pause {} || Pausa {}
+Etappe || Stage || Étape || Etapa
+Etappe {} || Stage {} || Étape {} || Etapa {}
+(Bewegungszeit {}) || (moving time {}) || (temps en mouvement {}) || (tiempo en movimiento {})
+Aufstieg und Abstieg || Ascent and descent || Montée et descente || Subida y bajada
+max. {} bergauf · {} bergab || max. {} uphill · {} downhill || max. {} en montée · {} en descente || máx. {} cuesta arriba · {} cuesta abajo
+(max. {}) || (max. {}) || (max. {}) || (máx. {})
+Höhenprofil der Etappe || Elevation profile of the stage || Profil d’altitude de l’étape || Perfil de altitud de la etapa
+Höhenprofil der Tour || Elevation profile of the tour || Profil d’altitude de la sortie || Perfil de altitud de la ruta
+Dauer ohne Halte || Duration without stops || Durée sans arrêts || Duración sin paradas
+in Bewegung || while moving || en mouvement || en movimiento
+Aufstieg und Abstieg zählen Höhenänderungen ab 3 m. || Ascent and descent count elevation changes of 3 m or more. || La montée et la descente comptent les changements d’altitude à partir de 3 m. || La subida y la bajada cuentan los cambios de altitud desde 3 m.
+Zurück zur Tour || Back to the tour || Retour à la sortie || Volver a la ruta
+Alle Werte sind aus den GPS-Daten berechnet (Schätzung). Eine Pause ist ein Halt von mindestens 10 Minuten; kürzere Halte bleiben in der Etappe, zählen aber nicht zur Bewegungszeit. Weitere Etappen entstehen an Gipfeln und am Wendepunkt einer Tour hin und zurück. Ab 5 Stunden Stillstand beginnt ein neuer Tag. || All values are calculated from the GPS data (estimate). A break is a stop of at least 10 minutes; shorter stops stay within the stage but do not count towards moving time. Further stages are created at summits and at the turning point of an out-and-back tour. After 5 hours of standing still a new day begins. || Toutes les valeurs sont calculées à partir des données GPS (estimation). Une pause est un arrêt d’au moins 10 minutes ; les arrêts plus courts restent dans l’étape mais ne comptent pas dans le temps en mouvement. D’autres étapes naissent aux sommets et au point de demi-tour d’une sortie avec retour. Après 5 heures d’immobilité, une nouvelle journée commence. || Todos los valores se calculan a partir de los datos GPS (estimación). Una pausa es una parada de al menos 10 minutos; las paradas más cortas se quedan en la etapa pero no cuentan para el tiempo en movimiento. Se crean más etapas en las cimas y en el punto de giro de una ruta de ida y vuelta. Tras 5 horas parado empieza un nuevo día.
+{} Etappen || {} stages || {} étapes || {} etapas
+1 Pause || 1 break || 1 pause || 1 pausa
+{} Pausen || {} breaks || {} pauses || {} pausas
+1 Tag || 1 day || 1 jour || 1 día
+Gerätecheck || Device check || Test de l’appareil || Prueba del dispositivo
+Prüft, ob das Handy die 3D-Ansichten schafft: Grafik, Bildrate, Speicher, Fehler. Das Ergebnis lässt sich kopieren und weitergeben. || Checks whether the phone can handle the 3D views: graphics, frame rate, memory, errors. The result can be copied and passed on. || Vérifie si le téléphone gère les vues 3D : graphisme, fréquence d’images, mémoire, erreurs. Le résultat peut être copié et transmis. || Comprueba si el móvil aguanta las vistas 3D: gráficos, fotogramas, memoria, errores. El resultado se puede copiar y reenviar.
+Gerätecheck öffnen || Open device check || Ouvrir le test de l’appareil || Abrir la prueba del dispositivo
+Den Gerätecheck schaltest du unter Verwaltung → Allgemein → Entwicklermodus ein. || You turn on the device check under Admin → General → Developer mode. || Tu l’actives sous Administration → Général → Mode développeur. || Lo activas en Administración → General → Modo desarrollador.
+Misst in etwa 5 Sekunden, ob dieses Gerät die 3D-Ansichten schafft. Bitte die Seite währenddessen im Vordergrund lassen. Im Ergebnis stehen keine Namen, Orte oder Serveradressen. || Measures in about 5 seconds whether this device can handle the 3D views. Please keep the page in the foreground meanwhile. The result contains no names, places or server addresses. || Mesure en environ 5 secondes si cet appareil gère les vues 3D. Merci de garder la page au premier plan. Le résultat ne contient ni noms, ni lieux, ni adresses de serveur. || Mide en unos 5 segundos si este dispositivo aguanta las vistas 3D. Mantén la página en primer plano. El resultado no contiene nombres, lugares ni direcciones de servidor.
+Prüfen || Check || Vérifier || Comprobar
+Messe die Bildrate … || Measuring the frame rate … || Mesure de la fréquence d’images … || Midiendo los fotogramas …
+Prüfe Gerät und Verbindung … || Checking device and connection … || Vérification de l’appareil et de la connexion … || Comprobando dispositivo y conexión …
+Fertig || Done || Terminé || Listo
+Der Check ist fehlgeschlagen || The check failed || Le test a échoué || La prueba ha fallado
+Gesamtergebnis || Overall result || Résultat global || Resultado global
+Ergebnis kopieren || Copy result || Copier le résultat || Copiar resultado
+Kopiert || Copied || Copié || Copiado
+Text markiert, bitte kopieren || Text selected, please copy it || Texte sélectionné, merci de le copier || Texto marcado, cópialo
+Ergebnis als Text || Result as text || Résultat en texte || Resultado como texto
+In Ordnung || OK || En ordre || En orden
+Eingeschränkt || Limited || Limité || Limitado
+Problem || Problem || Problème || Problema
+Unbekannt || Unknown || Inconnu || Desconocido
+3D-Grafik (WebGL) || 3D graphics (WebGL) || Graphisme 3D (WebGL) || Gráficos 3D (WebGL)
+Bildrate (3D-Test) || Frame rate (3D test) || Fréquence d’images (test 3D) || Fotogramas (prueba 3D)
+Gerät || Device || Appareil || Dispositivo
+Fehler seit dem Start || Errors since start || Erreurs depuis le démarrage || Errores desde el inicio
+Browser / WebView || Browser / WebView || Navigateur / WebView || Navegador / WebView
+Verbindung || Connection || Connexion || Conexión
+Speicherplatz || Storage space || Espace de stockage || Espacio de almacenamiento
+Die 3D-Ansichten laufen nur in der einfachen Ansicht. || The 3D views only work in the simple view. || Les vues 3D ne fonctionnent que dans la vue simple. || Las vistas 3D solo funcionan en la vista sencilla.
+Erweiterung OES_standard_derivatives fehlt: Höhenlinien und Schattierung der 3D-Karte fallen weg. || The extension OES_standard_derivatives is missing: contour lines and shading of the 3D map are lost. || L’extension OES_standard_derivatives manque : courbes de niveau et ombrage de la carte 3D disparaissent. || Falta la extensión OES_standard_derivatives: se pierden las curvas de nivel y el sombreado del mapa 3D.
+Texturen unter 2048 px: das Gelände wird nicht dargestellt. || Textures below 2048 px: the terrain is not shown. || Textures inférieures à 2048 px : le relief n’est pas affiché. || Texturas por debajo de 2048 px: no se muestra el terreno.
+Kleine Texturgröße: Geländebilder werden verkleinert. || Small texture size: terrain images are scaled down. || Petite taille de texture : les images du relief sont réduites. || Tamaño de textura pequeño: las imágenes del terreno se reducen.
+Softwaregrafik: die 3D-Ansichten laufen langsam. || Software graphics: the 3D views run slowly. || Graphisme logiciel : les vues 3D sont lentes. || Gráficos por software: las vistas 3D van lentas.
+Die Seite war während des Tests nicht sichtbar. Bitte wiederholen und im Vordergrund lassen. || The page was not visible during the test. Please repeat it and keep it in the foreground. || La page n’était pas visible pendant le test. Merci de recommencer au premier plan. || La página no estaba visible durante la prueba. Repítela en primer plano.
+Die 3D-Ansichten ruckeln zeitweise. || The 3D views stutter at times. || Les vues 3D saccadent par moments. || Las vistas 3D van a tirones a ratos.
+Die 3D-Ansichten laufen zu langsam; die einfache Ansicht ist besser. || The 3D views run too slowly; the simple view is better. || Les vues 3D sont trop lentes ; la vue simple est préférable. || Las vistas 3D van demasiado lentas; es mejor la vista sencilla.
+Sehr wenig Arbeitsspeicher. || Very little memory. || Très peu de mémoire. || Muy poca memoria.
+Wenig Arbeitsspeicher. || Little memory. || Peu de mémoire. || Poca memoria.
+Wenige Prozessorkerne. || Few processor cores. || Peu de cœurs de processeur. || Pocos núcleos de procesador.
+Es sind Fehler aufgetreten; siehe Protokoll. || Errors occurred; see the log. || Des erreurs sont survenues ; voir le journal. || Se han producido errores; consulta el registro.
+Veraltet: bitte WebView bzw. Browser aktualisieren. || Outdated: please update the WebView or browser. || Obsolète : merci de mettre à jour la WebView ou le navigateur. || Obsoleto: actualiza el WebView o el navegador.
+Ohne Verbindung fehlen Karten, Wetter und Server. || Without a connection, maps, weather and server are missing. || Sans connexion, cartes, météo et serveur sont indisponibles. || Sin conexión faltan mapas, tiempo y servidor.
+Der Server hat nicht geantwortet. || The server did not respond. || Le serveur n’a pas répondu. || El servidor no ha respondido.
+Langsame Verbindung zum Server. || Slow connection to the server. || Connexion lente au serveur. || Conexión lenta con el servidor.
+Wenig freier Platz für Offline-Karten und Aufzeichnungen. || Little free space for offline maps and recordings. || Peu d’espace libre pour les cartes hors ligne et les enregistrements. || Poco espacio libre para mapas sin conexión y grabaciones.
 `;

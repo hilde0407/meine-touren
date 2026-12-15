@@ -69,6 +69,6 @@ def test_tour_ohne_strecke_leer():
 
 
 def test_version_3991():
-    assert config.VERSION.startswith("3.111.0 · Meine Touren")
-    assert 'SL_APPV = "3.111.0"' in (ROOT / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
-    assert '"mt-v251"' in (ROOT / "app/static/sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.112.0 · Meine Touren")
+    assert 'SL_APPV = "3.112.0"' in (ROOT / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
+    assert '"mt-v252"' in (ROOT / "app/static/sw.js").read_text(encoding="utf-8")

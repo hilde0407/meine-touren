@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.112.0 – Tagesübersicht für Wandern, Rad und andere Touren; Gerätecheck
+
+- Neue Seite „Tagesübersicht“ (`#/tour/<id>/uebersicht`): 3D-Gelände im Sommer-, Winter- oder Kartenlook, Linie mit Schatten, Färben nach Tempo, Steigung, Höhe oder Tageszeit, Etappen (geteilt bei Pausen, Gipfeln, Wendepunkten und Tagen) mit Nummern, Höchster Punkt und Pausen, Etappenliste mit Balken, Wertekarte mit Höhenprofil.
+- Gerätecheck (nur im Entwicklermodus): WebGL, Bildrate in einer 3D-Testszene, Gerät, Fehler, Browser, Verbindung, Speicher; Ampel und „Ergebnis kopieren“ ohne persönliche Daten.
+
 ## Version 3.111.0 – Ski: Pistennamen, Bild und Video zum Teilen, Zeitverteilung
 
 - Namen und Pistenfarben der Pisten und Lifte aus OpenStreetMap (Schalter, Standard an; Ergebnis in der Tour gespeichert; ohne Treffer oder Netz bleibt es bei Abfahrt 5 und L1).

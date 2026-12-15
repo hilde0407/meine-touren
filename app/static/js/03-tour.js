@@ -296,6 +296,7 @@ VIEWS.tour = async id => {
    <div class="fig"><div class="v">${t.h ? nf(t.km / t.h, 1) : "–"}<span class="u">km/h</span></div><div class="l">Tempo im Schnitt</div></div><div id="kmax" class="fig" style="display:none"><div class="v" id="kmaxv"></div><div class="l">Höchster Punkt</div></div></div>
    ${typeof gsEintragHtml === "function" ? gsEintragHtml(t) : ""}
    ${typeof skiEintragHtml === "function" ? skiEintragHtml(t) : ""}
+   ${typeof waEintragHtml === "function" ? waEintragHtml(t) : ""}
    <div class="tlx" id="tl" data-tid="${esc(String(t.id))}">
    <section class="tlg" id="tlg-route" aria-labelledby="tlgh-route"><h2 class="tlgh" id="tlgh-route">Streckenverlauf</h2><div class="tlgb" id="tlgb-route">
    ${tlSecHtml({id: "map", key: "tl_map", icon: "map", title: "Karte", badge: `${fmtKm(t.km)}`, def: true, bodyCls: "tlmap", body: '<div class="tmap" id="tm"></div>'})}

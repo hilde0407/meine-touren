@@ -16,7 +16,7 @@
      eigener Zeichenweg paintBoden(): Kamera Umkreisen mit Sichtgewähr (Kamera3D.boden.orbit), Winterdarstellung (Schnee mit weicher Schattierung aus geglätteten Höhen, Fels an steilen Flanken, Wald-Andeutung unterhalb der Baumgrenze, dezente Höhenlinien,
      Himmelsverlauf, Nacht), die ganze Spur als Linien auf dem Schnee (Schatten, heller Rand, verdeckte Teile abgedunkelt), Lifte gestrichelt am Seil mit Stützen. Die Seite zeichnet ihre Marken über hooks.zeichne(ctx, {W, H, dunkel, sel, k, pt(i), sichtbar(i)}).
      setUebersicht({sel: [i0, i1] | null, fliegen}) hebt eine Abfahrt gelb hervor und lässt die Kamera weich hinfliegen (ansichtFuer(sel), fliegeZu(ansicht, ms), flugEnde()); setStartansicht({yaw, pitch, zoom}) = Ansicht für Zurücksetzen und Doppeltipp (resetView fliegt dorthin);
-     setView({yaw, pitch, zoom, x, y, z}), pick(x, y) → {nr, i, d}, hooks.onTap(treffer); setLook("schnee" | "karte"). Test-Haken: getCam(), groundAt(x, y), projiziere(i), spurHoehen(), getLook(), getSeile(), getMasten(), getView().
+     setView({yaw, pitch, zoom, x, y, z}), pick(x, y) → {nr, i, d}, hooks.onTap(treffer); setLook("schnee" | "sommer" | "karte"; 3.112.0: „sommer“ = Wiese, Fels und Wald statt Schnee, für die Tagesübersicht der Touren). Test-Haken: getCam(), groundAt(x, y), projiziere(i), spurHoehen(), getLook(), getSeile(), getMasten(), getView().
      Ohne hooks.boden bleibt alles wie bisher (Gleitschirm).
    Methoden: setT(ms) / getT(), play(an), speed (Flugsekunden je Sekunde), isPlaying(), zoomBy(f), turn(dyaw, dpitch), resetView(), setMode("orbit"|"chase"|"pilot") (nur Gelände; „pilot“ = Pilotensicht ab 3.105.5: Kamera am Gleitschirm, Blick in Flugrichtung, Kurs/Nick/Rollen aus GsRechnung.pilotKamera, Ziehen schaut sich um), setStyle("map"|"sat"),
    resize(), destroy(), state() → {t, idx, alt, vario, agl}. Zeichnet nur, was sich geändert hat (Bild auf Abruf, in der Wiedergabe mit requestAnimationFrame). Die Spur wird ausgedünnt
@@ -668,7 +668,7 @@
       lookPitch = 0,
       pilCam = null;
     const cam = Kamera3D.neu();
-    let skyP = null, skyU = null, skyB = null, lookW = bd && BD.look === "karte" ? "karte" : "schnee", camInfo = null, masten = [], seile = [], subC = new Map();
+    let skyP = null, skyU = null, skyB = null, lookW = bd && (BD.look === "karte" || BD.look === "sommer") ? BD.look : "schnee", camInfo = null, masten = [], seile = [], subC = new Map();
     let gl, prog, minZ = 1e9, maxZ = -1e9, cx = 0, cy = 0, span = 1, midZ = 0, maxTex = 2048, MAXG = 250, mvp = null, inner = null, outer = null;
     const U = {};
     // zwei kleine, scharfe Bodenbilder (Stufe 17 und 18), die dem Piloten folgen
@@ -1074,14 +1074,19 @@
             "if(a2>0.0){vec2 u=vec2((vw.x-r2.x)*r2.z,(r2.y-vw.y)*r2.w);tx=mix(tx,texture2D(d2,u).rgb,edge(u)*a2);}" +
             // Winter (nur Ansichten am Boden, wi = 1): Schnee mit weicher, bläulicher Schattierung aus der Geländeform, steile Flanken als Fels, Wald-Andeutung unterhalb der Baumgrenze (aus dem Grünanteil des Kartenbildes), dezente Höhenlinien (20 m, alle 100 m kräftiger)
             "if(wi>0.5){vec3 N=normalize(vn);float ts=length(N.xy)/max(N.z,0.05);vec3 N2=normalize(vec3(N.xy*rel,N.z));vec3 Ls=normalize(vec3(-0.55,-0.45,0.62));float dl=dot(N2,Ls);float lit=smoothstep(-0.3,0.8,dl);" +
-            "vec3 col=mix(vec3(0.62,0.69,0.83),vec3(1.0,0.995,0.985),lit)*(0.92+0.08*N2.z);" +
-            "float rk=smoothstep(0.8,1.4,ts);vec3 rock=mix(vec3(0.31,0.32,0.37),vec3(0.56,0.54,0.52),lit)*(0.9+0.2*vnz(vw/14.0));col=mix(col,rock,rk*0.9);" +
-            "float lum=dot(tx,vec3(0.299,0.587,0.114));float tone=clamp(0.82+0.5*(lum-0.45),0.74,1.04);col*=mix(1.0,tone,0.45*hasTex);" +
-            "float gr=tx.g-0.5*(tx.r+tx.b);float wald=hasTex*smoothstep(0.03,0.11,gr)*(1.0-smoothstep(1950.0,2200.0,vh))*(1.0-rk)*(0.6+0.4*vnz(vw/26.0));col=mix(col,vec3(0.28,0.37,0.35)*(0.75+0.45*lit),wald*0.5);" +
+            "float sm=wi>1.5?1.0:0.0;float rk=smoothstep(0.8,1.4,ts);float lum=dot(tx,vec3(0.299,0.587,0.114));float tone=clamp(0.82+0.5*(lum-0.45),0.74,1.04);float gr=tx.g-0.5*(tx.r+tx.b);vec3 col;" +
+            // Sommer (wi = 2): Wiese (unten satt grün, höher alpin gelblich), Fels an steilen Flanken und über der Vegetation, Wald (dunkelgrün, aus dem Grünanteil des Kartenbildes) unterhalb der Baumgrenze
+            "if(sm>0.5){float alp=smoothstep(1500.0,2400.0,vh);vec3 gs=mix(vec3(0.19,0.32,0.13),vec3(0.50,0.66,0.29),lit);vec3 as=mix(vec3(0.32,0.33,0.22),vec3(0.64,0.62,0.45),lit);col=mix(gs,as,alp)*(0.92+0.08*N2.z);" +
+            "vec3 rock=mix(vec3(0.30,0.28,0.27),vec3(0.64,0.60,0.55),lit)*(0.9+0.2*vnz(vw/14.0));col=mix(col,rock,max(rk*0.9,smoothstep(2300.0,2900.0,vh)*0.55));col*=mix(1.0,tone,0.35*hasTex);" +
+            "float wald=hasTex*smoothstep(0.03,0.11,gr)*(1.0-smoothstep(1650.0,2000.0,vh))*(1.0-rk)*(0.6+0.4*vnz(vw/26.0));col=mix(col,vec3(0.09,0.21,0.11)*(0.7+0.5*lit),wald*0.8);}" +
+            "else{col=mix(vec3(0.62,0.69,0.83),vec3(1.0,0.995,0.985),lit)*(0.92+0.08*N2.z);" +
+            "vec3 rock=mix(vec3(0.31,0.32,0.37),vec3(0.56,0.54,0.52),lit)*(0.9+0.2*vnz(vw/14.0));col=mix(col,rock,rk*0.9);" +
+            "col*=mix(1.0,tone,0.45*hasTex);" +
+            "float wald=hasTex*smoothstep(0.03,0.11,gr)*(1.0-smoothstep(1950.0,2200.0,vh))*(1.0-rk)*(0.6+0.4*vnz(vw/26.0));col=mix(col,vec3(0.28,0.37,0.35)*(0.75+0.45*lit),wald*0.5);}" +
             "\n#ifdef GL_OES_standard_derivatives\n" +
             "float hl=vh/20.0;float fwd=fwidth(hl);float dd=abs(fract(hl-0.5)-0.5);float ln=(1.0-smoothstep(0.0,max(fwd*1.1,0.0002),dd))*(1.0-smoothstep(0.3,0.7,fwd));" +
             "float h5=vh/100.0;float fw5=fwidth(h5);float d5=abs(fract(h5-0.5)-0.5);float l5=(1.0-smoothstep(0.0,max(fw5*1.6,0.0002),d5))*(1.0-smoothstep(0.3,0.7,fw5));" +
-            "col=mix(col,vec3(0.36,0.45,0.62),max(ln*0.16,l5*0.34)*(1.0-rk*0.6));\n" +
+            "col=mix(col,mix(vec3(0.36,0.45,0.62),vec3(0.38,0.30,0.18),sm),max(ln*0.16,l5*0.34)*(1.0-rk*0.6));\n" +
             "#endif\n" +
             "col*=mix(vec3(1.0),vec3(0.4,0.48,0.66),nacht);gl_FragColor=vec4(mix(col,sky,1.0-exp(-vd*fog)),1.0);return;}" +
             "vec3 base=mix(mix(vec3(0.35,0.5,0.3),vec3(0.62,0.58,0.5),clamp((vh-zf0)/(zf1-zf0),0.0,1.0)),tx,hasTex);gl_FragColor=vec4(mix(base*l,sky,1.0-exp(-vd*fog)),1.0);}"
@@ -1526,7 +1531,7 @@
       }
       gl.useProgram(prog);
       if (bd) {
-        gl.uniform1f(U.wi, wl ? 1 : 0);
+        gl.uniform1f(U.wi, wl ? (lookW === "sommer" ? 2 : 1) : 0);
         gl.uniform1f(U.nacht, wl && BD.dunkel && BD.dunkel() ? 1 : 0);
         gl.uniform1f(U.rel, wl ? 1.7 : 1.4);
       }
@@ -1849,7 +1854,7 @@
       const w0 = performance.now(),
         B = Kamera3D.boden,
         dunkel = !!(BD.dunkel && BD.dunkel()),
-        schnee = lookW === "schnee",
+        schnee = lookW === "schnee" || lookW === "sommer", // Schnee- und Sommerlook teilen Himmel und Nebel
         tz = v => (v - minZ) * zex,
         dtf = frameLast ? Math.min(120, w0 - frameLast) : 0;
       frameLast = w0;
@@ -2228,7 +2233,7 @@
     self.getSeile = () => seile; // (Test, nur am Boden) dichte Seillinien je Lift: [{x, y, g, z, d}]
     self.getMasten = () => masten; // (Test, nur am Boden) Liftstützen je Lift: [{x, y, g (Gelände), z (Seil)}]
     self.setLook = l => {
-      if (!bd || (l !== "schnee" && l !== "karte")) return;
+      if (!bd || (l !== "schnee" && l !== "karte" && l !== "sommer")) return;
       lookW = l;
       self.redraw();
     };
