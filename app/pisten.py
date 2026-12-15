@@ -30,14 +30,14 @@ _LETZT = [""]
 _log = logging.getLogger("meine-touren.pisten")
 
 
-def _overpass(q, timeout=40):
-    """Eigene Hülle, damit Tests den Dienst ersetzen können. 40 s je Server, bis zu zwei Runden mit kurzer Pause bei 429/502/503/504, höchstens 100 s insgesamt."""
-    return extras.overpass(q, timeout, runden=2, gesamt=100)
+def _overpass(q, timeout=30):
+    """Eigene Hülle, damit Tests den Dienst ersetzen können. 30 s je Server, bis zu drei Runden mit kurzer Pause bei 429/502/503/504, höchstens 100 s insgesamt."""
+    return extras.overpass(q, timeout, runden=3, gesamt=110)
 
 
 def anfrage(s, w, n, e):
     box = f"({s:.5f},{w:.5f},{n:.5f},{e:.5f})"
-    return f'[out:json][timeout:60];(way["piste:type"="downhill"]{box};way["aerialway"~"^({_LIFTE})$"]{box};);out tags geom {MAX_WEGE};'
+    return f'[out:json][timeout:25];(way["piste:type"="downhill"]{box};way["aerialway"~"^({_LIFTE})$"]{box};);out tags geom {MAX_WEGE};'
 
 
 def reduziere(elemente):

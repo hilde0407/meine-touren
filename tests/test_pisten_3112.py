@@ -92,7 +92,7 @@ def test_overpass_kein_json(monkeypatch):
 def test_anfrage_schlank_und_timeout():
     from app import pisten
     q = pisten.anfrage(47, 11, 47.1, 11.1)
-    assert "[timeout:60]" in q and "relation" not in q and "(47.00000,11.00000,47.10000,11.10000)" in q and "out tags geom" in q
+    assert "[timeout:25]" in q and "relation" not in q and "(47.00000,11.00000,47.10000,11.10000)" in q and "out tags geom" in q
 
 
 # ---- Server: Antwort an den Browser
@@ -185,3 +185,16 @@ def test_server_ssl_fehler_bleibt_sichtbar(fresh, monkeypatch):
     _attrappe(monkeypatch, [requests.exceptions.SSLError("CERTIFICATE_VERIFY_FAILED")])
     d = _client().get(Q).json()["detail"]
     assert "SSLError (overpass-api.de)" in d and "kein Internet" not in d
+
+
+def test_keine_json_antwort_zeigt_antwortanfang(monkeypatch):
+    from app import extras
+    """3.112.4: bei einer Antwort ohne JSON steht der Anfang der Antwort (ohne Markup) in der Ursache."""
+    class R:
+        status_code = 200
+        text = "<html><body><h1>Too busy</h1> try later</body></html>"
+        def json(self): raise ValueError("x")
+    monkeypatch.setattr(extras.requests, "post", lambda *a, **k: R())
+    with pytest.raises(RuntimeError) as ex:
+        extras.overpass("q")
+    assert "keine JSON-Antwort" in str(ex.value) and "Too busy try later" in str(ex.value) and "<" not in str(ex.value)

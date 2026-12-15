@@ -535,7 +535,8 @@ _last_geo = [0.0]
 import threading
 _geo_lock = threading.Lock()
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://lz4.overpass-api.de/api/interpreter",
-            "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+            "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.openstreetmap.fr/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
 OVERPASS_UA = {"User-Agent": "MeineTouren/3.112 (privates Selbsthosting; +https://github.com/hilde0407/meine-touren)", "Accept": "application/json"}
 _OV_WIEDER = (429, 502, 503, 504)
 _ovlog = logging.getLogger("meine-touren.overpass")
@@ -572,7 +573,8 @@ def overpass(q, timeout=12, runden=1, gesamt=None, pause=1.5):
             try:
                 js = r.json()
             except ValueError:
-                fehler.append(f"keine JSON-Antwort ({h})")
+                kopf = re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", r.text or "")).strip()[:50]      # 3.112.4: Anfang der Antwort in der Ursache (Fehlerseite, Sperre, XML …)
+                fehler.append(f"keine JSON-Antwort ({h}{': ' + kopf if kopf else ''})")
                 continue
             els = js.get("elements") or []
             rem = str(js.get("remark") or "").strip()

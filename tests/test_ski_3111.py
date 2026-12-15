@@ -284,7 +284,7 @@ def test_overpass_wird_nur_mit_rechteck_gefragt():
     """Datenschutz: in der Anfrage steht nur das Rechteck, nichts über Tour, Name oder Zeit."""
     from app import pisten
     q = pisten.anfrage(46.99, 10.98, 47.05, 11.05)
-    assert re.fullmatch(r'\[out:json\]\[timeout:60\];\(way\["piste:type"="downhill"\]\([\d.,]+\);way\["aerialway"~"[^"]+"\]\([\d.,]+\);\);out tags geom \d+;', q)
+    assert re.fullmatch(r'\[out:json\]\[timeout:25\];\(way\["piste:type"="downhill"\]\([\d.,]+\);way\["aerialway"~"[^"]+"\]\([\d.,]+\);\);out tags geom \d+;', q)
 
 
 # ---------------------------------------------------------------- (B) Bild und Video: reine Teile
