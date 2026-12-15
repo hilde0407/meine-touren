@@ -64,6 +64,11 @@ def test_route_proxy(monkeypatch):
     assert plan.api_plan_get(pid)["wps"]["alt"] == {"x": 1}
 
 
+class _RQ:                                     # 3.112.1: Aufruf ohne Benutzer (Altbetrieb) wie bisher erlaubt
+    class state:
+        user = None
+
+
 def test_plan_switch_and_test(monkeypatch):
     from app import plan, db
     import pytest
@@ -79,17 +84,17 @@ def test_plan_switch_and_test(monkeypatch):
     class R:
         status_code, text = 200, '{"features": []}'
     monkeypatch.setattr(plan.requests, "get", lambda *a, **k: R())
-    assert plan.api_plan_test({"url": "http://x:17777/brouter"})["ok"]
+    assert plan.api_plan_test({"url": "http://x:17777/brouter"}, _RQ)["ok"]
     R.status_code, R.text = 200, "datafile E5_N45.rd5 not found"
-    r = plan.api_plan_test({})
+    r = plan.api_plan_test({}, _RQ)
     assert r["ok"] and r["warn"] and "E5_N45" in r["msg"]
     with pytest.raises(HTTPException):
-        plan.api_plan_test({"url": "ftp://x"})
+        plan.api_plan_test({"url": "ftp://x"}, _RQ)
 
     def boom(*a, **k):
         raise OSError("refused")
     monkeypatch.setattr(plan.requests, "get", boom)
-    assert not plan.api_plan_test({})["ok"]
+    assert not plan.api_plan_test({}, _RQ)["ok"]
     db.put("plan_enabled", "0")
     assert not plan.enabled()
     with pytest.raises(HTTPException) as e:

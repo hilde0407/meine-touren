@@ -438,3 +438,21 @@ def test_app_device_viewer_and_public():
                 assert IID not in txt and "Geheimphone" not in txt and "Meine Touren App" not in txt and "app_version" not in txt, url
         assert IID not in json.dumps(c.get("/api/tours").json()) and IID not in c.get(f"/api/tours/{t['id']}/metrics").text
         assert IID not in c.get(f"/api/tours/{t['id']}/gpx").text and "Geheimphone" not in c.get(f"/api/tours/{t['id']}/gpx").text       # GPX-Export ohne Geräteangaben
+
+
+@pytest.mark.skipif(not shutil.which("javac"), reason="kein JDK")
+def test_urlscope_java(tmp_path):
+    """3.112.1 (MT-06) – Adress-Zugehörigkeit der WebView (reines Java): Schema, Host, Port, Pfadgrenze; Angriffsadressen des Sicherheitsberichts."""
+    d = ROOT / "android/app/src/main/java/de/meinetouren/app"
+    subprocess.run(["javac", "-d", str(tmp_path), str(d / "UrlScope.java"), str(ROOT / "tests/android/UrlScopeCheck.java")], check=True)
+    r = subprocess.run(["java", "-cp", str(tmp_path), "de.meinetouren.app.UrlScopeCheck"], capture_output=True, text=True, cwd=tmp_path)
+    assert r.returncode == 0 and "OK" in r.stdout, r.stdout + r.stderr
+
+
+def test_webview_nutzt_urlscope_statt_praefix():
+    """Keine Präfix-Vergleiche mit der Serveradresse mehr (MT-06); die Prüfung läuft über UrlScope."""
+    d = ROOT / "android/app/src/main/java/de/meinetouren/app"
+    for n in ("MainActivity.java", "OfflineCache.java"):
+        t = (d / n).read_text(encoding="utf-8")
+        assert "startsWith(base)" not in t and "startsWith(server)" not in t and "startsWith(server())" not in t, n
+        assert "UrlScope.inScope" in t, n

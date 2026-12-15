@@ -79,10 +79,10 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 String u = r.getUrl().toString();
                 String base = server();
-                if (base.length() > 0 && u.startsWith(base)) return false;
+                if (base.length() > 0 && UrlScope.inScope(u, base)) return false;      // 3.112.1 (MT-06): Schema, Host und Port, nicht nur der Anfang der Adresse
                 if (u.startsWith("file:///android_asset/")) return false;
-                if (sameHost(u, base)) {                       // z. B. Weiterleitung http -> https: in der App bleiben
-                    if (r.isForMainFrame() && u.startsWith("https://") && base.startsWith("http://")) {
+                if (base.length() > 0 && UrlScope.httpsUmstellung(u, base)) {                       // Weiterleitung http -> https beim selben Host: in der App bleiben
+                    if (r.isForMainFrame()) {
                         prefs.edit().putString("server", u.replaceAll("^(https://[^/]+).*$", "$1")).apply();
                         AppLog.log("Server auf HTTPS umgestellt: " + server());
                     }
@@ -163,16 +163,6 @@ public class MainActivity extends Activity {
         else start(getIntent());
     }
 
-    private static String hostOf(String u) {
-        try { return u == null ? "" : Uri.parse(u).getHost() == null ? "" : Uri.parse(u).getHost().toLowerCase(); }
-        catch (Exception e) { return ""; }
-    }
-
-    private static boolean sameHost(String a, String b) {
-        String x = hostOf(a);
-        return x.length() > 0 && x.equals(hostOf(b));
-    }
-
     /** Ohne Schema: Adressen im Heimnetz (IP, .local, localhost) mit http, alles andere (z. B. Tailscale/Funnel) mit https. */
     static String normalizeServer(String u) {
         u = u == null ? "" : u.trim();
@@ -222,7 +212,7 @@ public class MainActivity extends Activity {
             return;
         }
         String cur = web.getUrl();
-        if (cur == null || !cur.startsWith(server())) web.loadUrl(server() + "/");
+        if (cur == null || !UrlScope.inScope(cur, server())) web.loadUrl(server() + "/");
     }
 
     @Override
@@ -340,6 +330,10 @@ public class MainActivity extends Activity {
         } else {
             ArrayList<Uri> l = in.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
             if (l != null) uris.addAll(l);
+        }
+        for (java.util.Iterator<Uri> it = uris.iterator(); it.hasNext(); ) {       // 3.112.1 (MT-13): nur content:-Adressen; file:-Adressen anderer Apps würden eigene Dateien der App an den Server senden
+            Uri x = it.next();
+            if (x == null || !"content".equals(x.getScheme())) it.remove();
         }
         if (uris.isEmpty()) {
             web.loadUrl(server() + "/");

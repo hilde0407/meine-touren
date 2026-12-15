@@ -65,28 +65,57 @@
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
   };
 
+  /* 3.112.1 (MT-12): Trackpunkte in linearer Zeit lesen (die frühere Regex brauchte bei vielen „<trkpt“ ohne Schluss quadratische Zeit: 1,8 MB ≈ 44 s). Gleiche Treffer:
+     <trkpt …/> (ohne Inhalt) oder <trkpt …>Inhalt</trkpt>; ohne „>“ oder ohne Schluss-Tag endet die Suche. */
+  function trkptBloecke(text) {
+    const out = [];
+    let pos = 0;
+    for (;;) {
+      const a = text.indexOf("<trkpt", pos);
+      if (a < 0) break;
+      const h = a + 6,
+        c = text.charCodeAt(h);
+      if ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || c === 95 || (c >= 97 && c <= 122)) {
+        pos = h;
+        continue;
+      }
+      const g = text.indexOf(">", h);
+      if (g < 0) break;
+      if (g > h && text.charCodeAt(g - 1) === 47) {
+        out.push({attrs: text.slice(h, g - 1), body: ""});
+        pos = g + 1;
+        continue;
+      }
+      const e = text.indexOf("</trkpt>", g + 1);
+      if (e < 0) break;
+      out.push({attrs: text.slice(h, g), body: text.slice(g + 1, e)});
+      pos = e + 8;
+    }
+    return out;
+  }
+
   /* ---------- GPX lesen (Zeit Pflicht, fehlende Höhe = zuletzt bekannte; Geschwindigkeit und Puls aus den Erweiterungen) ---------- */
   function parseGpx(text) {
-    const re = /<trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/trkpt>)/g,
-      raw = [];
-    let m,
-      punkte = 0,
+    const raw = [];
+    let punkte = 0,
       ohneZeit = 0,
       ohneHoehe = 0;
-    while ((m = re.exec(text))) {
+    for (const m of trkptBloecke(text)) {
       punkte++;
-      const attrs = m[1],
-        body = m[2] || "",
+      const attrs = m.attrs,
+        body = m.body,
         la = /lat\s*=\s*["']([-+0-9.eE]+)["']/.exec(attrs),
         lo = /lon\s*=\s*["']([-+0-9.eE]+)["']/.exec(attrs);
       if (!la || !lo) continue;
+      if (!(Math.abs(+la[1]) <= 90 && Math.abs(+lo[1]) <= 180)) continue; // NaN, Unendlich und Werte außerhalb des Bereichs (MT-12)
       const tm = /<time>\s*([^<\s]+)\s*<\/time>/.exec(body),
         t = tm ? Date.parse(tm[1]) : NaN;
       if (Number.isNaN(t)) {
         ohneZeit++;
         continue;
       }
-      const el = /<ele>\s*([-+0-9.eE]+)\s*<\/ele>/.exec(body);
+      const el0 = /<ele>\s*([-+0-9.eE]+)\s*<\/ele>/.exec(body),
+        el = el0 && Number.isFinite(+el0[1]) ? el0 : null;
       if (!el) ohneHoehe++;
       const sp = /<(?:[\w-]+:)?speed>\s*([-+0-9.eE]+)\s*<\/(?:[\w-]+:)?speed>/.exec(body),
         hr = /<(?:[\w-]+:)?hr>\s*(\d+)\s*<\/(?:[\w-]+:)?hr>/.exec(body),

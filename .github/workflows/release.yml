@@ -36,6 +36,10 @@ jobs:
           N="docs/versionen/$V.md"
           [ -f "$N" ] || { mkdir -p docs/versionen; echo "Details in der README (Abschnitt „Neu in …“)." > "$N"; }
           gh release create "v$V" --target "$GITHUB_SHA" --title "Meine Touren $V" --notes-file "$N"
+          # 3.112.1 (MT-08): Archiv und Prüfsumme für das Selbstupdate (app/updater.py, deploy/update.sh); der Server installiert nur, was dazu passt
+          git archive --format=tar.gz --prefix="meine-touren-$V/" -o "meine-touren-$V.tar.gz" "$GITHUB_SHA"
+          sha256sum "meine-touren-$V.tar.gz" > SHA256SUMS
+          gh release upload "v$V" "meine-touren-$V.tar.gz" SHA256SUMS
   docker:
     needs: release
     uses: ./.github/workflows/docker.yml

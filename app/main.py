@@ -262,6 +262,9 @@ def get_settings(request: Request):
     return out
 
 
+ADMIN_ONLY_SETTINGS = ("notify_url", "brouter_url", "plan_mode", "cast_basis")        # Adressen, die der Server selbst abruft
+
+
 @app.post("/api/settings")
 async def set_settings(request: Request):
     data = await request.json()
@@ -269,7 +272,7 @@ async def set_settings(request: Request):
     for k, v in data.items():
         if k not in config.DEFAULTS:
             continue
-        if k == "notify_url" and me and me["role"] != "admin":      # 3.106.1: Webhook-Adresse (Server ruft sie auf) nur Administratoren
+        if k in ADMIN_ONLY_SETTINGS and me and me["role"] != "admin":      # 3.106.1: Webhook-Adresse (Server ruft sie auf) nur Administratoren; 3.112.1 (MT-03/MT-09): auch Routing- und Cast-Adresse
             continue
         if k in config.SECRET_KEYS and v == "***":
             continue
@@ -554,9 +557,24 @@ def api_jobs():
     return jobs.snapshot()
 
 
+IMPORT_FILE_MAX = 100 * 1024 * 1024
+IMPORT_TOTAL_MAX = 300 * 1024 * 1024
+
+
 @app.post("/api/import-files")
 async def api_import_files(files: list[UploadFile] = File(...), dry_run: bool = False, portals_: str = Query("", alias="portals")):
-    items = [(f.filename, (await f.read()).decode("utf-8", "replace"), f.filename) for f in files]
+    items, total = [], 0
+    for f in files:                                        # 3.112.1 (MT-11): Größengrenze je Datei und insgesamt, gelesen in Stücken
+        buf = bytearray()
+        while True:
+            chunk = await f.read(1 << 20)
+            if not chunk:
+                break
+            buf += chunk
+            total += len(chunk)
+            if len(buf) > IMPORT_FILE_MAX or total > IMPORT_TOTAL_MAX:
+                raise HTTPException(413, "Datei zu groß")
+        items.append((f.filename, bytes(buf).decode("utf-8", "replace"), f.filename))
     ps = tuple(p for p in portals_.split(",") if p in portals.PORTALS)
     if not jobs.start("Datei-Import", lambda: sync.import_items(items, ps, dry_run)):
         raise HTTPException(409, "Es läuft bereits ein Job")
@@ -663,7 +681,8 @@ async def api_record_upload(request: Request):
     name = (str(d.get("name") or "").strip() or None)
     sport = str(d.get("sport") or "").strip() or None
     try:
-        c = gpxtools.convert(gpx, "rec.gpx", db.get("default_sport") or "hike")
+        _sp = db.get("default_sport") or "hike"
+        c = await asyncio.get_running_loop().run_in_executor(None, contextvars.copy_context().run, lambda: gpxtools.convert(gpx, "rec.gpx", _sp))
     except gpxtools.NoGps:
         raise HTTPException(400, "Keine GPS-Punkte")
     tid = f"g{c['start_ts']}"

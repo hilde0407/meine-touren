@@ -356,14 +356,15 @@ _TILE_DOWN: dict = {}
 _TILE_LOCK = threading.Lock()
 
 
-def _tile_limit(key, now=None):
+def _tile_limit(key, limit=None, now=None):
     """Gleitendes Fenster von 60 s. Gibt die Sekunden bis zum nächsten freien Abruf zurück oder 0, wenn der Abruf erlaubt ist."""
     now = time.time() if now is None else now
+    limit = TILE_RATE if limit is None else limit
     with _TILE_LOCK:
         q = _TILE_HITS.setdefault(key, [])
         while q and q[0] <= now - 60:
             q.pop(0)
-        if len(q) >= TILE_RATE:
+        if len(q) >= limit:
             return max(1, int(q[0] + 60 - now) + 1)
         q.append(now)
         if len(_TILE_HITS) > 2000:                          # Aufräumen: Schlüssel ohne aktuelle Abrufe vergessen
@@ -372,16 +373,65 @@ def _tile_limit(key, now=None):
     return 0
 
 
+# 3.112.1 (MT-07): Anonyme Abrufe (nur Freigabeseiten /s/… und /pub/… ohne Konto) sind enger begrenzt als angemeldete. Ohne angelegte Benutzer (Altbetrieb) gilt jeder Abruf als angemeldet.
+TILE_RATE_ANON = 240       # Abrufe je Minute und Adresse (eine Freigabeseite lädt etwa 30–80 Kacheln)
+TILE_FETCH_ANON = 60       # davon höchstens so viele Abrufe beim Anbieter je Minute und Adresse (Rest nur aus dem Zwischenspeicher)
+TILE_FETCH_ANON_ALL = 600  # ... und insgesamt über alle anonymen Adressen
+TILE_WRITE_PRUNE = 200_000_000   # nach so vielen neu geschriebenen Bytes wird der Zwischenspeicher gleich aufgeräumt (nicht erst täglich)
+_TILE_WRITTEN = [0]
+_TILE_PRUNING = threading.Lock()
+_ANON_PAGES = ("/s/", "/pub/")
+
+
+def _anonym(request):
+    """True: kein Konto (Cookie ohne Sitzung) bei vorhandenen Benutzern."""
+    from . import auth
+    return not ctx.uid() and auth.users_exist()
+
+
+def _von_freigabeseite(request):
+    """Der Abruf kommt aus einer eigenen Freigabeseite (Referer mit gleichem Host und Pfad /s/… oder /pub/…). Der Kopf lässt sich von Programmen fälschen;
+    er hält Fremde nicht auf, die Kontingente (TILE_FETCH_ANON …) begrenzen den Schaden."""
+    from urllib.parse import urlsplit
+    try:
+        ref = urlsplit(request.headers.get("referer") or "")
+        host = (request.headers.get("host") or "").lower()
+        return bool(ref.netloc) and ref.netloc.lower() == host and ref.path.startswith(_ANON_PAGES)
+    except ValueError:
+        return False
+
+
+def _tile_geschrieben(n):
+    _TILE_WRITTEN[0] += n
+    if _TILE_WRITTEN[0] >= TILE_WRITE_PRUNE and _TILE_PRUNING.acquire(blocking=False):
+        _TILE_WRITTEN[0] = 0
+
+        def _lauf():
+            try:
+                prune_tiles()
+            finally:
+                _TILE_PRUNING.release()
+        threading.Thread(target=_lauf, daemon=True).start()
+
+
 @router.get("/tiles/{style}/{z}/{x}/{y}")
 def api_tile(style: str, z: int, x: int, y: int, request: Request):
     if style not in TILE_UP or not (0 <= z <= TILE_MAXZ.get(style, 0)) or x < 0 or y < 0 or x >= 2 ** z or y >= 2 ** z:
         raise HTTPException(404)
-    wait = _tile_limit(ctx.uid() or (request.client.host if request.client else "-"))
+    anon = _anonym(request)
+    ip = request.client.host if request.client else "-"
+    wait = _tile_limit(("anon", ip) if anon else (ctx.uid() or ip), TILE_RATE_ANON if anon else TILE_RATE)
     if wait:
         return Response(status_code=429, content="Zu viele Kartenabrufe – bitte kurz warten.", media_type="text/plain; charset=utf-8", headers={"Retry-After": str(wait), "Cache-Control": "no-store"})
     f = TILE_DIR / style / str(z) / str(x) / f"{y}.png"
     fresh = f.exists() and time.time() - f.stat().st_mtime < TILE_TTL
-    if not fresh and config.TILE_FETCH and time.time() - _TILE_DOWN.get(style, 0) >= TILE_DOWN_S:
+    holen = config.TILE_FETCH and time.time() - _TILE_DOWN.get(style, 0) >= TILE_DOWN_S
+    if holen and not fresh and anon:
+        holen = (_von_freigabeseite(request) and _tile_limit(("anon-fetch", ip), TILE_FETCH_ANON) == 0
+                 and _tile_limit(("anon-fetch-all",), TILE_FETCH_ANON_ALL) == 0)
+        if not holen and not f.exists():
+            return Response(status_code=403, content="Kartenabruf nur aus einer Freigabeseite oder nach Anmeldung.", media_type="text/plain; charset=utf-8", headers={"Cache-Control": "no-store"})
+    if not fresh and holen:
         try:
             r = requests.get(TILE_UP[style].format(z=z, x=x, y=y), headers=UA, timeout=8)
             if r.status_code in (429, 500, 502, 503, 504):
@@ -392,6 +442,7 @@ def api_tile(style: str, z: int, x: int, y: int, request: Request):
                 tmp = f.with_name(f"{f.stem}.{uuid.uuid4().hex}.tmp")
                 try:
                     tmp.write_bytes(r.content); tmp.replace(f)
+                    _tile_geschrieben(len(r.content))
                 except OSError:
                     if not f.exists():                # Windows verweigert das Ersetzen, wenn ein anderer Abruf gerade dieselbe Kachel schreibt – dann gewinnt dieser
                         raise

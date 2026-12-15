@@ -7,7 +7,6 @@ Schrittlänge, Bodenkontaktzeit, vertikale Oszillation und Luftdruck je Punkt ge
 dazu Hersteller/Produkt (file_id, device_info) und Zusammenfassung (Kalorien, Trainingseffekt).
 Prüfsummen werden nicht erzwungen, damit leicht beschädigte Dateien noch brauchbar sind.
 """
-import gzip
 import io
 import struct
 import zipfile
@@ -310,6 +309,30 @@ def to_gpx(data, name=""):
     return gpx, sp
 
 
+def gunzip_limited(data, limit):
+    """gzip-Daten entpacken, höchstens limit Bytes (3.112.1, MT-05: Schutz vor gzip-Bomben). Stückweise, der Speicher bleibt unter limit + 64 KiB.
+    Defekte oder abgeschnittene Daten -> None (wie bisher OSError); mehr als limit Bytes -> ValueError."""
+    import zlib
+    d = zlib.decompressobj(31)
+    out, n, pos = [], 0, 0
+    try:
+        while not d.eof:
+            chunk = d.unconsumed_tail
+            if not chunk:
+                chunk = data[pos:pos + 65536]
+                pos += 65536
+            piece = d.decompress(chunk, min(65536, limit - n + 1))
+            n += len(piece)
+            if n > limit:
+                raise ValueError("Archiv zu groß (gzip-Bombe?)")
+            out.append(piece)
+            if not piece and not chunk:
+                return None                  # Eingabe zu Ende, Strom nicht abgeschlossen (abgeschnitten)
+    except zlib.error:
+        return None
+    return b"".join(out)
+
+
 def iter_expand(name, data=None, depth=0, budget=None):
     """Datei (FIT/GPX/TCX, gzip oder ZIP – auch verschachtelt, z. B. Garmin-Gesamtexport) -> liefert (name, text, kind).
     data: Bytes, ein Dateipfad (Path) oder None (name ist dann der Pfad). text ist GPX/TCX-Text (FIT wird umgewandelt).
@@ -329,11 +352,15 @@ def iter_expand(name, data=None, depth=0, budget=None):
     else:
         head = data[:4]
     if head[:2] == b"\x1f\x8b" or low.endswith(".gz"):
-        try:
-            raw = gzip.decompress(data if data is not None else path.read_bytes())
-        except OSError:
-            raw = None
+        if depth > 3:
+            return
+        if data is None and path.stat().st_size > MAX_MEMBER:
+            raise ValueError("Datei zu groß")
+        raw = gunzip_limited(data if data is not None else path.read_bytes(), MAX_MEMBER)
         if raw is not None:
+            budget[0] -= len(raw)
+            if budget[0] < 0:
+                raise ValueError("Archiv zu groß (gzip-Bombe?)")
             yield from iter_expand(name[:-3] if low.endswith(".gz") else name, raw, depth + 1, budget)
             return
     if head == b"PK\x03\x04" or low.endswith(".zip"):

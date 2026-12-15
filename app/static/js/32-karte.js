@@ -92,7 +92,7 @@ VIEWS.map = async () => {
     if (p.acc && p.acc > 20) L.circle(ll, {radius: p.acc, color: "#d93025", weight: 1, fillOpacity: 0.1, interactive: false}).addTo(liveL);
     L.marker(ll, {icon: L.divIcon({className: "livepin", html: "<i></i>", iconSize: [22, 22], iconAnchor: [11, 11]}), zIndexOffset: 900})
       .addTo(liveL)
-      .bindPopup(`<b>${esc(p.name || "Aktueller Standort")}</b><br>${fmtAge(p.age_s)}${p.acc ? " · ±" + p.acc + " m" : ""}`)
+      .bindPopup(`<b>${esc(p.name || "Aktueller Standort")}</b><br>${fmtAge(p.age_s)}${Number.isFinite(+p.acc) && +p.acc > 0 ? " · ±" + Math.round(+p.acc) + " m" : ""}`)
       .bindTooltip(fmtAge(p.age_s), {permanent: true, direction: "bottom", offset: [0, 8], className: "livetip"});
   };
   const poll = async () => {

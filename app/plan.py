@@ -8,7 +8,7 @@ import requests
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from . import db, elev, config, gpxtools, routes, planhilfe
+from . import db, elev, config, gpxtools, netguard, routes, planhilfe
 
 def _gate(request: Request):
     """Ist die Tourplanung ausgeschaltet, antwortet die ganze Planungs-Schnittstelle mit 403 (außer dem Verbindungstest der Einstellungen)."""
@@ -69,23 +69,31 @@ def _brouter_url():
 
 
 @router.post("/api/plan/test")
-def api_plan_test(body: dict):
-    """Prüft, ob unter der Adresse ein BRouter antwortet (leer = aktuell eingestellte Adresse)."""
+def api_plan_test(body: dict, request: Request):
+    """Prüft, ob unter der Adresse ein BRouter antwortet (leer = aktuell eingestellte Adresse).
+    3.112.1 (MT-03): nur Administratoren; Ziel gegen Link-Local/Metadaten/Multicast geprüft, keine Weiterleitungen, keine Teile der Antwort im Ergebnis."""
+    me = getattr(request.state, "user", None)
+    if me and me["role"] != "admin":
+        raise HTTPException(403, "Nur Administratoren dürfen die Routing-Adresse prüfen")
     url = (body.get("url") or "").strip().rstrip("/")
     if url and not url.lower().startswith(("http://", "https://")):
         raise HTTPException(400, "Die Adresse muss mit http:// oder https:// beginnen")
     url = url or _brouter_url()
     try:
-        r = requests.get(url, params={"lonlats": "8.4037,49.0069|8.4137,49.0119", "profile": "trekking", "alternativeidx": 0, "format": "geojson"}, headers=UA, timeout=12)
+        netguard.pruefe_url(url)
+    except netguard.Gesperrt as e:
+        raise HTTPException(400, str(e))
+    try:
+        r = requests.get(url, allow_redirects=False, params={"lonlats": "8.4037,49.0069|8.4137,49.0119", "profile": "trekking", "alternativeidx": 0, "format": "geojson"}, headers=UA, timeout=12)
     except Exception as e:
-        return {"ok": False, "msg": f"Keine Verbindung zu {url}: {str(e)[:120]}"}
+        return {"ok": False, "msg": f"Keine Verbindung zu {url}: {e.__class__.__name__}"}
     txt = (r.text or "")[:300]
     if r.status_code == 200 and '"features"' in txt + r.text[:2000]:
         return {"ok": True, "msg": "BRouter antwortet, Routen werden berechnet ✓"}
     if "datafile" in txt and "not found" in txt:
         m = re.search(r"datafile (\S+)", txt)
         return {"ok": True, "warn": True, "msg": f"BRouter läuft, aber die Karten-Kachel {m.group(1) if m else ''} fehlt noch (bei Test-Punkten in Karlsruhe). Für andere Regionen ist das normal; nötige Kacheln mit install-brouter.sh nachladen."}
-    return {"ok": False, "msg": f"Unerwartete Antwort ({r.status_code}): {txt[:150]}"}
+    return {"ok": False, "msg": f"Unerwartete Antwort (HTTP {r.status_code})"}
 
 
 @router.post("/api/plan/route")
@@ -106,7 +114,10 @@ def api_plan_route(body: dict):
         if key in _RC:
             return _RC[key]
     try:
-        r = requests.get(_brouter_url(), params={"lonlats": f"{a[0][1]},{a[0][0]}|{b[0][1]},{b[0][0]}", "profile": prof, "alternativeidx": alt, "format": "geojson"}, headers=UA, timeout=25)
+        netguard.pruefe_url(_brouter_url())
+        r = requests.get(_brouter_url(), allow_redirects=False, params={"lonlats": f"{a[0][1]},{a[0][0]}|{b[0][1]},{b[0][0]}", "profile": prof, "alternativeidx": alt, "format": "geojson"}, headers=UA, timeout=25)
+    except netguard.Gesperrt as e:
+        raise HTTPException(400, str(e))
     except requests.RequestException as e:
         raise HTTPException(502, f"Routing-Dienst nicht erreichbar: {e.__class__.__name__}")
     if r.status_code != 200:

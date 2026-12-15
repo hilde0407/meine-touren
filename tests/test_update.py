@@ -92,6 +92,16 @@ class FakeGet:
     def iter_content(self, n): yield self.data
 
 
+def _get_mit_summe(archiv, code=200):
+    """3.112.1 (MT-08): requests.get-Ersatz: SHA256SUMS passend zum Archiv, sonst das Archiv selbst (oder ein Fehlercode)."""
+    import hashlib
+    def get(url, **k):
+        if url.endswith("SHA256SUMS"):
+            return FakeGet(f"{hashlib.sha256(archiv).hexdigest()}  meine-touren-9.9.9.tar.gz\n".encode(), 200)
+        return FakeGet(archiv, code)
+    return get
+
+
 def _setup_root(tmp_path, monkeypatch):
     root = tmp_path / "prog"
     (root / "app").mkdir(parents=True); (root / "app" / "main.py").write_text("# alt"); (root / "app" / "config.py").write_text('VERSION = "1.0.36 · x"')
@@ -102,7 +112,7 @@ def _setup_root(tmp_path, monkeypatch):
 
 def test_install_local_replaces_files_and_keeps_old(tmp_path, monkeypatch):
     root = _setup_root(tmp_path, monkeypatch)
-    monkeypatch.setattr(updater.requests, "get", lambda *a, **k: FakeGet(_tar()))
+    monkeypatch.setattr(updater.requests, "get", _get_mit_summe(_tar()))
     updater.install_local("9.9.9")
     assert (root / "app" / "main.py").read_text() == "# neu" and (root / "requirements.txt").read_text() == "fastapi\n"
     assert (root / "mac" / "Meine-Touren-lokal.command").exists()
@@ -113,15 +123,15 @@ def test_install_local_replaces_files_and_keeps_old(tmp_path, monkeypatch):
 
 def test_install_local_rejects_wrong_version_and_path_traversal(tmp_path, monkeypatch):
     root = _setup_root(tmp_path, monkeypatch)
-    monkeypatch.setattr(updater.requests, "get", lambda *a, **k: FakeGet(_tar(version="1.2.3")))
+    monkeypatch.setattr(updater.requests, "get", _get_mit_summe(_tar(version="1.2.3")))
     with pytest.raises(RuntimeError, match="passt nicht"):
         updater.install_local("9.9.9")
-    monkeypatch.setattr(updater.requests, "get", lambda *a, **k: FakeGet(_tar(evil=True)))
+    monkeypatch.setattr(updater.requests, "get", _get_mit_summe(_tar(evil=True)))
     with pytest.raises(ValueError):
         updater.install_local("9.9.9")
     assert (root / "app" / "main.py").read_text() == "# alt"          # nichts verändert
     assert not (tmp_path / "ausserhalb.txt").exists()
-    monkeypatch.setattr(updater.requests, "get", lambda *a, **k: FakeGet(b"", 404))
+    monkeypatch.setattr(updater.requests, "get", _get_mit_summe(b"", 404))
     with pytest.raises(RuntimeError, match="404"):
         updater.install_local("9.9.9")
 

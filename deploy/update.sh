@@ -44,7 +44,20 @@ else
   fi
   if [[ "$A" == release:* ]]; then
     echo "Lade Version $WANT von github.com/$REPO …"
-    curl -fsSL "https://github.com/$REPO/archive/refs/tags/v$WANT.tar.gz" | tar -xz -C "$T"
+    # 3.112.1 (MT-08): Archiv und SHA256SUMS der Veröffentlichung laden, Prüfsumme vergleichen, erst dann entpacken
+    ASSET="meine-touren-$WANT.tar.gz"; BASEURL="https://github.com/$REPO/releases/download/v$WANT"
+    if curl -fsSL "$BASEURL/SHA256SUMS" -o "$T/SHA256SUMS" 2>/dev/null && SOLL=$(awk -v n="$ASSET" '$2==n || $2=="*"n {print $1}' "$T/SHA256SUMS" | head -1) && [[ "$SOLL" =~ ^[0-9a-fA-F]{64}$ ]]; then
+      curl -fsSL "$BASEURL/$ASSET" -o "$T/$ASSET"
+      IST=$(sha256sum "$T/$ASSET" | cut -d' ' -f1)
+      [ "${IST,,}" = "${SOLL,,}" ] || { echo "Prüfsumme des Archivs stimmt nicht – Update abgebrochen."; exit 1; }
+      tar -xz -C "$T" -f "$T/$ASSET"
+      rm -f "$T/$ASSET" "$T/SHA256SUMS"
+    elif [ "${MT_UPDATE_UNVERIFIED:-}" = 1 ]; then
+      echo "Warnung: keine Prüfsumme zur Veröffentlichung, lade ungeprüft (MT_UPDATE_UNVERIFIED=1)."
+      curl -fsSL "https://github.com/$REPO/archive/refs/tags/v$WANT.tar.gz" | tar -xz -C "$T"
+    else
+      echo "Zu v$WANT gibt es keine Prüfsumme (SHA256SUMS) – Update aus Sicherheitsgründen abgebrochen."; exit 1
+    fi
   elif [ "$A" = github ]; then
     echo "Lade neueste Version von github.com/$REPO …"
     curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" | tar -xz -C "$T"

@@ -125,14 +125,79 @@ def _points_gpx(text):
 def _hr_ok(v):
     try:
         v = int(float(v))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
     return v if 30 <= v <= 240 else None
 
 
+# ---------- 3.112.1 (Sicherheit MT-01/MT-04): lineares Lesen der Punkt-Blöcke, Zahlen nur endlich und im Bereich ----------
+MAX_PUNKTE = 2_000_000          # mehr Punkte je Datei werden nicht gelesen (Schutz vor Speicher- und Zeitverbrauch)
+
+
+def iter_blocks(text, tag, attrs=True):
+    """Liefert (Anfang, Ende, Attribute, Inhalt) jedes Blocks <tag ...>Inhalt</tag> in linearer Zeit (jede Stelle wird höchstens einmal
+    gelesen). Gleiche Treffer wie die frühere Regex r"<tag\\b([^>]*)>(.*?)</tag>" (mit re.S); ohne schließendes „>“ oder
+    ohne schließendes Tag endet die Suche (spätere Blöcke könnten ebenfalls keinen Schluss haben). attrs=False: das Öffnungstag ist genau „<tag>“."""
+    op, cl = "<" + tag, "</" + tag + ">"
+    pos, n, cnt = 0, len(text), 0
+    while True:
+        a = text.find(op if attrs else op + ">", pos)
+        if a < 0:
+            return
+        h = a + len(op)
+        if attrs:
+            if h < n and (text[h].isalnum() or text[h] == "_"):      # „\\b“: <trkptx ist kein trkpt
+                pos = h
+                continue
+            g = text.find(">", h)
+            if g < 0:
+                return
+            attr, i0 = text[h:g], g + 1
+        else:
+            attr, i0 = "", a + len(op) + 1
+        e = text.find(cl, i0)
+        if e < 0:
+            return
+        yield a, e + len(cl), attr, text[i0:e]
+        cnt += 1
+        if cnt >= MAX_PUNKTE:
+            return
+        pos = e + len(cl)
+
+
+def num(v, lo=None, hi=None):
+    """Zahl aus Text oder None, wenn keine Zahl, nicht endlich (nan, inf, 1e999) oder außerhalb von lo..hi."""
+    try:
+        x = float(v)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(x) or (lo is not None and x < lo) or (hi is not None and x > hi):
+        return None
+    return x
+
+
+def lat_ok(v):
+    return num(v, -90, 90)
+
+
+def lon_ok(v):
+    return num(v, -180, 180)
+
+
+_RE_ZAHL = re.compile(r"[-+]?[0-9]+(?:\.[0-9]+)?")
+
+
+def ele_text(v):
+    """Höhe als Zahltext für die GPX (Rohtext wird nie eingesetzt) oder '' (keine/ungültige Höhe; gültig: -1000..20000 m)."""
+    x = num(v, -1000, 20000)
+    if x is None:
+        return ""
+    v = str(v).strip()
+    return v if _RE_ZAHL.fullmatch(v) else repr(x)
+
+
 _RE_HEAD = re.compile(r"<trkpt\b.*", re.S)
 _RE_TYPE = re.compile(r"<type>([^<]*)</type>")
-_RE_TRKPT = re.compile(r"<trkpt\b([^>]*)>(.*?)</trkpt>", re.S)
 _RE_LAT = re.compile(r"lat\s*=\s*[\"']([^\"']+)[\"']")
 _RE_LON = re.compile(r"lon\s*=\s*[\"']([^\"']+)[\"']")
 _RE_ELE = re.compile(r"<ele>([^<]*)</ele>")
@@ -146,27 +211,31 @@ def _points_gpx_hr(text):
     m = _RE_TYPE.search(head)
     typ = m.group(1) if m else ""
     pts = []
-    for m in _RE_TRKPT.finditer(text):
-        attr, inner = m.group(1), m.group(2)
+    for _a, _e, attr, inner in iter_blocks(text, "trkpt"):
         lat = _RE_LAT.search(attr)
         lon = _RE_LON.search(attr)
         ele = _RE_ELE.search(inner)
         t = _RE_TIME.search(inner)
         if lat and lon and t:
+            la, lo = lat_ok(lat.group(1)), lon_ok(lon.group(1))
+            if la is None or lo is None:
+                continue
             hr = _RE_HR.search(inner)
-            pts.append((float(lat.group(1)), float(lon.group(1)), ele.group(1) if ele else "", t.group(1), _hr_ok(hr.group(1)) if hr else None))
+            pts.append((la, lo, ele_text(ele.group(1)) if ele else "", t.group(1), _hr_ok(hr.group(1)) if hr else None))
     return typ, pts
 
 
 def _points_tcx(text):
     pts = []
-    for m in re.finditer(r"<Trackpoint>(.*?)</Trackpoint>", text, flags=re.S):
-        b = m.group(1)
+    for _a, _e, _x, b in iter_blocks(text, "Trackpoint", attrs=False):
         g = lambda tag: (re.search(rf"<{tag}>([^<]*)<", b) or [None, ""])[1]
         lat, lon, ele, t = g("LatitudeDegrees"), g("LongitudeDegrees"), g("AltitudeMeters"), g("Time")
         hr = re.search(r"<HeartRateBpm[^>]*>\s*<Value>([^<]*)<", b)
         if lat and lon and t:
-            pts.append((float(lat), float(lon), ele, t, _hr_ok(hr.group(1)) if hr else None))
+            la, lo = lat_ok(lat), lon_ok(lon)
+            if la is None or lo is None:
+                continue
+            pts.append((la, lo, ele_text(ele), t, _hr_ok(hr.group(1)) if hr else None))
     return "", pts
 
 

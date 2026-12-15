@@ -408,7 +408,7 @@ async function sgLoad() {
       : [];                                                                     // 3.60.0: entfernte Aktivitäten fallen still weg (der Server bereinigt ebenso)
   } catch (e) {}                                                            // offline oder alter Server: ohne Gruppen (wie bisher)
 }
-const sName = s => (isSg(s) ? sgLabel(s) : (SPORT[sNorm(s)] || [s || "Sonstiges"])[0]);
+const sName = s => (isSg(s) ? sgLabel(s) : (SPORT[sNorm(s)] || [String(s || "Sonstiges").replace(/[<>&"'`]/g, "")])[0]); // 3.112.1 (MT-15): unbekannte Schlüssel ohne Markup-Zeichen
 const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const SCOL_C = Object.create(null);
 /* 3.60.1: jede Sportart hat ihre eigene Kartenfarbe (--sp-<Schlüssel> in style.css); die Spalte „Farbe“ der Tabelle bleibt die Familie (Klassen slsg-…, pe-s-…) und der Rückfall */

@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.112.1](3.112.1.md) – Sicherheitsprüfung 2026-12: linearer GPX-Parser, NaN/Inf, gzip-Grenze, SSRF-Schutz, Kachel-Kontingente, Update mit Prüfsumme, Android-Adressprüfung
 - [3.112.0](3.112.0.md) – Tagesübersicht für Wandern, Rad und andere Touren (Etappen, Sommer-/Winterlook, Färben nach Tempo/Steigung/Höhe/Tageszeit); Gerätecheck im Entwicklermodus (WebGL, Bildrate, Gerät, Fehler, Ampel, Ergebnis kopieren).
 - [3.111.0](3.111.0.md) – Ski: Pistennamen und -farben aus OpenStreetMap, Als Bild teilen (1080 × 1350 / 1080 × 1080, Video wo möglich), Zeitverteilung (Piste, Lift, Warten, Pause, Aufstieg zu Fuß).
 - [3.110.0](3.110.0.md) – Ski: Tagesfilm und „Einzelne Abfahrt“ entfernt; nur noch die Tagesübersicht, neu gestaltet (Winterlook, Färben nach Tempo/Gefälle/Tageszeit, Start- und Zielnummern, Liftnummern, Abfahrtsliste mit Tempo-Balken, Kamera fliegt zur Abfahrt); Gefälle nur über Stücke ab 100 m.

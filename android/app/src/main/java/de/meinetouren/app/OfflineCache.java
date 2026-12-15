@@ -58,7 +58,7 @@ final class OfflineCache {
     static boolean wanted(String server, WebResourceRequest r) {
         if (server == null || server.length() == 0) return false;
         String u = r.getUrl().toString();
-        if (!u.startsWith(server) || !"GET".equals(r.getMethod())) return false;
+        if (!UrlScope.inScope(u, server) || !"GET".equals(r.getMethod())) return false;
         if (r.getRequestHeaders() != null && r.getRequestHeaders().containsKey("Range")) return false;
         String p = r.getUrl().getPath();
         return p != null && !SKIP.matcher(p).find();

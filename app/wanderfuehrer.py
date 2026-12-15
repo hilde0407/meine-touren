@@ -16,7 +16,7 @@ from xml.etree import ElementTree as ET
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 
-from . import config, db, wf_beschreibung, wf_meine
+from . import config, db, gpxtools, wf_beschreibung, wf_meine
 
 router = APIRouter()
 
@@ -57,10 +57,9 @@ def _guide_parse(text, fallback):
     for el in root.iter():
         n = loc(el)
         if n == "trkpt" or n == "rtept":
-            try:
-                pts.append((float(el.get("lat")), float(el.get("lon"))))
-            except (TypeError, ValueError):
-                pass
+            la, lo = gpxtools.lat_ok(el.get("lat")), gpxtools.lon_ok(el.get("lon"))     # 3.112.1 (MT-04): nur endliche Koordinaten im Bereich
+            if la is not None and lo is not None:
+                pts.append((la, lo))
         elif n == "name" and (el.text or "").strip():
             names.append(el.text.strip())
     if len(pts) < 3:
@@ -85,7 +84,9 @@ def guide_stats(text, pts):
             if el.tag.split("}")[-1] in ("trkpt", "rtept"):
                 for ch in el:
                     if ch.tag.split("}")[-1] == "ele" and ch.text:
-                        els.append(float(ch.text))
+                        x = gpxtools.num(ch.text, -1000, 20000)
+                        if x is not None:
+                            els.append(x)
         if len(els) >= 3:
             sm = [sum(els[max(0, i - 2):i + 3]) / len(els[max(0, i - 2):i + 3]) for i in range(len(els))]
             up, ref = 0.0, sm[0]

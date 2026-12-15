@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import json
+import math
 import re
 import secrets
 import statistics
@@ -752,6 +753,18 @@ def gone_page(exp=None, request=None):
     return HTMLResponse(page, status_code=410 if exp else 404, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
+_HOST_RE = re.compile(r"(?:[A-Za-z0-9](?:[A-Za-z0-9.\-]{0,251}[A-Za-z0-9])?|\[[0-9A-Fa-f:.]{2,45}\])(?::[0-9]{1,5})?")
+
+
+def _og_host(*kandidaten):
+    """Host für die Bildadresse in og:image (3.112.1, MT-14): nur gültige Rechnernamen mit Port; sonst ''. Der erste gültige Wert gilt (X-Forwarded-Host vor Host)."""
+    for k in kandidaten:
+        k = (k or "").split(",")[0].strip()
+        if k and _HOST_RE.fullmatch(k):
+            return k
+    return ""
+
+
 def _share(token):
     from . import auth
     idx = auth.q1("SELECT uid FROM share_index WHERE token=?", (token,))
@@ -787,9 +800,10 @@ def share_page(token: str, request: Request):
         meta = (f'<meta property="og:type" content="website"><meta property="og:title" content="{title}">'
                 f'<meta property="og:description" content="Diashow ansehen – ohne Anmeldung">')
         if ph:
-            host = request.headers.get("x-forwarded-host") or request.headers.get("host") or ""
+            host = _og_host(request.headers.get("x-forwarded-host"), request.headers.get("host"))
             proto = request.headers.get("x-forwarded-proto") or ("https" if host.endswith(".ts.net") else request.url.scheme)
-            meta += f'<meta property="og:image" content="{proto}://{host}/pub/{token}/photo/{ph["id"]}?size=600">'
+            proto = proto if proto in ("http", "https") else "https"
+            meta += f'<meta property="og:image" content="{_h.escape(proto + "://" + host, quote=True)}/pub/{_h.escape(token, quote=True)}/photo/{_h.escape(str(ph["id"]), quote=True)}?size=600">'
         page = (Path(__file__).parent / "static" / "show.html").read_text(encoding="utf-8").replace("<!--META-->", meta).replace("<title>Diashow</title>", f"<title>{title}</title>")
         return HTMLResponse(page, headers=hdr)
     page = "rueckblick.html" if rueckblick.is_rb(s["tour_id"]) else "share.html"          # 3.26.0: Jahresrückblick hat eine eigene öffentliche Seite
@@ -966,7 +980,7 @@ async def api_live_set(request: Request):
         raise HTTPException(400, "Ungültige Position")
     acc = d.get("acc")
     u = getattr(request.state, "user", None)
-    db.put("live_pos", json.dumps({"lat": lat, "lon": lon, "acc": round(float(acc)) if isinstance(acc, (int, float)) else None, "ts": int(time.time()),
+    db.put("live_pos", json.dumps({"lat": lat, "lon": lon, "acc": round(float(acc)) if isinstance(acc, (int, float)) and not isinstance(acc, bool) and math.isfinite(acc) and abs(acc) < 1e7 else None, "ts": int(time.time()),
                                    "src": src, "name": (u or {}).get("name") or ""}))
     return {"ok": True}
 

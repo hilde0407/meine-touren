@@ -9,6 +9,8 @@ Zwei Wege, je nach Installation:
   und lässt sich vom Startskript neu starten.
 * „manual“: sonst bleibt der Hinweis mit dem Befehl für die Konsole.
 """
+import hashlib
+import hmac
 import json
 import logging
 import os
@@ -122,12 +124,41 @@ def _safe_extract(tf, dest):
         tf.extractall(dest)
 
 
+def asset_names(version):
+    """Dateinamen der Veröffentlichung v<version>: das Archiv und die Prüfsummen-Liste (vom Workflow „Veröffentlichen“ angehängt)."""
+    return f"meine-touren-{version}.tar.gz", "SHA256SUMS"
+
+
+def expected_sha256(sums_text, name):
+    """SHA-256 (hex) der Datei name aus einer Liste im Format von sha256sum; None, wenn nicht aufgeführt oder ungültig."""
+    for line in (sums_text or "").splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1].lstrip("*") == name and re.fullmatch(r"[0-9a-fA-F]{64}", parts[0]):
+            return parts[0].lower()
+    return None
+
+
 def install_local(version):
-    """Programmdateien durch die Version aus GitHub ersetzen; Neustart übernimmt das Startskript."""
-    url = f"https://github.com/{health.REPO}/archive/refs/tags/v{version}.tar.gz"
+    """Programmdateien durch die Version aus GitHub ersetzen; Neustart übernimmt das Startskript.
+    3.112.1 (MT-08): Das Archiv der Veröffentlichung wird nur entpackt, wenn seine SHA-256 mit der Liste SHA256SUMS derselben Veröffentlichung übereinstimmt.
+    Fehlt die Liste, bricht das Update ab (Ausnahme nur mit MT_UPDATE_UNVERIFIED=1, dann mit dem Archiv des Tags wie früher)."""
+    name, sums = asset_names(version)
+    base = f"https://github.com/{health.REPO}/releases/download/v{version}/"
+    url, sums_url = base + name, base + sums
     _set_status("running", version, "Lade Version von GitHub …")
+    soll = None
+    with requests.get(sums_url, stream=True, timeout=30) as r:
+        if r.status_code == 200:
+            soll = expected_sha256(b"".join(c for _, c in zip(range(2), r.iter_content(1 << 15))).decode("utf-8", "replace"), name)
+        elif r.status_code != 404:
+            raise RuntimeError(f"Prüfsummen nicht abrufbar (HTTP {r.status_code})")
+    if soll is None:
+        if os.environ.get("MT_UPDATE_UNVERIFIED") != "1":
+            raise RuntimeError(f"Zu v{version} gibt es keine Prüfsumme (SHA256SUMS fehlt oder nennt {name} nicht) – Update aus Sicherheitsgründen abgebrochen")
+        url = f"https://github.com/{health.REPO}/archive/refs/tags/v{version}.tar.gz"
     with tempfile.TemporaryDirectory() as td:
         arc = Path(td) / "x.tar.gz"
+        h = hashlib.sha256()
         with requests.get(url, stream=True, timeout=60) as r:
             if r.status_code != 200:
                 raise RuntimeError(f"Download fehlgeschlagen (HTTP {r.status_code})")
@@ -137,7 +168,10 @@ def install_local(version):
                     size += len(chunk)
                     if size > MAX_DOWNLOAD:
                         raise RuntimeError("Download zu groß")
+                    h.update(chunk)
                     f.write(chunk)
+        if soll is not None and not hmac.compare_digest(h.hexdigest(), soll):
+            raise RuntimeError("Prüfsumme des heruntergeladenen Archivs stimmt nicht – Update abgebrochen")
         src = Path(td) / "src"
         src.mkdir()
         with tarfile.open(arc) as tf:

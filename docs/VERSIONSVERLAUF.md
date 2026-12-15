@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.112.1 – Sicherheitsprüfung 2026-12
+
+- GPX/TCX in linearer Zeit gelesen (vorher blockierten 230 KB den Server rund 20 s), ungültige Zahlen (NaN, Unendlich, außerhalb des Bereichs) verworfen, gzip-Daten nur mit Obergrenze entpackt, Dateigrenzen beim Import.
+- SSRF: Routing-Test und Routing-/Cast-Adresse nur für Administratoren, Zielprüfung ohne Weiterleitungen; Kacheln ohne Anmeldung nur aus Freigabeseiten, mit Kontingenten und Aufräumen beim Schreiben; Selbstupdate nur mit passender SHA-256-Prüfsumme.
+- Android: Serveradresse wird nach Schema, Host und Port verglichen (nicht mehr als Präfix); Teilen-Ziel nur `content:`.
+
 ## Version 3.112.0 – Tagesübersicht für Wandern, Rad und andere Touren; Gerätecheck
 
 - Neue Seite „Tagesübersicht“ (`#/tour/<id>/uebersicht`): 3D-Gelände im Sommer-, Winter- oder Kartenlook, Linie mit Schatten, Färben nach Tempo, Steigung, Höhe oder Tageszeit, Etappen (geteilt bei Pausen, Gipfeln, Wendepunkten und Tagen) mit Nummern, Höchster Punkt und Pausen, Etappenliste mit Balken, Wertekarte mit Höhenprofil.

@@ -23,7 +23,7 @@ from statistics import median
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 
-from . import config, db, devquality, fitfile, metrics, mydevices, tracks
+from . import config, db, devquality, fitfile, gpxtools, metrics, mydevices, tracks
 
 router = APIRouter()
 
@@ -314,8 +314,8 @@ def _zip_members(z, depth):
                 elif n.endswith(".zip") and depth < 1:
                     yield from _zip_members(zipfile.ZipFile(io.BytesIO(z.read(zi))), depth + 1)
                 elif n.endswith(".gz"):
-                    raw = gzip.decompress(z.read(zi))
-                    if len(raw) <= MAX_FIT_BYTES and fitfile.is_fit(raw):
+                    raw = fitfile.gunzip_limited(z.read(zi), MAX_FIT_BYTES)
+                    if raw is not None and fitfile.is_fit(raw):
                         yield raw
             except (OSError, zipfile.BadZipFile, EOFError, ValueError):
                 continue
@@ -383,10 +383,10 @@ def _gpx_fields(tid):
     except OSError:
         return None
     vals, cnt, npts = {}, {}, 0
-    for m in re.finditer(r"<trkpt\b[^>]*>(.*?)</trkpt>", text, flags=re.S):
+    for _a, _e, _x, _inner in gpxtools.iter_blocks(text, "trkpt"):
         npts += 1
         seen = set()
-        for name, val in metrics._TAG_RE.findall(m.group(1)):
+        for name, val in metrics._TAG_RE.findall(_inner):
             k = name.lower()
             if k in ("ele", "time", "name", "desc", "sym", "type") or k in seen:
                 continue

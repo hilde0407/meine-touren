@@ -122,11 +122,10 @@ def parse(text, filename=""):
     src = dev = ""
     sm = {}
     if is_tcx:
-        m = re.search(r"<Creator\b[^>]*>.*?<Name>([^<]*)</Name>", text, flags=re.S)
+        m = re.search(r"<Creator\b[^>]*>.*?<Name>([^<]*)</Name>", text[:20000], flags=re.S)
         dev = (m.group(1).strip() if m else "")
         src = kind_from_creator(dev)
-        for m in re.finditer(r"<Trackpoint>(.*?)</Trackpoint>", text, flags=re.S):
-            b = m.group(1)
+        for _a, _e, _x, b in gpxtools.iter_blocks(text, "Trackpoint", attrs=False):
             t = re.search(r"<Time>([^<]*)</Time>", b)
             ts = _ts(t.group(1)) if t else None
             ch = _channels(b)
@@ -150,8 +149,7 @@ def parse(text, filename=""):
                 x = _num(v)
                 if k in ("kcal", "te", "ate") and x is not None:
                     sm[k] = x
-        for m in re.finditer(r"<trkpt\b[^>]*>(.*?)</trkpt>", text, flags=re.S):
-            inner = m.group(1)
+        for _a, _e, _x, inner in gpxtools.iter_blocks(text, "trkpt"):
             if "<" not in inner.replace("<ele>", "").replace("<time>", ""):
                 continue
             t = re.search(r"<time>([^<]*)</time>", inner)

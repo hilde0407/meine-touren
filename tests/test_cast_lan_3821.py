@@ -124,7 +124,7 @@ def test_pruefen(monkeypatch):
         if antworten.get("fehler"):
             raise OSError("keine Verbindung")
         return Antwort()
-    monkeypatch.setattr(cast.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(cast, "_offen", fake)       # 3.112.1: ohne Weiterleitungen (cast._offen)
     with _client() as c:
         r = c.get("/api/cast/pruefen").json()
         assert r["basis"].startswith("http://192.168.178.230:") and r["erreichbar"] is True and r["status"] == 200 and r["hinweis"] == ""

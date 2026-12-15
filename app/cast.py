@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 
-from . import auth, config, ctx, db, photos, secret
+from . import auth, config, ctx, db, netguard, photos, secret
 
 router = APIRouter()
 TTL_S = 6 * 3600
@@ -179,6 +179,14 @@ def basis(request=None):
     return {"basis": "", "quelle": "ungueltig" if ungueltig else "keine", "nur_lokal": nur_lokal}
 
 
+class _KeineWeiterleitung(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+_offen = urllib.request.build_opener(_KeineWeiterleitung).open       # Weiterleitungen würden die Zielprüfung umgehen
+
+
 @router.get("/api/cast/pruefen")
 def api_cast_pruefen(request: Request):
     """Zeigt die Heimnetz-Adresse für den Fernseher und fragt den Server grob unter dieser Adresse selbst an (GET <Basis>/cast/0.jpg ohne Signatur: 403/404 = der Server antwortet dort).
@@ -193,7 +201,8 @@ def api_cast_pruefen(request: Request):
         return out
     t0 = time.time()
     try:
-        urllib.request.urlopen(urllib.request.Request(b["basis"] + "/cast/0.jpg", headers={"User-Agent": "MeineTouren-Selbstpruefung"}), timeout=4)
+        netguard.pruefe_url(b["basis"])             # 3.112.1 (MT-09): kein Link-Local/Metadaten/Multicast, auch wenn die Einstellung schon früher so gesetzt wurde
+        _offen(urllib.request.Request(b["basis"] + "/cast/0.jpg", headers={"User-Agent": "MeineTouren-Selbstpruefung"}), timeout=4)
         out["status"] = 200
     except urllib.error.HTTPError as e:
         out["status"] = e.code

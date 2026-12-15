@@ -171,24 +171,30 @@ def merge_hr(text, hrpts, max_gap=30):
 
     def one(m):
         nonlocal n
-        attr, inner = m.group(1), m.group(2)
+        attr, inner = m[2], m[3]
         tm = re.search(r"<time>([^<]*)</time>", inner)
         if not tm or "<gpxtpx:hr>" in inner or not ts:
-            return m.group(0)
+            return text[m[0]:m[1]]
         try:
             t = gpxtools.parse_time(tm.group(1)).timestamp()
         except ValueError:
-            return m.group(0)
+            return text[m[0]:m[1]]
         i = bisect_left(ts, t)
         c = [j for j in (i - 1, i) if 0 <= j < len(ts)]
         j = min(c, key=lambda j: abs(ts[j] - t))
         if abs(ts[j] - t) > max_gap:
-            return m.group(0)
+            return text[m[0]:m[1]]
         n += 1
         ext = f"<extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>{hrpts[j][1]}</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>"
         return f"<trkpt{attr}>{inner}{ext}</trkpt>"
 
-    out = re.sub(r"<trkpt\b([^>]*)>(.*?)</trkpt>", one, text, flags=re.S)
+    teile, pos = [], 0                       # 3.112.1: lineares Lesen statt Regex (MT-01)
+    for a, e, attr, inner in gpxtools.iter_blocks(text, "trkpt"):
+        teile.append(text[pos:a])
+        teile.append(one((a, e, attr, inner)))
+        pos = e
+    teile.append(text[pos:])
+    out = "".join(teile)
     if n and "xmlns:gpxtpx" not in out:
         out = out.replace("<gpx ", '<gpx xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1" ', 1)
     return out, n
