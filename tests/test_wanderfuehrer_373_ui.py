@@ -3,6 +3,7 @@ Export als Datei und Import mit Vorschau, Tournamen angleichen (Vorschau Alt →
 Handy 390 px (Touch-Ziele, kein Seitwärtsscrollen, klebende Fußzeile), Englisch. Komoot wird nie angerufen: die Zugangsdaten sind Platzhalter, der Server-Aufruf wird im Browser abgefangen."""
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -307,7 +308,8 @@ def test_export_und_import_mit_vorschau(pw, app, tmp_path):
     d = json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
     assert dl.value.suggested_filename.startswith("Meine-Touren-Wanderfuehrer-") and dl.value.suggested_filename.endswith(".json")
     assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and "Rother Allgäu" in [b["name"] for b in d["buecher"]]
-    _msg(pg, "Wanderführer exportiert: " + dl.value.suggested_filename)                   # 3.75.2: Dateiname statt Anzahl (Download über echte Adresse, nicht über blob:)
+    # 3.75.2: Dateiname statt Anzahl (Download über echte Adresse, nicht über blob:); das Datum im Namen kommt vom Browser, die Datei vom Server – um Mitternacht (Zeitzonen) können sie sich unterscheiden, deshalb nur das Muster prüfen
+    expect(pg.locator("#gfmsg")).to_have_text(re.compile(r"Wanderführer exportiert: Meine-Touren-Wanderfuehrer-\d{4}-\d{2}-\d{2}\.json"), timeout=T)
     assert dl.value.url.startswith("http") and "/api/guides/export?download=1" in dl.value.url and not dl.value.url.startswith("blob:")
     # Import: erst Vorschau, dann Importieren; Unterschiede werden genannt, Vorhandenes bleibt
     def pk(lat):
