@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.112.3](3.112.3.md) – Eigener Release-Schlüssel statt Debug-Schlüssel (einmal neu installieren).
 - [3.112.2](3.112.2.md) – Pistennamen: Ursache bei Störung sichtbar, vier Overpass-Spiegel mit Wiederholung, Abbruch-Antworten als Fehler.
 - [3.112.1](3.112.1.md) – Sicherheitsprüfung 2026-12: linearer GPX-Parser, NaN/Inf, gzip-Grenze, SSRF-Schutz, Kachel-Kontingente, Update mit Prüfsumme, Android-Adressprüfung
 - [3.112.0](3.112.0.md) – Tagesübersicht für Wandern, Rad und andere Touren (Etappen, Sommer-/Winterlook, Färben nach Tempo/Steigung/Höhe/Tageszeit); Gerätecheck im Entwicklermodus (WebGL, Bildrate, Gerät, Fehler, Ampel, Ergebnis kopieren).

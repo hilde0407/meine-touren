@@ -78,6 +78,7 @@ jobs:
             [ -n "$SOLL" ] && [ "$SOLL" = "$IST" ] || { echo "::error::Das Zertifikat der APK passt nicht zum Release-Schlüssel."; exit 1; }
             echo "Zertifikat SHA-256: $IST"
           else
+            if [ "$GITHUB_REF" = "refs/heads/main" ]; then echo "::error::Signierschlüssel fehlt: die vier Geheimnisse ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS und ANDROID_KEY_PASSWORD anlegen (MT-02)."; exit 1; fi
             echo "::warning::Signierung: öffentlicher Debug-Schlüssel aus dem Repository (keine Geheimnisse hinterlegt) – siehe Sicherheitsbericht MT-02"
             gradle -p android assembleDebug
             cp android/app/build/outputs/apk/debug/*.apk MeineTouren.apk

@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.112.3 – Eigener Release-Schlüssel
+
+- Die APK wird mit einem eigenen Release-Schlüssel signiert (GitHub-Geheimnisse); der Build prüft das Zertifikat und bricht auf `main` ohne die Geheimnisse ab. Einmal deinstallieren und neu installieren.
+
 ## Version 3.112.2 – Pistennamen robuster
 
 - Bei Störung zeigt die Ski-Ansicht die Ursache (HTTP-Status, Zeitüberschreitung, SSLError je Server); „Neu laden“ ignoriert die Ruhezeit.
