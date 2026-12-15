@@ -12,9 +12,9 @@ from tests.test_seitenlayout_ui import T, _api, _browser, _edit, _saved, pw  # n
 from tests.test_reise_seiten_ui import app, _done, _saved_doc  # noqa: F401
 from tests.test_bausteine_ui import TEXTCONTRAST  # noqa: E402
 from tests.test_tourseite_ui import _shot
-from tests.helpers_ui import entferne, quiet  # noqa: E402
+from tests.helpers_ui import entferne, quiet, ms  # noqa: E402
 
-TL = 30000
+TL = ms(30000)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik", "reise", "reisen", "fotos", "karte")
 
 

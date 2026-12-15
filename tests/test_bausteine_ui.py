@@ -15,10 +15,10 @@ from pathlib import Path
 import pytest
 
 from tests.test_tourseite_ui import CONTRAST, DEV1, HR_JSON, LAUNCH, READY_SUB, SEED, WPS_JSON, WX_JSON, _ready_main, _wait, uhr_json
-from tests.helpers_ui import quiet, seite_menue, tours_bereit
+from tests.helpers_ui import quiet, seite_menue, tours_bereit, ms
 
 ROOT = Path(__file__).resolve().parent.parent
-T = 15000
+from tests.helpers_ui import T  # noqa: E402,F401          # Wartezeit zentral (helpers_ui.FAKTOR)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht")
 TOUR_TYPES = ["kennzahlen", "tempo", "vergleich", "pulszonen", "wetter", "fotostreifen", "notiz",
               "splits", "steigung", "bewegung", "durchschnitt", "jahresrang", "tageslicht", "gipfel", "vergleiche", "stimmung", "fotohighlights", "miniprofil", "steckbrief"]

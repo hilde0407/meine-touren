@@ -2,6 +2,7 @@
 Sammel-Korrektur (Vorschau → Bestätigung → Job → Rückgängig). Der Datenbestand ist konstruiert; Hintergrundjobs und Korrektur-Endpunkte sind im Browser nachgebaut
 (Antworten per Route), die Vorschau und die Auswertung kommen vom echten Server. Screenshots: Desktop hell/dunkel und 390 px nach MT_SHOTS (nur wenn gesetzt)."""
 import json
+from tests.helpers_ui import ms, press_until_gone, quiet  # noqa: E402,F401
 import os
 import socket
 import subprocess
@@ -105,7 +106,7 @@ def _page(pw, app_url, width=1280, height=1000, scheme="light", dpr=1, lang="de"
     pg.on("request", lambda r: pg.posts.append((r.method, r.url)) if r.method != "GET" else None)
     pg.goto(app_url + hash_)
     if wait:
-        pg.wait_for_selector("#devsec .dvcard", timeout=15000)
+        pg.wait_for_selector("#devsec .dvcard", timeout=ms(15000))
         pg.wait_for_timeout(300)
     pg.browser_ = b
     return pg
@@ -128,7 +129,7 @@ def _card(pg, name):
 def _open(pg, name="Balance 2"):
     c = _card(pg, name)
     c.locator("details.dvq > summary").click()
-    pg.wait_for_selector("details.dvq[open] .dvqv", timeout=15000)
+    pg.wait_for_selector("details.dvq[open] .dvqv", timeout=ms(15000))
     return c
 
 
@@ -171,8 +172,8 @@ def test_dialog_roles_focus_trap_keys_inert_and_return(pw, app_url):
         assert pg.evaluate("document.activeElement.textContent") == "Abbrechen"           # vom letzten Knopf wieder zum ersten
         pg.evaluate("document.querySelector('.uibox').focus()")                             # Fokus auf dem Rahmen: Enter bestätigt
         pg.keyboard.press("Enter")
-        pg.wait_for_function("() => R.length === 1", timeout=15000)
-        pg.wait_for_function("() => !document.querySelector('.uidlg') && document.activeElement.id === 'trig' && [...document.body.children].every(e => !e.inert)", timeout=15000)       # Dialog weg, Fokus und Hintergrund zurück
+        pg.wait_for_function("() => R.length === 1", timeout=ms(15000))
+        pg.wait_for_function("() => !document.querySelector('.uidlg') && document.activeElement.id === 'trig' && [...document.body.children].every(e => !e.inert)", timeout=ms(15000))       # Dialog weg, Fokus und Hintergrund zurück
         assert pg.evaluate("R") == [True] and pg.locator(".uidlg").count() == 0
         assert pg.evaluate("document.activeElement.id") == "trig"                          # Fokus zurück an den Auslöser
         assert pg.evaluate("[...document.body.children].every(e => !e.inert)") is True     # Hintergrund wieder frei
@@ -181,21 +182,21 @@ def test_dialog_roles_focus_trap_keys_inert_and_return(pw, app_url):
         pg.wait_for_selector(".uidlg .uibox")
         assert "Bitte bestätigen" in pg.inner_text(".uibox h2")                             # Standardtitel
         pg.keyboard.press("Escape")
-        pg.wait_for_function("() => R.length === 2 && document.activeElement.id === 'trig'", timeout=15000)
+        pg.wait_for_function("() => R.length === 2 && document.activeElement.id === 'trig'", timeout=ms(15000))
         assert pg.evaluate("R") == [True, False] and pg.evaluate("document.activeElement.id") == "trig"
         # Klick auf OK / Abbrechen / Hintergrund
         for action, want in (("button:last-child", True), ("button:first-child", False)):
             pg.evaluate("(() => { uiConfirm({text: 'x'}).then(v => R.push(v)); })()")
             pg.wait_for_selector(".uidlg .uibox")
             pg.locator(f".uifoot {action}").click()
-            pg.wait_for_selector(".uidlg", state="detached", timeout=15000)
-            pg.wait_for_function("(w) => R.length > 0 && R[R.length - 1] === w", arg=want, timeout=15000)
+            pg.wait_for_selector(".uidlg", state="detached", timeout=ms(15000))
+            pg.wait_for_function("(w) => R.length > 0 && R[R.length - 1] === w", arg=want, timeout=ms(15000))
             assert pg.evaluate("R[R.length - 1]") is want
         pg.evaluate("(() => { uiConfirm({text: 'x'}).then(v => R.push(v)); })()")
         pg.wait_for_selector(".uidlg .uibox")
         pg.mouse.click(5, 500)                                                              # neben den Dialog
-        pg.wait_for_selector(".uidlg", state="detached", timeout=15000)
-        pg.wait_for_function("() => R.length > 0 && R[R.length - 1] === false", timeout=15000)
+        pg.wait_for_selector(".uidlg", state="detached", timeout=ms(15000))
+        pg.wait_for_function("() => R.length > 0 && R[R.length - 1] === false", timeout=ms(15000))
         assert pg.evaluate("R[R.length - 1]") is False
         assert not pg.errors, pg.errors
     finally:
@@ -223,7 +224,7 @@ def test_dialog_danger_focuses_cancel_and_enter_never_confirms_by_itself(pw, app
         pg.keyboard.press("Tab")
         assert pg.evaluate("document.activeElement.textContent") == "Löschen"
         pg.keyboard.press("Enter")                                                          # bewusst auf „Löschen“ gewandert: bestätigt
-        pg.wait_for_function("() => R.length === 2", timeout=15000)
+        pg.wait_for_function("() => R.length === 2", timeout=ms(15000))
         assert pg.evaluate("R") == [False, True]
         # uiAlert und Warteschlange
         pg.evaluate("(() => { (async () => { await uiAlert({title: 'Fertig', text: 'Eins'}); R.push('a1'); })(); uiAlert('Zwei').then(() => R.push('a2')); })()")
@@ -231,11 +232,11 @@ def test_dialog_danger_focuses_cancel_and_enter_never_confirms_by_itself(pw, app
         assert pg.locator(".uidlg").count() == 1 and pg.locator(".uibox").get_attribute("role") == "alertdialog" and pg.locator(".uifoot button").count() == 1
         assert "Eins" in pg.inner_text(".uibox")
         pg.keyboard.press("Enter")
-        pg.wait_for_function("() => R.includes('a1')", timeout=15000)
-        pg.wait_for_selector(".uidlg .uibox:has-text('Zwei')", timeout=15000)               # zweiter Dialog erst nach dem ersten
+        pg.wait_for_function("() => R.includes('a1')", timeout=ms(15000))
+        pg.wait_for_selector(".uidlg .uibox:has-text('Zwei')", timeout=ms(15000))               # zweiter Dialog erst nach dem ersten
         pg.keyboard.press("Escape")
-        pg.wait_for_function("() => R.includes('a2')", timeout=15000)
-        pg.wait_for_selector(".uidlg", state="detached", timeout=15000)
+        pg.wait_for_function("() => R.includes('a2')", timeout=ms(15000))
+        pg.wait_for_selector(".uidlg", state="detached", timeout=ms(15000))
         assert pg.locator(".uidlg").count() == 0 and not pg.errors
     finally:
         pg.browser_.close()
@@ -282,7 +283,7 @@ def test_stand_persisted_after_reload_with_bar_and_open_sentence(pw, app_url):
         # die andere Karte hat nichts offen
         g = _card(pg, "GTR 4")
         g.locator("details.dvq > summary").click()
-        pg.wait_for_selector("details.dvq[open] .dvk", timeout=15000)
+        pg.wait_for_selector("details.dvq[open] .dvk", timeout=ms(15000))
         assert "vollständig" in g.locator("details.dvsec[data-sec=stand] summary").inner_text() and g.locator(".dvopen").count() == 0
         assert g.locator("button", has_text="Weiter auswerten").count() == 0 and g.locator("button", has_text="Genauigkeit auswerten").count() == 1
         assert not pg.errors, pg.errors
@@ -301,16 +302,16 @@ def test_sections_toggle_by_keyboard_remember_state_and_show_focus(pw, app_url):
         ring = pg.evaluate("(() => { const e = document.activeElement, c = getComputedStyle(e); return [e.tagName, c.outlineStyle, parseFloat(c.outlineWidth)]; })()")
         assert ring[0] == "SUMMARY" and ring[1] != "none" and ring[2] >= 2, ring            # sichtbarer Fokus
         pg.keyboard.press("Enter")
-        pg.wait_for_function("() => { const d = document.querySelector('details.dvq[open] details.dvsec[data-sec=auff]'); try { return !!d && !d.open && d.querySelector('summary').getAttribute('aria-expanded') === 'false' && localStorage.getItem('mt_dvsec_auff') === '0'; } catch (e) { return false; } }", timeout=15000)
+        pg.wait_for_function("() => { const d = document.querySelector('details.dvq[open] details.dvsec[data-sec=auff]'); try { return !!d && !d.open && d.querySelector('summary').getAttribute('aria-expanded') === 'false' && localStorage.getItem('mt_dvsec_auff') === '0'; } catch (e) { return false; } }", timeout=ms(15000))
         assert sec.get_attribute("open") is None and s.get_attribute("aria-expanded") == "false"
         assert pg.evaluate("localStorage.getItem('mt_dvsec_auff')") == "0"
         pg.keyboard.press("Space")
-        pg.wait_for_function("() => { const d = document.querySelector('details.dvq[open] details.dvsec[data-sec=auff]'); return !!d && d.open && d.querySelector('summary').getAttribute('aria-expanded') === 'true'; }", timeout=15000)
+        pg.wait_for_function("() => { const d = document.querySelector('details.dvq[open] details.dvsec[data-sec=auff]'); return !!d && d.open && d.querySelector('summary').getAttribute('aria-expanded') === 'true'; }", timeout=ms(15000))
         assert sec.get_attribute("open") is not None and s.get_attribute("aria-expanded") == "true"
         pg.keyboard.press("Enter")                                                          # wieder zu und neu laden: bleibt zu
-        pg.wait_for_function("() => { const d = document.querySelector('details.dvq[open] details.dvsec[data-sec=auff]'); try { return !!d && !d.open && localStorage.getItem('mt_dvsec_auff') === '0'; } catch (e) { return false; } }", timeout=15000)
-        pg.reload(); pg.wait_for_selector("#devsec .dvcard", timeout=15000)
-        pg.wait_for_selector("#devsec .dvcard details.dvq[open] details.dvsec[data-sec=auff]", timeout=15000)       # Zustand nach dem Neuladen wiederhergestellt
+        pg.wait_for_function("() => { const d = document.querySelector('details.dvq[open] details.dvsec[data-sec=auff]'); try { return !!d && !d.open && localStorage.getItem('mt_dvsec_auff') === '0'; } catch (e) { return false; } }", timeout=ms(15000))
+        pg.reload(); pg.wait_for_selector("#devsec .dvcard", timeout=ms(15000))
+        pg.wait_for_selector("#devsec .dvcard details.dvq[open] details.dvsec[data-sec=auff]", timeout=ms(15000))       # Zustand nach dem Neuladen wiederhergestellt
         c = _card(pg, "Balance 2")
         assert c.locator("details.dvq").get_attribute("open") is not None                  # auch „Genauigkeit“ selbst bleibt aufgeklappt
         sec = c.locator("details.dvsec[data-sec=auff]")
@@ -361,16 +362,16 @@ def test_progress_bar_while_the_evaluation_runs(pw, app_url):
         st["arm"]()
         pg.locator("#dvqall").click()
         bar = pg.locator("#dvqjob [role=progressbar]")
-        bar.wait_for(timeout=15000)
-        pg.wait_for_function("() => document.querySelector('#dvqjob .dvjobt') && /142 von 700 Touren geprüft/.test(document.querySelector('#dvqjob .dvjobt').textContent)", timeout=15000)
+        bar.wait_for(timeout=ms(15000))
+        pg.wait_for_function("() => document.querySelector('#dvqjob .dvjobt') && /142 von 700 Touren geprüft/.test(document.querySelector('#dvqjob .dvjobt').textContent)", timeout=ms(15000))
         assert bar.get_attribute("aria-valuenow") == "142" and bar.get_attribute("aria-valuemax") == "700" and bar.get_attribute("aria-valuetext") == "142 von 700 Touren geprüft"
         assert "Genauigkeit 25/700" in pg.inner_text("#dvqjob")
         assert pg.locator("#dvqjob .dvbar > span").evaluate("e => parseFloat(e.style.width)") == 20
         assert pg.locator("#dvqall").is_disabled()                                           # kein zweiter Start während des Laufs
         _shot(pg, "fortschritt-auswertung-desktop-hell.png")
-        pg.wait_for_function("() => document.querySelector('#dvqjob [role=progressbar]')?.getAttribute('aria-valuenow') === '300'", timeout=15000)
-        pg.wait_for_selector("#dvqjob", state="detached", timeout=15000)                     # nach dem Ende wird neu gezeichnet: Stand aus der Datenbank
-        pg.wait_for_selector("#dvqstat", timeout=15000)
+        pg.wait_for_function("() => document.querySelector('#dvqjob [role=progressbar]')?.getAttribute('aria-valuenow') === '300'", timeout=ms(15000))
+        pg.wait_for_selector("#dvqjob", state="detached", timeout=ms(15000))                     # nach dem Ende wird neu gezeichnet: Stand aus der Datenbank
+        pg.wait_for_selector("#dvqstat", timeout=ms(15000))
         assert _posts(pg, "/api/jobs/dev-quality") and not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -384,7 +385,7 @@ def test_batch_dialog_preview_selection_confirm_job_and_undo(pw, app_url):
         n_flag = [d for d in _api(app_url, "/api/devices/quality")["devices"] if d["name"] == "Amazfit Balance 2"][0]["flagged_height"]
         before = [u for m, u in pg.posts]
         c.locator("button.dvbatch").click()
-        pg.wait_for_selector(".dvbatchbox .bxt", timeout=15000)
+        pg.wait_for_selector(".dvbatchbox .bxt", timeout=ms(15000))
         rows = pg.locator(".dvbatchbox .bxt")
         pv = _api(app_url, [d for d in _api(app_url, "/api/devices/quality")["devices"] if d["name"] == "Amazfit Balance 2"][0]["id"].__str__().join(["/api/devices/", "/quality/fix-preview"]))
         assert rows.count() == pv["total"] == n_flag and all(rows.nth(i).is_checked() for i in range(rows.count()))      # alle vorgewählt
@@ -409,8 +410,8 @@ def test_batch_dialog_preview_selection_confirm_job_and_undo(pw, app_url):
         assert f"{pv['total'] - 2} Touren korrigieren?" in t and "Methode: Aus dem Geländemodell berechnen." in t and "ändert den Aufstieg um insgesamt" in t and "rückgängig machen" in t
         _shot(pg, "sammel-bestaetigung-desktop-hell.png")
         pg.locator(".uidlg:not(.uimod) .uifoot button", has_text="Abbrechen").click()
-        pg.wait_for_selector(".uidlg:not(.uimod)", state="detached", timeout=15000)
-        pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'bxgo'", timeout=15000)
+        pg.wait_for_selector(".uidlg:not(.uimod)", state="detached", timeout=ms(15000))
+        pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'bxgo'", timeout=ms(15000))
         assert not _posts(pg, "/quality/fix") and pg.evaluate("document.activeElement.id") == "bxgo"             # Fokus zurück an den Auslöser
         # bestätigen: Start (nachgebaut) und Fortschritt
         started = {}
@@ -427,23 +428,23 @@ def test_batch_dialog_preview_selection_confirm_job_and_undo(pw, app_url):
         pg.click("#bxgo")
         pg.wait_for_selector(".uidlg:not(.uimod) .uibox")
         pg.locator(".uidlg:not(.uimod) .uifoot button", has_text="Korrigieren").click()
-        pg.wait_for_selector("#bxjob [role=progressbar]", timeout=15000)
+        pg.wait_for_selector("#bxjob [role=progressbar]", timeout=ms(15000))
         assert started["body"]["method"] == "dem" and started["body"]["tours"] == want                               # genau die gewählten Touren
-        pg.wait_for_function("() => document.querySelector('#bxjob [role=progressbar]')?.getAttribute('aria-valuenow') === '5'", timeout=15000)
+        pg.wait_for_function("() => document.querySelector('#bxjob [role=progressbar]')?.getAttribute('aria-valuenow') === '5'", timeout=ms(15000))
         assert pg.locator("#bxjob [role=progressbar]").get_attribute("aria-valuemax") == "7" and "5 von 7 Touren korrigiert" in pg.inner_text("#bxjob")
         _shot(pg, "sammel-fortschritt-desktop-hell.png")
-        pg.wait_for_selector("#bxres .dvbdone", timeout=15000)
+        pg.wait_for_selector("#bxres .dvbdone", timeout=ms(15000))
         res = pg.inner_text("#bxres")
         assert "3 Touren korrigiert" in res and "Aufstieg zusammen −450 m" in res and "1 übersprungen" in res            # Stand aus quality_batch (vorab angelegt)
         assert pg.locator("#bxundo").count() == 1
         _shot(pg, "sammel-ergebnis-desktop-hell.png")
         # Rückgängig: gefährliche Aktion → Fokus auf „Abbrechen“, Esc bricht ab
         pg.click("#bxundo")
-        pg.wait_for_selector(".uidlg:not(.uimod) [role=alertdialog]", timeout=15000)
-        pg.wait_for_function("() => document.activeElement && document.activeElement.textContent === 'Abbrechen'", timeout=15000)
+        pg.wait_for_selector(".uidlg:not(.uimod) [role=alertdialog]", timeout=ms(15000))
+        pg.wait_for_function("() => document.activeElement && document.activeElement.textContent === 'Abbrechen'", timeout=ms(15000))
         assert pg.evaluate("document.activeElement.textContent") == "Abbrechen" and "Diesen Sammel-Lauf rückgängig machen?" in pg.inner_text(".uidlg:not(.uimod) .uibox")
         pg.keyboard.press("Escape")
-        pg.wait_for_selector(".uidlg:not(.uimod)", state="detached", timeout=15000)
+        pg.wait_for_selector(".uidlg:not(.uimod)", state="detached", timeout=ms(15000))
         assert not _posts(pg, "/quality/fix-undo")
         undo = {}
 
@@ -454,7 +455,7 @@ def test_batch_dialog_preview_selection_confirm_job_and_undo(pw, app_url):
         pg.click("#bxundo")
         pg.wait_for_selector(".uidlg:not(.uimod) [role=alertdialog]")
         pg.locator(".uidlg:not(.uimod) .uifoot button", has_text="Rückgängig machen").click()
-        pg.wait_for_selector(".uidlg:not(.uimod) .uibox:has-text('3 Touren wiederhergestellt.')", timeout=15000)
+        pg.wait_for_selector(".uidlg:not(.uimod) .uibox:has-text('3 Touren wiederhergestellt.')", timeout=ms(15000))
         assert undo["body"] == {"batch": "b1"}
         pg.keyboard.press("Enter")
         pg.wait_for_selector(".uidlg:not(.uimod)", state="detached")
@@ -477,10 +478,10 @@ def test_card_shows_last_batch_with_undo_and_viewer_sees_no_buttons(pw, app_url)
         pg.evaluate("ME.user = Object.assign({}, ME.user, {role: 'viewer'})")
         pg.evaluate("document.querySelectorAll('#devsec .dvcard').forEach(e => e.setAttribute('data-alt', '1'))")        # alte Karten markieren: neue (ohne Marke) abwarten
         pg.evaluate("devPanel()")
-        pg.wait_for_selector("#devsec .dvcard:not([data-alt])", timeout=15000)
+        pg.wait_for_selector("#devsec .dvcard:not([data-alt])", timeout=ms(15000))
         pg.wait_for_timeout(300)
         c = _card(pg, "Balance 2")
-        pg.wait_for_selector("details.dvq[open] .dvqv", timeout=15000)
+        pg.wait_for_selector("details.dvq[open] .dvqv", timeout=ms(15000))
         assert c.locator("button.dvbatch, .dvundo, .dvqrun, details.dvsec[data-sec=batch]").count() == 0 and "Zuletzt ausgewertet am" in c.inner_text()
         assert pg.locator("#dvqstat button").count() == 0
     finally:
@@ -546,8 +547,8 @@ def test_mobile_390_no_horizontal_scroll_and_touch_targets(pw, app_url):
     pg = _page(pw, app_url, width=390, height=844, dpr=2)
     try:
         c = _open(pg)
-        pg.wait_for_function("document.querySelectorAll('details.dvsec > summary').length > 0 && document.fonts.status === 'loaded'", timeout=15000)      # Zustand abwarten, dann messen
-        pg.wait_for_function("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))", timeout=15000)
+        pg.wait_for_function("document.querySelectorAll('details.dvsec > summary').length > 0 && document.fonts.status === 'loaded'", timeout=ms(15000))      # Zustand abwarten, dann messen
+        pg.wait_for_function("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))", timeout=ms(15000))
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
         over = pg.evaluate("[...document.querySelectorAll('#devsec .dvq *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg')).map(e => e.className || e.tagName).slice(0, 5)")
         assert not over, over
@@ -557,8 +558,8 @@ def test_mobile_390_no_horizontal_scroll_and_touch_targets(pw, app_url):
         _shot(pg, "karte-stand-390.png")
         c.locator("button.dvbatch").click()
         pg.wait_for_selector(".dvbatchbox .bxt")
-        pg.wait_for_function("document.querySelectorAll('.dvbrow').length > 0", timeout=15000)
-        pg.wait_for_function("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))", timeout=15000)
+        pg.wait_for_function("document.querySelectorAll('.dvbrow').length > 0", timeout=ms(15000))
+        pg.wait_for_function("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))", timeout=ms(15000))
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
         box = pg.locator(".dvbatchbox").bounding_box()
         assert box["x"] >= -1 and box["x"] + box["width"] <= 391
@@ -566,13 +567,14 @@ def test_mobile_390_no_horizontal_scroll_and_touch_targets(pw, app_url):
         assert not over, over
         assert min(r.bounding_box()["height"] for r in pg.locator(".dvbrow").all()[:5]) >= 44
         _shot(pg, "sammel-dialog-390.png")
+        quiet(pg)                                                              # die Vorschau lädt nach: erst klicken, wenn sich die Liste nicht mehr neu aufbaut
         pg.click("#bxgo")
         pg.wait_for_selector(".uidlg:not(.uimod) .uibox")
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
         bb = pg.locator(".uidlg:not(.uimod) .uibox").bounding_box()
         assert bb["x"] >= 0 and bb["x"] + bb["width"] <= 390 and all(b.bounding_box()["height"] >= 44 for b in pg.locator(".uifoot .btn").all())
         _shot(pg, "bestaetigung-390.png")
-        pg.keyboard.press("Escape")
+        press_until_gone(pg, "Escape", ".uidlg:not(.uimod) .uibox")           # ein einzelnes Escape verpufft, solange der Dialog noch nicht fokussiert ist; dann bliebe er stehen und der nächste kämme dazu
         pg.evaluate("(() => { uiConfirm({title: 'Diesen Sammel-Lauf rückgängig machen?', text: 'Alle Touren dieses Laufs bekommen ihre ursprünglichen Höhen und Aufstieg zurück.', ok: 'Rückgängig machen', danger: true}); })()")
         pg.wait_for_selector(".uidlg:not(.uimod) .uibox.danger")
         _shot(pg, "gefahr-bestaetigung-390.png")
@@ -587,7 +589,7 @@ def test_mobile_progress_390_and_dark_card(pw, app_url):
         run = {"running": "Genauigkeit der Uhren auswerten", "ok": None, "log": [], "started": 1, "finished": None}
         _mock_jobs(pg, [dict(run, progress="Genauigkeit 25/700", done=142, total=700)])["arm"]()
         pg.locator("#dvqall").click()
-        pg.wait_for_selector("#dvqjob [role=progressbar][aria-valuenow='142']", timeout=15000)
+        pg.wait_for_selector("#dvqjob [role=progressbar][aria-valuenow='142']", timeout=ms(15000))
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
         pg.locator("#dvqjob").scroll_into_view_if_needed()
         _shot(pg, "fortschritt-auswertung-390-dunkel.png")

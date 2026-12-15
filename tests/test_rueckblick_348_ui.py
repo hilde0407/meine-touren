@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import T, quiet  # noqa: E402
+from tests.helpers_ui import T, quiet, ms  # noqa: E402
 from tests.test_seitenlayout_ui import _browser, pw  # noqa: E402,F401
 from tests.test_tourseite_ui import LAUNCH, SEED, _wait  # noqa: E402
 
@@ -69,7 +69,7 @@ def clean(app):
 def _tour(pw, app, tid, **kw):
     pg = _browser(pw, app, devs=None, **kw)
     pg.goto(f"{app}/#/tour/{tid}")
-    pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen') && !!document.querySelector('#tl')", timeout=30000)
+    pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen') && !!document.querySelector('#tl')", timeout=ms(30000))
     quiet(pg, 3000, 500)
     return pg
 

@@ -35,10 +35,10 @@ def build(argv):
         raise SystemExit("Bitte nur einen Modus angeben: --kern, --voll oder --rest.")
     paths = any(not a.startswith("-") and (ROOT / a.split("::")[0]).exists() for a in argv)
     mode = modes[0] if modes else ("--voll" if paths else "--kern")    # genannte Dateien laufen ganz; ohne Angabe der Kern
-    cmd = [sys.executable, "-m", "pytest", "-v" if os.environ.get("MT_TEST_VERBOSE") == "1" else "-q", "-rfER"]            # -rR: Tests, die erst beim Wiederholen bestanden, am Ende auflisten
+    cmd = [sys.executable, "-m", "pytest", "-v" if os.environ.get("MT_TEST_VERBOSE") == "1" else "-q", "-rfER", "--tb=short"]            # -rR: Tests, die erst beim Wiederholen bestanden, am Ende auflisten
     reruns = os.environ.get("MT_TEST_RERUNS", "2")
     if reruns != "0" and _has("pytest_rerunfailures"):
-        cmd += ["--reruns", reruns]
+        cmd += ["--reruns", reruns, "--reruns-delay", os.environ.get("MT_TEST_RERUNS_DELAY", "2")]          # kurze Pause vor jedem Versuch: Nachläufer des gescheiterten Tests (GPU-Prozess, Threads) klingen ab
     timeout = os.environ.get("MT_TEST_TIMEOUT", "300")                # je Test höchstens 5 min (der längste braucht rund 1 min); 0 = aus
     if timeout != "0" and _has("pytest_timeout") and os.name != "nt":    # Windows kennt kein SIGALRM: dort beendet pytest-timeout den ganzen Worker – lieber ohne
         cmd += ["--timeout", timeout]

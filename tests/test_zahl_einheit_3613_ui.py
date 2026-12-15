@@ -11,12 +11,12 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import free_port, quiet
+from tests.helpers_ui import free_port, quiet, ms
 
 ROOT = Path(__file__).resolve().parent.parent
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 20000
+TL = ms(20000)
 GRP = [{"id": "wg", "name": "Wandern (gesamt)", "sports": ["hike", "mountaineering", "snowshoe"]},
        {"id": "rad", "name": "Rad (alle zusammen)", "sports": ["touringbicycle", "racebike", "mtb", "mtb_easy"]}]
 SEED = """
@@ -79,7 +79,7 @@ def _shot(pg, name):
     d = os.environ.get("TS_SHOTS")
     if d:
         Path(d).mkdir(parents=True, exist_ok=True)
-        pg.screenshot(path=str(Path(d) / name), full_page=True, timeout=60000)
+        pg.screenshot(path=str(Path(d) / name), full_page=True, timeout=ms(60000))
 
 
 def _pruefe(rows, schmal):

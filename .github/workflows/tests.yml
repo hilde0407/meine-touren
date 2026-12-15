@@ -2,72 +2,53 @@ name: Tests
 on:
   push:
   pull_request:
-  workflow_dispatch:       # manuell: Actions -> Tests -> Run workflow (volle Suite unter Linux, dazu Windows)
+  workflow_dispatch:       # manuell: Actions -> Tests -> Run workflow (Eingabe „voll“: kompletter Lauf unter Linux, dazu Windows)
+    inputs:
+      voll:
+        description: "voll: kompletten Lauf erzwingen (sonst nur die zur Änderung passenden Tests, nur Linux)"
+        type: boolean
+        default: true
   schedule:
-    - cron: "17 4 * * 1"          # wöchentlich Montag früh: volle Suite unter Linux und Windows-Gesamtlauf
-    - cron: "41 2 * * 0,2-6"      # nachts (außer Montag): volle Suite unter Linux, aber nur, wenn es seit gestern neue Commits gibt
-# Zwei Töpfe (tests/README.md, „Kern und volle Suite“): bei jedem Push und Pull-Request nur der schnelle Kern (python scripts/test.py --kern, Ziel ≤ 6 min);
-# die volle Suite (Workflow „Tests (voll)“) manuell, nachts bei neuen Commits, wöchentlich, mit „[voll]“ in der Commit-Nachricht und vor jedem Veröffentlichen.
-# Testlauf wie lokal: parallel mit pytest-xdist, ganze Dateien je Worker; --reruns 2 für verbleibende Flakes.
+    - cron: "17 3 1 * *"          # monatlich am 1., 03:17 UTC: kompletter Lauf unter Linux und Windows
+# Testauswahl (tests/README.md, „Testauswahl“): bei jedem Push und Pull-Request laufen nur die zur Änderung passenden Tests plus Grundsatz-Satz (tools/testauswahl.py, tests/testkarte.json) –
+# mit sicherem Rückfall auf den vollen Lauf. Den vollen Lauf gibt es monatlich, auf Abruf (Eingabe „voll“) und mit „[voll]“ in der Commit-Nachricht.
+# Parallel mit pytest-xdist, ganze Dateien je Worker; --reruns 2 für verbleibende Flakes.
 jobs:
-  kern:
-    # „[voll]“ in der Commit-Nachricht: statt des Kerns läuft die volle Suite (sie enthält den Kern)
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[voll]'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-dev.txt
-      - uses: actions/cache@v4
-        with:
-          path: .pw-browsers
-          key: pw-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}
-          restore-keys: pw-${{ runner.os }}-
-      - run: pip install -r requirements-dev.txt
-      - run: python -m playwright install --with-deps chromium
-      - run: python scripts/test.py --kern
-        env:
-          MT_TEST_WORKERS: "4"
-      - run: bash -n deploy/install.sh && bash -n deploy/update.sh && bash -n deploy/restore.sh && bash -n ct/meine-touren.sh && bash -n install/meine-touren-install.sh
-  neu:
-    # nur beim nächtlichen Lauf: gibt es seit dem letzten Lauf (25 Stunden) neue Commits auf dem Standardzweig?
-    if: github.event_name == 'schedule' && github.event.schedule == '41 2 * * 0,2-6'
+  auswahl:
+    if: >-
+      github.event_name == 'pull_request' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[voll]'))
+      || (github.event_name == 'workflow_dispatch' && !inputs.voll)
+    uses: ./.github/workflows/tests-voll.yml
+    with:
+      voll: false
+      basis: ${{ github.event.before || github.event.pull_request.base.sha }}
+    permissions:
+      contents: write
+  voll:
+    if: >-
+      github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.voll)
+      || (github.event_name == 'push' && contains(github.event.head_commit.message, '[voll]'))
+    uses: ./.github/workflows/tests-voll.yml
+    with:
+      voll: true
+    permissions:
+      contents: write
+  skripte:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs:
-      neu: ${{ steps.c.outputs.neu }}
     steps:
       - uses: actions/checkout@v5
-      - id: c
-        run: |
-          alt=$(( $(date +%s) - $(git log -1 --format=%ct) ))
-          if [ "$alt" -lt 90000 ]; then echo "neu=true" >> "$GITHUB_OUTPUT"; else echo "neu=false" >> "$GITHUB_OUTPUT"; fi
-          echo "Letzter Commit vor $((alt / 3600)) Stunden"
-  voll:
-    needs: neu
-    if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch'
-      || (github.event_name == 'schedule' && github.event.schedule == '17 4 * * 1')
-      || needs.neu.outputs.neu == 'true'
-      || (github.event_name == 'push' && contains(github.event.head_commit.message, '[voll]')))
-    uses: ./.github/workflows/tests-voll.yml
-    permissions:
-      contents: read
+      - run: bash -n deploy/install.sh && bash -n deploy/update.sh && bash -n deploy/restore.sh && bash -n ct/meine-touren.sh && bash -n install/meine-touren-install.sh
   windows:
-    # Windows ist doppelt so teuer und findet selten etwas: nur wöchentlich, manuell, oder wenn die Commit-Nachricht "[windows]" enthält (volle Suite, wie bisher)
-    if: (github.event_name == 'schedule' && github.event.schedule == '17 4 * * 1') || github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows]')
+    # Windows ist doppelt so teuer und findet selten etwas: nur monatlich, manuell, oder wenn die Commit-Nachricht "[windows]" enthält (volle Suite, wie bisher)
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.voll) || contains(github.event.head_commit.message, '[windows]')
     runs-on: windows-latest
     timeout-minutes: 75
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\.pw-browsers
+      PYTHONUTF8: "1"          # Windows liest Dateien sonst mit cp1252: die Prüfungen von gebiete.json/Umlauten und Java-Quelltexten (test_gebiete_36x, test_android) scheiterten daran
+      PYTHONIOENCODING: utf-8
+      JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

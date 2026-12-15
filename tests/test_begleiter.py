@@ -1,5 +1,6 @@
 """Wetterwarnung (Auswertung der Vorhersage) und Live-Standort-Links."""
 from app import begleiter
+from tests.test_core import fresh  # noqa: F401  (autouse: frische Datenbank je Test, nicht die des Vorgängers im selben Worker)
 
 
 def _h(**k):

@@ -2,6 +2,7 @@
 Breiten, Einzelbild-Show (Automatik, Pause, „weniger Bewegung“), weitere Kacheln, Standard wiederherstellen, Link zur Diashow, 390 px hell und dunkel ohne Überlauf, Englisch.
 Wettlauf-Regel: nach jeder Aktion auf den Zustand warten (wait_for_function mit Pfeilfunktion / expect, 15 s), nie nur schlafen. Mit TS_SHOTS=<Ordner> entstehen Screenshots."""
 import json
+from tests.helpers_ui import ms  # noqa: E402,F401
 import os
 import re
 import socket
@@ -179,7 +180,7 @@ def open_dialog(pg):
     _edit(pg)
     click_gear(pg, GEAR)
     pg.wait_for_selector('.sldlg [role="dialog"] form.erform', timeout=T)
-    expect(pg.locator(".sldlg .erpvb img").first).to_be_visible(timeout=15000)
+    expect(pg.locator(".sldlg .erpvb img").first).to_be_visible(timeout=ms(15000))
 
 
 def test_dialog_modes_save_and_take_effect(pw, app):
@@ -548,7 +549,7 @@ def test_english_texts(pw, app):
     _edit(pg)
     click_gear(pg, GEAR)
     pg.wait_for_selector('.sldlg form.erform', timeout=T)
-    expect(pg.locator(".sldlg .slbox > h2")).to_have_text("Settings: Memories", timeout=15000)
+    expect(pg.locator(".sldlg .slbox > h2")).to_have_text("Settings: Memories", timeout=ms(15000))
     txt = pg.locator(".sldlg form").inner_text()
     for w in ("Which photos", "Single-photo show", "Original format", "Caption (tour name and date)", "Start slideshow"):
         assert w in txt, w

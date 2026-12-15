@@ -8,12 +8,12 @@ import sys
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import free_port, settled, wait_http
+from tests.helpers_ui import free_port, settled, wait_http, ms
 from tests.test_wiederherstellung_340_ui import SCAN, _contrast, _im_fenster, _no_hscroll, _req, _shot, expect, pw  # noqa: F401
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-TL = 20000
+TL = ms(20000)
 DE = r"\b(der|die|das|und|nicht|ist|wird|werden|für|mit|auf|noch|oder|kein|keine|Touren|Strecke|Höhe|Beheben|Ansehen|Prüfen|fehlt|fehlen|geprüft|markieren|Gelände\w*)\b"
 
 SEED = """

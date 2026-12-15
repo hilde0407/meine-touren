@@ -7,6 +7,7 @@
 Tour mit 3000 Punkten und 30 Fotos (Strecke und Fotos werden im Browser nachgestellt), Fenster 390 × 844 mit Pixeldichte 2,75, html.mob, Kartenkacheln nicht erreichbar (Gelände flach).
 WICHTIG: Headless Chromium zeichnet WebGL in Software. Die Bildzeiten sagen deshalb über ein Handy nichts; aussagekräftig sind Zählwerte und Skriptzeit im Hauptthread."""
 import argparse
+from tests.helpers_ui import ms  # noqa: E402,F401
 import json
 import math
 import os
@@ -102,7 +103,7 @@ def main():
             pg.route("**/pic/*", lambda q: q.fulfill(body=PNG, content_type="image/png"))
             pg.add_init_script("(" + INSTR + ")()")
             pg.goto(f"{url}/#/flight/h0")
-            pg.wait_for_function("() => !!document.getElementById('fm') && !!document.getElementById('fm')._map && !!document.getElementById('fm')._map.getSource('done')", timeout=60000)
+            pg.wait_for_function("() => !!document.getElementById('fm') && !!document.getElementById('fm')._map && !!document.getElementById('fm')._map.getSource('done')", timeout=ms(60000))
             pg.evaluate(HOOK)
             pg.evaluate("(v) => { const s = document.getElementById('fv'); s.value = v; s.dispatchEvent(new Event('change')); }", a.tempo)
             pg.evaluate("(v) => { const s = document.getElementById('fs'); s.value = v; s.dispatchEvent(new Event('input')); }", str(round(a.start * 1000)))

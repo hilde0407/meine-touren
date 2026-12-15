@@ -1,5 +1,6 @@
 """Tests für Zustandsseite, doppelte Namen, Zuordnungs-Cache, Update-Backup und den Foto-Upload im Browser."""
 import os, subprocess, sys, time, socket, io
+from tests.helpers_ui import ms  # noqa: E402,F401
 from pathlib import Path
 import pytest
 
@@ -99,16 +100,16 @@ def test_browser_admin_and_folder_upload(server, tmp_path):
         pg = b.new_page(locale="de-DE")
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(base + "/#/admin"); pg.wait_for_selector("#hlt", timeout=15000)
+        pg.goto(base + "/#/admin"); pg.wait_for_selector("#hlt", timeout=ms(15000))
         assert "Zustand" in pg.inner_text("#hlt") or pg.locator("#hlt").count() == 0
         assert not errs
         pg.click("#atabs [data-t=fotos]")             # Fotoimport liegt auf dem Reiter „Fotos“
         pg.click("#photoimp")
         pg.set_input_files("#pdir", str(d))
-        pg.wait_for_selector("#pigo:not([disabled])", timeout=30000)
+        pg.wait_for_selector("#pigo:not([disabled])", timeout=ms(30000))
         assert "3 Fotos importieren" in pg.inner_text("#pigo")
         pg.click("#pigo")
-        pg.wait_for_function("() => document.querySelector('#pib') && document.querySelector('#pib').textContent.includes('✓')", timeout=90000)
+        pg.wait_for_function("() => document.querySelector('#pib') && document.querySelector('#pib').textContent.includes('✓')", timeout=ms(90000))
         n = json.load(urllib.request.urlopen(base + "/api/photos?limit=50"))
         assert len(n) == 3
         assert not errs

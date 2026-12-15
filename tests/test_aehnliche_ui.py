@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import open_details, quiet, toggle_details  # noqa: E402
+from tests.helpers_ui import open_details, quiet, toggle_details, ms  # noqa: E402
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -105,11 +105,11 @@ def _page(pw, url, hash_, wait, width=1280, height=1000, scheme="light", dpr=1, 
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(url) else r.continue_())
     pg.goto(f"{url}/#/{hash_}")
     if wait:
-        pg.wait_for_selector(wait, timeout=15000)
+        pg.wait_for_selector(wait, timeout=ms(15000))
     else:
         quiet(pg, 2500)
     if hash_.endswith("/auswertung"):                                                    # Unterseite fertig: alle Karten eingehängt (Nachlade-Abschnitte)
-        pg.wait_for_function("() => { const l = document.querySelector('#tlload'); return !!l && l.hidden; }", timeout=15000)
+        pg.wait_for_function("() => { const l = document.querySelector('#tlload'); return !!l && l.hidden; }", timeout=ms(15000))
     pg.wait_for_timeout(400)
     pg.browser_ = b
     return pg
@@ -125,8 +125,8 @@ def _shot(pg, name, sel="#aehncard"):
 
 def _open(pg):
     open_details(pg, "#aehncard details", True)                                          # Zustand setzen statt prüfen-und-klicken (der Baustein baut sich beim Nachladen neu auf)
-    pg.wait_for_selector("#aehncard .aer", timeout=15000)
-    pg.wait_for_selector("#aehncard .aesvg", timeout=15000)
+    pg.wait_for_selector("#aehncard .aer", timeout=ms(15000))
+    pg.wait_for_selector("#aehncard .aesvg", timeout=ms(15000))
 
 
 CONTRAST = """() => {
@@ -156,14 +156,14 @@ def test_card_collapsed_by_default_with_key_statement_and_state_is_remembered(pw
         assert "Bestes Tempo bisher" in key                                              # r5 (6300 s) ist schneller als alle früheren Läufe
         assert pg.locator("#aehncard .aer").first.is_hidden()                              # zugeklappt: Zeilen nicht sichtbar
         toggle_details(pg, "#aehncard details", True)
-        pg.wait_for_function("() => { try { return localStorage.getItem('mt_trf_aehn') === '1'; } catch (e) { return false; } }", timeout=15000)
+        pg.wait_for_function("() => { try { return localStorage.getItem('mt_trf_aehn') === '1'; } catch (e) { return false; } }", timeout=ms(15000))
         assert d.evaluate("e => e.open")
-        pg.reload(); pg.wait_for_selector("#aehncard", timeout=15000)
-        pg.wait_for_function("() => { const d = document.querySelector('#aehncard details'); return !!d && d.open; }", timeout=15000)      # Zustand bleibt (nach dem Nachladen)
+        pg.reload(); pg.wait_for_selector("#aehncard", timeout=ms(15000))
+        pg.wait_for_function("() => { const d = document.querySelector('#aehncard details'); return !!d && d.open; }", timeout=ms(15000))      # Zustand bleibt (nach dem Nachladen)
         assert pg.locator("#aehncard details").evaluate("e => e.open")
-        pg.wait_for_selector("#aehncard .aesvg", timeout=15000)
+        pg.wait_for_selector("#aehncard .aesvg", timeout=ms(15000))
         toggle_details(pg, "#aehncard details", False)
-        pg.wait_for_function("() => { try { return localStorage.getItem('mt_trf_aehn') === '0'; } catch (e) { return false; } }", timeout=15000)
+        pg.wait_for_function("() => { try { return localStorage.getItem('mt_trf_aehn') === '0'; } catch (e) { return false; } }", timeout=ms(15000))
         assert pg.evaluate("localStorage.getItem('mt_trf_aehn')") == "0" and pg.locator("#aehncard summary").evaluate("e => getComputedStyle(e).cursor") == "pointer"
         assert not pg.errors, pg.errors
     finally:
@@ -174,7 +174,7 @@ def test_rows_values_deviation_chart_and_links(pw, apps):
     pg = _page(pw, apps["full"], "tour/r4/auswertung", "#aehncard", dpr=2)
     try:
         _open(pg)
-        pg.wait_for_selector("#aehncard .aer.cur", timeout=15000)
+        pg.wait_for_selector("#aehncard .aer.cur", timeout=ms(15000))
         assert pg.locator("#aehncard .aer").count() == 7 and pg.locator("#aehncard .aer.cur").count() == 1
         cur = pg.locator("#aehncard .aer.cur")
         assert "Diese Tour" in cur.inner_text() and cur.locator(".aed").count() == 0 and cur.locator("a").count() == 0       # keine Abweichung zu sich selbst, kein Link
@@ -197,8 +197,8 @@ def test_rows_values_deviation_chart_and_links(pw, apps):
         href = pg.locator("#aehncard .aer a").first.get_attribute("href")
         assert href.startswith("#/tour/r") and href.endswith("/auswertung")
         pg.locator("#aehncard .aer a").first.click()
-        pg.wait_for_function("() => location.hash !== '#/tour/r4/auswertung'", timeout=15000)
-        pg.wait_for_function("() => { const l = document.querySelector('#tlload'); const t = document.querySelector('#tl'); return !!l && l.hidden && !!t && t.dataset.tid !== 'r4' && !!document.querySelector('#aehncard .aer.cur'); }", timeout=15000)     # neue Unterseite fertig geladen
+        pg.wait_for_function("() => location.hash !== '#/tour/r4/auswertung'", timeout=ms(15000))
+        pg.wait_for_function("() => { const l = document.querySelector('#tlload'); const t = document.querySelector('#tl'); return !!l && l.hidden && !!t && t.dataset.tid !== 'r4' && !!document.querySelector('#aehncard .aer.cur'); }", timeout=ms(15000))     # neue Unterseite fertig geladen
         assert pg.locator("#aehncard .aer.cur").count() == 1 and pg.locator("#aehncard .aer.cur a").count() == 0
         assert not pg.errors, pg.errors
     finally:
@@ -210,7 +210,7 @@ def test_key_statement_faster_than_some(pw, apps):
     try:
         assert "Schneller als 3 von 5 früheren Läufen" in pg.locator("#aehncard summary").inner_text()
         toggle_details(pg, "#aehncard details", True)
-        expect(pg.locator("#aehncard .aer", has_text="Schnellster Lauf")).to_have_count(1, timeout=15000)        # (kein festes Datum: die Daten sind relativ zu „heute“)
+        expect(pg.locator("#aehncard .aer", has_text="Schnellster Lauf")).to_have_count(1, timeout=ms(15000))        # (kein festes Datum: die Daten sind relativ zu „heute“)
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -226,9 +226,9 @@ def test_key_statement_first_run_and_missing_time_of_current(pw, apps):
     pg = _page(pw, apps["full"], "tour/r3/auswertung", "#aehncard")
     try:
         assert "6 Wiederholungen" in pg.locator("#aehncard summary").inner_text() and "Tempo" not in pg.locator("#aehncard summary").inner_text()
-        pg.wait_for_function("() => !!document.querySelector('#aehncard details, details#aehncard')", timeout=15000)
+        pg.wait_for_function("() => !!document.querySelector('#aehncard details, details#aehncard')", timeout=ms(15000))
         pg.evaluate("() => { const d = document.querySelector('#aehncard'); const x = d.tagName === 'DETAILS' ? d : d.querySelector('details'); if (x) x.open = true; }")
-        pg.wait_for_function("() => (document.querySelector('#aehncard')||{innerText:''}).innerText.includes('keinen Tempovergleich')", timeout=15000)
+        pg.wait_for_function("() => (document.querySelector('#aehncard')||{innerText:''}).innerText.includes('keinen Tempovergleich')", timeout=ms(15000))
         assert "keinen Tempovergleich" in pg.locator("#aehncard").inner_text() and pg.locator("#aehncard .aedot.cur").count() == 0 and pg.locator("#aehncard .aedot").count() == 6
         assert not pg.errors, pg.errors
     finally:
@@ -239,7 +239,7 @@ def test_absent_without_repeat(pw, apps):
     pg = _page(pw, apps["single"], "tour/e0", "#profcard")
     try:
         quiet(pg, 2500)
-        pg.wait_for_function("() => { const p = document.querySelector('#profcard'); return !!p && !/Wird geladen/.test(p.textContent); }", timeout=15000)       # Höhenprofil fertig (Karten würden hier eingehängt)
+        pg.wait_for_function("() => { const p = document.querySelector('#profcard'); return !!p && !/Wird geladen/.test(p.textContent); }", timeout=ms(15000))       # Höhenprofil fertig (Karten würden hier eingehängt)
         assert pg.locator("#aehncard").count() == 0 and "Ähnliche Touren" not in pg.locator("body").inner_text() and not pg.errors, pg.errors
     finally:
         pg.browser_.close()

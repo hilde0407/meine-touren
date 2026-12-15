@@ -305,6 +305,8 @@ def test_m06_technische_fehler_werden_lesbar():
 
 
 def test_m06_server_gibt_keine_rohen_ausnahmen_aus(tmp_path, monkeypatch):
+    from tests.test_core import frisch
+    frisch()                                                     # ohne Benutzer des Vorgängers im selben Worker (sonst 401 statt 502/500); monkeypatch.setenv ändert das Datenverzeichnis nicht
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     from fastapi import HTTPException
     from fastapi.testclient import TestClient

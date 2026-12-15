@@ -6,9 +6,9 @@ expect = pytest.importorskip("playwright.sync_api").expect
 from tests.test_seitenlayout_ui import T, _browser, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_tourseite_ui import _shot
-from tests.helpers_ui import quiet
+from tests.helpers_ui import quiet, ms
 
-TL = 30000
+TL = ms(30000)
 MESS = """() => {
   const q = s => document.querySelector(s), r = e => e.getBoundingClientRect(), box = r(q('.uimod .uibox'));
   const chips = [...document.querySelectorAll('#gsp .flchip')].map(e => r(e)), dots = [...document.querySelectorAll('#gsp .flchip')].map(e => { const a = r(e), d = r(e.querySelector('i')); return Math.abs((d.top + d.bottom) / 2 - (a.top + a.bottom) / 2); });

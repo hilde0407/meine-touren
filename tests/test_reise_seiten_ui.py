@@ -16,13 +16,13 @@ from pathlib import Path
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import entferne, stable_box, wieder_hinzufuegen  # noqa: E402
+from tests.helpers_ui import entferne, stable_box, wieder_hinzufuegen, ms  # noqa: E402
 from tests.test_seitenlayout_ui import ROOT, T, _api, _browser, _edit, _saved, pw  # noqa: F401
 from tests.test_bausteine_konfig_ui import click_gear, save_dialog  # noqa: E402
 from tests.test_bausteine_ui import TEXTCONTRAST  # noqa: E402
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, _settled, _shot, _wait
 
-TL = 30000
+TL = ms(30000)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik", "reise", "reisen")
 # Reisen: (Name, Land, Breite, Länge, Tage zurück bis zum ersten Tag, Tage, Zahl der Fotos); Heimat ist 48,11
 TRIPS = [("La Gomera", "Spanien", 28.1, -17.2, 40, 6, 6), ("Südtirol", "Italien", 46.6, 11.3, 100, 5, 0), ("Gran Canaria", "Spanien", 28.0, -15.6, 400, 5, 2)]
@@ -162,9 +162,9 @@ def test_trip_actions_still_work(pw, app):
     pg = _trip(pw, app)
     try:
         pg.locator("#tredit").click()
-        expect(pg.locator("#tn")).to_have_value("La Gomera", timeout=15000)
+        expect(pg.locator("#tn")).to_have_value("La Gomera", timeout=ms(15000))
         pg.locator("#tno").click()
-        expect(pg.locator("#tn")).to_have_count(0, timeout=15000)
+        expect(pg.locator("#tn")).to_have_count(0, timeout=ms(15000))
         assert pg.locator("#trpdf").get_attribute("href").startswith("#/tripsheet/")
         pg.locator("#trpdf").click()
         pg.wait_for_selector("#tm", timeout=T)
@@ -511,7 +511,7 @@ def test_overview_removed_trips_card_starts_closed_and_restores(pw, app):
         assert pg.evaluate(RUNITS) == RSTD + ["entfernt"] and pg.locator("#tls-entfernt").evaluate("e => !e.open")
         assert "1 Reise" in pg.locator("#tls-entfernt summary").inner_text() and pg.locator('#tls-entfernt [data-rt="x1"]').count() == 1
         pg.locator("#tls-entfernt > summary").click()
-        expect(pg.locator('#tls-entfernt [data-rt="x1"]')).to_be_visible(timeout=15000)
+        expect(pg.locator('#tls-entfernt [data-rt="x1"]')).to_be_visible(timeout=ms(15000))
         assert "Entfernte Fahrt" in pg.locator("#tls-entfernt").inner_text()
         assert not pg.errors, pg.errors
     finally:
@@ -771,7 +771,7 @@ def test_trips_albums_card_has_the_albums(pw, app):
     """3.34.0: „Alben und Tags“ steht in der eigenen Karte (nicht gequetscht unter den Reisen), die Karte „Reisen“ enthält nur die Reisen und keine zweite Überschrift."""
     pg = _trips_page(pw, app)
     try:
-        expect(pg.locator("#rnc-alben .tlsb a.otd")).to_have_count(3, timeout=15000)
+        expect(pg.locator("#rnc-alben .tlsb a.otd")).to_have_count(3, timeout=ms(15000))
         assert pg.locator("#rnc-reisen #rnalb").count() == 0 and pg.locator("#rnc-reisen .sec").count() == 0, pg.locator("#rnc-reisen").inner_html()[:300]
         assert pg.locator("#rnc-reisen #tr a.otd").count() == 3
         assert pg.locator("#rnc-alben .tlsb h2").count() == 0

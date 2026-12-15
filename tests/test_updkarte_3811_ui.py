@@ -2,6 +2,7 @@
 nicht antwortet (Frist verkürzt) oder GitHub nicht erreichbar ist; der Knopf bleibt bedienbar (erneute Abfrage). Dazu der Knopf im Kopf der Verwaltung (#updk).
 Synchronisation nur über wait_for_function/expect (kein festes Warten). Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
 import json
+from tests.helpers_ui import ms  # noqa: E402,F401
 import os
 import socket
 import subprocess
@@ -16,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 15000
+TL = ms(15000)
 GUT = {"ok": True, "current": "3.81.1", "latest": "3.81.1", "newer": False, "url": "https://example.invalid", "notes": "", "published": "2026-11-30", "can_install": False,
        "mode": "manual", "command": "meine-touren-update github", "status": {}, "enabled": True}
 NEU = dict(GUT, latest="9.9.9", newer=True, notes="Neu: etwas")
@@ -113,7 +114,7 @@ def test_normalfall(pw, app, breite):
         d = os.environ.get("TS_SHOTS")
         if d:
             Path(d).mkdir(parents=True, exist_ok=True)
-            pg.screenshot(path=str(Path(d) / f"updkarte-normal-{breite}.png"), timeout=60000)
+            pg.screenshot(path=str(Path(d) / f"updkarte-normal-{breite}.png"), timeout=ms(60000))
     finally:
         pg.browser_.close()
 
@@ -132,7 +133,7 @@ def test_serverfehler_karte_bleibt_und_knopf_wiederholt(pw, app, breite):
         d = os.environ.get("TS_SHOTS")
         if d:
             Path(d).mkdir(parents=True, exist_ok=True)
-            pg.screenshot(path=str(Path(d) / f"updkarte-fehler-{breite}.png"), timeout=60000)
+            pg.screenshot(path=str(Path(d) / f"updkarte-fehler-{breite}.png"), timeout=ms(60000))
     finally:
         pg.browser_.close()
 
@@ -160,7 +161,7 @@ def test_echter_server_ohne_internet(pw, app):
     pg = _admin(pw, app, 390, "echt")
     try:
         karte = _pruefe_karte(pg)
-        expect(karte.locator("#updinfo")).to_contain_text("Installiert", timeout=40000)
+        expect(karte.locator("#updinfo")).to_contain_text("Installiert", timeout=ms(40000))
     finally:
         pg.browser_.close()
 
@@ -191,7 +192,7 @@ def test_knopf_im_kopf(pw, app, breite):
         d = os.environ.get("TS_SHOTS")
         if d:
             Path(d).mkdir(parents=True, exist_ok=True)
-            pg.screenshot(path=str(Path(d) / f"updkarte-kopf-{breite}.png"), timeout=60000)
+            pg.screenshot(path=str(Path(d) / f"updkarte-kopf-{breite}.png"), timeout=ms(60000))
     finally:
         pg.browser_.close()
 

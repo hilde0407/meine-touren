@@ -9,9 +9,9 @@ from tests.test_seitenlayout_ui import T, _api, _browser, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_foto_karte_ui import clean, _mapok  # noqa: F401
 from tests.test_tourseite_ui import _shot
-from tests.helpers_ui import press_until_gone, quiet, seite_menue
+from tests.helpers_ui import press_until_gone, quiet, seite_menue, ms
 
-TL = 30000
+TL = ms(30000)
 ORDER = ["jahr", "sport", "stil", "ebenen", "standort", "ausschnitt"]
 BOXES = "() => [...document.querySelectorAll('.mapui > .kapw')].map(w => w.dataset.kp)"
 RECT = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}; }"""

@@ -4,7 +4,7 @@ hell/dunkel, 390 px und Desktop, en/fr/es. In der Testumgebung gibt es keine Kac
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import T, settled, toggle_details  # noqa: E402
+from tests.helpers_ui import T, settled, toggle_details, ms  # noqa: E402
 from tests.test_seitenlayout_ui import _browser, pw  # noqa: E402,F401
 from tests.test_reise_seiten_ui import app  # noqa: E402,F401
 from tests.test_tourseite_ui import _shot  # noqa: E402
@@ -122,7 +122,7 @@ def test_sprachen(pw, app, lang):
     pg.goto(f"{app}/#/tour/h0")
     try:
         c = pg.locator(CARD)
-        expect(c.locator(".pemap path.pepl")).to_have_count(1, timeout=30000)
+        expect(c.locator(".pemap path.pepl")).to_have_count(1, timeout=ms(30000))
         expect(c.locator(".peleg")).to_contain_text(words[6], timeout=T)
         t = c.text_content()
         for w in words:

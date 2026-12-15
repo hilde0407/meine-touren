@@ -2,6 +2,7 @@
 Tourseite mit „Alle Felder dieser Tour“, Handybreite, Kontrast. Der Zepp-Zugang ist nachgebaut (konstruierte Zusammenfassung/Details, erfundene Feldnamen);
 echte Zepp-Antworten gibt es hier nicht. Mit UHR_SHOTS=<Ordner> werden Screenshots abgelegt."""
 import json
+from tests.helpers_ui import ms  # noqa: E402,F401
 import os
 import socket
 import subprocess
@@ -113,9 +114,9 @@ def _page(pw, url, width=1280, height=1000, scheme="light", dpr=1, path="#/admin
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(url) else r.continue_())
     pg.on("request", lambda r: pg.posts.append((r.method, r.url)) if r.method != "GET" else None)
     pg.goto(url + "/" + path)
-    pg.wait_for_selector(wait, timeout=15000)
+    pg.wait_for_selector(wait, timeout=ms(15000))
     if path.endswith("/auswertung"):                                                     # Unterseite fertig: alle Karten eingehängt (Nachlade-Abschnitte)
-        pg.wait_for_function("() => { const l = document.querySelector('#tlload'); return !!l && l.hidden; }", timeout=15000)
+        pg.wait_for_function("() => { const l = document.querySelector('#tlload'); return !!l && l.hidden; }", timeout=ms(15000))
     pg.wait_for_timeout(300)
     pg.browser_ = b
     return pg
@@ -129,7 +130,7 @@ def _open(pg, name):
     b = _card(pg, name).locator(".dvuhr")
     b.scroll_into_view_if_needed()
     b.evaluate("e => e.click()")                         # feste Kopf-/Speicherleiste kann den Knopf je nach Scrollstand verdecken
-    pg.wait_for_selector("#dvubody .dvusrc, #dvubody .bad", timeout=15000)
+    pg.wait_for_selector("#dvubody .dvusrc, #dvubody .bad", timeout=ms(15000))
     pg.wait_for_timeout(200)
 
 
@@ -147,7 +148,7 @@ def _row(pg, name):
 def test_device_dialog_shows_fields_per_source_with_counts(pw, apps):
     pg = _page(pw, apps["zepp"])
     try:
-        expect(_card(pg, "Balance 2")).to_contain_text("Was liefert diese Uhr?", timeout=15000)
+        expect(_card(pg, "Balance 2")).to_contain_text("Was liefert diese Uhr?", timeout=ms(15000))
         assert "Was liefert diese Uhr?" in _card(pg, "Balance 2").inner_text()
         _open(pg, "Balance 2")
         box = pg.locator(".dvubox")
@@ -170,13 +171,13 @@ def test_device_dialog_shows_fields_per_source_with_counts(pw, apps):
         _shot(pg, "geraet-dialog-desktop.png")
         # Filter: nur nicht ausgewertete Felder mit Daten
         pg.check("#dvuonly")
-        expect(_row(pg, "calorie")).to_have_count(0, timeout=15000)
+        expect(_row(pg, "calorie")).to_have_count(0, timeout=ms(15000))
         assert _row(pg, "calorie").count() == 0 and _row(pg, "neues_feld").count() == 1 and _row(pg, "stress").count() == 0
         pg.uncheck("#dvuonly")
-        expect(_row(pg, "calorie")).to_have_count(1, timeout=15000)
+        expect(_row(pg, "calorie")).to_have_count(1, timeout=ms(15000))
         assert _row(pg, "calorie").count() == 1
         pg.click("#dvuclose")
-        expect(pg.locator(".dvubox")).to_have_count(0, timeout=15000)
+        expect(pg.locator(".dvubox")).to_have_count(0, timeout=ms(15000))
         assert pg.locator(".dvubox").count() == 0 and not pg.locator(".dvbox").count()           # kein Bearbeiten-Dialog geöffnet
     finally:
         pg.browser_.close()
@@ -186,10 +187,10 @@ def test_menu_entry_and_save_as_file(pw, apps):
     pg = _page(pw, apps["zepp"])
     try:
         _card(pg, "Balance 2").locator(".dvmore").click()
-        pg.wait_for_selector(".dvmenu", timeout=15000)
+        pg.wait_for_selector(".dvmenu", timeout=ms(15000))
         assert "Was liefert diese Uhr?" in pg.locator(".dvmenu").inner_text()
         pg.locator(".dvmenu button", has_text="Was liefert diese Uhr?").click()
-        pg.wait_for_selector("#dvubody .dvusrc", timeout=15000)
+        pg.wait_for_selector("#dvubody .dvusrc", timeout=ms(15000))
         with pg.expect_download() as dl:
             pg.click("#dvudl")
         d = dl.value
@@ -242,8 +243,8 @@ def test_tour_page_link_opens_tour_dialog(pw, apps):
     try:
         assert pg.locator("#dvulink").inner_text() == "Alle Felder dieser Tour"
         pg.click("#dvulink")
-        pg.wait_for_selector("#dvubody .dvusrc", timeout=15000)
-        pg.wait_for_function("() => { const b = document.querySelector('#dvubody'); return !!b && b.querySelectorAll('tbody tr').length > 0; }", timeout=15000)
+        pg.wait_for_selector("#dvubody .dvusrc", timeout=ms(15000))
+        pg.wait_for_function("() => { const b = document.querySelector('#dvubody'); return !!b && b.querySelectorAll('tbody tr').length > 0; }", timeout=ms(15000))
         pg.wait_for_timeout(200)
         t = pg.locator(".dvubox").inner_text()
         assert "Alle Felder dieser Tour" in t and "Rundweg Nr. 0" in t and "nichts gespeichert oder verändert" in t
@@ -307,7 +308,7 @@ def test_mobile_390_no_horizontal_scroll(pw, apps):
         pg.wait_for_timeout(150)
         _shot(pg, "geraet-dialog-390-ende.png")
         pg.click("#dvuclose")
-        pg.wait_for_selector(".dvubox", state="detached", timeout=15000)
+        pg.wait_for_selector(".dvubox", state="detached", timeout=ms(15000))
     finally:
         pg.browser_.close()
     tid = f"z{T0 + 10}"
@@ -317,7 +318,7 @@ def test_mobile_390_no_horizontal_scroll(pw, apps):
         pg.locator("#dvulink").scroll_into_view_if_needed()
         _shot(pg, "tour-messwerte-390.png")
         pg.click("#dvulink")
-        pg.wait_for_selector("#dvubody .dvusrc", timeout=15000)
+        pg.wait_for_selector("#dvubody .dvusrc", timeout=ms(15000))
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
         _shot(pg, "tour-dialog-390.png")
     finally:
@@ -334,8 +335,8 @@ def test_dialog_is_translated_in_four_languages(pw, apps):
         try:
             b = _card(pg, "Balance 2").locator(".dvuhr")
             b.evaluate("e => e.click()")
-            pg.wait_for_selector("#dvubody .dvusrc", timeout=15000)
-            pg.wait_for_function("() => { const b = document.querySelector('#dvubody'); return !!b && b.querySelectorAll('tbody tr').length > 0; }", timeout=15000)
+            pg.wait_for_selector("#dvubody .dvusrc", timeout=ms(15000))
+            pg.wait_for_function("() => { const b = document.querySelector('#dvubody'); return !!b && b.querySelectorAll('tbody tr').length > 0; }", timeout=ms(15000))
             pg.wait_for_timeout(300)
             t = pg.locator(".dvubox").inner_text()
             for x in texts:

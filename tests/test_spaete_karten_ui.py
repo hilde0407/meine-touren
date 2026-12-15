@@ -8,7 +8,7 @@ from tests.test_seitenlayout_ui import _api, _browser, app, clean, pw  # noqa: F
 from tests.test_tourseite_ui import READY_SUB
 from tests.helpers_ui import quiet  # noqa: E402
 
-T = 15000
+from tests.helpers_ui import T  # noqa: E402,F401          # Wartezeit zentral (helpers_ui.FAKTOR)
 DELAY = """(() => {
   const f = window.fetch.bind(window), d = %d;
   window.fetch = (u, o) => { const s = String(u && u.url || u); return /\\/(hr|wps|weather|uhr-training|metrics|steigung|aehnliche)(\\?|$)/.test(s) ? new Promise(r => setTimeout(r, d)).then(() => f(u, o)) : f(u, o); };

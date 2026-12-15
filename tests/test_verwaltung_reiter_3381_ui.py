@@ -1,5 +1,5 @@
 """3.38.1 Verwaltung: jede Karte liegt in jeder Sprache (de/en/fr/es) im erwarteten Reiter. Der erwartete Reiter steht als feste Liste im Test (Karten über id bzw. deutschen Originaltitel erkannt).
-Synchronisation nur über wait_for_function (Pfeilfunktionen) und expect(..., timeout=15000); keine festen Pausen. Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
+Synchronisation nur über wait_for_function (Pfeilfunktionen) und expect(..., timeout=ms(15000)); keine festen Pausen. Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
 import os
 import socket
 import subprocess
@@ -10,12 +10,12 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import quiet, ms  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 15000
+TL = ms(15000)
 
 # Reiterkennung -> Karten (Kennung: #id oder deutscher Titel der Überschrift)
 ERWARTET = {
@@ -124,7 +124,7 @@ def test_sicherung_englisch_sichtbar_im_reiter_sicherung(pw, app):
         if d:
             Path(d).mkdir(parents=True, exist_ok=True)
             tab.scroll_into_view_if_needed()
-            pg.screenshot(path=str(Path(d) / "verwaltung-en-sicherung.png"), full_page=False, timeout=60000)
+            pg.screenshot(path=str(Path(d) / "verwaltung-en-sicherung.png"), full_page=False, timeout=ms(60000))
     finally:
         pg.browser_.close()
 

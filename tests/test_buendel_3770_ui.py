@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import filter_oeffnen, quiet, waehle  # noqa: E402,F401
+from tests.helpers_ui import filter_oeffnen, quiet, waehle, ms  # noqa: E402,F401
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -86,8 +86,8 @@ def _page(pw, url, width=1280, height=1000):
     pg.on("pageerror", lambda e: pg.errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(url) else r.continue_())
     pg.goto(f"{url}/#/tours")
-    pg.wait_for_selector("#tl a.tr, #tl .trg", timeout=15000)
-    pg.wait_for_selector("#tl .trg", timeout=15000)               # die Wiederholungs-Auswertung kommt nach
+    pg.wait_for_selector("#tl a.tr, #tl .trg", timeout=ms(15000))
+    pg.wait_for_selector("#tl .trg", timeout=ms(15000))               # die Wiederholungs-Auswertung kommt nach
     pg.browser_ = b
     return pg
 
@@ -114,7 +114,7 @@ def test_vier_laeufe_eine_zeile_aufklappen_umschalter(pw, url):
         pg.locator("#tl .trgl a.tr").nth(3).click()                                          # Einzeltour öffnet wie bisher
         expect(pg).to_have_url(f"{url}/#/tour/w1")
         pg.go_back()
-        pg.wait_for_selector("#tl .trg", timeout=15000)
+        pg.wait_for_selector("#tl .trg", timeout=ms(15000))
         expect(pg.locator("#tl .trgb")).to_have_attribute("aria-expanded", "true")           # Auf-Zustand bleibt in der Sitzung
         pg.locator("#tl .trgb").click()
         expect(pg.locator("#tl .trgl")).to_be_hidden()
@@ -123,9 +123,9 @@ def test_vier_laeufe_eine_zeile_aufklappen_umschalter(pw, url):
         expect(pg.locator("#tl .trg")).to_have_count(0)
         expect(pg.locator("#tl > a.tr")).to_have_count(5)
         pg.reload()
-        pg.wait_for_selector("#tlbdc", timeout=15000)
+        pg.wait_for_selector("#tlbdc", timeout=ms(15000))
         expect(pg.locator("#tlbdc")).not_to_be_checked()
-        pg.wait_for_function("() => Object.keys(REP).length > 0", timeout=15000)
+        pg.wait_for_function("() => Object.keys(REP).length > 0", timeout=ms(15000))
         expect(pg.locator("#tl > a.tr")).to_have_count(5)
         pg.locator("#tlbdc").check()
         expect(pg.locator("#tl .trg")).to_have_count(1)

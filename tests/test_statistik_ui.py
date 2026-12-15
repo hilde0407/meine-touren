@@ -12,11 +12,11 @@ import sys
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import entferne, quiet  # noqa: E402
+from tests.helpers_ui import entferne, quiet, ms  # noqa: E402
 from tests.test_seitenlayout_ui import ROOT, T, _api, _browser, _edit, _saved, pw  # noqa: F401
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, _settled, _shot, _wait
 
-TL = 30000        # erster Seitenaufbau unter Last (parallele Läufe)
+TL = ms(30000)        # erster Seitenaufbau unter Last (parallele Läufe)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik")
 # (Tage zurück, Sportart, km, Dauer in s, Aufstieg m): dieses Jahr, Vorjahr und davor; drei Sportarten
 TOURS = [(10, "touringbicycle", 40, 7200, 300), (30, "hike", 14, 14400, 500), (60, "touringbicycle", 60, 10800, 600), (120, "hike", 10, 10800, 300), (200, "jogging", 8, 3600, 80),

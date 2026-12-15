@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
-from tests.helpers_ui import T, quiet  # noqa: E402
+from tests.helpers_ui import T, quiet, browser_zu, ms  # noqa: E402
 from tests.test_gleitschirm_3105_ui import DEM, NO_WEBGL, OSM, SAT, _png, _wait, pw, webgl  # noqa: F401,E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -132,7 +132,7 @@ def _seite(pw, app, tour="s1", hash_="/ski", width=1280, height=None, scheme="li
 def _bereit(pg, ansicht=None):
     pg.wait_for_selector("#gsstage, #gskeine", timeout=T)
     if ansicht:
-        pg.wait_for_function("(a) => { const s = document.querySelector('#gsstage'); return !!s && s.dataset.ansicht === a; }", arg=ansicht, timeout=60000)
+        pg.wait_for_function("(a) => { const s = document.querySelector('#gsstage'); return !!s && s.dataset.ansicht === a; }", arg=ansicht, timeout=ms(60000))
     quiet(pg, 1200)
 
 
@@ -141,10 +141,10 @@ def _shot(pg, name, voll=True, ziel=None):
     if d:
         Path(d).mkdir(parents=True, exist_ok=True)
         if ziel:
-            pg.locator(ziel).screenshot(path=str(Path(d) / name), timeout=60000)
+            pg.locator(ziel).screenshot(path=str(Path(d) / name), timeout=ms(60000))
             return
         pg.evaluate("window.scrollTo(0, 0)")
-        pg.screenshot(path=str(Path(d) / name), full_page=voll, timeout=60000)
+        pg.screenshot(path=str(Path(d) / name), full_page=voll, timeout=ms(60000))
 
 
 # ---------------------------------------------------------------- Einstieg auf der Tourseite
@@ -168,7 +168,7 @@ def test_karte_nur_bei_ski_alpin(pw, app):
         pg.wait_for_selector("#skiein", timeout=T)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_knopf_oeffnet_ski_und_zurueck(pw, app):
@@ -182,7 +182,7 @@ def test_knopf_oeffnet_ski_und_zurueck(pw, app):
         assert pg.url.endswith("#/tour/s1")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_andere_sportart_hat_keine_ski_ansicht(pw, app):
@@ -192,7 +192,7 @@ def test_andere_sportart_hat_keine_ski_ansicht(pw, app):
         expect(pg.locator("#gskeine h2")).to_have_text("Kein Skitag")
         assert pg.locator("#gsstage").count() == 0
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.parametrize("tour,grund", [("s2", "keine Zeitangaben"), ("s3", "keine Höhenangaben"), ("s7", "zu wenige Punkte"), ("s4", "keine Abfahrt erkannt")])
@@ -204,7 +204,7 @@ def test_ohne_zeit_hoehe_abfahrt_keine_skidaten(pw, app, tour, grund):
         expect(pg.locator("#gskeine")).to_contain_text(grund)
         assert pg.locator("#gsstage").count() == 0 and pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Schnittstelle

@@ -129,6 +129,7 @@ REITER = """() => { const n = document.querySelector('#main .segtabs'), a = [...
   return {texte: a.map(x => x.textContent.trim()), on: a.filter(x => x.classList.contains('on')).map(x => x.textContent.trim()), hrefs: a.map(x => x.getAttribute('href')),
           zeilen: new Set(a.map(x => Math.round(x.getBoundingClientRect().top))).size, innen: a.every(x => { const q = x.getBoundingClientRect(); return q.left >= -0.5 && q.right <= innerWidth + 0.5; }),
           sw: n.scrollWidth, cw: n.clientWidth, minh: Math.min(...a.map(x => x.getBoundingClientRect().height)), links: Math.round(r.left), rechts: Math.round(r.right)}; }"""
+ERWARTET = {"records": ["Bestwerte", "Leistung über die Jahre", "Puls", "Zeit in den Pulszonen", "Die anstrengendsten Touren"], "places": ["Häufigste Startorte", "Gipfel & Pässe", "Wetter", "Ausrüstung"]}
 UEBERSCHRIFTEN = "() => [...document.querySelectorAll('#main h2')].map(h => (h.dataset.de || h.textContent).trim())"
 
 
@@ -171,6 +172,8 @@ def test_statistik_jeder_alte_abschnitt_in_genau_einem_reiter(pw, app):
             if weg == "records":
                 pg.wait_for_selector("#lstp h2", timeout=T)
             settled(pg)
+            if weg in ERWARTET:                          # Abschnitte mit eigenen Abrufen (Puls, Wetter, Ausrüstung) erscheinen nach „settled“: auf die erwarteten Überschriften warten, nicht auf einen Zeitpunkt
+                pg.wait_for_function("(erw) => { const w = (" + UEBERSCHRIFTEN + ")(); return erw.every(h => w.includes(h)); }", arg=ERWARTET[weg], timeout=T)
             wo[weg] = pg.evaluate(UEBERSCHRIFTEN)
         for h in ("Bestwerte", "Bestwerte gesamt", "Höchste Punkte", "Nach Wochentag", "Je Sportart", "Leistung über die Jahre", "Tempo", "Aufstieg pro Stunde", "Puls", "Zeit in den Pulszonen",
                   "Durchschnittspuls je Tour", "Die anstrengendsten Touren"):

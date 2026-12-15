@@ -1,11 +1,31 @@
 name: Tests (voll)
 
-# Volle Testsuite unter Linux (Kern + alle übrigen Browsertests, ~17–20 min): python scripts/test.py --voll (Details: tests/README.md, „Kern und volle Suite“).
-# Wird aufgerufen von „Veröffentlichen“ (vor dem Anlegen der Veröffentlichung) und von „Tests“ (manuell, nachts bei neuen Commits, wöchentlich, „[voll]“ in der Commit-Nachricht).
-# Manuell startbar: Actions -> „Tests (voll)“ -> Run workflow (nur Linux; mit Windows: Actions -> „Tests“ -> Run workflow).
+# Testauswahl (tools/testauswahl.py, tests/testkarte.json, tests/README.md „Testauswahl“): standardmäßig laufen nur die zur Änderung passenden Tests (plus Grundsatz-Satz); der VOLLE Lauf (python scripts/test.py --voll, 33–50 min)
+# läuft monatlich (Workflow „Tests“), auf Abruf (Eingabe „voll“) und als sicherer Rückfall, wenn die Auswahl nichts Sicheres ergibt (Kerndatei geändert, Datei ohne Zuordnung, zu viele Dateien, letzter voller Lauf älter als 31 Tage).
+# Vergleichsstand: Eingabe „basis“, sonst der letzte Release-Tag (v*). Nach einem erfolgreichen VOLLEN Lauf auf dem Hauptzweig wird der Git-Tag voll-ok-JJJJ-MM-TT gesetzt (daraus liest die Auswahl das Datum des letzten vollen Laufs).
+# Aufgerufen von „Veröffentlichen“ (Eingabe „voll“ dort) und von „Tests“ (Push, Pull-Request, monatlich, „[voll]“ in der Commit-Nachricht). Manuell: Actions -> „Tests (voll)“ -> Run workflow.
 on:
   workflow_call:
+    inputs:
+      voll:
+        type: boolean
+        default: false
+      basis:
+        type: string
+        default: ""
+    outputs:
+      modus:
+        value: ${{ jobs.pytest.outputs.modus }}
   workflow_dispatch:
+    inputs:
+      voll:
+        description: "voll: kompletten Lauf erzwingen (sonst nur die zur Änderung passenden Tests)"
+        type: boolean
+        default: true
+      basis:
+        description: "Vergleichsstand (Tag oder Commit); leer = letzter Release-Tag"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -13,11 +33,30 @@ permissions:
 jobs:
   pytest:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 65
+    outputs:
+      modus: ${{ steps.auswahl.outputs.modus }}
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0          # Vergleich mit dem letzten Release-Tag / voll-ok-Tags
+          fetch-tags: true
+      - name: Testauswahl
+        id: auswahl
+        shell: bash
+        env:
+          VOLL: ${{ inputs.voll }}
+          BASIS: ${{ inputs.basis }}
+        run: |
+          git fetch --tags --force --quiet || true
+          B="$BASIS"
+          if [ -z "$B" ] || [[ "$B" =~ ^0+$ ]]; then B=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null || true); fi
+          [ -z "$B" ] && B=HEAD
+          A=(--basis "$B" --github)
+          [ "$VOLL" = "true" ] && A+=(--voll)
+          python3 tools/testauswahl.py "${A[@]}"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -32,16 +71,20 @@ jobs:
           restore-keys: pw-${{ runner.os }}-
       - run: pip install -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
-      # Hänger sichtbar machen (3.82.4): je Test eine Zeile (-v), Protokoll zusätzlich in testlauf.log (Artefakt, auch bei Abbruch); der Schritt hat eine eigene Grenze (50 min), damit die Schritte danach noch laufen.
+      # Hänger sichtbar machen (3.82.4): je Test eine Zeile (-v), Protokoll zusätzlich in testlauf.log (Artefakt, auch bei Abbruch); der Schritt hat eine eigene Grenze (55 min; der Lauf dauert 33–50 min, zweimal endete er bei 50 min kurz vor Schluss), damit die Schritte danach noch laufen.
       # Je Test gilt pytest-timeout (300 s); der Wächter in tests/conftest.py nennt nach 150 s den Namen und die Stacks und beendet nach 600 s den Worker (siehe tests/README.md, „Hänger“).
-      - name: Testlauf (voll)
+      - name: Testlauf (Auswahl oder voll)
         shell: bash
-        timeout-minutes: 50
-        run: python scripts/test.py --voll 2>&1 | tee testlauf.log; exit "${PIPESTATUS[0]}"
+        timeout-minutes: 55
+        run: |
+          if [ "$MODUS" = "voll" ]; then python scripts/test.py --voll 2>&1 | tee testlauf.log; else python scripts/test.py $TESTS 2>&1 | tee testlauf.log; fi; exit "${PIPESTATUS[0]}"
         env:
+          MODUS: ${{ steps.auswahl.outputs.modus }}
+          TESTS: ${{ steps.auswahl.outputs.tests }}
           MT_TEST_WORKERS: "4"
           MT_TEST_VERBOSE: "1"
           PYTHONUNBUFFERED: "1"
+          MT_WAIT_FACTOR: "2"          # zentrale Skalierung der Wartezeiten (tests/helpers_ui.py); auf GitHub ist CI=true ohnehin gesetzt, so steht es sichtbar da
       - name: Hänger im Protokoll
         if: always()
         shell: bash
@@ -50,6 +93,11 @@ jobs:
             echo "### Tests (voll): Hänger und Wiederholungen"
             echo '```'
             grep -E "mt-wächter|crashed while running|Timeout \(>|RERUN" testlauf.log | head -60 || true
+            echo '```'
+            echo "### Gescheiterte Versuche (Fehlerdetails, auch wiederholte)"
+            echo '```'
+            # tests/conftest.py schreibt jeden gescheiterten Versuch sofort mit gekürztem Traceback ([mt-fehler]); hier die ersten 400 Zeilen (das Protokoll selbst enthält alles)
+            awk '/^\[mt-fehler\]/{p=1} /^(\[gw|tests\/.*(PASSED|FAILED|RERUN)|\[mt-wächter\])/{if(!/^\[mt-fehler\]/)p=0} p' testlauf.log | head -400 || true
             echo '```'
             echo "Letzte Zeilen:"
             echo '```'
@@ -65,3 +113,19 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
       - run: bash -n deploy/install.sh && bash -n deploy/update.sh && bash -n deploy/restore.sh && bash -n ct/meine-touren.sh && bash -n install/meine-touren-install.sh
+  merken:
+    # letzter voller Erfolg: Git-Tag voll-ok-JJJJ-MM-TT (die Auswahl und der Release-Workflow lesen das Datum daraus); nur nach einem VOLLEN Lauf auf dem Hauptzweig
+    needs: pytest
+    if: needs.pytest.outputs.modus == 'voll' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag setzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="voll-ok-$(date -u +%F)"
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$T" -f sha="$GITHUB_SHA" >/dev/null 2>&1 \
+            || gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$T" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+          echo "Letzter voller Lauf: $T ($GITHUB_SHA)"

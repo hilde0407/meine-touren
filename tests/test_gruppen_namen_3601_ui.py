@@ -9,12 +9,12 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import free_port, quiet
+from tests.helpers_ui import free_port, quiet, ms
 
 ROOT = Path(__file__).resolve().parent.parent
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 15000
+TL = ms(15000)
 ALT = [{"id": "wan", "name": "Wandern", "sports": ["hike", "mountaineering"]}, {"id": "rad", "name": "Rad fahren", "sports": ["touringbicycle", "racebike", "mtb", "mtb_easy"]}]
 
 SEED = """

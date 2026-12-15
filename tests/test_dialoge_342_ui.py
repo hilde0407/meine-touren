@@ -11,9 +11,9 @@ from tests.test_seitenlayout_ui import T, _browser, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_foto_karte_ui import clean  # noqa: F401
 from tests.test_tourseite_ui import _shot
-from tests.helpers_ui import press_until_gone, quiet, settled, stable_box
+from tests.helpers_ui import press_until_gone, quiet, settled, stable_box, ms
 
-TL = 30000
+TL = ms(30000)
 JS = [f for f in sorted((Path(__file__).resolve().parent.parent / "app" / "static" / "js").glob("*.js")) if "i18n" not in f.name]
 GELB = "rgb(242, 194, 48)"
 POS = """(sel) => { const b = document.querySelector(sel); const r = b.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }"""

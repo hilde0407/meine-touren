@@ -14,8 +14,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from app import config, db, gpxtools, sync, photos, stats, zepp, komoot, routes  # noqa
 
 
-@pytest.fixture(autouse=True)
-def fresh():
+def frisch():
+    """Datenverzeichnis und Datenbank des Prozesses neu anlegen (Kern der Fixture `fresh`). Auch einzeln aufrufbar für Tests in Modulen ohne `fresh`: sonst sieht ein Test die Benutzer und Daten,
+    die der vorige Test im selben Worker hinterlassen hat (z. B. 401 statt der erwarteten Antwort, wenn ein Vorgänger einen Benutzer angelegt hat – test_audit_371_ui::test_m06_server_…)."""
     import shutil, time
     from app import jobs
     for _ in range(100):                      # Hintergrundjobs vorheriger Tests abwarten
@@ -38,6 +39,11 @@ def fresh():
     shutil.rmtree(config.DATA_DIR, ignore_errors=True)
     db.close_all()                            # evtl. zwischenzeitlich von einem Nachzügler geöffnete Verbindung verwerfen
     db.init()
+
+
+@pytest.fixture(autouse=True)
+def fresh():
+    frisch()
 
 
 def gpx(name):

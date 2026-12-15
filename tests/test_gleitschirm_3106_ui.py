@@ -12,7 +12,7 @@ import time
 import pytest
 from playwright.sync_api import expect
 
-from tests.helpers_ui import T, quiet  # noqa: E402
+from tests.helpers_ui import T, quiet, browser_zu  # noqa: E402
 from tests.test_gleitschirm_3105_ui import LAUNCH, ROOT, SEED, _page, _wait, pw  # noqa: F401,E402
 
 EXTRA = r"""
@@ -78,7 +78,7 @@ def test_3d_strecke_knopf_in_der_einstiegskarte(pw, app, scheme):
         assert "Strecke" in pg.inner_text("#main") or "route" in pg.inner_text("#main").lower()
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_3d_strecke_knopf_nicht_bei_anderen_sportarten(pw, app):
@@ -91,7 +91,7 @@ def test_3d_strecke_knopf_nicht_bei_anderen_sportarten(pw, app):
         expect(pg.locator(".tactl [data-e=e3d]")).to_be_visible()                                       # und das Menü führt weiter dorthin
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- (c) keine Höhenkorrektur aus dem Gelände bei Gleitschirm
@@ -116,7 +116,7 @@ def test_flug_ohne_hoehenkorrektur_hinweis_statt_knopf(pw, app, scheme):
         pg.keyboard.press("Escape")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_frueher_korrigierter_flug_bietet_original_wiederherstellen(pw, app):
@@ -140,7 +140,7 @@ def test_frueher_korrigierter_flug_bietet_original_wiederherstellen(pw, app):
         assert pg.locator("#efix").is_hidden() and "Original wiederherstellen" not in pg.inner_text("#egsperre")      # jetzt: nicht korrigiert, also nur der Hinweis
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_hoehe_aus_der_uhr_und_andere_sportarten_unveraendert(pw, app):
@@ -152,7 +152,7 @@ def test_hoehe_aus_der_uhr_und_andere_sportarten_unveraendert(pw, app):
         expect(pg.locator("#efix")).to_contain_text("Höhenkorrektur zurücknehmen")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
     pg = _page(pw, app, "h1", "", width=390)
     try:
         _tour_bereit(pg)
@@ -162,7 +162,7 @@ def test_hoehe_aus_der_uhr_und_andere_sportarten_unveraendert(pw, app):
         expect(pg.locator(".tactl [data-e=efix]")).to_be_visible()
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
     pg = _page(pw, app, "h2", "", width=390)
     try:
         _tour_bereit(pg)
@@ -170,7 +170,7 @@ def test_hoehe_aus_der_uhr_und_andere_sportarten_unveraendert(pw, app):
         assert pg.locator("#egsperre").count() == 0
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- vier Sprachen
@@ -194,4 +194,4 @@ def test_sprachen(pw, app, lang, knopf, hinweis, wieder):
                 assert w not in txt, (lang, w, txt)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)

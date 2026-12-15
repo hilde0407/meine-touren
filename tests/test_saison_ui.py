@@ -13,9 +13,9 @@ from tests.test_seitenlayout_ui import T, _api, _browser, _edit, pw  # noqa: F40
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_tourseite_ui import _shot
 from tests.test_bausteine_konfig_ui import open_gear, save_dialog
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import quiet, ms  # noqa: E402
 
-TL = 30000
+TL = ms(30000)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik", "reise", "reisen", "fotos", "karte")
 TODAY = datetime.date.today()
 MON = TODAY - datetime.timedelta(days=TODAY.weekday())
@@ -110,7 +110,7 @@ def test_saison_echter_server_rendert_und_hat_aria(pw, app):
     try:
         _go(pg, app)
         c = _card(pg, "saison")
-        expect(c.locator(".slrows li").first).to_be_visible(timeout=15000)
+        expect(c.locator(".slrows li").first).to_be_visible(timeout=ms(15000))
         assert c.locator(".slrows").first.locator("li").count() == 4 and c.locator("svg.slcol").count() == 1 and c.locator(".slxl span").count() >= 12
         assert c.locator("svg.slcol").get_attribute("role") == "img" and "je Monat" in c.locator("svg.slcol").get_attribute("aria-label")
         assert c.locator(".slwx").count() == 1 or c.locator(".slrows").count() == 2                       # entweder Hinweis ohne Wetterdaten oder die Temperatur-Verteilung
@@ -125,7 +125,7 @@ def test_saison_mit_wetterdaten_zeigt_temperaturen_und_ohne_hinweis(pw, app):
     try:
         _go(pg, app)
         c = _card(pg, "saison")
-        expect(c.locator(".slrows").first.locator("li")).to_have_count(4, timeout=15000)
+        expect(c.locator(".slrows").first.locator("li")).to_have_count(4, timeout=ms(15000))
         assert "Sommer" in c.locator(".slrows").first.inner_text() and "im Schnitt 21 °C" in c.locator(".slrows").first.inner_text() and "12 bis 30 °C" in c.locator(".slrows").first.inner_text()
         assert c.locator(".slcmp").inner_text() == "Deine stärkste Jahreszeit: Sommer."
         assert c.locator(".sltmp span").count() == 12 and c.locator(".slwx").count() == 0
@@ -139,7 +139,7 @@ def test_saison_mit_wetterdaten_zeigt_temperaturen_und_ohne_hinweis(pw, app):
         pg.reload()
         pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen')", timeout=TL)
         c = _card(pg, "saison")
-        expect(c.locator(".slwx")).to_be_visible(timeout=15000)
+        expect(c.locator(".slwx")).to_be_visible(timeout=ms(15000))
         assert "keine Wetterdaten" in c.locator(".slwx").inner_text() and "nichts abgerufen" in c.locator(".slwx").inner_text()
         assert c.locator(".sltmp").count() == 0 and "im Schnitt" not in c.inner_text() and "°C" not in c.locator(".slrows").first.inner_text()
         assert "Touren" in c.locator(".slrows").first.locator("li").first.locator("b").inner_text()                # Säulen/Zahlen nach Anzahl der Touren
@@ -153,12 +153,12 @@ def test_saison_leer_und_fehler(pw, app):
     _route(pg, saison=_wx(touren=0, km=0.0))
     try:
         _go(pg, app)
-        expect(_card(pg, "saison").locator(".slnone")).to_have_text("Noch keine Touren.", timeout=15000)
+        expect(_card(pg, "saison").locator(".slnone")).to_have_text("Noch keine Touren.", timeout=ms(15000))
         pg.unroute("**/api/bausteine/saison*")
         _route(pg, saison=(500, {"detail": "kaputt"}))
         pg.reload()
         pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen')", timeout=TL)
-        expect(_card(pg, "saison").locator(".slnone")).to_have_text("Die Auswertung konnte nicht geladen werden.", timeout=15000)
+        expect(_card(pg, "saison").locator(".slnone")).to_have_text("Die Auswertung konnte nicht geladen werden.", timeout=ms(15000))
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -170,7 +170,7 @@ def test_saison_fragt_mit_filter_und_zeitraum(pw, app):
     pg.route("**/api/bausteine/saison*", lambda r: (seen.append(r.request.url), r.fulfill(json=_wx())))
     try:
         _go(pg, app)
-        expect(_card(pg, "saison").locator(".slrows li").first).to_be_visible(timeout=15000)
+        expect(_card(pg, "saison").locator(".slrows li").first).to_be_visible(timeout=ms(15000))
         q = seen[0].split("?", 1)[1]
         assert "sport=hike%2Cmtb" in q and "zeitraum=c" in q and "von=2024-01-01" in q and "bis=2024-12-31" in q
         assert not pg.errors, pg.errors
@@ -186,7 +186,7 @@ def test_belastung_wochenansicht_ruhetage_ohne_angabe_und_ruhewoche(pw, app):
     try:
         _go(pg, app)
         c = _card(pg, "belastung")
-        expect(c.locator(".slwk")).to_have_count(8, timeout=15000)
+        expect(c.locator(".slwk")).to_have_count(8, timeout=ms(15000))
         rows = c.locator(".slwk")
         assert rows.first.get_attribute("class").split() == ["slwk", "cur"] and rows.first.locator(".slr1 small").inner_text() == "läuft"                # neueste Woche zuerst
         assert rows.first.locator(".slr2 span").all_inner_texts() == ["1 Tour", "5,0 km", "1 Ruhetag" if ELAPSED == 2 else f"{ELAPSED - 1} Ruhetage"] and rows.first.locator(".slr1 b").inner_text() == "Belastung 40"
@@ -212,7 +212,7 @@ def test_belastung_kompakt_bleibt_unveraendert_und_12_wochen(pw, app):
     try:
         _go(pg, app)
         a, b = pg.locator('[data-wid="b1"]'), pg.locator('[data-wid="b2"]')
-        expect(b.locator(".slwk")).to_have_count(12, timeout=15000)
+        expect(b.locator(".slwk")).to_have_count(12, timeout=ms(15000))
         assert a.locator("svg.slbars rect").count() == 7 and a.locator(".slwk").count() == 0 and "gegenüber dem Schnitt" in a.inner_text()
         assert not pg.errors, pg.errors
     finally:
@@ -225,7 +225,7 @@ def test_belastung_ohne_touren_ohne_uhrdaten_und_fehler(pw, app):
     _route(pg, belastung=leer)
     try:
         _go(pg, app)
-        expect(_card(pg, "belastung").locator(".slnone")).to_have_text("In den letzten 8 Wochen gab es keine Tour.", timeout=15000)
+        expect(_card(pg, "belastung").locator(".slnone")).to_have_text("In den letzten 8 Wochen gab es keine Tour.", timeout=ms(15000))
         pg.unroute("**/api/stats/belastung*")
         d = _belastung()
         d["daten_insgesamt"] = 0
@@ -236,7 +236,7 @@ def test_belastung_ohne_touren_ohne_uhrdaten_und_fehler(pw, app):
         pg.reload()
         pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen')", timeout=TL)
         c = _card(pg, "belastung")
-        expect(c.locator(".slwk")).to_have_count(8, timeout=15000)
+        expect(c.locator(".slwk")).to_have_count(8, timeout=ms(15000))
         assert "Noch keine Uhr-Daten" in c.inner_text() and "Für einen Vergleich liegen noch zu wenige Wochen" in c.inner_text()
         assert all(t == "Belastung ohne Angabe" for t in c.locator(".slwk").evaluate_all("els => els.filter(e => !/Ruhewoche/.test(e.textContent)).map(e => e.querySelector('.slr1 b').textContent)"))
         assert not pg.errors, pg.errors
@@ -244,7 +244,7 @@ def test_belastung_ohne_touren_ohne_uhrdaten_und_fehler(pw, app):
         _route(pg, belastung=(500, {"detail": "kaputt"}))
         pg.reload()
         pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen')", timeout=TL)
-        expect(_card(pg, "belastung").locator(".slnone")).to_have_text("Die Belastung konnte nicht geladen werden.", timeout=15000)
+        expect(_card(pg, "belastung").locator(".slnone")).to_have_text("Die Belastung konnte nicht geladen werden.", timeout=ms(15000))
     finally:
         pg.browser_.close()
 
@@ -260,7 +260,7 @@ def test_belastung_einstellung_ansicht_im_dialog(pw, app):
         pg.locator(".sldlg .flchip", has_text="Wochenansicht mit Ruhetagen").click()
         pg.locator(".sldlg .flchip", has_text=re.compile(r"^12 Wochen$")).click()
         save_dialog(pg)
-        expect(pg.locator('[data-wid="b1"] .slwk')).to_have_count(12, timeout=15000)
+        expect(pg.locator('[data-wid="b1"] .slwk')).to_have_count(12, timeout=ms(15000))
         pg.wait_for_function("() => { const s = document.getElementById('slsaved'); return !!s && s.textContent.trim() === 'Ansicht gespeichert'; }", timeout=T)
         cfg = _api(app, "uebersicht")["layout"]["widgets"][0]["cfg"]
         assert cfg == {"view": "wochen", "weeks": 12}, cfg
@@ -277,7 +277,7 @@ def test_ausruestung_prozent_symbol_und_reihenfolge(pw, app):
     try:
         _go(pg, app)
         c = _card(pg, "ausruestung")
-        expect(c.locator(".slrows li")).to_have_count(5, timeout=15000)
+        expect(c.locator(".slrows li")).to_have_count(5, timeout=ms(15000))
         names = [re.sub(r"^[×!]", "", n.strip()) for n in c.locator(".slrows li .slr1 > span").all_inner_texts()]
         assert names == ["Laufschuhe", "Wanderstiefel", "Trailschuhe", "Alte Treter", "Mountainbike"], names                      # Warnungen zuerst
         li = c.locator(".slrows li")
@@ -298,12 +298,12 @@ def test_ausruestung_echter_server_und_leerzustand(pw, app):
     try:
         _go(pg, app)
         c = _card(pg, "ausruestung")
-        expect(c.locator(".slrows li, .slnone").first).to_be_visible(timeout=15000)
+        expect(c.locator(".slrows li, .slnone").first).to_be_visible(timeout=ms(15000))
         assert not pg.errors, pg.errors
         pg.route("**/api/bausteine/ausruestung*", lambda r: r.fulfill(json=[]))
         pg.reload()
         pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen')", timeout=TL)
-        expect(_card(pg, "ausruestung").locator(".slnone")).to_have_text("Noch keine Ausrüstung angelegt.", timeout=15000)
+        expect(_card(pg, "ausruestung").locator(".slnone")).to_have_text("Noch keine Ausrüstung angelegt.", timeout=ms(15000))
     finally:
         pg.browser_.close()
 
@@ -322,7 +322,7 @@ def test_galerie_zeigt_die_neuen_bausteine_mit_live_vorschau(pw, app, width):
         for key, qs, sel in (("saison", "Jahreszeiten", ".slrows"), ("belastung", "Belastung", ".slcmp"), ("ausruestung", "Ausrüstung", ".slwi")):
             pg.locator("#slq").fill(qs)
             card = pg.locator(f'.slcat .slcard:has([data-add="{key}"])')
-            expect(card).to_be_visible(timeout=15000)
+            expect(card).to_be_visible(timeout=ms(15000))
             card.scroll_into_view_if_needed()
             pg.wait_for_function("(k) => { const e = document.querySelector(`.slcat .slcard [data-add=${k}]`); const p = e && e.closest('.slcard').querySelector('.slpv'); return !!p && p.dataset.live === 'live'; }", arg=key, timeout=TL)
             pv = card.locator(".slpv")
@@ -345,9 +345,9 @@ def test_ansichten_in_beiden_themes_und_breiten(pw, app, scheme, width):
     _route(pg, saison=_wx(), belastung=_belastung(), gear=_gear())
     try:
         _go(pg, app)
-        expect(pg.locator('[data-wtype="belastung"] .slwk')).to_have_count(8, timeout=15000)
-        expect(pg.locator('[data-wtype="saison"] .slrows li').first).to_be_visible(timeout=15000)
-        expect(pg.locator('[data-wtype="ausruestung"] .slrows li')).to_have_count(5, timeout=15000)
+        expect(pg.locator('[data-wtype="belastung"] .slwk')).to_have_count(8, timeout=ms(15000))
+        expect(pg.locator('[data-wtype="saison"] .slrows li').first).to_be_visible(timeout=ms(15000))
+        expect(pg.locator('[data-wtype="ausruestung"] .slrows li')).to_have_count(5, timeout=ms(15000))
         _no_overflow(pg)
         # nicht nur Farbe: Warnzeilen tragen Symbol und Text; Kontrast des Symbols (Zeichen gegen Kreis) mindestens 3:1
         for sel in (".slwi.bad", ".slwi.warn"):
@@ -367,10 +367,10 @@ def test_englisch(pw, app):
     _route(pg, saison=_wx(), belastung=_belastung(), gear=_gear())
     try:
         _go(pg, app)
-        expect(pg.locator('[data-wtype="belastung"] .slwk')).to_have_count(8, timeout=15000)
+        expect(pg.locator('[data-wtype="belastung"] .slwk')).to_have_count(8, timeout=ms(15000))
         s, b, g = _card(pg, "saison"), _card(pg, "belastung"), _card(pg, "ausruestung")
-        expect(s.locator(".slrows li").first).to_be_visible(timeout=15000)
-        expect(g.locator(".slrows li")).to_have_count(5, timeout=15000)
+        expect(s.locator(".slrows li").first).to_be_visible(timeout=ms(15000))
+        expect(g.locator(".slrows li")).to_have_count(5, timeout=ms(15000))
         assert "Your strongest season: Summer." == s.locator(".slcmp").inner_text() and "on average 21 °C" in s.locator(".slrows").first.inner_text()
         assert "Wk" in b.locator(".slwk").first.inner_text() and "rest days" in " ".join(b.locator(".slwk").nth(1).locator(".slr2 span").all_inner_texts()) and "Rest week" in b.inner_text() and "Load not specified" in b.inner_text()
         assert "Limit exceeded by 13.0 km" in g.inner_text() and "Due soon" in g.inner_text()

@@ -1,6 +1,7 @@
 """3.92.0 „Fernbedienung am Handy“ (Chromium, nachgebautes Cast-SDK, das Handy ist ein zweiter Browser-Kontext mit 390 px): Knopf „Mit Handy steuern“ nur beim Streamen, QR-Code und Kurzlink,
 Weiter/Zurück/Pause/Untertitel/Beenden vom Handy, Zustand am Handy, ungültiger/abgelaufener Code, hell/dunkel, vier Sprachen. NICHT mit echtem Fernseher, echtem Handy oder QR-Scan geprüft."""
 import re
+from tests.helpers_ui import ms  # noqa: E402,F401
 from pathlib import Path
 
 from tests.test_erinnerungen_ui import T, app, browser, close  # noqa: F401
@@ -53,8 +54,8 @@ def umschalten(h, pg, knopf, handy_expr, show_expr, an, timeout=T):
         try:
             if hs != an and ps != an:
                 h.locator(knopf).click()
-            pg.wait_for_function("() => !!(%s) === %s" % (show_expr, want), timeout=2500)
-            h.wait_for_function("() => !!(%s) === %s" % (handy_expr, want), timeout=2500)
+            pg.wait_for_function("() => !!(%s) === %s" % (show_expr, want), timeout=ms(2500))
+            h.wait_for_function("() => !!(%s) === %s" % (handy_expr, want), timeout=ms(2500))
         except PWTimeout:
             pass                                                                                   # noch nicht angekommen: Zustand neu bewerten
     raise AssertionError((knopf, an, h.evaluate("() => !!(%s)" % handy_expr), pg.evaluate("() => !!(%s)" % show_expr)))

@@ -10,12 +10,12 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import free_port, quiet, set_lang
+from tests.helpers_ui import free_port, quiet, set_lang, ms
 
 ROOT = Path(__file__).resolve().parent.parent
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 15000
+TL = ms(15000)
 
 SEED = """
 import sys, os, time; sys.path.insert(0, {root!r}); os.environ['DATA_DIR'] = {data!r}

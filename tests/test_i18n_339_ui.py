@@ -1,5 +1,5 @@
 """3.39.0 Verwaltung in en/fr/es: Warnmeldungen des Gesundheitschecks, Backup-Hinweise und der Abschnitt „Umzug auf einen neuen Server“ sind übersetzt (kein deutscher Restsatz).
-Prüfliste je Sprache und je Reiter; Synchronisation nur über expect(..., timeout=15000)/wait_for_function (Pfeilfunktionen), keine festen Pausen."""
+Prüfliste je Sprache und je Reiter; Synchronisation nur über expect(..., timeout=ms(15000))/wait_for_function (Pfeilfunktionen), keine festen Pausen."""
 import os
 import socket
 import subprocess
@@ -11,11 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers_ui import quiet
+from tests.helpers_ui import quiet, ms
 
 ROOT = Path(__file__).resolve().parent.parent
 expect = pytest.importorskip("playwright.sync_api").expect
-TL = 15000
+TL = ms(15000)
 TABS = ["allgemein", "sportarten", "quellen", "fotos", "handy", "sicher"]
 LOC = {"en": "en-GB", "fr": "fr-FR", "es": "es-ES"}
 

@@ -2,6 +2,7 @@
 Galerie: Vorschau mit echten Zahlen (lazy, nicht bedienbar), Rückfall bei Fehlern ohne den Dialog zu blockieren, Kategorien, Suche, Hinweis „Bereits auf dieser Seite“, 390 px hell und dunkel.
 Zeitraum: Leiste auf der Übersicht (nur mit zeitbezogenen Bausteinen), Chips, Adresse, Speichern je Benutzer, Zurücksetzen, eigener Zeitraum je Baustein, Statistik-Filter unverändert (neu: Vorjahr)."""
 import datetime
+from tests.helpers_ui import ms  # noqa: E402,F401
 
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
@@ -10,7 +11,7 @@ from tests.test_seitenlayout_ui import T, _api, _zr_on, _browser, _edit, _saved,
 from tests.test_reise_seiten_ui import app, _done, _saved_doc  # noqa: F401
 from tests.test_tourseite_ui import _shot
 
-TL = 30000
+TL = ms(30000)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik", "reise", "reisen", "fotos", "karte")
 CY = datetime.date.today().year
 
@@ -85,7 +86,7 @@ def test_gallery_error_in_one_preview_does_not_block_the_dialog(pw, app):
         # andere Vorschauen laufen weiter, der Dialog bleibt bedienbar: Suche, Hinzufügen, Schließen
         pg.wait_for_function("() => document.querySelectorAll('.slcat .slpv[data-live=live]').length >= 1", timeout=TL)
         pg.locator("#slq").fill("Wochen-Serie")
-        expect(pg.locator(".slcat .slcard:visible")).to_have_count(1, timeout=15000)
+        expect(pg.locator(".slcat .slcard:visible")).to_have_count(1, timeout=ms(15000))
         pg.locator(".slcat .slcard:visible [data-add]").click()
         pg.wait_for_function("() => !document.querySelector('.slcat') && !!document.querySelector('[data-wtype=serie]')", timeout=T)
         assert not pg.errors, pg.errors
@@ -107,7 +108,7 @@ def test_gallery_categories_search_and_already_on_page_hint(pw, app):
         assert pg.locator(".slcat .slsec:visible").count() == 1 and pg.locator(".slcat .slsec:visible .slcath").inner_text() == "Rückblick"
         pg.locator('.slchip[data-cat=""]').click()
         pg.locator("#slq").fill("zzzz")
-        expect(pg.locator(".slnorsl")).to_be_visible(timeout=15000)
+        expect(pg.locator(".slnorsl")).to_be_visible(timeout=ms(15000))
         # Tastatur: Tab erreicht die Kategorie-Knöpfe, das Suchfeld und die Knöpfe der Karten; Escape schließt und gibt den Fokus zurück
         pg.locator("#slq").fill("")
         pg.locator("#slq").focus()
@@ -147,7 +148,7 @@ def test_period_bar_chips_address_storage_and_reset(pw, app):
     pg = _dash(pw, app)
     try:
         bar = pg.locator("#zrbar")
-        expect(bar).to_be_visible(timeout=15000)
+        expect(bar).to_be_visible(timeout=ms(15000))
         assert "Jeder Baustein zeigt seinen eigenen Zeitraum" in bar.inner_text() and bar.locator(".zrreset").is_hidden()
         for lab in ("Gesamte Zeit", "Laufendes Jahr", "Letzte 12 Monate", "Vorjahr"):          # 3.61.0: Leitfaden 2.7
             assert bar.get_by_role("button", name=lab, exact=True).count() == 1
@@ -177,7 +178,7 @@ def test_period_bar_chips_address_storage_and_reset(pw, app):
         # ungültig: Hinweis, nichts ändert sich
         pg.locator('#zrvon [name="von"]').fill(f"{CY}-09-01")
         pg.locator('#zrvon button[type="submit"]').click()
-        expect(pg.locator("#zrvon .stfe")).to_contain_text("nicht nach", timeout=15000)
+        expect(pg.locator("#zrvon .stfe")).to_contain_text("nicht nach", timeout=ms(15000))
         assert "von=" + str(CY) + "-01-01" in pg.evaluate("location.hash")
         # Zurücksetzen
         pg.locator("#zrbar .zrreset").click()
@@ -224,7 +225,7 @@ def test_period_bar_only_with_time_blocks_and_saved_with_the_view(pw, app):
     _api(app, "uebersicht", "DELETE")
     pg = _dash(pw, app)
     try:
-        expect(pg.locator("#zrbar")).to_be_visible(timeout=15000)
+        expect(pg.locator("#zrbar")).to_be_visible(timeout=ms(15000))
         pg.locator('#zrbar [data-zr="12m"]').click()
         pg.wait_for_function("() => location.hash === '#/dash?z=12m'", timeout=T)
         pg.wait_for_function("() => !!document.getElementById('slfchg') || !!document.getElementById('slsave')", timeout=T)
@@ -257,13 +258,13 @@ def test_period_bar_mobile_390(pw, app, scheme):
     pg = _dash(pw, app, f"#/dash?z={CY - 1}", width=390, height=844, scheme=scheme, dpr=2)
     try:
         chip = pg.locator("#zrchip")                                                   # 3.37.1: auf dem Handy ein Chip in der Werkzeugzeile, die Auswahl klappt darunter auf (standardmäßig zu)
-        expect(chip).to_be_visible(timeout=15000)
-        expect(chip).to_contain_text(str(CY - 1), timeout=15000)
-        expect(chip).to_have_attribute("aria-expanded", "false", timeout=15000)
-        expect(pg.locator("#zrbar")).to_be_hidden(timeout=15000)
+        expect(chip).to_be_visible(timeout=ms(15000))
+        expect(chip).to_contain_text(str(CY - 1), timeout=ms(15000))
+        expect(chip).to_have_attribute("aria-expanded", "false", timeout=ms(15000))
+        expect(pg.locator("#zrbar")).to_be_hidden(timeout=ms(15000))
         chip.click()
-        expect(chip).to_have_attribute("aria-expanded", "true", timeout=15000)
-        expect(pg.locator("#zrbar")).to_be_visible(timeout=15000)
+        expect(chip).to_have_attribute("aria-expanded", "true", timeout=ms(15000))
+        expect(pg.locator("#zrbar")).to_be_visible(timeout=ms(15000))
         assert pg.evaluate("() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)") == 0
         r = pg.locator("#zrbar").bounding_box()
         assert r["x"] >= 0 and r["x"] + r["width"] <= 391

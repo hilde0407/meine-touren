@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import quiet, ms  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -121,11 +121,11 @@ def _page(pw, url, hash_, wait, width=1280, height=1000, scheme="light", dpr=1, 
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(url) else r.continue_())
     pg.goto(f"{url}/#/{hash_}")
     if wait:
-        pg.wait_for_selector(wait, timeout=15000)
+        pg.wait_for_selector(wait, timeout=ms(15000))
     else:
         quiet(pg, 2500)
     if hash_.endswith("/auswertung"):                                                    # Unterseite fertig: alle Karten eingehängt (Nachlade-Abschnitte)
-        pg.wait_for_function("() => { const l = document.querySelector('#tlload'); return !!l && l.hidden; }", timeout=15000)
+        pg.wait_for_function("() => { const l = document.querySelector('#tlload'); return !!l && l.hidden; }", timeout=ms(15000))
     pg.wait_for_timeout(400)
     pg.browser_ = b
     return pg
@@ -140,16 +140,16 @@ def _shot(pg, name, sel):
 
 
 def _open_tempo(pg):
-    pg.wait_for_selector("#tpsec", timeout=15000)
+    pg.wait_for_selector("#tpsec", timeout=ms(15000))
     if not pg.locator("#tpsec details.trsec").evaluate("e => e.open"):
         pg.locator("#tpsec details.trsec > summary").click()
-    pg.wait_for_selector("#tpbody .utile", timeout=15000)
+    pg.wait_for_selector("#tpbody .utile", timeout=ms(15000))
 
 
 def test_stats_sections_content_keyboard_and_fold_state(pw, apps):
     pg = _page(pw, apps["full"], "stats", "#blsec")
     try:
-        pg.wait_for_selector("#blsec .blbar", timeout=15000)
+        pg.wait_for_selector("#blsec .blbar", timeout=ms(15000))
         t = pg.locator("#blsec").inner_text()
         assert "Belastung und Erholung" in t and "Aktuell im Vergleich" in t and "Touren mit Uhr-Daten" in t and "Belastung im Zeitraum" in t
         assert "Mehr Belastung als sonst" in t or "mehr Belastung als sonst" in t or "Belastung als sonst" in t
@@ -160,7 +160,7 @@ def test_stats_sections_content_keyboard_and_fold_state(pw, apps):
         # Tastatur: Balken per Pfeil, Tooltip in Klartext
         g = pg.locator("#blsec .blg[tabindex='0']")
         g.focus()
-        pg.wait_for_selector("#bltip:not([hidden])", timeout=15000)
+        pg.wait_for_selector("#bltip:not([hidden])", timeout=ms(15000))
         tip = pg.locator("#bltip").inner_text()
         assert "Belastung" in tip and "1 von 1 Tour mit Uhr-Daten" in tip
         first = pg.evaluate("document.activeElement.dataset.i")
@@ -171,19 +171,19 @@ def test_stats_sections_content_keyboard_and_fold_state(pw, apps):
         assert pg.locator("#bltip").is_hidden()
         # Wochen/Monate umschalten
         pg.locator("#blsec [data-m='m']").click()
-        pg.wait_for_selector("#blsec .blsvg[aria-label*='Monat']", timeout=15000)
-        pg.wait_for_selector("#blsec [data-m='m'][aria-pressed='true']", timeout=15000)
+        pg.wait_for_selector("#blsec .blsvg[aria-label*='Monat']", timeout=ms(15000))
+        pg.wait_for_selector("#blsec [data-m='m'][aria-pressed='true']", timeout=ms(15000))
         assert pg.locator("#blsec [data-m='m']").get_attribute("aria-pressed") == "true"
         pg.locator("#blsec [data-m='w']").click()
-        pg.wait_for_selector("#blsec [data-m='w'][aria-pressed='true']", timeout=15000)
-        pg.wait_for_selector("#blsec .blg[tabindex='0']", timeout=15000)
+        pg.wait_for_selector("#blsec [data-m='w'][aria-pressed='true']", timeout=ms(15000))
+        pg.wait_for_selector("#blsec .blg[tabindex='0']", timeout=ms(15000))
         # Einklappen merken
         sm = pg.locator("#blsec details.trsec > summary")
         assert pg.locator("#blsec details.trsec").evaluate("e => e.open")
         sm.click()
-        pg.wait_for_function("() => { try { return localStorage.getItem('mt_trf_bl_sec') === '0'; } catch (e) { return false; } }", timeout=15000)
+        pg.wait_for_function("() => { try { return localStorage.getItem('mt_trf_bl_sec') === '0'; } catch (e) { return false; } }", timeout=ms(15000))
         assert not pg.locator("#blsec details.trsec").evaluate("e => e.open") and pg.evaluate("localStorage.getItem('mt_trf_bl_sec')") == "0"
-        pg.reload(); pg.wait_for_selector("#blsec details.trsec", timeout=15000); pg.wait_for_selector("#blsec", timeout=15000); pg.wait_for_timeout(500)
+        pg.reload(); pg.wait_for_selector("#blsec details.trsec", timeout=ms(15000)); pg.wait_for_selector("#blsec", timeout=ms(15000)); pg.wait_for_timeout(500)
         assert not pg.locator("#blsec details.trsec").evaluate("e => e.open")
         assert pg.locator("#blsec details.trsec > summary").evaluate("e => getComputedStyle(e).cursor") == "pointer"
         assert not pg.errors, pg.errors
@@ -194,7 +194,7 @@ def test_stats_sections_content_keyboard_and_fold_state(pw, apps):
 def test_stats_tempo_section_and_calculator(pw, apps):
     pg = _page(pw, apps["full"], "stats", "#tpsec")
     try:
-        pg.wait_for_selector("#tpkey:not(:empty)", timeout=15000)
+        pg.wait_for_selector("#tpkey:not(:empty)", timeout=ms(15000))
         key = pg.locator("#tpkey").inner_text()
         assert "Bergauf" in key and "km/h" in key
         _open_tempo(pg)
@@ -207,11 +207,11 @@ def test_stats_tempo_section_and_calculator(pw, apps):
         r = pg.locator("#tpres").inner_text()
         assert "Geschätzte Gehzeit" in r and "h" in r and "Reine Gehzeit ohne Pausen" in r and "Grundlage" in r
         pg.locator("#tpkm").fill("abc"); pg.locator("#tpform button").click()
-        pg.wait_for_function("() => (document.querySelector('#tpres') || {innerText: ''}).innerText.includes('als Zahlen')", timeout=15000)
+        pg.wait_for_function("() => (document.querySelector('#tpres') || {innerText: ''}).innerText.includes('als Zahlen')", timeout=ms(15000))
         assert "als Zahlen" in pg.locator("#tpres").inner_text()
         pg.locator("#tpsec [data-s='laufen']").click()
-        pg.wait_for_function("() => (document.querySelector('#tpbody') || {innerText: ''}).innerText.includes('Keine Touren mit Höhendaten')", timeout=15000)       # keine Läufe: ehrliche Meldung statt Nullen
-        pg.wait_for_selector("#tpbody p.mut", timeout=15000)
+        pg.wait_for_function("() => (document.querySelector('#tpbody') || {innerText: ''}).innerText.includes('Keine Touren mit Höhendaten')", timeout=ms(15000))       # keine Läufe: ehrliche Meldung statt Nullen
+        pg.wait_for_selector("#tpbody p.mut", timeout=ms(15000))
         assert "Keine Touren mit Höhendaten" in pg.locator("#tpbody").inner_text() and "0,0" not in pg.locator("#tpbody").inner_text()
         _shot(pg, "stat-tempo-desktop.png", "#tpsec")
         assert not pg.errors, pg.errors
@@ -222,7 +222,7 @@ def test_stats_tempo_section_and_calculator(pw, apps):
 def test_stats_sections_absent_without_data(pw, apps):
     pg = _page(pw, apps["empty"], "stats", None)
     try:
-        pg.wait_for_selector("#main .inner", timeout=15000)
+        pg.wait_for_selector("#main .inner", timeout=ms(15000))
         assert pg.locator("#blsec").count() == 0 and pg.locator("#tpsec").count() == 0 and pg.locator("#main .inner").count() == 1
         assert "Belastung und Erholung" not in pg.locator("body").inner_text() and not pg.errors, pg.errors
     finally:
@@ -232,12 +232,12 @@ def test_stats_sections_absent_without_data(pw, apps):
 def test_stats_pending_zepp_tours_show_hint_and_job_button(pw, apps):
     pg = _page(pw, apps["pending"], "stats", "#blsec")
     try:
-        pg.wait_for_selector("#bljob:not([hidden])", timeout=15000)
+        pg.wait_for_selector("#bljob:not([hidden])", timeout=ms(15000))
         t = pg.locator("#blsec").inner_text()
         assert "Für 3 Zepp-Touren liegen noch keine Uhr-Werte vor." in t and "Uhr-Daten aller Touren holen" in t
         assert pg.locator("#blsec .blbar, #blsec .blpart").count() == 0                  # nichts als 0 gezeichnet
         pg.locator("#blsec details[data-trf='bl_hint'] summary").click()
-        pg.wait_for_function("() => (document.querySelector('#blsec') || {innerText: ''}).innerText.includes('beim ersten Öffnen einer Tour gespeichert')", timeout=15000)
+        pg.wait_for_function("() => (document.querySelector('#blsec') || {innerText: ''}).innerText.includes('beim ersten Öffnen einer Tour gespeichert')", timeout=ms(15000))
         assert "beim ersten Öffnen einer Tour gespeichert" in pg.locator("#blsec").inner_text()
         assert pg.locator("#tpsec").count() == 0
         _shot(pg, "stat-belastung-offen.png", "#blsec")
@@ -249,20 +249,20 @@ def test_stats_pending_zepp_tours_show_hint_and_job_button(pw, apps):
 def test_tour_page_fatigue_and_slope_sections(pw, apps):
     pg = _page(pw, apps["full"], f"tour/{apps['fat']}/auswertung", "#uhrcard")
     try:
-        pg.wait_for_selector("#steigcard", timeout=15000)
+        pg.wait_for_selector("#steigcard", timeout=ms(15000))
         f = pg.locator("#uhrcard details[data-trf='uhr_erm']")
         assert f.count() == 1 and not f.evaluate("e => e.open")                            # Detailtiefe zugeklappt, Kernaussage in der Zeile
         sm = f.locator("summary").inner_text()
         assert "Zweite Hälfte" in sm and "Tempo 17 % langsamer" in sm and "Puls +15 bpm" in sm
         f.locator("summary").click()
-        pg.wait_for_function("() => { const d = document.querySelector('#uhrcard details[data-trf=uhr_erm]'); return !!d && d.open && d.innerText.includes('Deutlich langsamer in der zweiten Hälfte'); }", timeout=15000)
+        pg.wait_for_function("() => { const d = document.querySelector('#uhrcard details[data-trf=uhr_erm]'); return !!d && d.open && d.innerText.includes('Deutlich langsamer in der zweiten Hälfte'); }", timeout=ms(15000))
         assert "Deutlich langsamer in der zweiten Hälfte" in f.inner_text() and "Verglichen werden die ersten 4 und die letzten 4" in f.inner_text()
-        pg.wait_for_function("() => { try { return localStorage.getItem('mt_trf_uhr_erm') === '1'; } catch (e) { return false; } }", timeout=15000)
+        pg.wait_for_function("() => { try { return localStorage.getItem('mt_trf_uhr_erm') === '1'; } catch (e) { return false; } }", timeout=ms(15000))
         assert pg.evaluate("localStorage.getItem('mt_trf_uhr_erm')") == "1"
         s = pg.locator("#steigcard details")
         assert not s.evaluate("e => e.open") and "Bergauf" in s.locator("summary").inner_text() and "km/h" in s.locator("summary").inner_text()
         s.locator("summary").click()
-        pg.wait_for_function("() => document.querySelectorAll('#steigcard .utile').length >= 2 && document.querySelector('#steigcard').innerText.includes('Nur Bewegungszeit')", timeout=15000)
+        pg.wait_for_function("() => document.querySelectorAll('#steigcard .utile').length >= 2 && document.querySelector('#steigcard').innerText.includes('Nur Bewegungszeit')", timeout=ms(15000))
         assert pg.locator("#steigcard .utile").count() >= 2 and "Nur Bewegungszeit" in pg.locator("#steigcard").inner_text()
         ids = pg.evaluate("[...document.querySelectorAll('#metcard, #uhrcard, #steigcard')].map(e => e.id)")
         assert ids.index("steigcard") == len(ids) - 1 and ids.index("uhrcard") < ids.index("steigcard")
@@ -276,7 +276,7 @@ def test_tour_page_fatigue_and_slope_sections(pw, apps):
 def test_tour_page_without_track_has_no_slope_card_and_fold_state_survives_reload(pw, apps):
     pg = _page(pw, apps["full"], "tour/" + apps["g"] + "/auswertung", None)
     try:
-        pg.wait_for_selector("#steigcard", timeout=15000)
+        pg.wait_for_selector("#steigcard", timeout=ms(15000))
         assert pg.locator("#steigcard").count() == 1                                        # g1 hat eine Strecke
     finally:
         pg.browser_.close()
@@ -291,7 +291,7 @@ def test_mobile_390_no_horizontal_scroll(pw, apps):
     pg = _page(pw, apps["full"], "stats", "#blsec .blbar", width=390, height=844, dpr=2)
     try:
         pg.locator("#tpsec details.trsec > summary").click()
-        pg.wait_for_selector("#tpbody .utile", timeout=15000)
+        pg.wait_for_selector("#tpbody .utile", timeout=ms(15000))
         pg.locator("#blsec details[data-trf='bl_tab'] summary").click()
         pg.locator("#blsec details[data-trf='bl_note'] summary").click()
         pg.locator("#tpkm").fill("12,5"); pg.locator("#tpform button").click(); pg.wait_for_selector("#tpres .tpbig")
@@ -333,7 +333,7 @@ def test_contrast_stats_and_tour(pw, apps, scheme):
     pg = _page(pw, apps["full"], "stats", "#blsec .blbar", scheme=scheme, dpr=2)
     try:
         pg.locator("#tpsec details.trsec > summary").click()
-        pg.wait_for_selector("#tpbody .utile", timeout=15000)
+        pg.wait_for_selector("#tpbody .utile", timeout=ms(15000))
         pg.locator("#blsec details[data-trf='bl_tab'] summary").click()
         pg.locator("#blsec details[data-trf='bl_note'] summary").click()
         pg.locator("#tpkm").fill("12,5"); pg.locator("#tpform button").click(); pg.wait_for_selector("#tpres .tpbig")
@@ -367,8 +367,8 @@ def test_contrast_stats_and_tour(pw, apps, scheme):
 def test_english_translation(pw, apps):
     pg = _page(pw, apps["full"], "stats", "#blsec .blbar", locale="en-GB")
     try:
-        pg.evaluate("localStorage.setItem('lang','en')"); pg.reload(); pg.wait_for_selector("#blsec .blbar", timeout=15000)
-        pg.wait_for_function("() => (document.querySelector('#blsec') || {innerText: ''}).innerText.includes('Load and recovery')", timeout=15000)
+        pg.evaluate("localStorage.setItem('lang','en')"); pg.reload(); pg.wait_for_selector("#blsec .blbar", timeout=ms(15000))
+        pg.wait_for_function("() => (document.querySelector('#blsec') || {innerText: ''}).innerText.includes('Load and recovery')", timeout=ms(15000))
         t = pg.locator("#blsec").inner_text()
         assert "Load and recovery" in t and "Current compared with usual" in t and "Belastung" not in t.replace("Belastung", "", 0) or "Load" in t
         assert "Die härtesten" not in t and "Touren mit" not in t

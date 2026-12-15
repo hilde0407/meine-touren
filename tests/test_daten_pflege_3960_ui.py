@@ -10,12 +10,12 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import free_port, quiet, settled, wait_http
+from tests.helpers_ui import free_port, quiet, settled, wait_http, ms
 from tests.test_wiederherstellung_340_ui import SCAN, _contrast, _im_fenster, _no_hscroll, _req, _shot, expect, pw  # noqa: F401
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-TL = 20000
+TL = ms(20000)
 KATEGORIEN = ["ausreisser", "hoehe", "region", "duplikate", "unplausibel", "namen", "ohne_strecke", "fotos_ohne_tour", "fotos_ohne_ort"]
 # Wörter, die nur in einem deutschen Satz stehen (Namen der Touren und Sportarten sind bewusst nicht dabei)
 DE = r"\b(der|die|das|und|nicht|ist|wird|werden|für|mit|auf|noch|oder|kein|keine|Touren|Strecke|Ausreißer|Höhe|Beheben|Ansehen|Prüfen|fehlt|fehlen|Werkzeuge|Öffnen|Schließen|Löschen|Speichern|Vorschläge|ausgeblendet|Ausblenden|Sportart|ändern|korrigieren|Umbenennen|Vorschau|Kamerauhr|Läufe)\b"
