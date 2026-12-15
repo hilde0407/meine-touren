@@ -71,6 +71,12 @@ jobs:
             echo "Signierung: Release-Schlüssel aus den GitHub-Geheimnissen"
             gradle -p android assembleRelease
             cp android/app/build/outputs/apk/release/*.apk MeineTouren.apk
+            # Das Zertifikat der APK muss zum Release-Schlüssel passen (sonst ließe sich die App nicht als Update installieren)
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            IST=$("$BT/apksigner" verify --print-certs MeineTouren.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+            SOLL=$(keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" | sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' | tr -d ':' | tr 'A-F' 'a-f' | head -1)
+            [ -n "$SOLL" ] && [ "$SOLL" = "$IST" ] || { echo "::error::Das Zertifikat der APK passt nicht zum Release-Schlüssel."; exit 1; }
+            echo "Zertifikat SHA-256: $IST"
           else
             echo "::warning::Signierung: öffentlicher Debug-Schlüssel aus dem Repository (keine Geheimnisse hinterlegt) – siehe Sicherheitsbericht MT-02"
             gradle -p android assembleDebug
