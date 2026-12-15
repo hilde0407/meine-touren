@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
-from tests.helpers_ui import T, quiet  # noqa: E402
+from tests.helpers_ui import T, quiet, browser_zu, ms  # noqa: E402
 
-TL = 60000        # Wartezeit für Zustände auf langsamen Rechnern (CI: 2 Worker, Software-WebGL)
+TL = ms(60000)        # Wartezeit für Zustände auf langsamen Rechnern (CI: 2 Worker, Software-WebGL)
 LANG = 600000     # Ausblendzeit der Bedienung im Vollbild während der Tests (Haken window.AV_DAUER): blendet sich nie von selbst aus
 from tests.test_gleitschirm_3105_ui import DEM, NO_WEBGL, OSM, ROOT, SAT, _png, app, pw, webgl  # noqa: F401,E402
 
@@ -63,9 +63,9 @@ def _seite(pw, app, width=1280, height=None, scheme="light", lang="de", init=Non
 
 def _bereit(pg, umgebung=False):
     pg.wait_for_selector("#gsstage", timeout=TL)
-    pg.wait_for_function("() => document.querySelector('#gsstage').dataset.ansicht === 'gelaende'", timeout=60000)
+    pg.wait_for_function("() => document.querySelector('#gsstage').dataset.ansicht === 'gelaende'", timeout=ms(60000))
     if umgebung:
-        pg.wait_for_function("() => window.GS_STAGE && window.GS_STAGE.hasSurround === true", timeout=60000)
+        pg.wait_for_function("() => window.GS_STAGE && window.GS_STAGE.hasSurround === true", timeout=ms(60000))
     quiet(pg, 800)
 
 
@@ -83,7 +83,7 @@ def _shot(pg, name):
     d = os.environ.get("TS_SHOTS")
     if d:
         Path(d).mkdir(parents=True, exist_ok=True)
-        pg.screenshot(path=str(Path(d) / name), timeout=60000)
+        pg.screenshot(path=str(Path(d) / name), timeout=ms(60000))
 
 
 # ---------------------------------------------------------------- Landschaft
@@ -102,7 +102,7 @@ def test_umgebungsnetz_feines_gebiet_und_texturen(pw, app, webgl):
         assert len({u for u in osm if f"/osm/{z_max}/" in u}) >= 60, (z_max, len(osm))   # deutlich mehr Kacheln als die frühere Obergrenze von 64 insgesamt
         assert pg.fremd == [] and pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_bodenbild_wird_nachgeladen_bei_zoom_und_im_kino(pw, app, webgl):
@@ -111,29 +111,29 @@ def test_bodenbild_wird_nachgeladen_bei_zoom_und_im_kino(pw, app, webgl):
         _bereit(pg)
         assert pg.evaluate("() => window.GS_STAGE.getDet().every(d => !d.on)")
         pg.evaluate("() => window.GS_STAGE.zoomBy(5)")                                 # Zoom > 2,5: scharfes Bodenbild folgt dem Piloten
-        pg.wait_for_function("() => window.GS_STAGE.getDet()[0].on === true", timeout=60000)
+        pg.wait_for_function("() => window.GS_STAGE.getDet()[0].on === true", timeout=ms(60000))
         d = pg.evaluate("() => window.GS_STAGE.getDet()[0]")
         assert d["z"] == 17 and d["st"] == "map" and "map17/" in d["key"], d
         assert any(re.search(r"/tiles/osm/17/\d+/\d+", u) for u in pg.tiles)
         # Kino braucht es immer
         pg.evaluate("() => { window.GS_STAGE.zoomBy(0.1); }")
         _modus(pg, "cine")
-        pg.wait_for_function("() => window.GS_STAGE.getDet()[0].on === true", timeout=60000)
+        pg.wait_for_function("() => window.GS_STAGE.getDet()[0].on === true", timeout=ms(60000))
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_satellit_ohne_bilddaten_behaelt_gebietsbild(pw, app, webgl):
     pg = _seite(pw, app, sat=SAT, init="localStorage.setItem('mt_gs_stil', 'sat'); localStorage.setItem('mt_gs_kamera', 'cine');")      # einfarbige Kacheln = „Keine Bilddaten“
     try:
         _bereit(pg)
-        pg.wait_for_function("() => window.GS_STAGE.getDet()[0].bad !== ''", timeout=60000)
+        pg.wait_for_function("() => window.GS_STAGE.getDet()[0].bad !== ''", timeout=ms(60000))
         d = pg.evaluate("() => window.GS_STAGE.getDet()")
         assert d[0]["on"] is False and "sat17/" in d[0]["bad"], d
         assert any("/tiles/sat/17/" in u for u in pg.tiles) and pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Kamera
@@ -160,7 +160,7 @@ def test_vier_kameras_reihenfolge_gemerkt_und_hoeher_tiefer(pw, app, webgl):
         expect(pg.locator("#gshint")).to_contain_text("Kino", timeout=TL)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_kino_tipp_wechselt_die_einstellung(pw, app, webgl):
@@ -175,7 +175,7 @@ def test_kino_tipp_wechselt_die_einstellung(pw, app, webgl):
             pg.wait_for_function("(s) => window.GS_STAGE.getShot() === s", arg=s, timeout=TL)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_kino_wechselt_nach_9_sekunden_der_kino_uhr(pw, app, webgl):
@@ -191,7 +191,7 @@ def test_kino_wechselt_nach_9_sekunden_der_kino_uhr(pw, app, webgl):
         pg.wait_for_function("() => window.GS_STAGE.getShot() !== 'chase'", timeout=TL)
         assert pg.evaluate("() => window.GS_STAGE.getShot()") in ("side", "orbit")
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_bisherige_kameras_funktionieren_weiter(pw, app, webgl):
@@ -208,7 +208,7 @@ def test_bisherige_kameras_funktionieren_weiter(pw, app, webgl):
         pg.locator("#gsov").hover()
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Vollbild
@@ -249,7 +249,7 @@ def test_vollbild_api_betreten_und_verlassen(pw, app, webgl, width):
         expect(pg.locator("#gsfs")).to_have_attribute("aria-label", "Vollbild", timeout=TL)
         assert pg.url.endswith("#/tour/f1/flug") and pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 NO_FS_API = "delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; "
@@ -284,7 +284,7 @@ def test_vollbild_ersatzebene_ohne_api_zurueck_und_escape(pw, app, webgl):
         pg.wait_for_selector("#gsein", timeout=TL)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.parametrize("init", ["", NO_FS_API])
@@ -332,7 +332,7 @@ def test_vollbild_bedienung_ueber_dem_bild_ein_aus_und_bedienbar(pw, app, webgl,
         assert ctl() is False                                                               # Tipp aufs Bild blendet außerhalb des Vollbilds nichts aus
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_vollbild_kino_tipp_wechselt_einstellung_und_zeigt_nur_bedienung(pw, app, webgl):
@@ -349,7 +349,7 @@ def test_vollbild_kino_tipp_wechselt_einstellung_und_zeigt_nur_bedienung(pw, app
         pg.mouse.click(x, y)
         assert pg.evaluate("() => document.querySelector('#gsctl').classList.contains('off')") is False
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_vollbild_drehen_berechnet_zeichenflaeche_neu(pw, app, webgl):
@@ -367,7 +367,7 @@ def test_vollbild_drehen_berechnet_zeichenflaeche_neu(pw, app, webgl):
         pg.wait_for_function("() => document.querySelector('#gsgl').getBoundingClientRect().width < 400", timeout=TL)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_seite_verlassen_beendet_vollbild(pw, app, webgl):
@@ -379,14 +379,14 @@ def test_seite_verlassen_beendet_vollbild(pw, app, webgl):
         pg.wait_for_selector("#gsein", timeout=TL)
         assert pg.evaluate("() => document.documentElement.classList.contains('gsfs')") is False
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- einfache Ansicht ohne WebGL
 def test_ohne_webgl_kein_kamera_kino_und_vollbild_geht(pw, app):
     pg = _seite(pw, app, width=390, init=NO_WEBGL + NO_FS_API)
     try:
-        pg.wait_for_function("() => document.querySelector('#gsstage') && document.querySelector('#gsstage').dataset.ansicht === 'einfach'", timeout=60000)
+        pg.wait_for_function("() => document.querySelector('#gsstage') && document.querySelector('#gsstage').dataset.ansicht === 'einfach'", timeout=ms(60000))
         assert pg.locator("#gscamw").is_hidden() and pg.locator("#gsexup").is_hidden() and pg.locator("#gsexdn").is_hidden()
         expect(pg.locator("#gshint")).to_contain_text("Kino", timeout=TL)
         _voll_an(pg)
@@ -394,7 +394,7 @@ def test_ohne_webgl_kein_kamera_kino_und_vollbild_geht(pw, app):
         pg.wait_for_function("() => document.querySelector('#gs3d').dataset.vollbild === ''", timeout=TL)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- 390 px: Tippflächen, hell/dunkel, Kontrast
@@ -414,7 +414,7 @@ def test_390_neue_knoepfe_44px_nichts_ragt_hinaus(pw, app, webgl, scheme):
         assert pg.get_attribute("#gsexup", "aria-label") == "Gelände stärker überhöhen" and pg.get_attribute("#gsexdn", "aria-label") == "Gelände weniger überhöhen"
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
@@ -437,7 +437,7 @@ def test_vollbild_kontrast_der_bedienung(pw, app, webgl, scheme):
         for s, k in res:
             assert k >= 4.5, (s, k, res)
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Übersetzungen
@@ -475,7 +475,7 @@ def test_oberflaeche_uebersetzt(pw, app, webgl, lang, kino, voll, hoeher):
         txt = pg.evaluate("() => document.getElementById('gsmsg').innerText")
         assert "Bedienung" not in txt
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Screenshots (nur mit TS_SHOTS)
@@ -509,7 +509,7 @@ def test_screenshots(pw, app, webgl, width, scheme):
         pg.wait_for_timeout(5000)
         _shot(pg, f"vollbild-aus-{width}-{scheme}.png")
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.skipif(not os.environ.get("TS_SHOTS"), reason="nur mit TS_SHOTS")
@@ -524,4 +524,4 @@ def test_screenshots_querformat_vollbild(pw, app, webgl):
         pg.wait_for_timeout(600)
         _shot(pg, "vollbild-querformat-aus-844x390.png")
     finally:
-        pg.b_.close()
+        browser_zu(pg)

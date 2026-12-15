@@ -1,5 +1,6 @@
 """3.84.0 – Ausreißer auf der Tourseite (Hinweis, Markierung auf der Karte), Dialog „Ausreißer angleichen“, Wiederherstellen; 390 px, hell/dunkel, Englisch (Browser, Chromium)."""
 import os
+from tests.helpers_ui import ms  # noqa: E402,F401
 import socket
 import subprocess
 import sys
@@ -100,18 +101,18 @@ def test_hint_markers_dialog_apply_and_restore(pw, app_ids, scheme):
     pg = _page(pw, url, ids["a"], scheme=scheme)
     try:
         note = pg.locator("#ausnote")
-        expect(note).to_be_visible(timeout=20000)
+        expect(note).to_be_visible(timeout=ms(20000))
         expect(note).to_contain_text("4 Ausreißer erkannt")
         expect(note).to_contain_text("Lagesprünge (rot markiert): 1")
         expect(note).to_contain_text("Höhensprünge (orange markiert): 3")
-        pg.wait_for_function("() => document.querySelectorAll('#tm path.leaflet-interactive[fill=\"#c0392b\"]').length === 1 && document.querySelectorAll('#tm path.leaflet-interactive[fill=\"#d97706\"]').length === 1", timeout=15000)
+        pg.wait_for_function("() => document.querySelectorAll('#tm path.leaflet-interactive[fill=\"#c0392b\"]').length === 1 && document.querySelectorAll('#tm path.leaflet-interactive[fill=\"#d97706\"]').length === 1", timeout=ms(15000))
         _no_hscroll(pg)
         _shot(pg, f"hinweis_390_{scheme}.png")
         btn = note.get_by_role("button", name="Ausreißer angleichen …")
         assert btn.bounding_box()["height"] >= 30
         btn.click()
         dlg = pg.locator(".uibox.tfbox")
-        expect(dlg.locator("#tfs")).to_be_visible(timeout=20000)
+        expect(dlg.locator("#tfs")).to_be_visible(timeout=ms(20000))
         expect(dlg).to_contain_text("Ausreißer angleichen (4)")
         expect(dlg).to_contain_text("Lagesprünge (rot auf der Karte): 1")
         expect(dlg).to_contain_text("Aufstieg:")
@@ -121,13 +122,13 @@ def test_hint_markers_dialog_apply_and_restore(pw, app_ids, scheme):
         _shot(pg, f"dialog_390_{scheme}.png")
         dlg.get_by_label("Punkte auf die Verbindungslinie legen").check()
         dlg.get_by_role("button", name="Korrigieren").click()
-        pg.wait_for_function("() => !document.querySelector('.uibox.tfbox')", timeout=20000)
+        pg.wait_for_function("() => !document.querySelector('.uibox.tfbox')", timeout=ms(20000))
         note2 = pg.locator("#ausnote")
-        expect(note2).to_contain_text("4 Ausreißer angeglichen", timeout=20000)
+        expect(note2).to_contain_text("4 Ausreißer angeglichen", timeout=ms(20000))
         expect(note2).to_contain_text("Das Original bleibt erhalten")
         _shot(pg, f"angeglichen_390_{scheme}.png")
         note2.get_by_role("button", name="Original wiederherstellen").click()
-        expect(pg.locator("#ausnote")).to_contain_text("4 Ausreißer erkannt", timeout=20000)
+        expect(pg.locator("#ausnote")).to_contain_text("4 Ausreißer erkannt", timeout=ms(20000))
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -138,8 +139,8 @@ def test_clean_tour_shows_no_hint(pw, app_ids):
     url, ids = app_ids
     pg = _page(pw, url, ids["b"])
     try:
-        pg.wait_for_selector("#ewarn", state="attached", timeout=20000)
-        pg.wait_for_function("() => document.querySelector('#etfix')", timeout=20000)
+        pg.wait_for_selector("#ewarn", state="attached", timeout=ms(20000))
+        pg.wait_for_function("() => document.querySelector('#etfix')", timeout=ms(20000))
         time.sleep(1.0)
         assert pg.locator("#ausnote").count() == 0
         assert not pg.errors, pg.errors
@@ -154,9 +155,9 @@ def test_hint_in_english_and_french(pw, app_ids):
         pg = _page(pw, url, ids["a"], lang=lang)
         try:
             note = pg.locator("#ausnote")
-            expect(note).to_be_visible(timeout=20000)
-            expect(note).to_contain_text(word, timeout=15000)
-            expect(note.locator("#ausfix")).to_contain_text(btn, timeout=15000)
+            expect(note).to_be_visible(timeout=ms(20000))
+            expect(note).to_contain_text(word, timeout=ms(15000))
+            expect(note.locator("#ausfix")).to_contain_text(btn, timeout=ms(15000))
             _no_hscroll(pg)
         finally:
             pg.browser_.close()

@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import quiet, ms  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -79,7 +79,7 @@ def _open(pw, url, hash_, width=1280, scheme="light", locale="de-DE"):
     pg.on("pageerror", lambda e: pg.errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(url) else r.continue_())
     pg.goto(f"{url}/#/{hash_}")
-    pg.wait_for_selector("#tmeta, .prow, #main", timeout=15000)
+    pg.wait_for_selector("#tmeta, .prow, #main", timeout=ms(15000))
     quiet(pg, 1500)
     pg.browser_ = b
     return pg
@@ -96,7 +96,7 @@ def _shot(pg, name):
 def test_treffer_sichtbar(app, pw, width, scheme):
     pg = _open(pw, app, "tour/z1", width, scheme)
     try:
-        pg.wait_for_selector("#imbuch", timeout=15000)
+        pg.wait_for_selector("#imbuch", timeout=ms(15000))
         txt = pg.inner_text("#imbuch")
         assert txt.startswith("Aus dem Wanderführer: ") and " · " in txt
         assert "Seenrunde mit Gipfelblick (Rother Beispielland)" in txt and "Gipfelrunde (Zweites Beispielbuch)" in txt
@@ -112,9 +112,9 @@ def test_treffer_sichtbar(app, pw, width, scheme):
 def test_klick_fuehrt_zur_wanderfuehrer_seite(app, pw):
     pg = _open(pw, app, "tour/z1")
     try:
-        pg.wait_for_selector("#imbuch a", timeout=15000)
+        pg.wait_for_selector("#imbuch a", timeout=ms(15000))
         pg.click("#imbuch a >> nth=0")
-        pg.wait_for_function("() => location.hash.startsWith('#/wanderfuehrer')", timeout=15000)
+        pg.wait_for_function("() => location.hash.startsWith('#/wanderfuehrer')", timeout=ms(15000))
     finally:
         pg.browser_.close()
 
@@ -124,7 +124,7 @@ def test_englisch(app, pw):
     try:
         pg.evaluate("() => localStorage.setItem('lang','en')")
         pg.reload(); quiet(pg, 1500)
-        pg.wait_for_selector("#imbuch", timeout=15000)
+        pg.wait_for_selector("#imbuch", timeout=ms(15000))
         txt = pg.inner_text("#imbuch")
         assert txt.startswith("From the guidebook: ") and "Seenrunde mit Gipfelblick (Rother Beispielland)" in txt
     finally:

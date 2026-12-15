@@ -7,7 +7,7 @@ import urllib.request
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import T, glyph_text, quiet, settled, toggle_details, seite_menue  # noqa: E402
+from tests.helpers_ui import T, glyph_text, quiet, settled, toggle_details, seite_menue, ms  # noqa: E402
 from tests.test_seitenlayout_ui import _api, _browser, pw  # noqa: E402,F401
 from tests.test_reise_seiten_ui import app  # noqa: E402,F401
 from tests.test_tourseite_ui import _shot  # noqa: E402
@@ -45,7 +45,7 @@ def _plan(app, tour, km=8.0, up=150, est_h=2.0, name="Rund um den See"):
 def _tour(pw, app, tid="h0", **kw):
     pg = _browser(pw, app, devs=None, **kw)
     pg.goto(f"{app}/#/tour/{tid}")
-    pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen') && !!document.querySelector('#tl')", timeout=30000)
+    pg.wait_for_function("() => typeof SL === 'object' && !!document.querySelector('#slopen') && !!document.querySelector('#tl')", timeout=ms(30000))
     quiet(pg, 3000, 500)
     return pg
 
@@ -137,7 +137,7 @@ def test_englisch(pw, app):
     pg.goto(f"{app}/#/tour/h0")
     try:
         c = pg.locator(CARD)
-        expect(c).to_be_visible(timeout=30000)
+        expect(c).to_be_visible(timeout=ms(30000))
         expect(c.locator("summary h3")).to_have_text("Plan and result", timeout=T)
         t = c.inner_text()
         for w in ("Distance", "Ascent", "Descent", "Duration", "longer than planned", "as planned", "shorter than planned", "To the plan", "Remove link", "Planned", "Walked"):

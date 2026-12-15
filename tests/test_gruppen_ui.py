@@ -13,7 +13,7 @@ import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 from tests.test_seitenlayout_ui import ROOT, T, _api, _browser, _dash, _edit, _saved, pw  # noqa: F401
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, SEED, _shot, _wait
-from tests.helpers_ui import entferne, press_until_gone, quiet, seite_menue  # noqa: E402
+from tests.helpers_ui import entferne, press_until_gone, quiet, seite_menue, ms  # noqa: E402
 
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik")
 W = lambda i, t="periode", **c: {"id": i, "type": t, "cfg": c}  # noqa: E731
@@ -638,7 +638,7 @@ def _snap(pg, name, sel=None):
         pg.locator(sel).first.scroll_into_view_if_needed()
     quiet(pg, 5000)
     os.makedirs(d, exist_ok=True)
-    pg.screenshot(path=os.path.join(d, name), timeout=60000)
+    pg.screenshot(path=os.path.join(d, name), timeout=ms(60000))
 
 
 def test_screenshots_group_mobile_preview_and_code_dialog(pw, app):

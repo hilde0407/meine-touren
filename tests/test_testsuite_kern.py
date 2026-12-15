@@ -123,11 +123,12 @@ def test_workflows():
     t = (WF / "tests.yml").read_text(encoding="utf-8")
     v = (WF / "tests-voll.yml").read_text(encoding="utf-8")
     r = (WF / "release.yml").read_text(encoding="utf-8")
-    assert "python scripts/test.py --kern" in t and "uses: ./.github/workflows/tests-voll.yml" in t and "[voll]" in t
-    assert "python scripts/test.py --voll" in v and "workflow_call:" in v and "workflow_dispatch:" in v
-    # Windows wie bisher: wöchentlich (nur der Montags-Termin, nicht der nächtliche), manuell oder „[windows]“, volle Suite
+    # Testauswahl: Push/Pull-Request gezielt, monatlich/auf Abruf/„[voll]“ komplett; die Auswahl selbst steckt in tests-voll.yml
+    assert "uses: ./.github/workflows/tests-voll.yml" in t and "[voll]" in t and 'cron: "17 3 1 * *"' in t and "voll: false" in t and "voll: true" in t
+    assert "python scripts/test.py --voll" in v and "tools/testauswahl.py" in v and "voll-ok-" in v and "workflow_call:" in v and "workflow_dispatch:" in v
+    # Windows: monatlich (mit dem vollen Lauf), manuell mit „voll“ oder „[windows]“, volle Suite
     win = t[t.index("  windows:"):]
-    assert "github.event.schedule == '17 4 * * 1'" in win and "workflow_dispatch" in win and "[windows]" in win and "scripts/test.py --voll" in win
+    assert "github.event_name == 'schedule'" in win and "workflow_dispatch" in win and "[windows]" in win and "scripts/test.py --voll" in win
     # Veröffentlichen: erst die volle Suite, dann die Veröffentlichung; Image und APK hängen an der Veröffentlichung
     jobs = r[r.index("jobs:"):]
     assert re.search(r"\n  tests:\n    uses: \./\.github/workflows/tests-voll\.yml", jobs)

@@ -1,6 +1,7 @@
 """3.16.1 – „Als geprüft markieren“ in der Genauigkeitsliste und im Dialog „GPS-Track korrigieren“ (Browser, Chromium).
 Nach jedem Klick wird auf den Zustand gewartet (nie sofort geprüft): langsame CI-Läufe hatten sonst Wettlauf-Fehler."""
 import os
+from tests.helpers_ui import ms  # noqa: E402,F401
 import socket
 import subprocess
 import sys
@@ -79,7 +80,7 @@ def _page(pw, app_url, width=1280, height=1000, scheme="light", dpr=1):
     pg.on("pageerror", lambda e: pg.errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(app_url) else r.continue_())
     pg.goto(app_url + "/#/admin?tab=quellen")
-    pg.wait_for_selector("#devsec .dvcard", timeout=15000)
+    pg.wait_for_selector("#devsec .dvcard", timeout=ms(15000))
     pg.browser_ = b
     return pg
 
@@ -88,7 +89,7 @@ def _open(pg):
     from playwright.sync_api import expect
     if not pg.evaluate("() => document.querySelector('#devsec .dvcard details.dvq').open"):       # nach dem Neuladen steht der Zustand im Browser
         pg.locator("#devsec .dvcard details.dvq > summary").click()
-    expect(pg.locator(".dvbadl > .dvbadul li").first).to_be_visible(timeout=15000)
+    expect(pg.locator(".dvbadl > .dvbadul li").first).to_be_visible(timeout=ms(15000))
 
 
 def _api(app_url, path, method="GET"):
@@ -112,25 +113,25 @@ def test_list_buttons_depend_on_kind_ack_and_undo(pw, app_url):
     try:
         _open(pg)
         lis = pg.locator(".dvbadl > .dvbadul li")
-        expect(lis).to_have_count(3, timeout=15000)
+        expect(lis).to_have_count(3, timeout=ms(15000))
         gap = lis.filter(has_text="Betriebsausflug Rast")
         assert "Pausen und Aufzeichnungslücken sind bei Touren normal und lassen sich nicht reparieren" in gap.inner_text()
         assert gap.get_by_role("button", name="Korrektur vorschlagen").count() == 0                 # nichts zu reparieren
         other = lis.filter(has_text="Rundweg mit Sprung")
         assert other.get_by_role("button", name="Korrektur vorschlagen").count() == 1 and other.get_by_role("button", name="Als geprüft markieren").count() == 1
         assert pg.locator(".dvack").count() == 0
-        pg.wait_for_function("() => document.querySelector('#devsec .dvbadul li button') !== null", timeout=15000)
+        pg.wait_for_function("() => document.querySelector('#devsec .dvbadul li button') !== null", timeout=ms(15000))
         gap.scroll_into_view_if_needed()
         _shot(pg, "liste_nur_luecken_hell.png")
         gap.get_by_role("button", name="Als geprüft markieren").click()
-        expect(pg.locator(".dvbadl > .dvbadul li")).to_have_count(2, timeout=15000)
-        expect(pg.locator(".dvack > summary")).to_have_text("Als geprüft markiert (1)", timeout=15000)
-        expect(pg.locator("details.dvsec[data-sec=auff] > summary .dvqs")).to_have_text("2", timeout=15000)       # Zähler stimmt mit der Liste überein
+        expect(pg.locator(".dvbadl > .dvbadul li")).to_have_count(2, timeout=ms(15000))
+        expect(pg.locator(".dvack > summary")).to_have_text("Als geprüft markiert (1)", timeout=ms(15000))
+        expect(pg.locator("details.dvsec[data-sec=auff] > summary .dvqs")).to_have_text("2", timeout=ms(15000))       # Zähler stimmt mit der Liste überein
         pg.locator(".dvack > summary").click()
-        expect(pg.locator(".dvack li", has_text="Betriebsausflug Rast")).to_be_visible(timeout=15000)
+        expect(pg.locator(".dvack li", has_text="Betriebsausflug Rast")).to_be_visible(timeout=ms(15000))
         pg.locator(".dvack li button", has_text="Zurücknehmen").click()
-        expect(pg.locator(".dvbadl > .dvbadul li")).to_have_count(3, timeout=15000)
-        expect(pg.locator(".dvack")).to_have_count(0, timeout=15000)
+        expect(pg.locator(".dvbadl > .dvbadul li")).to_have_count(3, timeout=ms(15000))
+        expect(pg.locator(".dvack")).to_have_count(0, timeout=ms(15000))
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -143,9 +144,9 @@ def test_failed_ack_shows_dialog(pw, app_url):
         _open(pg)
         pg.route("**/api/tours/*/quality-ack", lambda r: r.fulfill(status=409, content_type="application/json", body='{"detail":"Diese Tour hat keine offenen Auffälligkeiten"}'))
         pg.locator(".dvbadul li", has_text="Rundweg mit Sprung").get_by_role("button", name="Als geprüft markieren").click()
-        expect(pg.locator(".uidlg .uibox")).to_contain_text("keine offenen Auffälligkeiten", timeout=15000)
+        expect(pg.locator(".uidlg .uibox")).to_contain_text("keine offenen Auffälligkeiten", timeout=ms(15000))
         pg.locator(".uidlg .uifoot button").first.click()
-        expect(pg.locator(".uidlg")).to_have_count(0, timeout=15000)
+        expect(pg.locator(".uidlg")).to_have_count(0, timeout=ms(15000))
     finally:
         pg.browser_.close()
 
@@ -158,18 +159,18 @@ def test_trackfix_dialog_offers_ack_when_nothing_found(pw, app_url):
         pg.route("**/api/tours/ok0/trackfix", lambda r: r.fulfill(status=200, content_type="application/json", body=FAKE_TF))
         # unauffällige Tour: kein Angebot
         pg.evaluate("() => { trackFixDialog('ok0', () => {}); }")
-        expect(pg.locator(".uibox")).to_contain_text("nichts Auffälliges gefunden", timeout=15000)
+        expect(pg.locator(".uibox")).to_contain_text("nichts Auffälliges gefunden", timeout=ms(15000))
         pg.wait_for_timeout(600)                                                                    # Angebot dürfte erst nach der Flag-Abfrage erscheinen
         assert pg.locator("#tfack1").count() == 0
         pg.locator("#tfno").click()
-        expect(pg.locator(".uibox")).to_have_count(0, timeout=15000)
+        expect(pg.locator(".uibox")).to_have_count(0, timeout=ms(15000))
         # Tour mit offener Lücken-Auffälligkeit
         pg.evaluate("() => { window.__done = 0; trackFixDialog('g1', () => { window.__done++; }); }")
-        expect(pg.locator("#tfack")).to_contain_text("Diese Tour steht noch in der Liste „Auffällige Touren“. Als geprüft markieren?", timeout=15000)
+        expect(pg.locator("#tfack")).to_contain_text("Diese Tour steht noch in der Liste „Auffällige Touren“. Als geprüft markieren?", timeout=ms(15000))
         _shot(pg, "trackfix_hell.png")
         pg.locator("#tfack1").click()
-        expect(pg.locator(".uibox")).to_have_count(0, timeout=15000)
-        pg.wait_for_function("() => window.__done === 1", timeout=15000)
+        expect(pg.locator(".uibox")).to_have_count(0, timeout=ms(15000))
+        pg.wait_for_function("() => window.__done === 1", timeout=ms(15000))
         assert _api(app_url, "/api/tours/g1/quality-flags") == {"flags": [], "acked": True}
         _api(app_url, "/api/tours/g1/quality-ack", "DELETE")
         assert not pg.errors, pg.errors
@@ -185,11 +186,11 @@ def test_contrast_and_mobile_layout(pw, app_url, scheme):
         _open(pg)
         _api(app_url, "/api/tours/g1/quality-ack", "POST")
         pg.reload()
-        pg.wait_for_selector("#devsec .dvcard", timeout=15000)
+        pg.wait_for_selector("#devsec .dvcard", timeout=ms(15000))
         _open(pg)
-        expect(pg.locator(".dvack > summary")).to_be_visible(timeout=15000)
+        expect(pg.locator(".dvack > summary")).to_be_visible(timeout=ms(15000))
         pg.locator(".dvack > summary").click()
-        expect(pg.locator(".dvack li button")).to_be_visible(timeout=15000)
+        expect(pg.locator(".dvack li button")).to_be_visible(timeout=ms(15000))
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
         res = pg.evaluate("""() => {
           const parse = s => { const m = s.match(/[\\d.]+/g).map(Number); return s.startsWith('color(') ? m.slice(0, 3).map(v => v * 255) : m.slice(0, 3); };

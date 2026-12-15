@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from tests.test_statistik_ui import _api, _browser, _shot, app, clean, pw, T  # noqa: F401
-from tests.helpers_ui import toggle_details
+from tests.helpers_ui import toggle_details, ms
 from tests.test_tourseite_ui import CONTRAST, _settled
 
 expect = pytest.importorskip("playwright.sync_api").expect
@@ -33,7 +33,7 @@ def _dash_page(pw, url, width=1280, scheme="light", dpr=1):
     _api(url, "uebersicht", "PUT", {"v": 1, "widgets": [{"id": "wz", "type": "jahresziele", "cfg": {}}]})
     pg = _browser(pw, url, width=width, height=900, scheme=scheme, dpr=dpr, devs=None)
     pg.goto(f"{url}/#/dash")
-    pg.wait_for_selector("#tlw-wz", state="attached", timeout=30000)
+    pg.wait_for_selector("#tlw-wz", state="attached", timeout=ms(30000))
     return pg
 
 

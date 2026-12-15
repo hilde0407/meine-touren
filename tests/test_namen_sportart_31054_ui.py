@@ -11,11 +11,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from tests.helpers_ui import free_port, settled, wait_http  # noqa: E402
+from tests.helpers_ui import free_port, settled, wait_http, ms  # noqa: E402
 from tests.test_core import fresh  # noqa: F401,E402
 from tests.test_wiederherstellung_340_ui import _contrast, _im_fenster, _no_hscroll, _page, expect, pw  # noqa: F401,E402
 
-TL = 20000
+TL = ms(20000)
 
 SEED = """
 import sys, os; sys.path.insert(0, %(root)r); os.environ['DATA_DIR'] = %(data)r

@@ -1,11 +1,11 @@
 """3.90.1 Reiter „Daten & Pflege“ in der Verwaltung (Chromium): Reiter an der richtigen Stelle, Karte „Datenpflege“ darin (nicht mehr im Zustand), im Zustand nur die Zeile mit Link,
 alte Adressen führen weiter, Browser-Zurück stimmt; 390 px und 1280 px, hell/dunkel, Deutsch/Englisch/Französisch/Spanisch, ohne waagerechten Lauf, Tippflächen ab 44 px."""
 import pytest
-from tests.helpers_ui import settled
+from tests.helpers_ui import settled, ms
 from tests.test_datenpflege_387_ui import DE, app  # noqa: F401
 from tests.test_wiederherstellung_340_ui import SCAN, _contrast, _im_fenster, _no_hscroll, _page, _shot, expect, pw  # noqa: F401
 
-TL = 20000
+TL = ms(20000)
 NAMEN = {"de": "Daten & Pflege", "en": "Data & care"}
 ZEILE = {"de": "Vorschl", "en": "suggestion"}
 

@@ -23,8 +23,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 # 3.51.0: kein Vorab-Erzeugen der Foto-Streifen im Hintergrund (Threads würden in die Datenbank des nächsten Tests schreiben); test_fotostreifen_351*.py schaltet es gezielt ein.
 os.environ.setdefault("MT_NO_WARM", "1")
+# 3.110.1 (Tests): kein Hintergrundplaner und kein Vorwärmen in Tests, die `with TestClient(main.app)` nutzen. Jeder solche Test startete im Prozess zwei Daemon-Threads (scheduler, _warm_all, siehe main.startup),
+# die nie enden: nach 20 bzw. 60 s legten sie – mitten in einem späteren, völlig anderen Test desselben Workers – Sicherungen an, lasen/schrieben die gerade benutzte Datenbank und Dateien (Ursache der
+# zufälligen Fehlschläge test_layout_cfg_validation, FileNotFoundError im selben Prozess u. a.; je länger der Worker lief, desto mehr Threads). Die Browser-Tests setzen es für ihre Server schon lange selbst.
+os.environ.setdefault("MT_NO_SCHEDULER", "1")
 
-from tests.helpers_ui import QUIET_INIT_JS  # noqa: E402
+from tests.helpers_ui import FAKTOR, QUIET_INIT_JS, gpu_ruhe, ms  # noqa: E402
 
 
 # Stresstest für Wettläufe: MT_CPU_THROTTLE=4 bremst die CPU jeder Seite im Browser um den Faktor 4 (Chromium-DevTools-Protokoll) – Flakes zeigen sich dann auch auf einem schnellen Rechner.
@@ -50,6 +54,9 @@ class _Handle:
     def new_context(self, **kw):
         buendel = kw.pop("mt_buendel", False)                      # 3.77.0: „Wiederholungen bündeln“ ist in Tests aus (die Listen-Tests erwarten Einzelzeilen); tests/test_buendel_3770_ui.py schaltet es mit mt_buendel=True ein
         c = self._real.new_context(**kw)
+        if FAKTOR != 1:                                             # zentrale Wartezeit-Skalierung (helpers_ui.FAKTOR): Standardgrenzen von Playwright (30 s) mitziehen
+            c.set_default_timeout(ms(30000))
+            c.set_default_navigation_timeout(ms(30000))
         if not buendel:
             c.add_init_script("try { if (localStorage.getItem('mt_tlbuendel') === null) localStorage.setItem('mt_tlbuendel', '0'); } catch (e) {}")
         if not os.environ.get("MT_NO_QUIET_INIT"):
@@ -151,18 +158,57 @@ def _shutdown():
 try:
     import playwright.sync_api as _sa
     _REAL_SYNC_PLAYWRIGHT = _sa.sync_playwright
+    if FAKTOR != 1:
+        try:
+            _sa.expect.set_options(timeout=ms(5000))          # `expect(...)` ohne eigene Zeitangabe: 5 s × Faktor
+        except Exception:                                      # ältere Playwright-Versionen kennen set_options nicht
+            pass
     if not os.environ.get("MT_NO_SHARED"):
         _sa.sync_playwright = _SharedSyncPlaywright          # die Tests importieren den Namen erst in der Funktion bzw. Fixture
 except ImportError:                                      # ohne Playwright werden die Browsertests per importorskip übersprungen
     pass
 
 
+_GL_MODULE = {}
+_GL_RE = re.compile(r"GS_STAGE|\bwebgl\b|gsstage|swiftshader", re.I)
+_GL_NAME = re.compile(r"test_(flug_fluessig|flug_steuerung|gleitschirm_|ski_\d|strecke3d|kamera3d)")      # 3D-Module, auch wenn ihr eigener Quelltext WebGL nicht nennt
+
+
+def _nutzt_webgl(item):
+    """Das Testmodul spricht WebGL/3D an (Quelltext nennt GS_STAGE, webgl, gsstage)."""
+    m = getattr(item, "module", None)
+    if m is None:
+        return False
+    if m not in _GL_MODULE:
+        _GL_MODULE[m] = bool(_GL_NAME.search(m.__name__.split('.')[-1]) or _GL_RE.search(_src(m)))
+    return _GL_MODULE[m]
+
+
 @pytest.fixture(autouse=True)
-def _browser_aufraeumen():
-    """Nach jedem Test die in ihm (und seinen Funktions-Fixtures) angelegten Kontexte schließen; Kontexte aus Modul-Fixtures (z. B. `app_url` in test_browser.py) bleiben bis zum Modulende."""
+def _browser_aufraeumen(request):
+    """Nach jedem Test die in ihm (und seinen Funktions-Fixtures) angelegten Kontexte schließen; Kontexte aus Modul-Fixtures (z. B. `app_url` in test_browser.py) bleiben bis zum Modulende.
+    Nach 3D-/WebGL-Tests zusätzlich warten, bis der GPU-Prozess (SwiftShader) im Leerlauf ist (helpers_ui.gpu_ruhe) – er rechnet sonst weiter und bremst den nächsten Test im Worker."""
     mark = _STATE["seq"]
     yield
     _close_contexts(since=mark)
+    if _STATE["browsers"] and _nutzt_webgl(request.node):
+        gpu_ruhe()
+
+
+@pytest.fixture(autouse=True)
+def _globale_zustaende_zuruecksetzen():
+    """Prozessweiter Zustand der App, den ein Test hinterlässt, darf den nächsten nicht beeinflussen. Ursache des Flakes test_kachel_proxy → test_stabil::test_kachel_gleichzeitig_ohne_fehler:
+    test_kachel_proxy lässt den „Anbieter gestört“-Merker (_TILE_DOWN) und die Abruf-Zähler stehen; im selben Prozess holte der folgende Test dann keine Kachel (Pause noch nicht vorbei) → FileNotFoundError."""
+    def _reset():
+        ex = sys.modules.get("app.extras")
+        if ex is not None:
+            for n in ("_TILE_HITS", "_TILE_DOWN"):
+                d = getattr(ex, n, None)
+                if hasattr(d, "clear"):
+                    d.clear()
+    _reset()
+    yield
+    _reset()
 
 
 def pytest_sessionfinish(session, exitstatus):
@@ -243,6 +289,33 @@ def _watch_start():
 
 def pytest_runtest_logfinish(nodeid, location):
     _WATCH["item"] = None
+
+
+# ---------- Fehlerdetails sofort ins Protokoll ----------
+# pytest druckt die Tracebacks erst am Ende („FAILURES“); bricht der CI-Schritt vorher ab (Zeitgrenze, Worker beendet) oder fehlt das Artefakt, stehen im Protokoll nur „FAILED <Name>“-Zeilen.
+# Deshalb schreibt jeder Worker einen gescheiterten Versuch (auch jeden, der anschließend wiederholt wird) sofort mit gekürztem Traceback auf den echten stderr.
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    out = yield
+    try:
+        rep = out.get_result()
+        if rep.failed and not os.environ.get("MT_NO_LIVE_FAIL"):
+            try:
+                text = rep.longreprtext
+            except Exception:
+                text = str(rep.longrepr)
+            zeilen = text.splitlines()
+            if len(zeilen) > 70:
+                zeilen = zeilen[:15] + [f"  [... {len(zeilen) - 55} Zeilen ausgelassen ...]"] + zeilen[-40:]
+            _melden(f"\n[mt-fehler] {_worker_name()}: {rep.when.upper()} gescheitert (Versuch {getattr(item, 'execution_count', 1)}): {item.nodeid}\n" + "\n".join(zeilen), stacks=False)
+            cm = _WATCH.get("capman")
+            if cm is not None:
+                try:
+                    cm.resume_global_capture()
+                except Exception:
+                    pass
+    except Exception:
+        pass
 
 
 # ---------- Kern und volle Suite (tests/README.md, Abschnitt „Kern und volle Suite“) ----------

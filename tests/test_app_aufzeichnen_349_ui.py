@@ -16,11 +16,11 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect
 
-from tests.helpers_ui import open_details, quiet, settled
+from tests.helpers_ui import open_details, quiet, settled, ms
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, SEED, _wait
 
 ROOT = Path(__file__).resolve().parent.parent
-T = 15000
+from tests.helpers_ui import T  # noqa: E402,F401          # Wartezeit zentral (helpers_ui.FAKTOR)
 IID = "5b0e7a52-3c1d-4b8e-9f10-2a6c7d8e9f01"
 REC = {"state": "recording", "count": 412, "dist_m": 8460, "up_m": 612, "down_m": 118, "active_s": 9252, "alt_m": 1534, "max_alt_m": 1602, "speed_ms": 1.25, "wps": 2,
        "fix_age_s": 2, "fix_acc_m": 5}

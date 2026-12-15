@@ -14,11 +14,11 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import quiet, ms  # noqa: E402
 
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 15000
+TL = ms(15000)
 
 
 def _free_port():
@@ -103,7 +103,7 @@ def test_knopf_in_der_aktionsleiste_und_download(pw, app, width, scheme):
         assert _no_hscroll(pg)
         assert b.get_attribute("title") and "PDF" in b.get_attribute("title")
         assert pg.evaluate("() => !!document.querySelector('#ppdf svg')")                                        # Liniensymbol wie beim GPX-Knopf, kein Emoji
-        with pg.expect_download(timeout=90000) as dl:
+        with pg.expect_download(timeout=ms(90000)) as dl:
             b.click()
         f = dl.value
         assert f.suggested_filename == "Plan_Gipfelrunde_Äpfel_2026-07-18.pdf", f.suggested_filename
@@ -122,7 +122,7 @@ def test_ungespeichert_meldet_statt_zu_laden(pw, app):
     try:
         _open(pg, app)
         with pytest.raises(Exception):
-            with pg.expect_download(timeout=1500):
+            with pg.expect_download(timeout=ms(1500)):
                 pg.click("#ppdf")
         expect(pg.locator("#pmsg")).to_contain_text("PDF exportieren nicht möglich: Bitte die geplante Tour zuerst speichern", timeout=TL)
         assert _no_hscroll(pg)

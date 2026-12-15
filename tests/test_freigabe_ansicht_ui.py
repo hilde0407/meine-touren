@@ -13,7 +13,7 @@ import pytest
 
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, ROOT, SEED, _shot, _wait
 
-T = 15000
+from tests.helpers_ui import T, ms  # noqa: E402,F401          # Wartezeit zentral (helpers_ui.FAKTOR)
 EXTRA = r"""
 import json
 from PIL import Image

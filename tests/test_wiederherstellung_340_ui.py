@@ -1,6 +1,6 @@
 """3.40.0 „Wiederherstellung in der Oberfläche“ (Chromium): Verwaltung → Sicherung & Zugang → „Sicherung zurückspielen“.
 Kompletter Ablauf (Quelle wählen, Vorprüfung, Bestätigung, Ergebnis, Rückweg über die Sicherheitskopie), Upload, Fehlermeldung, 1280 und 390 px, hell und dunkel, Englisch.
-Nur Wegwerf-Daten (eigener DATA_DIR/BACKUP_DIR unter tmp). Synchronisation über expect(..., timeout=15000) und wait_for_function mit Pfeilfunktionen; keine festen Pausen.
+Nur Wegwerf-Daten (eigener DATA_DIR/BACKUP_DIR unter tmp). Synchronisation über expect(..., timeout=ms(15000)) und wait_for_function mit Pfeilfunktionen; keine festen Pausen.
 Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
 import json
 import os
@@ -10,13 +10,13 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import free_port, press_until_gone, quiet, settled, toggle_details, wait_http
+from tests.helpers_ui import free_port, press_until_gone, quiet, settled, toggle_details, wait_http, ms
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 15000
+TL = ms(15000)
 
 SEED = """
 import sys, os; sys.path.insert(0, {root!r}); os.environ['DATA_DIR'] = {data!r}
@@ -140,7 +140,7 @@ def _shot(pg, name):
     if d:
         Path(d).mkdir(parents=True, exist_ok=True)
         settled(pg)
-        pg.screenshot(path=str(Path(d) / name), timeout=60000)
+        pg.screenshot(path=str(Path(d) / name), timeout=ms(60000))
 
 
 def _zeile(pg, kopf_zeile):

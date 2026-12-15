@@ -1,5 +1,5 @@
 """3.38.0 „Sicher planen“ (Oberfläche, Chromium): Planseite mit Machbarkeits-Karte, Planliste mit Status/Verknüpfung/Vorschlag, Verwaltung „Letzte Sicherung prüfen“.
-Desktop 1280 und 390 px, hell und dunkel, Englisch. Synchronisation nur über wait_for_function (Pfeilfunktionen) und expect(..., timeout=15000); keine festen Pausen.
+Desktop 1280 und 390 px, hell und dunkel, Englisch. Synchronisation nur über wait_for_function (Pfeilfunktionen) und expect(..., timeout=ms(15000)); keine festen Pausen.
 Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
 import json
 import os
@@ -13,13 +13,13 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import glyph_text, quiet  # noqa: E402
+from tests.helpers_ui import glyph_text, quiet, ms  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 15000
+TL = ms(15000)
 
 SEED = """
 import sys, os; sys.path.insert(0, {root!r}); os.environ['DATA_DIR'] = {data!r}
@@ -103,7 +103,7 @@ def _shot(pg, name):
     if d:
         Path(d).mkdir(parents=True, exist_ok=True)
         _ruhe(pg)
-        pg.screenshot(path=str(Path(d) / name), full_page=True, timeout=60000)
+        pg.screenshot(path=str(Path(d) / name), full_page=True, timeout=ms(60000))
 
 
 def _ruhe(pg):

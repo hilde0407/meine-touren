@@ -10,14 +10,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from tests.helpers_ui import free_port, settled, wait_http  # noqa: E402
+from tests.helpers_ui import free_port, settled, wait_http, ms  # noqa: E402
 from tests.test_core import fresh  # noqa: F401,E402
 from tests.test_messwerte import _client  # noqa: E402
 from tests.test_wiederherstellung_340_ui import _contrast, _im_fenster, _no_hscroll, _page, expect, pw  # noqa: F401,E402
 from app import db  # noqa: E402
 
 NEU = "Keine GPS-Position in diesen Fotos. Das lässt sich nachträglich nicht ergänzen; die Fotos werden trotzdem normal verwendet."
-TL = 20000
+TL = ms(20000)
 
 
 def _z(c, k="fotos_ohne_ort"):

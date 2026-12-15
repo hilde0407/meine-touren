@@ -9,9 +9,9 @@ from tests.test_seitenlayout_ui import T, _browser, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_foto_karte_ui import clean, _mapok  # noqa: F401
 from tests.test_tourseite_ui import _shot
-from tests.helpers_ui import press_until_gone, quiet, settled
+from tests.helpers_ui import press_until_gone, quiet, settled, ms
 
-TL = 30000
+TL = ms(30000)
 FEN = ".uimod.mbxfen"
 OBEN = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); return !!t && (e === t || e.contains(t)); }"""
 UEBER = """() => { const e = document.querySelector('.uimod.mbxfen .uibox h2'); if (!e) return null; const r = e.getBoundingClientRect(); const pts = [[r.left + 4, r.top + r.height / 2], [r.left + r.width / 2, r.top + r.height / 2], [r.left + 4, r.top + 2]];

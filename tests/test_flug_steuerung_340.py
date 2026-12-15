@@ -156,7 +156,7 @@ def test_verdrahtung_im_flug():
 
 
 # ------------------------------------------------------------------  Browser (nur mit WebGL)  ------------------------------------------------------------------
-from tests.helpers_ui import T, press_until_gone, quiet, settled  # noqa: E402
+from tests.helpers_ui import T, press_until_gone, quiet, settled, browser_zu, ms  # noqa: E402
 from tests.test_seitenlayout_ui import _browser, pw  # noqa: E402,F401
 from tests.test_reise_seiten_ui import app  # noqa: E402,F401
 
@@ -174,10 +174,10 @@ def _flug(pw, app, width=1280, height=800, scheme="light", locale="de-DE", hinwe
 
 def _start(pg, app):
     pg.goto(f"{app}/#/flight/h0")
-    pg.wait_for_function("() => !!document.getElementById('fm') && (!!document.getElementById('fm')._map || /WebGL|noch keine Strecke/.test(document.getElementById('fmsg').textContent))", timeout=30000)
+    pg.wait_for_function("() => !!document.getElementById('fm') && (!!document.getElementById('fm')._map || /WebGL|noch keine Strecke/.test(document.getElementById('fmsg').textContent))", timeout=ms(30000))
     if not pg.evaluate("() => !!document.getElementById('fm')._map"):
         msg = pg.evaluate("() => document.getElementById('fmsg').textContent")
-        pg.browser_.close()
+        browser_zu(pg)
         pytest.skip("kein WebGL im Testbrowser: " + msg)
     pg.wait_for_function("() => !!document.getElementById('fnn').onclick && !!document.getElementById('fp').onclick", timeout=T)
 
@@ -230,7 +230,7 @@ def _shot(pg, name):
     if d:
         Path(d).mkdir(parents=True, exist_ok=True)
         quiet(pg, 3000)
-        pg.screenshot(path=str(Path(d) / name), timeout=60000)
+        pg.screenshot(path=str(Path(d) / name), timeout=ms(60000))
 
 
 def test_bedienleiste_dreht_neigt_um_den_tourpunkt_und_voreinstellungen(pw, app):
@@ -301,7 +301,7 @@ def test_bedienleiste_dreht_neigt_um_den_tourpunkt_und_voreinstellungen(pw, app)
         _shot(pg, "flug-leiste-1280-hell.png")
         assert not pg.errors, pg.errors
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 def test_wischen_dreht_und_neigt_mausrad_zoomt_einstellung_geht_vor(pw, app):
@@ -369,7 +369,7 @@ def test_wischen_dreht_und_neigt_mausrad_zoomt_einstellung_geht_vor(pw, app):
         assert pg.evaluate("() => document.getElementById('fin').value") == "maus"
         assert not pg.errors, pg.errors
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 def test_kamera_folgt_bleibt_unveraendert(pw, app):
@@ -382,7 +382,7 @@ def test_kamera_folgt_bleibt_unveraendert(pw, app):
         assert pg.evaluate("() => document.getElementById('fm').dataset.rot || '0'") == "0"            # im Modus „folgt“ greift die neue Steuerung nicht
         assert not pg.errors, pg.errors
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 def test_hinweis_nur_einmal_und_ueber_das_fragezeichen_wieder(pw, app):
@@ -424,7 +424,7 @@ def test_hinweis_nur_einmal_und_ueber_das_fragezeichen_wieder(pw, app):
         assert pg.evaluate("() => document.getElementById('fhint').hidden")
         assert not pg.errors, pg.errors
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.parametrize("lang,scheme", [("de", "dark"), ("en", "dark")])
@@ -461,4 +461,4 @@ def test_390_px_ohne_ueberlappung_dunkel_und_englisch(pw, app, lang, scheme):
         _shot(pg, f"flug-hilfe-390-dunkel{'-en' if lang == 'en' else ''}.png")
         assert not pg.errors, pg.errors
     finally:
-        pg.browser_.close()
+        browser_zu(pg)

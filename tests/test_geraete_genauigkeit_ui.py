@@ -1,6 +1,7 @@
 """3.10.0 – Oberfläche „Genauigkeit“ in der Gerätekarte (Browser, Chromium): Aufbau, leerer Zustand, Diagramm, Liste auffälliger Touren,
 Korrekturvorschlag mit Bestätigung (Netz gemockt), Auswertung starten, Handybreite, Kontrast. Die Kennzahlen im Datenbestand sind konstruiert."""
 import os
+from tests.helpers_ui import ms  # noqa: E402,F401
 import socket
 import subprocess
 import sys
@@ -108,7 +109,7 @@ def _page(pw, app_url, width=1280, height=1000, scheme="light", dpr=1):
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(app_url) else r.continue_())
     pg.on("request", lambda r: pg.posts.append((r.method, r.url)) if r.method != "GET" else None)
     pg.goto(app_url + "/#/admin?tab=quellen")
-    pg.wait_for_selector("#devsec .dvcard", timeout=15000)
+    pg.wait_for_selector("#devsec .dvcard", timeout=ms(15000))
     pg.wait_for_timeout(300)
     pg.browser_ = b
     return pg
@@ -141,7 +142,7 @@ def test_open_section_kpis_chart_list_and_suggestion_dialog(pw, app_url):
     try:
         c = _card(pg, "Balance 2")
         c.locator("details.dvq > summary").click()
-        pg.wait_for_selector("details.dvq[open] .dvbadul", timeout=15000)
+        pg.wait_for_selector("details.dvq[open] .dvbadul", timeout=ms(15000))
         assert not pg.locator(".dvbox").count()                # Klick im Abschnitt öffnet nicht das Bearbeiten
         tiles = c.locator(".dvk")
         assert tiles.count() == 4 and [x.strip() for x in c.locator(".dvkl").all_inner_texts()] == ["Strecke", "Höhe", "GPS-Spur", "Puls"]
@@ -157,15 +158,15 @@ def test_open_section_kpis_chart_list_and_suggestion_dialog(pw, app_url):
         # Korrektur vorschlagen: Dialog, nichts passiert ohne Bestätigung
         li = c.locator(".dvbadul li", has=pg.locator("text=Aufstieg")).first
         li.locator("button", has_text="Korrektur vorschlagen").click()
-        pg.wait_for_selector(".dvsug", timeout=15000)
+        pg.wait_for_selector(".dvsug", timeout=ms(15000))
         assert "Höhe aus Geländemodell neu berechnen" in pg.inner_text(".dvsug") and "Es passiert nichts, bevor du es bestätigst" in pg.inner_text(".dvbox")
         # Bestätigung ist jetzt der gemeinsame Dialog (kein Browser-confirm): Abbrechen ändert nichts
         pg.locator(".dvsug button", has_text="Ausführen").first.click()
-        pg.wait_for_selector(".uidlg:not(.uimod) [role=dialog], .uidlg:not(.uimod) [role=alertdialog]", timeout=15000)
+        pg.wait_for_selector(".uidlg:not(.uimod) [role=dialog], .uidlg:not(.uimod) [role=alertdialog]", timeout=ms(15000))
         dlg = pg.locator(".uidlg:not(.uimod) .uibox")
         assert dlg.get_attribute("aria-modal") == "true" and "Höhe aus Geländemodell neu berechnen?" in dlg.inner_text()
         pg.locator(".uidlg:not(.uimod) .uifoot button", has_text="Abbrechen").click()
-        pg.wait_for_selector(".uidlg:not(.uimod)", state="detached", timeout=15000)
+        pg.wait_for_selector(".uidlg:not(.uimod)", state="detached", timeout=ms(15000))
         assert not pg.locator(".uidlg:not(.uimod)").count() and not pg.posts                               # abgebrochen: kein Aufruf
         # bestätigen (Antwort nachgebaut) und rückgängig machen
         calls = []
@@ -176,13 +177,13 @@ def test_open_section_kpis_chart_list_and_suggestion_dialog(pw, app_url):
         pg.route("**/api/tours/*/elev-fix", fake)
         pg.route("**/api/tours/*/elev-restore", fake)
         pg.locator(".dvsug button", has_text="Ausführen").first.click()
-        pg.wait_for_selector(".uidlg:not(.uimod)", timeout=15000)
+        pg.wait_for_selector(".uidlg:not(.uimod)", timeout=ms(15000))
         pg.locator(".uidlg:not(.uimod) .uifoot button", has_text="Ausführen").click()                      # bestätigen
-        pg.wait_for_selector("#dvsundo", timeout=15000)
-        pg.wait_for_function("() => { const r = document.querySelector('.dvsres'); return !!r && r.innerText.replace(/\u00a0/g, String.fromCharCode(32)).includes('Aufstieg 420 m') && r.innerText.replace(/\u00a0/g, String.fromCharCode(32)).includes('vorher 610 m'); }", timeout=15000)
+        pg.wait_for_selector("#dvsundo", timeout=ms(15000))
+        pg.wait_for_function("() => { const r = document.querySelector('.dvsres'); return !!r && r.innerText.replace(/\u00a0/g, String.fromCharCode(32)).includes('Aufstieg 420 m') && r.innerText.replace(/\u00a0/g, String.fromCharCode(32)).includes('vorher 610 m'); }", timeout=ms(15000))
         assert calls == ["elev-fix"] and "Aufstieg 420 m" in pg.inner_text(".dvsres") and "vorher 610 m" in pg.inner_text(".dvsres")
         pg.click("#dvsundo")
-        pg.wait_for_selector(".dvsres:has-text('Zurückgenommen')", timeout=15000)
+        pg.wait_for_selector(".dvsres:has-text('Zurückgenommen')", timeout=ms(15000))
         assert calls == ["elev-fix", "elev-restore"]
         assert not [e for e in pg.errors if "CSP" in e or "TypeError" in e], pg.errors
     finally:
@@ -194,13 +195,13 @@ def test_empty_and_too_few_tours_states(pw, app_url):
     try:
         e = _card(pg, "Forerunner")
         e.locator("details.dvq > summary").click()
-        pg.wait_for_function("() => { const d = [...document.querySelectorAll('#devsec .dvcard')].find(c => c.innerText.includes('Forerunner')); return !!d && d.querySelector('details.dvq').open && d.innerText.includes('Noch nicht ausgewertet.') && !!d.querySelector('.dvqrun'); }", timeout=15000)
+        pg.wait_for_function("() => { const d = [...document.querySelectorAll('#devsec .dvcard')].find(c => c.innerText.includes('Forerunner')); return !!d && d.querySelector('details.dvq').open && d.innerText.includes('Noch nicht ausgewertet.') && !!d.querySelector('.dvqrun'); }", timeout=ms(15000))
         t = e.inner_text()
         assert "Noch nicht ausgewertet." in t and "verändert keine Tour" in t and e.locator(".dvqrun").count() == 1
         p = _card(pg, "Amazfit Pace")
         p.locator("details.dvq > summary").click()
-        pg.wait_for_selector("details.dvq[open] .dvk", timeout=15000)
-        pg.wait_for_function("() => [...document.querySelectorAll('#devsec .dvcard')].some(c => c.innerText.includes('Pace') && c.innerText.includes('mindestens 5 verglichene Touren'))", timeout=15000)
+        pg.wait_for_selector("details.dvq[open] .dvk", timeout=ms(15000))
+        pg.wait_for_function("() => [...document.querySelectorAll('#devsec .dvcard')].some(c => c.innerText.includes('Pace') && c.innerText.includes('mindestens 5 verglichene Touren'))", timeout=ms(15000))
         assert "Noch keine Einschätzung" in p.inner_text() and "mindestens 5 verglichene Touren" in p.inner_text()
         assert p.locator(".dvks.none").count() >= 1
     finally:
@@ -227,8 +228,8 @@ def test_contrast_at_least_4_5(pw, app_url, scheme):
     try:
         for n in ("Balance 2", "Pace"):
             _card(pg, n).locator("details.dvq > summary").click()
-        pg.wait_for_selector(".dvbadul", timeout=15000)
-        pg.wait_for_function("() => document.querySelectorAll('#devsec details.dvq[open]').length >= 2 && document.querySelectorAll('#devsec details.dvq[open] .dvk').length >= 2", timeout=15000)
+        pg.wait_for_selector(".dvbadul", timeout=ms(15000))
+        pg.wait_for_function("() => document.querySelectorAll('#devsec details.dvq[open]').length >= 2 && document.querySelectorAll('#devsec details.dvq[open] .dvk').length >= 2", timeout=ms(15000))
         res = pg.evaluate(_contrast_js())
         assert len(res) > 15
         bad = [(s, round(c, 2)) for s, c in res if c < 4.5]
@@ -242,7 +243,7 @@ def test_mobile_390_no_overflow_and_touch_targets(pw, app_url):
     try:
         c = _card(pg, "Balance 2")
         c.locator("details.dvq > summary").click()
-        pg.wait_for_selector(".dvbadul", timeout=15000)
+        pg.wait_for_selector(".dvbadul", timeout=ms(15000))
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
         over = pg.evaluate("[...document.querySelectorAll('#devsec .dvq *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('svg')).map(e => e.className || e.tagName).slice(0, 5)")
         assert not over, over

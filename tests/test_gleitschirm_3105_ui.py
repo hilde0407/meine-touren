@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
-from tests.helpers_ui import T, quiet  # noqa: E402
+from tests.helpers_ui import T, quiet, browser_zu, ms  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -148,7 +148,7 @@ def _page(pw, app, tour="f1", hash_=None, width=1280, scheme="light", lang="de",
 def _bereit(pg, ansicht=None):
     pg.wait_for_selector("#gsstage, #gskeine", timeout=T)
     if ansicht:
-        pg.wait_for_function("(a) => { const s = document.querySelector('#gsstage'); return !!s && s.dataset.ansicht === a; }", arg=ansicht, timeout=30000)
+        pg.wait_for_function("(a) => { const s = document.querySelector('#gsstage'); return !!s && s.dataset.ansicht === a; }", arg=ansicht, timeout=ms(30000))
     quiet(pg, 1500)
 
 
@@ -157,7 +157,7 @@ def _shot(pg, name):
     if d:
         Path(d).mkdir(parents=True, exist_ok=True)
         pg.evaluate("window.scrollTo(0, 0)")
-        pg.screenshot(path=str(Path(d) / name), full_page=True, timeout=60000)
+        pg.screenshot(path=str(Path(d) / name), full_page=True, timeout=ms(60000))
 
 
 def _webgl(pw):
@@ -194,7 +194,7 @@ def test_karte_nur_bei_gleitschirm(pw, app):
         assert pg.locator("#gsein").count() == 0
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_knopf_oeffnet_flug_und_zurueck(pw, app):
@@ -207,7 +207,7 @@ def test_knopf_oeffnet_flug_und_zurueck(pw, app):
         pg.wait_for_selector("#gsein", timeout=T)
         assert pg.url.endswith("#/tour/f1")
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_andere_sportart_hat_keinen_flug(pw, app):
@@ -217,7 +217,7 @@ def test_andere_sportart_hat_keinen_flug(pw, app):
         expect(pg.locator("#gskeine h2")).to_have_text("Kein Gleitschirmflug")
         assert pg.locator("#gsstage").count() == 0
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.parametrize("tour,grund", [("f2", "keine Zeitangaben"), ("f3", "keine Höhenangaben")])
@@ -229,7 +229,7 @@ def test_ohne_zeit_oder_hoehe_keine_flugdaten(pw, app, tour, grund):
         expect(pg.locator("#gskeine p").first).to_contain_text(grund)
         assert pg.locator("#gsstage").count() == 0 and pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Daten
@@ -251,7 +251,7 @@ def test_flugdaten_thermiken_profil_und_wertung(pw, app):
         assert "Schätzung" in pg.locator("#tls-gswert").inner_text() and "keine offizielle Wertung" in pg.locator("#tls-gswert").inner_text()
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- 3D-Flug: Gelände (echtes WebGL)
@@ -317,7 +317,7 @@ def test_gelaende_abspielen_regler_thermik_stil_vollbild(pw, app, webgl, width, 
         _shot(pg, f"flug-gelaende-{width}-{scheme}.png")
         assert pg.fremd == [] and pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_gelaende_zeichnet_pixel(pw, app, webgl):
@@ -330,7 +330,7 @@ def test_gelaende_zeichnet_pixel(pw, app, webgl):
           for (let i = 0; i < d.length; i += 4) s.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return s.size; }""")
         assert n >= 4, n
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Rückfälle
@@ -355,7 +355,7 @@ def test_ohne_webgl_einfache_ansicht(pw, app):
         _shot(pg, "flug-einfach-1280-light.png")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_hoehenkacheln_nicht_erreichbar_fallback_und_nochmal(pw, app, webgl):
@@ -368,10 +368,10 @@ def test_hoehenkacheln_nicht_erreichbar_fallback_und_nochmal(pw, app, webgl):
         pg.unroute("**/tiles/dem/**")
         pg.route("**/tiles/dem/**", lambda r: r.fulfill(status=200, body=DEM, content_type="image/png"))
         pg.click("#gsretry")
-        pg.wait_for_function("() => document.querySelector('#gsstage').dataset.ansicht === 'gelaende'", timeout=30000)
+        pg.wait_for_function("() => document.querySelector('#gsstage').dataset.ansicht === 'gelaende'", timeout=ms(30000))
         assert pg.locator("#gsmsg").is_hidden()
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_kartenbild_nicht_erreichbar_gelaende_ohne_karte(pw, app, webgl):
@@ -381,7 +381,7 @@ def test_kartenbild_nicht_erreichbar_gelaende_ohne_karte(pw, app, webgl):
         expect(pg.locator("#gsmsg")).to_contain_text("Kartenbild ist nicht erreichbar")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Handy
@@ -409,7 +409,7 @@ def test_390_layout_und_tippflaechen(pw, app, scheme):
         _shot(pg, f"flug-390-{scheme}.png")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_390_tourseite_karte(pw, app):
@@ -420,7 +420,7 @@ def test_390_tourseite_karte(pw, app):
         assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
         _shot(pg, "tour-390-light.png")
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Sprachen
@@ -445,4 +445,4 @@ def test_uebersetzung(pw, app, lang, erwartet, verboten):
             assert w not in labels, (lang, w, labels)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)

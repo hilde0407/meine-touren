@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import quiet, ms  # noqa: E402
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
@@ -105,7 +105,7 @@ def _seite(pw, url, width):
     pg.on("pageerror", lambda e: pg.errors.append(str(e)))
     pg.route("**/*", lambda r: r.abort() if not r.request.url.startswith(url) and not r.request.url.startswith("data:") else r.continue_())
     pg.goto(f"{url}/#/start")
-    pg.wait_for_selector("#lb", state="attached", timeout=15000)
+    pg.wait_for_selector("#lb", state="attached", timeout=ms(15000))
     pg.browser_ = b
     return pg
 
@@ -134,7 +134,7 @@ def test_viewer_symbole_mittig(pw, url, width):
 def test_weitere_runde_knoepfe_mittig(pw, url, width):
     pg = _seite(pw, url, width)
     try:
-        pg.wait_for_selector(".hlnav button", timeout=15000)
+        pg.wait_for_selector(".hlnav button", timeout=ms(15000))
         for sel, n in (("#hadm", "Verwaltung (Zahnrad)"), (".hlnav button >> nth=0", "Start ‹"), (".hlnav button >> nth=1", "Start ›")):
             loc = pg.locator(sel)
             if loc.is_visible():

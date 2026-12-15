@@ -10,7 +10,7 @@ import pytest
 from playwright.sync_api import expect
 
 from tests import ski_fixture as F
-from tests.helpers_ui import T, quiet
+from tests.helpers_ui import T, quiet, browser_zu
 from tests.test_gleitschirm_3105_ui import NO_WEBGL, pw, webgl  # noqa: F401
 from tests.test_ski_3108_ui import _seite, _shot, app  # noqa: F401
 
@@ -25,7 +25,7 @@ def _zu(pg):
         pg.goto("about:blank")
     except Exception:
         pass
-    pg.b_.close()
+    browser_zu(pg)
     time.sleep(1.0)
 
 

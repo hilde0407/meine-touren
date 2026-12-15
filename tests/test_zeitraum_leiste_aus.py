@@ -15,9 +15,9 @@ from tests.test_core import fresh  # noqa: F401,E402
 from tests.test_seitenlayout_ui import T, _api, _browser, _edit, _saved, pw  # noqa: F401,E402
 from tests.test_reise_seiten_ui import app, _done, _saved_doc  # noqa: F401,E402
 from tests.test_tourseite_ui import _shot  # noqa: E402
-from tests.helpers_ui import quiet  # noqa: E402
+from tests.helpers_ui import quiet, ms  # noqa: E402
 
-TL = 30000
+TL = ms(30000)
 CY = datetime.date.today().year
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik", "reise", "reisen", "fotos", "karte")
 

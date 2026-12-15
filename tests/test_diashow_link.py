@@ -1,6 +1,7 @@
 """3.29.0 – Diashow-Link für ein Jahr oder alle Jahre (Backend): Eingaben prüfen, 24 Stunden Standard, nur Fotos ausliefern (keine Orte, Notizen, Strecken; seit 3.31.1 mit Tourname je Foto),
 Fotos nur aus der ausgelieferten Liste, keine Kommentare, Liste mit „Zeigt“-Angaben, Betrachter dürfen nichts anlegen, bestehende Links unverändert."""
 import math
+from tests.helpers_ui import ms  # noqa: E402,F401
 import sys
 import time
 from datetime import datetime
@@ -177,24 +178,24 @@ def test_browser_teilen_knopf_jahr_gesamt_und_oeffentliche_seite(app_url):
         pg.route("**/pic/**", lambda r: r.abort())
         pg.route("**/pub/**", lambda r: r.abort())
         pg.goto(f"{app_url}/slideshow.html?year={year}")
-        pg.wait_for_function("() => document.getElementById('bshr').style.display !== 'none' && document.getElementById('cap').textContent.includes('(1/')", timeout=15000)
+        pg.wait_for_function("() => document.getElementById('bshr').style.display !== 'none' && document.getElementById('cap').textContent.includes('(1/')", timeout=ms(15000))
         pg.goto(f"{app_url}/slideshow.html?random=1")
-        pg.wait_for_function("() => document.getElementById('cap').textContent.includes('(1/')", timeout=15000)
+        pg.wait_for_function("() => document.getElementById('cap').textContent.includes('(1/')", timeout=ms(15000))
         assert pg.evaluate("() => getComputedStyle(document.getElementById('bshr')).display") == "none"       # Zufalls-Diashow: kein Teilen
         pg.goto(f"{app_url}/slideshow.html")
-        pg.wait_for_function("() => document.getElementById('cap').textContent.includes('(1/')", timeout=15000)
+        pg.wait_for_function("() => document.getElementById('cap').textContent.includes('(1/')", timeout=ms(15000))
         assert pg.evaluate("() => getComputedStyle(document.getElementById('bshr')).display") != "none"
         pg.goto(f"{app_url}/slideshow.html?year={year}")
-        pg.wait_for_function("() => document.getElementById('cap').textContent.includes('(1/')", timeout=15000)
+        pg.wait_for_function("() => document.getElementById('cap').textContent.includes('(1/')", timeout=ms(15000))
         pg.evaluate("() => document.getElementById('bshr').click()")
-        pg.wait_for_function("() => document.getElementById('fsh').style.display === 'block'", timeout=15000)
+        pg.wait_for_function("() => document.getElementById('fsh').style.display === 'block'", timeout=ms(15000))
         assert "Link kopiert" in pg.inner_text("#fsh") or "Link konnte nicht" not in pg.inner_text("#fsh"), pg.inner_text("#fsh")
         rows = [r for r in json.loads(urllib.request.urlopen(app_url + "/api/shares").read()) if r.get("kind") == "diashow"]
         assert len(rows) == 1 and rows[0]["year"] == year and abs(rows[0]["exp"] - rows[0]["ts"] - 86400) <= 2 and rows[0]["photos"] == 2
         pub = ctx.new_page()
         pub.route("**/pub/**", lambda r: r.abort())
         pub.goto(f"{app_url}/s/{rows[0]['token']}")
-        pub.wait_for_function("() => /Fotos/.test(document.getElementById('sub').textContent)", timeout=15000)
+        pub.wait_for_function("() => /Fotos/.test(document.getElementById('sub').textContent)", timeout=ms(15000))
         assert pub.inner_text("#h") == f"Diashow {year}" and pub.evaluate("() => getComputedStyle(document.getElementById('mp')).display") == "none"   # keine Karte
         assert not errs, errs
         b.close()
@@ -248,12 +249,12 @@ def test_browser_tourname_in_geteilter_diashow_escaped(app_url):
         pg.route("**/pub/**", lambda r: r.abort())
         pg.route(f"**/api/public/{tok}", lambda r: r.fulfill(json=falsch))
         pg.goto(f"{app_url}/s/{tok}")
-        pg.wait_for_function("() => document.querySelector('#cap b') !== null", timeout=15000)
-        expect(pg.locator("#cap b")).to_have_text(xss, timeout=15000)
+        pg.wait_for_function("() => document.querySelector('#cap b') !== null", timeout=ms(15000))
+        expect(pg.locator("#cap b")).to_have_text(xss, timeout=ms(15000))
         assert pg.locator("#cap img").count() == 0 and "Uhr" in pg.inner_text("#cap")
         assert not errs, errs
         pg2 = b.new_context(locale="de-DE").new_page()
         pg2.route("**/pub/**", lambda r: r.abort())
         pg2.goto(f"{app_url}/s/{tok}")
-        expect(pg2.locator("#cap b")).to_have_text(echt["photo_names"][0], timeout=15000)       # echte Antwort: Name fett über der Zeit
+        expect(pg2.locator("#cap b")).to_have_text(echt["photo_names"][0], timeout=ms(15000))       # echte Antwort: Name fett über der Zeit
         b.close()

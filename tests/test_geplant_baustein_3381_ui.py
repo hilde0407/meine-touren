@@ -1,5 +1,5 @@
 """3.38.1 Baustein „Geplante Touren“ (Oberfläche, Chromium): nur offene Pläne, Einstellung „Gegangene geplante Touren auch zeigen“, Soll/Ist, Leer-Zustand, Englisch, 390 px.
-Synchronisation nur über wait_for_function (Pfeilfunktionen) und expect(..., timeout=15000); keine festen Pausen. Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
+Synchronisation nur über wait_for_function (Pfeilfunktionen) und expect(..., timeout=ms(15000)); keine festen Pausen. Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
 import json
 import os
 import socket
@@ -12,12 +12,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
-from tests.helpers_ui import quiet, seite_menue  # noqa: E402
+from tests.helpers_ui import quiet, seite_menue, ms  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 pw_api = pytest.importorskip("playwright.sync_api")
 expect = pw_api.expect
-TL = 15000
+TL = ms(15000)
 TZN = "Europe/Berlin"
 LAUF_TS = 1760000000                                         # Tag der gelaufenen Tour (feste Zahl, damit das erwartete Datum nicht von „heute“ abhängt)
 
@@ -103,7 +103,7 @@ def _shot(pg, name):
         except Exception:
             pass
         pg.locator('[data-wtype="geplant"]').scroll_into_view_if_needed()
-        pg.screenshot(path=str(Path(d) / name), full_page=False, timeout=60000)
+        pg.screenshot(path=str(Path(d) / name), full_page=False, timeout=ms(60000))
 
 
 def _gone_date(lang="de"):

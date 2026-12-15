@@ -12,7 +12,7 @@ import urllib.request
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import entferne, wieder_hinzufuegen
+from tests.helpers_ui import entferne, wieder_hinzufuegen, ms
 from tests.test_seitenlayout_ui import ROOT, T, _browser, _edit, pw  # noqa: F401
 from tests.test_tourseite_ui import LAUNCH, _wait
 
@@ -108,8 +108,8 @@ def app(tmp_path_factory):
 
 def _page(pw, url, hash_, ready, **kw):
     pg = _browser(pw, url, devs=None, **kw)
-    pg.goto(f"{url}/{hash_}", timeout=30000)
-    pg.wait_for_selector(ready, state="attached", timeout=30000)
+    pg.goto(f"{url}/{hash_}", timeout=ms(30000))
+    pg.wait_for_selector(ready, state="attached", timeout=ms(30000))
     return pg
 
 
@@ -127,7 +127,7 @@ def reisen(app):
 
 def _trip(pw, app, tid, **kw):
     pg = _page(pw, app, f"#/trip/{tid}", "#trx [data-rs=kopf]", **kw)
-    pg.wait_for_function("() => !!document.querySelector('#tredit')", timeout=30000)
+    pg.wait_for_function("() => !!document.querySelector('#tredit')", timeout=ms(30000))
     return pg
 
 
@@ -186,8 +186,8 @@ def test_hinweis_uebersetzt(pw, app, reisen):
         pg = _browser(pw, app, devs=None, locale=loc)
         try:
             pg.add_init_script("localStorage.setItem('lang', '%s')" % loc[:2])
-            pg.goto(f"{app}/#/trip/{reisen['laender']}", timeout=30000)
-            pg.wait_for_selector("#main .trhint", timeout=30000)
+            pg.goto(f"{app}/#/trip/{reisen['laender']}", timeout=ms(30000))
+            pg.wait_for_selector("#main .trhint", timeout=ms(30000))
             t = pg.locator("#main .trhint").inner_text()
             assert want in t and "Wirklich" not in t and "Reise bearbeiten" not in t, t
         finally:
@@ -306,7 +306,7 @@ def test_katalog_und_standard_wiederherstellen(pw, app):
 # ---------- D: Fotos-Seite: Filter „Gebiet“ ----------
 def _fotos(pw, app, q="", **kw):
     pg = _page(pw, app, "#/photos" + q, "#pg", **kw)
-    pg.wait_for_function("() => typeof gebietOpts === 'function' && !!document.querySelector('#pgg') && !!document.querySelector('#pg *')", timeout=30000)
+    pg.wait_for_function("() => typeof gebietOpts === 'function' && !!document.querySelector('#pgg') && !!document.querySelector('#pg *')", timeout=ms(30000))
     return pg
 
 
@@ -403,8 +403,8 @@ def test_begriff_alle_touren_holen_in_den_sprachen(pw, app):
         pg = _browser(pw, app, devs=None, locale=loc)
         try:
             pg.add_init_script("localStorage.setItem('lang', '%s')" % loc[:2])
-            pg.goto(f"{app}/#/dash", timeout=30000)
-            pg.wait_for_selector(READY_HOME, state="attached", timeout=30000)
+            pg.goto(f"{app}/#/dash", timeout=ms(30000))
+            pg.wait_for_selector(READY_HOME, state="attached", timeout=ms(30000))
             assert pg.evaluate("() => window.TL('Alle Touren holen')") == want
         finally:
             pg.browser_.close()

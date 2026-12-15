@@ -13,7 +13,7 @@ import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 from tests.test_seitenlayout_ui import (ROOT, T, _api, _browser, _dash, _edit, _saved, pw)  # noqa: F401
 from tests.test_tourseite_ui import CONTRAST, LAUNCH, SEED, _shot, _wait
-from tests.helpers_ui import entferne, quiet, seite_menue  # noqa: E402
+from tests.helpers_ui import entferne, quiet, seite_menue, ms  # noqa: E402
 
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht")
 SEED2 = SEED + "\ndb.execute(\"UPDATE tours SET sport='bike' WHERE id='s0'\")\n"          # zweite Sportart für die Regel „Sportart → Ansicht“
@@ -94,7 +94,7 @@ def _taste_bis(pg, fokus, key, erfolg, tries=5):
         fokus()
         pg.keyboard.press(key)
         try:
-            pg.wait_for_function("() => !!(%s)" % erfolg, timeout=2500)
+            pg.wait_for_function("() => !!(%s)" % erfolg, timeout=ms(2500))
             return
         except PWTimeout:
             quiet(pg, 2000)

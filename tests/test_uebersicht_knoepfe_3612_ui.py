@@ -5,6 +5,7 @@ die Knöpfe dürfen unterschiedlich breit sein oder umbrechen (Tippfläche >= 44
 Die Systemschrift (Android-Textgröße) wird nachgebaut: jede berechnete Schriftgröße der Seite wird mit dem Faktor multipliziert (wie WebView-textZoom; html{font-size:150%} allein trifft nur rem/em).
 Dieselben Knöpfe auf der Karte (.kaopen) und der Tourseite sowie die Kopfknöpfe der Hauptseiten werden bei 150 % geprüft. Mit TS_SHOTS=<Ordner> werden Screenshots abgelegt."""
 import os
+from tests.helpers_ui import ms  # noqa: E402,F401
 
 import pytest
 
@@ -94,7 +95,7 @@ def test_uebersicht_ohne_zepp_knoepfe_bei_150(pw, app, clean):
     fake = Fake(conf=False)
     pg = _page(pw, app, fake, width=390, height=844, dpr=2)
     try:
-        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=ms(30000))
         _settled(pg)
         assert pg.evaluate(ALT) == []
         _mehr(pg)
@@ -116,7 +117,7 @@ def test_kopfknoepfe_der_hauptseiten_bei_150_nicht_abgeschnitten(pw, app, clean,
     try:
         _ready(pg)
         pg.goto(f"{app}/{route}")
-        pg.wait_for_function("() => !!document.querySelector('.kaopen, #tl a.tr, .hero, #stx, #slopen')", timeout=30000)
+        pg.wait_for_function("() => !!document.querySelector('.kaopen, #tl a.tr, .hero, #stx, #slopen')", timeout=ms(30000))
         _settled(pg)
         assert pg.evaluate(ALT) == []                                                 # 3.97.0: auf keiner Seite stehen die Knöpfe noch über dem Inhalt
         _zoom(pg, 1.5)

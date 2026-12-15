@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers_ui import T
+from tests.helpers_ui import T, browser_zu, ms
 from tests.test_seitenlayout_ui import _browser, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app  # noqa: E402,F401
 
@@ -146,12 +146,12 @@ def _flug(pw, app, mob=True, dpr=2.75, flug_id="h0", stufe=None, fotos=30, width
     pg.route("**/pic/*", lambda q: q.fulfill(body=PNG, content_type="image/png"))
     pg.goto(f"{app}/#/flight/{flug_id}")
     try:
-        pg.wait_for_function("() => !!document.getElementById('fm') && (!!(document.getElementById('fm')._map && document.getElementById('fm')._map.getSource('done')) || /WebGL|noch keine Strecke/.test(document.getElementById('fmsg').textContent))", timeout=60000)
+        pg.wait_for_function("() => !!document.getElementById('fm') && (!!(document.getElementById('fm')._map && document.getElementById('fm')._map.getSource('done')) || /WebGL|noch keine Strecke/.test(document.getElementById('fmsg').textContent))", timeout=ms(60000))
     except Exception:
         pass
     if not pg.evaluate("() => !!(document.getElementById('fm') && document.getElementById('fm')._map && document.getElementById('fm')._map.getSource('done'))"):
         msg = pg.evaluate("() => document.getElementById('fmsg') && document.getElementById('fmsg').textContent")
-        pg.browser_.close()
+        browser_zu(pg)
         pytest.skip("kein WebGL im Testbrowser: " + str(msg))
     pg.wait_for_function("() => !!document.getElementById('fm')._flug", timeout=T)
     pg.evaluate(HOOK)
@@ -201,7 +201,7 @@ def test_handy_vorgabe_fluessig_pixelratio_begrenzt_und_ebenen(pw, app):
         assert 2 < z["linie"] <= z["punkte"] == 900
         assert pg.evaluate(f"() => {MAP}.getTerrain().exaggeration") == 1.3
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.browser
@@ -220,7 +220,7 @@ def test_linie_kopfzeile_und_regler_nur_im_takt_keine_readpixels(pw, app):
         zz = pg.evaluate(f"() => {FL}.zahlen()")
         assert zz["bilder"] >= zz["spur"] and zz["bilder"] >= zz["hud"]      # auf langsamen Rechnern (CI) dauert ein Bild länger als der Takt, dann sind es gleich viele; die Obergrenzen oben sind der eigentliche Beweis
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.browser
@@ -248,11 +248,11 @@ def test_flug_laeuft_pause_slider_tempo_und_foto(pw, app):
         _pause(pg)
         # Foto-Einblendung: kurz vor dem ersten Foto (u ≈ 0,0167) starten
         pg.evaluate("() => { document.getElementById('fph').classList.remove('on'); const s = document.getElementById('fs'); s.value = 0; s.dispatchEvent(new Event('input')); const v = document.getElementById('fv'); v.value = '8'; v.dispatchEvent(new Event('change')); document.getElementById('fp').click(); }")
-        pg.wait_for_function("() => document.getElementById('fph').classList.contains('on')", timeout=40000)
+        pg.wait_for_function("() => document.getElementById('fph').classList.contains('on')", timeout=ms(40000))
         assert pg.evaluate("() => document.getElementById('fphi').getAttribute('src')").startswith("/pic/10")
         assert not pg.errors
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.browser
@@ -282,10 +282,10 @@ def test_stufen_wechsel_speichert_und_anpassung_im_flug_mit_hysterese(pw, app):
         assert pg.evaluate(f"() => {FL}.bildzeiten(Array(300).fill(10))") is None and pg.evaluate(f"() => {FL}.stufe()") == "fluessig"
         # nach Neuladen gilt die gespeicherte Wahl
         pg.reload()
-        pg.wait_for_function("() => !!(document.getElementById('fm') && document.getElementById('fm')._flug)", timeout=60000)
+        pg.wait_for_function("() => !!(document.getElementById('fm') && document.getElementById('fm')._flug)", timeout=ms(60000))
         assert pg.evaluate(f"() => {FL}.stufe()") == "schoen"
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.browser
@@ -297,7 +297,7 @@ def test_computer_vorgabe_schoen_wie_bisher(pw, app):
         assert pg.evaluate(f"() => {MAP}.getPixelRatio()") == 2
         assert pg.evaluate(f"() => {MAP}.getPitch()") >= 60
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.browser
@@ -316,7 +316,7 @@ def test_kamera_haengt_nur_von_der_position_ab(pw, app):
         pg.wait_for_function(f"([lng, lat]) => {{ const c = {MAP}.getCenter(); return Math.abs(c.lng - lng) < 1e-6 && Math.abs(c.lat - lat) < 1e-6; }}", arg=a["center"], timeout=T)
         assert abs(pg.evaluate(f"() => {MAP}.getBearing()") - ((a["bearing"] + 540) % 360 - 180)) < 0.01
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.browser
@@ -335,7 +335,7 @@ def test_reiseflug_ueberflug_zoomt_heraus_und_laeuft(pw, app):
         pg.wait_for_function("() => /weiter zu/.test(document.getElementById('fh').textContent)", timeout=T)
         assert not pg.errors
     finally:
-        pg.browser_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.browser
@@ -346,14 +346,14 @@ def test_aufnahme_setzt_pixeldichte_hoch_und_danach_zurueck(pw, app):
             pytest.skip("kein MediaRecorder im Testbrowser")
         assert pg.evaluate(f"() => {MAP}.getPixelRatio()") == 1
         pg.evaluate("() => document.getElementById('frec').click()")
-        pg.wait_for_function("() => /Aufnahme beenden/.test(document.getElementById('frec').textContent)", timeout=120000)    # Vorlauf (Kacheln) ist durch
+        pg.wait_for_function("() => /Aufnahme beenden/.test(document.getElementById('frec').textContent)", timeout=ms(120000))    # Vorlauf (Kacheln) ist durch
         assert pg.evaluate(f"() => {MAP}.getPixelRatio()") > 1                                              # Aufnahme in Videoqualität, nicht in der Handy-Stufe
         a = int(pg.input_value("#fs"))
-        pg.wait_for_function("(a) => +document.getElementById('fs').value > a", arg=a, timeout=60000)      # die Aufnahme fährt die Strecke ab
-        with pg.expect_download(timeout=60000) as dl:
+        pg.wait_for_function("(a) => +document.getElementById('fs').value > a", arg=a, timeout=ms(60000))      # die Aufnahme fährt die Strecke ab
+        with pg.expect_download(timeout=ms(60000)) as dl:
             pg.evaluate("() => document.getElementById('frec').click()")
         assert dl.value.suggested_filename.endswith((".webm", ".mp4"))
         pg.wait_for_function(f"() => {MAP}.getPixelRatio() === 1", timeout=T)                              # danach wieder die gewählte Stufe
         assert not pg.errors
     finally:
-        pg.browser_.close()
+        browser_zu(pg)

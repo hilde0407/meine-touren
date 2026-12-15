@@ -3,11 +3,34 @@
 Grundsatz: nie auf eine feste Zeit warten, sondern auf einen Zustand. Wer nur „die Seite soll fertig aufgebaut sein“ meint, nimmt `quiet`/`settled`;
 wer einen bestimmten Zustand erwartet, wartet darauf (`expect(...)`, `wait_for_function`, `wait_route`, `open_details`).
 """
+import os
 import socket
 import time
 import urllib.request
 
-T = 15000          # Standard-Wartezeit in ms (expect(..., timeout=T), wait_for_function(..., timeout=T))
+
+def _faktor():
+    """Zentrale Skalierung aller Wartezeiten. MT_WAIT_FACTOR=2.5 setzt ihn von Hand; in der CI (Umgebungsvariable CI, auf GitHub immer gesetzt) gilt 2, lokal 1.
+    Die Runner haben 2 Kerne, auf denen 4 Worker mit Browsern und SwiftShader (WebGL ohne GPU) laufen – dieselben Tests brauchen dort ein Mehrfaches der Zeit eines Entwicklerrechners.
+    Wartezeiten sind Obergrenzen (jede Wartefunktion kehrt zurück, sobald der Zustand erreicht ist): ein größerer Faktor macht einen gesunden Lauf nicht langsamer."""
+    try:
+        v = float(os.environ.get("MT_WAIT_FACTOR") or 0)
+    except ValueError:
+        v = 0.0
+    if v > 0:
+        return v
+    return 2.0 if os.environ.get("CI") else 1.0
+
+
+FAKTOR = _faktor()
+
+
+def ms(n):
+    """Wartezeit in ms, in der CI (bzw. mit MT_WAIT_FACTOR) vergrößert. Für Zahlen im Testcode statt `timeout=30000`: `timeout=ms(30000)`."""
+    return int(n * FAKTOR)
+
+
+T = ms(15000)          # Standard-Wartezeit in ms (expect(..., timeout=T), wait_for_function(..., timeout=T))
 
 # Wird von conftest.py in jeden Browser-Kontext eingehängt: zählt laufende fetch-/XHR-Anfragen und merkt sich den Zeitpunkt der letzten DOM-Änderung bzw. Anfrage.
 # Danach kann `quiet` auf „es tut sich nichts mehr“ warten (statt eine feste Zeit zu schlafen). Der Wrapper gibt dasselbe Promise zurück (keine neuen unbehandelten Ablehnungen).
@@ -261,3 +284,112 @@ def waehle(pg, selector, wert, timeout=T):
     if not pg.locator(selector).is_visible():
         filter_oeffnen(pg, timeout)
     pg.select_option(selector, wert, timeout=timeout)
+
+
+# ---------- Browser sauber beenden (3D-/WebGL-Tests) ----------
+# Ursache der „bremsenden Folgetests“: In der CI läuft WebGL über SwiftShader (Software-Rendering) im GPU-Prozess des Chromium. Nach einem schweren 3D-Test arbeitet er noch Befehlswarteschlangen
+# der geschlossenen Seite ab (oder rendert die letzte Animation weiter), obwohl der Test schon beendet ist – der nächste Test (Cast, Navigation, UI-Wartezeiten) teilt sich die 2 Kerne mit ihm.
+# Und im gemeinsamen Browser (tests/conftest.py) beendet `b.close()` nur die Kontexte, der Chromium und sein GPU-Prozess bleiben für die ganze Datei/den ganzen Worker am Leben.
+# `browser_zu` räumt deshalb in dieser Reihenfolge auf: Szene zerstören (GS_STAGE.destroy), Seite auf about:blank (Render-Schleife und WebGL-Kontext weg), Browser/Kontext schließen,
+# dann warten, bis der GPU-Prozess im Leerlauf ist (/proc, nur Linux; Obergrenze ms(15000)).
+_CLK = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100
+
+
+def _nachkommen(wurzel=None):
+    """PIDs aller Nachkommen dieses Prozesses (Linux: /proc); leer, wenn /proc fehlt."""
+    wurzel = wurzel or os.getpid()
+    kinder, cmd = {}, {}
+    try:
+        for d in os.listdir("/proc"):
+            if not d.isdigit():
+                continue
+            try:
+                with open(f"/proc/{d}/stat", "rb") as f:
+                    st = f.read().decode("utf-8", "replace")
+                ppid = int(st[st.rindex(")") + 2:].split()[1])
+                kinder.setdefault(ppid, []).append(int(d))
+            except (OSError, ValueError, IndexError):
+                continue
+    except OSError:
+        return []
+    out, todo = [], [wurzel]
+    while todo:
+        for k in kinder.get(todo.pop(), []):
+            out.append(k)
+            todo.append(k)
+    return out
+
+
+def _cpu(pid):
+    """Verbrauchte CPU-Zeit (utime+stime) in Sekunden oder None."""
+    try:
+        with open(f"/proc/{pid}/stat", "rb") as f:
+            st = f.read().decode("utf-8", "replace")
+        t = st[st.rindex(")") + 2:].split()
+        return (int(t[11]) + int(t[12])) / _CLK
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def gpu_prozesse():
+    """PIDs der GPU-Prozesse der Chromium-Instanzen dieses Prozesses (bei xdist: dieses Workers)."""
+    out = []
+    for pid in _nachkommen():
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                if b"--type=gpu-process" in f.read():
+                    out.append(pid)
+        except OSError:
+            continue
+    return out
+
+
+def gpu_ruhe(timeout=None, schwelle=0.15, still=0.4):
+    """Wartet, bis die GPU-Prozesse dieses Workers im Leerlauf sind (zusammen weniger als `schwelle` Kern CPU über `still` Sekunden, zweimal hintereinander). Gibt True zurück, wenn Ruhe erreicht wurde.
+    Ohne /proc (Windows/macOS) oder ohne GPU-Prozess kehrt sie sofort zurück."""
+    timeout = ms(15000) if timeout is None else timeout
+    pids = gpu_prozesse()
+    if not pids:
+        return True
+    end, ruhig_n = time.time() + timeout / 1000, 0
+    last = {p: _cpu(p) for p in pids}
+    while time.time() < end:
+        time.sleep(still)
+        jetzt = {p: _cpu(p) for p in gpu_prozesse()}
+        last_sum = sum(c - last[p] for p, c in jetzt.items() if c is not None and last.get(p) is not None)
+        last = {p: c for p, c in jetzt.items() if c is not None}
+        ruhig_n = ruhig_n + 1 if last_sum / still < schwelle else 0
+        if ruhig_n >= 2 or not jetzt:
+            return True
+    return False
+
+
+def browser_zu(ziel=None, ruhe=True):
+    """Gemeinsame Aufräumfunktion für 3D-/WebGL-Tests statt `pg.b_.close()`: `ziel` ist die Seite (mit Attribut b_ oder browser_ für den Browser-Handle), der Handle selbst oder None.
+    Alle Seiten werden zuerst leer gemacht (Szene zerstören, about:blank), erst dann Browser/Kontexte geschlossen und – wenn `ruhe` – auf den Leerlauf des GPU-Prozesses gewartet. Wirft nie."""
+    handle = ziel
+    pages = []
+    if ziel is not None and hasattr(ziel, "evaluate") and hasattr(ziel, "goto"):
+        pages = [ziel]
+        handle = getattr(ziel, "b_", None) or getattr(ziel, "browser_", None)
+    try:
+        for c in list(getattr(handle, "contexts", []) or []):
+            pages += [p for p in c.pages if p not in pages]
+    except Exception:  # noqa: BLE001
+        pass
+    for p in pages:
+        try:
+            p.evaluate("() => { try { if (window.GS_STAGE && GS_STAGE.destroy) GS_STAGE.destroy(); } catch (e) {} }")
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            p.goto("about:blank", timeout=ms(10000))
+        except Exception:  # noqa: BLE001
+            pass
+    try:
+        if handle is not None:
+            handle.close()
+    except Exception:  # noqa: BLE001
+        pass
+    if ruhe:
+        gpu_ruhe()

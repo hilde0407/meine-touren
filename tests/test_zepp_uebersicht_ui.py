@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from tests.helpers_ui import quiet
+from tests.helpers_ui import quiet, ms
 from tests.test_statistik_ui import _api, _browser, _shot, app, clean, pw, T  # noqa: F401
 from tests.test_tourseite_ui import CONTRAST, _settled
 
@@ -84,7 +84,7 @@ def _page(pw, url, fake, width=1280, height=900, scheme="light", dpr=1, layout=N
 
 
 def _ready(pg):
-    pg.wait_for_selector("#tlw-zepp", state="attached", timeout=30000)
+    pg.wait_for_selector("#tlw-zepp", state="attached", timeout=ms(30000))
 
 
 def test_standard_layout_zeigt_knopf_und_startet_den_import(pw, app, clean):
@@ -227,7 +227,7 @@ def test_katalog_holt_entfernten_standard_baustein_zurueck(pw, app, clean):
     fake = Fake()
     pg = _page(pw, app, fake, layout={"v": 1, "hidden": ["zepp"]})
     try:
-        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=ms(30000))
         _edit(pg)
         assert pg.locator('.slit[data-sl="zepp"]').count() == 0                                   # bereits Ausgeblendetes gilt als entfernt (keine Migration)
         _catalog(pg)
@@ -247,7 +247,7 @@ def test_betrachter_sieht_den_baustein_nicht(pw, app, clean):
     fake = Fake()
     pg = _page(pw, app, fake, viewer=True)
     try:
-        pg.wait_for_selector("#tlw-zepp", state="attached", timeout=30000)
+        pg.wait_for_selector("#tlw-zepp", state="attached", timeout=ms(30000))
         pg.wait_for_function("() => document.getElementById('tlw-zepp').dataset.hn === 'aus'", timeout=T)
         assert not pg.locator("#tlw-zepp").is_visible() and pg.locator("#tlw-zepp button").count() == 0
         assert fake.posts == 0
@@ -259,7 +259,7 @@ def test_nur_auf_der_uebersicht_waehlbar(pw, app, clean):
     pg = _browser(pw, app, width=1280, height=900, scheme="light", dpr=1, devs=None)
     try:
         pg.goto(f"{app}/#/dash")
-        pg.wait_for_function("() => typeof SL_WT === 'object' && !!SL_WT.zeppimport", timeout=30000)
+        pg.wait_for_function("() => typeof SL_WT === 'object' && !!SL_WT.zeppimport", timeout=ms(30000))
         assert pg.evaluate("() => SL_WT.zeppimport.seiten.join()") == "uebersicht" and pg.evaluate("() => SL_WT.zeppimport.cat") == "quellen"
         assert pg.evaluate("() => SL_CATS.some(([k, l]) => k === 'quellen' && l === 'Touren holen')")
     finally:
@@ -375,7 +375,7 @@ def test_schnellknopf_ohne_zugang_fuehrt_zur_einrichtung_betrachter_ohne(pw, app
         pg.browser_.close()
     pg = _page(pw, app, Fake(), viewer=True)
     try:
-        pg.wait_for_selector("main.home", timeout=30000)
+        pg.wait_for_selector("main.home", timeout=ms(30000))
         pg.wait_for_function("() => document.getElementById('tlw-zepp') && document.getElementById('tlw-zepp').dataset.hn === 'aus'", timeout=T)
         assert pg.locator("#slzepp").count() == 0
     finally:
@@ -586,7 +586,7 @@ def _darstellung_knopf(pg):
 
 def _add_knopf(pg):
     from tests.test_bausteine_ui import _catalog, _edit
-    pg.wait_for_selector("#slopen", state="attached", timeout=30000)
+    pg.wait_for_selector("#slopen", state="attached", timeout=ms(30000))
     _edit(pg)
     _catalog(pg)
     pg.locator('[data-readd="zepp"]').click()                                    # 3.66.0: entfernter Standard-Abschnitt = „Wieder hinzufügen“ (kein zweiter Baustein)
@@ -601,7 +601,7 @@ def test_baustein_touren_knopf_eine_quelle_und_katalog(pw, app, clean):
     pg = _page(pw, app, fake)
     try:
         from tests.test_bausteine_ui import _catalog, _edit
-        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=ms(30000))
         _edit(pg)
         _catalog(pg)
         card = pg.locator('.slcard:has([data-readd="zepp"])')
@@ -672,7 +672,7 @@ def test_baustein_touren_knopf_betrachter_unsichtbar(pw, app, clean):
     fake = Fake()
     pg = _page(pw, app, fake, viewer=True)                              # Betrachter bekommen immer das Standard-Layout (ohne den Baustein) – und selbst gebaut bleibt er leer
     try:
-        pg.wait_for_selector("main.home", timeout=30000)
+        pg.wait_for_selector("main.home", timeout=ms(30000))
         pg.wait_for_function("() => typeof SL_WT === 'object' && !!SL_WT.zeppimport && typeof isViewer === 'function' && isViewer()", timeout=T)
         assert pg.locator('[data-wtype="zeppimport"] .zpi, [data-wtype="zeppimport"] button').count() == 0
         r = pg.evaluate("() => { const c = document.createElement('section'); c.innerHTML = '<div class=\"tlsb\"></div>'; SL_WT.zeppimport.render(c, c.firstChild, {view: 'knopf'}); return [c.dataset.hn || '', c.querySelector('button') ? 1 : 0, c.dataset.zk || '']; }")
@@ -687,7 +687,7 @@ def test_baustein_touren_knopf_390_kontrast(pw, app, clean, width, scheme):
     fake = Fake(garmin=True, last=_last(), glast=_glast())
     pg = _page(pw, app, fake, width=width, height=844 if width == 390 else 900, scheme=scheme, dpr=2 if width == 390 else 1)
     try:
-        pg.wait_for_selector('[data-wtype="zeppimport"].zpk .zpi', timeout=30000)
+        pg.wait_for_selector('[data-wtype="zeppimport"].zpk .zpi', timeout=ms(30000))
         expect(pg.locator('[data-wtype="zeppimport"].zpk .zpt')).to_contain_text("Garmin", timeout=T)
         _settled(pg)
         assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
@@ -725,7 +725,7 @@ def test_schalter_schnellknopf_an_aus_bleibt_nach_reload(pw, app, clean):
         assert pg.locator("#tlw-zepp button.zpb").count() == 1                      # der Baustein bleibt
         pg.reload()
         _ready(pg)
-        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=ms(30000))
         assert pg.locator("#slzepp").count() == 0                                   # bleibt nach Reload aus
         _edit(pg)
         assert not pg.locator("#slkopfin").is_checked()
@@ -746,7 +746,7 @@ def test_schalter_gehoert_zur_ansicht(pw, app, clean):
     _api(app, "uebersicht", "PUT", doc("ruhig"))
     pg = _page(pw, app, Fake())
     try:
-        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=ms(30000))
         _ready(pg)
         assert pg.locator("#slzepp").count() == 0                                   # aktive Ansicht „Ruhig“: ohne Schnell-Knopf
         _edit(pg)
@@ -757,7 +757,7 @@ def test_schalter_gehoert_zur_ansicht(pw, app, clean):
     _api(app, "uebersicht", "PUT", doc("standard"))                                 # andere Ansicht aktiv: Knopf da
     pg = _page(pw, app, Fake())
     try:
-        pg.wait_for_selector("#slopen", state="attached", timeout=30000)
+        pg.wait_for_selector("#slopen", state="attached", timeout=ms(30000))
         expect(pg.locator("#slzepp")).to_be_visible(timeout=T)
         _edit(pg)
         assert pg.locator("#slkopfin").is_checked()
@@ -768,7 +768,7 @@ def test_schalter_gehoert_zur_ansicht(pw, app, clean):
 def test_viewer_sieht_den_schalter_nie(pw, app, clean):
     pg = _page(pw, app, Fake(), viewer=True)
     try:
-        pg.wait_for_selector("main.home", timeout=30000)
+        pg.wait_for_selector("main.home", timeout=ms(30000))
         assert pg.locator("#slkopf").count() == 0 and pg.locator("#slzepp").count() == 0 and pg.locator("#slopen").count() == 0
     finally:
         pg.browser_.close()

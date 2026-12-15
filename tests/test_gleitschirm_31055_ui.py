@@ -5,7 +5,7 @@ import math
 
 import pytest
 from playwright.sync_api import expect
-from tests.helpers_ui import T, quiet  # noqa: F401
+from tests.helpers_ui import T, quiet, browser_zu, ms  # noqa: F401
 from tests.test_gleitschirm_3105_ui import NO_WEBGL, _bereit, _page, _shot, app, pw, webgl  # noqa: F401
 
 DATA_T = "() => +document.querySelector('#gsstage').dataset.t"
@@ -95,7 +95,7 @@ def test_tempo_regler_tastatur_klick_beschriftung_schnellwahl(pw, app, width, sc
         _shot(pg, f"flug-tempo-{width}-{scheme}.png")
         assert pg.errors == [] and pg.fremd == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_tempo_alte_gespeicherte_werte_und_unsinn(pw, app):
@@ -105,7 +105,7 @@ def test_tempo_alte_gespeicherte_werte_und_unsinn(pw, app):
             _bereit(pg, "einfach")
             assert pg.inner_text("#gsspdv") == erwartet, (gespeichert, pg.inner_text("#gsspdv"))
         finally:
-            pg.b_.close()
+            browser_zu(pg)
 
 
 @pytest.mark.parametrize("lang,echtzeit,tempo,gruppe,hinweis", [
@@ -128,7 +128,7 @@ def test_uebersetzung_tempo_und_hinweis_ohne_webgl(pw, app, lang, echtzeit, temp
             assert w not in pg.evaluate("() => document.getElementById('gs3d').innerText"), (lang, w)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Einfache Ansicht: ehrlicher Hinweis statt Kamera
@@ -144,7 +144,7 @@ def test_einfache_ansicht_ohne_kameraschalter_mit_hinweis_und_gespeicherter_pilo
         pg.wait_for_function("() => document.querySelector('#gshz').textContent !== '0:00'", timeout=T)
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 # ---------------------------------------------------------------- Pilotensicht im Gelände (echtes WebGL)
@@ -218,7 +218,7 @@ def test_pilotensicht_waehlbar_blick_nick_rollen_umschauen_und_zurueck(pw, app, 
         _shot(pg, f"flug-pilotensicht-{width}-{scheme}.png")
         assert pg.fremd == [] and pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_pilotensicht_wird_gemerkt_und_zurueck_zu_umkreisen(pw, app, webgl):
@@ -236,7 +236,7 @@ def test_pilotensicht_wird_gemerkt_und_zurueck_zu_umkreisen(pw, app, webgl):
         assert pg.input_value("#gscam") == "orbit" and pg.evaluate("() => window.GS_STAGE.getView().mode") == "orbit"
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_pilotensicht_bleibt_bei_kartenwechsel_und_neustart_der_ansicht(pw, app, webgl):
@@ -249,12 +249,12 @@ def test_pilotensicht_bleibt_bei_kartenwechsel_und_neustart_der_ansicht(pw, app,
         from tests.test_gleitschirm_3105_ui import DEM
         pg.route("**/tiles/dem/**", lambda r: r.fulfill(status=200, body=DEM, content_type="image/png"))
         pg.click("#gsretry")
-        pg.wait_for_function("() => document.querySelector('#gsstage').dataset.ansicht === 'gelaende'", timeout=30000)
+        pg.wait_for_function("() => document.querySelector('#gsstage').dataset.ansicht === 'gelaende'", timeout=ms(30000))
         pg.wait_for_function("() => window.GS_STAGE.getView().mode === 'pilot'", timeout=T)
         assert pg.input_value("#gscam") == "pilot" and _tempo(pg)["speed"] == 37
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 SPEICHER_BEIDE = SPEICHER % ("kamera", "pilot") + SPEICHER % ("tempo", "37")
@@ -272,4 +272,4 @@ def test_uebersetzung_pilotensicht_im_gelaende(pw, app, webgl, lang, name, haupt
         assert "Flugrichtung" not in txt and "Blick" not in txt and "Ansicht zurücksetzen" not in txt and name in txt, txt
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)

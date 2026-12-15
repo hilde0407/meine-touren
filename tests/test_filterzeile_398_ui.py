@@ -7,7 +7,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from tests.helpers_ui import filter_oeffnen
+from tests.helpers_ui import filter_oeffnen, quiet
 from tests.test_bausteine_ui import T, _browser, _shot  # noqa: F401
 from tests.test_bausteine_ui import app, pw  # noqa: F401  (Fixtures)
 
@@ -185,8 +185,9 @@ def test_statistik_jede_zeitraum_option_wirkt(pw, app, w, h):
                 pg.wait_for_function("(v) => location.hash.includes('z=' + v)", arg=v, timeout=T)
             else:
                 pg.wait_for_function("(y) => location.hash.includes('y=' + y)", arg=v[1:], timeout=T)
-            pg.wait_for_selector("#stz", timeout=T)
-            assert pg.input_value("#stz") == v                                                           # die Auswahl zeigt den gewählten Zeitraum
+            quiet(pg)                                                                                    # die Seite baut sich nach dem Adresswechsel neu auf (die Auswahl wird dabei ersetzt): erst messen, wenn es ruhig ist
+            expect(pg.locator("#stz")).to_have_value(v, timeout=T)                                       # die Auswahl zeigt den gewählten Zeitraum (wiederholt, bis der Neuaufbau durch ist)
+            pg.wait_for_function("() => { const h = document.querySelector('#stf .sec h2'); return !!h && h.textContent.trim() !== ''; }", timeout=T)
             assert pg.locator("#stf .sec h2").inner_text()                                              # Überschrift folgt dem Zeitraum
         pg.select_option("#stz", "all")
         pg.wait_for_function("() => location.hash === '#/stats' || location.hash === '#/stats?z=all'", timeout=T)
@@ -197,12 +198,14 @@ def test_statistik_jede_zeitraum_option_wirkt(pw, app, w, h):
         pg.fill('#stfc [name="bis"]', "2025-06-30")
         pg.locator("#stfc button[type=submit]").click()
         pg.wait_for_function("() => location.hash.includes('z=c') && location.hash.includes('von=2025-01-01') && location.hash.includes('bis=2025-06-30')", timeout=T)
-        pg.wait_for_selector("#stz", timeout=T)
-        assert pg.input_value("#stz") == "c" and "2025" in pg.locator("#stz option:checked").inner_text()
+        quiet(pg)
+        expect(pg.locator("#stz")).to_have_value("c", timeout=T)
+        assert "2025" in pg.locator("#stz option:checked").inner_text()
         # Neuladen: der Zeitraum aus der Adresse gilt weiter
         pg.reload()
         pg.wait_for_selector("#stz", timeout=T)
-        assert pg.input_value("#stz") == "c"
+        quiet(pg)
+        expect(pg.locator("#stz")).to_have_value("c", timeout=T)
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()

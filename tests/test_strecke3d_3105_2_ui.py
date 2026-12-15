@@ -7,7 +7,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from tests.helpers_ui import T, quiet
+from tests.helpers_ui import T, quiet, browser_zu
 from tests.test_gleitschirm_3105_ui import NO_WEBGL, _page, app, pw  # noqa: F401  (Fixtures)
 
 SPRACHEN = {
@@ -52,7 +52,7 @@ def test_wander_tour_knopf_menue_ohne_flug(pw, app, lang, scheme):  # noqa: F811
         assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.parametrize("lang,scheme", KOMBI)
@@ -76,7 +76,7 @@ def test_seite_der_3d_strecke_ohne_flug(pw, app, lang, scheme):  # noqa: F811
         assert pg.locator(".ft").text_content().strip() == ueber, pg.locator(".ft").text_content()
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.parametrize("lang,scheme", KOMBI)
@@ -95,7 +95,7 @@ def test_gleitschirm_tour_flug_primaer_3d_strecke_sekundaer_390(pw, app, lang, s
         assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 @pytest.mark.parametrize("lang", list(SPRACHEN))
@@ -121,7 +121,7 @@ def test_gleitschirm_tour_zweitweg_1280(pw, app, lang):  # noqa: F811
         assert pg.url.endswith("#/flight/f1")
         assert pg.errors == []
     finally:
-        pg.b_.close()
+        browser_zu(pg)
 
 
 def test_quelltext_ohne_altes_wort():
