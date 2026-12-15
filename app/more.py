@@ -216,7 +216,7 @@ def delete_tour(tid, on_komoot=False):
     else:
         if not (on_komoot and kid):           # nur hier gelöscht: beim nächsten Abgleich nicht wieder anlegen
             db.execute("INSERT OR REPLACE INTO tour_hidden(id,js,ts) VALUES(?,?,?)", (tid, json.dumps({**t, "deleted": 1}), int(time.time())))
-        for tb in ("tours", "tour_tags", "tour_notes", "tour_geo", "tour_peak", "tour_names", "elev_fix", "weather", "tour_sport", "tour_rating", "tour_safety"):
+        for tb in ("tours", "tour_tags", "tour_notes", "tour_geo", "tour_peak", "tour_names", "elev_fix", "weather", "tour_sport", "tour_rating", "tour_safety", "tour_pisten"):
             db.execute(f"DELETE FROM {tb} WHERE id=?", (tid,))
         db.execute("DELETE FROM tour_gear WHERE tour_id=?", (tid,))
         db.execute("DELETE FROM quality_ack WHERE tour_id=?", (tid,))

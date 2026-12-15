@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.111.0](3.111.0.md) – Ski: Pistennamen und -farben aus OpenStreetMap, Als Bild teilen (1080 × 1350 / 1080 × 1080, Video wo möglich), Zeitverteilung (Piste, Lift, Warten, Pause, Aufstieg zu Fuß).
 - [3.110.0](3.110.0.md) – Ski: Tagesfilm und „Einzelne Abfahrt“ entfernt; nur noch die Tagesübersicht, neu gestaltet (Winterlook, Färben nach Tempo/Gefälle/Tageszeit, Start- und Zielnummern, Liftnummern, Abfahrtsliste mit Tempo-Balken, Kamera fliegt zur Abfahrt); Gefälle nur über Stücke ab 100 m.
 - [3.109.0](3.109.0.md) – Ski: Tagesübersicht (ganzer Tag im Gelände, Abfahrten nach Geschwindigkeit, Antippen zeigt die Werte) und Tagesfilm (45 bis 60 s Zeitraffer der besten Stellen); die Echtzeit-Ansicht heißt „Einzelne Abfahrt“.
 - [3.108.1](3.108.1.md) – Ski-3D als Skifahrt am Boden: Winterlook (Schnee, Nachtwinter), Kamera nie im Gelände, Figur am Boden, Liftfahrt im Sessel oder in der Gondel mit Seil und Stützen.

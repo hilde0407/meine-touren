@@ -4,7 +4,9 @@
    Aufbau von oben nach unten: Kennzahlen (Abfahrten, Abstieg, Strecke, Höchste Geschwindigkeit, Höchster Punkt, Dauer) · Tagesübersicht (3D-Gelände im Winterlook mit allen Abfahrten als Linien, Färbung nach Tempo, Gefälle oder Tageszeit
    mit Legende, Start- und Zielnummern der Abfahrten sowie Lifte mit Stationen und Nummer als Marken im Bild, darunter die Wertekarte der gewählten Abfahrt mit Höhenprofil) · Abfahrten (Liste in der Reihenfolge des Tages mit Tempo-Balken;
    Antippen hebt die Abfahrt hervor und die Kamera fliegt hin) · Karte (Leaflet, dieselben Farben) · Höhenprofil · Tagesbilanz · Lifte. Die Bühne (3D, Zoom, Vollbild) nutzt dieselben Bausteine wie die Flug-Seite (GsTerrain3D / GsView3D,
-   AnsichtVollbild); ohne WebGL gilt die einfache Ansicht. Leitfaden Regel 41. Alles Ausgewertete ist eine Schätzung aus den GPS-Daten. */
+   AnsichtVollbild); ohne WebGL gilt die einfache Ansicht. Leitfaden Regel 41. Alles Ausgewertete ist eine Schätzung aus den GPS-Daten.
+   3.111.0: (A) Namen und Pistenfarben aus OpenStreetMap (GET /api/tours/<id>/ski-pisten, Zuordnung in js/75-ski-rechnung.js, Schalter „Pistennamen aus OpenStreetMap laden“, Rückfall still auf „Abfahrt 5“ / „L1“);
+   (B) Bild und Video der Tagesübersicht zum Teilen (js/78-ski-export.js); (C) Abschnitt „Zeitverteilung“ (Piste, Lift, Warten, Pause, Aufstieg zu Fuß) mit Tageszeitleiste und erweiterter Tagesbilanz. */
 const SKI_SPORT = "skialpin";
 /* Ist die Tour ein Skitag? Steht eine Liste in der Sportart („hike,skialpin“), zählt der Skitag, sobald skialpin dabei ist. */
 const skiIstSki = t =>
@@ -15,6 +17,7 @@ const skiIstSki = t =>
 Object.assign(TL_ICON, {
   skiab: '<path d="M3 5l3.5 2.5M6.5 7.5L21 19M6.5 7.5L9 13l5 2"/><circle cx="15" cy="4.5" r="1.8"/>',
   skilift: '<path d="M3 20L21 5M8 15.5v4M14 10.5v4M3 5h18"/>',
+  skizeit: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/>',
 });
 const SKI_KEINE = {
   "keine-zeit": "Die Strecke dieser Tour hat keine Zeitangaben. Ohne Zeit lässt sich der Skitag nicht auswerten.",
@@ -38,6 +41,16 @@ const SKI_MODI = [
 ];
 const SKI_HINT = "Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Abfahrt antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück.";
 const SKI_LIFT = {seilbahn: "Seilbahn", gondel: "Gondel oder Sessellift", schlepp: "Schlepplift oder Sessellift"};
+const SKI_LIFT_OSM = {sessel: "Sessellift", gondel: "Gondelbahn", seilbahn: "Seilbahn", schlepp: "Schlepplift", band: "Förderband", kombi: "Kombibahn", standseil: "Standseilbahn"}; // Art laut OpenStreetMap
+/* Rollen der Zeit (3.111.0): Schlüssel wie in SkiRechnung (summary.zeit), Name, Farbe (Kennfarbe, Muster in style.css), Erklärung */
+const SKI_ZEIT = [
+  ["piste", "Auf der Piste", "in den Abfahrten"],
+  ["lift", "Im Lift", "Fahrten im Lift"],
+  ["warten", "Warten am Lift", "Stillstand an der Talstation"],
+  ["pause", "Pausen", "Stillstand ab 3 Minuten"],
+  ["aufstieg", "Aufstieg zu Fuß", "langsam bergauf ohne Lift"],
+  ["sonst", "Übrige Zeit", "kurze Halte, Zwischenstücke, Fahrten"],
+];
 const SKI_MARK = {kreis: 8, ring: 7, stat: 4}; // Halbmesser der Marken im Bild (Bildpunkte)
 
 /* Einstiegskarte auf der Tourseite (nur bei Skitagen): kein Laden der Daten, nur der Weg zur Unterseite; daneben der Knopf „3D-Strecke“ (allgemeine Ansicht #/flight/<id>) wie bei den Gleitschirmflügen */
@@ -115,6 +128,22 @@ const skiStufeHtml = s => `<span class="skistufe">${skiSym(s, SkiRechnung.FARBEN
 const skiGrad = g => `${fmtZahl(g, 0)}°`;
 const skiDunkel = () => !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
 const skiLeise = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const skiTr = x => (typeof window.TL === "function" ? window.TL(x) : x);
+
+/* ---------- Namen aus OpenStreetMap (3.111.0): s.osm kommt aus SkiRechnung.osmAnwenden, ohne Treffer ist es null und es bleibt bei „Abfahrt 5“ / „L1“ ---------- */
+const skiPisteName = n => (n.name ? n.name : n.ref ? `${skiTr("Piste")} ${n.ref}` : "");
+const skiNamen = s => (s && s.osm && s.osm.namen ? s.osm.namen.map(skiPisteName).filter(Boolean) : []);
+const skiAbName = s => skiNamen(s).join(" › "); // mehrere Pisten einer Abfahrt in der Reihenfolge der Fahrt
+const skiNameHtml = s => {
+  const t = skiAbName(s);
+  return t ? `<span class="skinm" translate="no">${esc(t)}</span>` : "";
+};
+const skiLiftName = s => (s && s.osm && s.osm.name) || "";
+const skiLiftArt = s => (s.osm && s.osm.art && SKI_LIFT_OSM[s.osm.art]) || SKI_LIFT[s.liftArt];
+const skiKurz = (t, n) => (t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t);
+/* Farbe der ausgeschilderten Piste (OpenStreetMap) statt der Farbe aus dem Gefälle, wenn bekannt */
+const skiPisteStufeHtml = st => `<span class="skistufe skiosm" title="Farbe der Piste laut OpenStreetMap">${skiSym(st, SkiRechnung.FARBEN_GEF[st])}<span>${SKI_STUFEN[st].n}</span></span>`;
+const skiStufeAb = s => (s.osm && s.osm.stufe >= 0 ? skiPisteStufeHtml(s.osm.stufe) : skiStufeHtml(s.stufe));
 
 /* Legende zur gewählten Färbung: Farbe, Breite bzw. Form und Name; dazu Lifte und die Marken im Bild */
 function skiLegendeHtml(modus, S) {
@@ -133,7 +162,43 @@ function skiLegendeHtml(modus, S) {
 }
 const skiModusHtml = () =>
   `<div class="skimodus" id="skimodus" role="group" aria-label="Färben nach"><span class="skiml">Färben nach</span>${SKI_MODI.map(([k, l]) => `<button type="button" class="gstb skimb" data-m="${k}" aria-pressed="false">${l}</button>`).join("")}</div>`;
+/* Schalter „Pistennamen aus OpenStreetMap laden“ (Standard an) mit Zustand und Quelle */
+const skiOsmHtml = () =>
+  `<div class="skiosmb" id="skiosmb"><label class="skiosmt"><input type="checkbox" id="skiosm" checked> <span>Pistennamen aus OpenStreetMap laden</span></label>
+    <p class="mut skiosmz" id="skiosmz" role="status"></p><button type="button" class="btn ghost sm skiosmn" id="skiosmneu" hidden>Neu laden</button><p class="mut skiosmq">Quelle: © OpenStreetMap-Mitwirkende (ODbL). Abgefragt wird nur der Kartenausschnitt des Skitags, das Ergebnis liegt in dieser Tour gespeichert.</p></div>`;
 const skiLookHtml = () => `<label class="gsol skilook"><span>Darstellung</span><select id="skilook"><option value="schnee">Schnee</option><option value="karte">Karte</option></select></label>`;
+
+/* Zeilen der Abfahrtsliste (neu gezeichnet, sobald die Namen aus OpenStreetMap da sind) */
+function skiAbListe(A) {
+  const R = SkiRechnung,
+    vTop = Math.max(1, ...A.abfahrten.map(s => s.vMaxKmh));
+  return A.abfahrten
+    .map(s => {
+      const bild = `${fmtKm(s.streckeM / 1000)} · ${fmtAb(s.verlustM)}`,
+        f = (s.vMaxKmh / vTop).toFixed(3),
+        nm = skiAbName(s);
+      return `<li><button type="button" class="gsth skiab" id="skiab-${s.nr}" data-i="${s.nr - 1}" aria-pressed="false" aria-label="Abfahrt ${s.nr}${nm ? ` (${esc(nm)})` : ""}: hervorheben"><span class="gsthn">${s.nr}</span>
+      <span class="gsthm"><b>${gsUhr(s.t0)}</b>${skiNameHtml(s)}<span class="gsthv">${bild}</span>${skiStufeAb(s)}${A.summary.schnellste === s ? '<span class="gsbest">schnellste</span>' : ""}${
+        A.summary.steilste === s ? '<span class="gsbest">steilste</span>' : ""
+      }${A.summary.laengste === s ? '<span class="gsbest">längste</span>' : ""}</span>
+      <span class="skitb"><span class="skitbar" aria-hidden="true"><i style="--f:${f};--c:${R.FARBEN_TEMPO[R.stufeTempo(s.vMaxKmh)]}"></i></span><span class="skitv">${fmtTempo(s.vMaxKmh, {d: 0})}</span></span>
+      <small class="gsths"><span>Geschwindigkeit Ø ${fmtTempo(s.vAvgKmh, {d: 0})}</span> · <span>Gefälle Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)})</span> · <span>max. ${fmtPct(s.gefMaxPct)} (${skiGrad(
+        s.gefMaxGrad
+      )})</span>${s.luecke ? ' · <span class="skiluecke">enthält eine Lücke</span>' : ""}</small></button></li>`;
+    })
+    .join("");
+}
+/* Zeilen der Liftliste (gleiche Lifte tragen dieselbe Nummer) */
+function skiLiftListe(A) {
+  return A.lifte
+    .map(s => {
+      const nm = skiLiftName(s);
+      return `<li><button type="button" class="gsth skili" data-i="${s.nr - 1}" aria-label="Lift ${s.liftNr}${nm ? ` (${esc(nm)})` : ""}: zeigen"><span class="gsthn skin2">L${s.liftNr}</span>
+      <span class="gsthm"><b>${gsUhr(s.t0)}</b>${nm ? `<span class="skinm" translate="no">${esc(nm)}</span>` : ""}<span class="gsthv">${fmtAuf(s.gewinnM)}</span><span class="skistufe"><span>${skiLiftArt(s)}</span></span></span>
+      <small class="gsths"><span>${fmtDauer(s.dauerS)}</span> · <span>${fmtKm(s.streckeM / 1000)}</span>${s.luecke ? ' · <span class="skiluecke">enthält eine Lücke</span>' : ""}</small></button></li>`;
+    })
+    .join("");
+}
 
 function skiBauen(t, A, quelle) {
   const R = SkiRechnung,
@@ -162,25 +227,12 @@ function skiBauen(t, A, quelle) {
     )}${gsKnopf("gsfs", "Vollbild", sbIcon("fs"))}</div>
     <div class="gsmsg" id="gsmsg" role="status" hidden></div><div class="gsattr" id="gsattr"></div></div>
     <div class="gsctl skictl" id="gsctl"><div class="gsopt skiopt">${skiModusHtml()}${skiLookHtml()}</div><ul class="skileg" id="skileg" aria-label="Legende"></ul></div></div>
+    ${skiOsmHtml()}${skiExportHtml()}
     <p class="mut gshint" id="gshint"><span>${SKI_HINT}</span> <span>${GS_HINT_HOEHE}</span></p>
     <div class="skikarte" id="skikarte" hidden></div><p class="mut skikarte0" id="skikarte0">Eine Abfahrt antippen zeigt ihre Werte.</p>`;
 
   /* --- Abfahrten (Reihenfolge des Tages, Tempo-Balken) --- */
-  const vTop = Math.max(1, ...A.abfahrten.map(s => s.vMaxKmh));
-  const liste = `<ol class="gsthl skiabl" id="skiabl">${A.abfahrten
-    .map((s, i) => {
-      const bild = `${fmtKm(s.streckeM / 1000)} · ${fmtAb(s.verlustM)}`,
-        f = (s.vMaxKmh / vTop).toFixed(3);
-      return `<li><button type="button" class="gsth skiab" id="skiab-${s.nr}" data-i="${i}" aria-pressed="false" aria-label="Abfahrt ${s.nr}: hervorheben"><span class="gsthn">${s.nr}</span>
-      <span class="gsthm"><b>${gsUhr(s.t0)}</b><span class="gsthv">${bild}</span>${skiStufeHtml(s.stufe)}${A.summary.schnellste === s ? '<span class="gsbest">schnellste</span>' : ""}${
-        A.summary.steilste === s ? '<span class="gsbest">steilste</span>' : ""
-      }${A.summary.laengste === s ? '<span class="gsbest">längste</span>' : ""}</span>
-      <span class="skitb"><span class="skitbar" aria-hidden="true"><i style="--f:${f};--c:${R.FARBEN_TEMPO[R.stufeTempo(s.vMaxKmh)]}"></i></span><span class="skitv">${fmtTempo(s.vMaxKmh, {d: 0})}</span></span>
-      <small class="gsths"><span>Geschwindigkeit Ø ${fmtTempo(s.vAvgKmh, {d: 0})}</span> · <span>Gefälle Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)})</span> · <span>max. ${fmtPct(s.gefMaxPct)} (${skiGrad(
-        s.gefMaxGrad
-      )})</span>${s.luecke ? ' · <span class="skiluecke">enthält eine Lücke</span>' : ""}</small></button></li>`;
-    })
-    .join("")}</ol>`;
+  const liste = `<ol class="gsthl skiabl" id="skiabl">${skiAbListe(A)}</ol>`;
 
   /* --- Karte --- */
   const karte = `<div class="skiktl"><button type="button" class="btn alt sm" id="skiall" hidden>Ganzen Tag zeigen</button></div>
@@ -197,14 +249,14 @@ function skiBauen(t, A, quelle) {
   const mitA = S.abfahrtAnzahl > 0;
   const daten =
     `<dl class="gsdl" id="skidaten">` +
-    row("Dauer", fmtDauer(S.dauerS), `${gsUhr(t0)} <span>bis</span> ${gsUhr(t1)}`) +
-    row("Aktive Zeit", fmtDauer(S.aktivS), "<span>Dauer ohne Pausen</span>") +
-    row("Auf der Piste", fmtDauer(S.abfahrtS), "<span>in den Abfahrten</span>") +
-    row("Im Lift", fmtDauer(S.liftS)) +
-    row("Pausen", fmtDauer(S.pauseS)) +
-    row("Übrige Zeit", fmtDauer(S.zwischenS + S.fahrtS), "<span>Zwischenstücke und Fahrten</span>") +
+    row("Dauer", fmtDauer(S.zeit.gesamt), `${gsUhr(t0)} <span>bis</span> ${gsUhr(t1)}`) +
+    row("Aktive Zeit", fmtDauer(S.zeit.gesamt - S.zeit.pause), "<span>Dauer ohne Pausen</span>") +
+    SKI_ZEIT.filter(z => z[0] !== "aufstieg" || S.zeit.aufstieg > 0)
+      .map(z => row(z[1], fmtDauer(S.zeit[z[0]]), `<span>${z[2]}</span>`))
+      .join("") +
     row("Abfahrten", fmtZahl(S.abfahrtAnzahl, 0)) +
     row("Lifte", fmtZahl(S.liftAnzahl, 0)) +
+    (S.aufstiegAnzahl ? row("Aufstiege zu Fuß", fmtZahl(S.aufstiegAnzahl, 0), fmtHm(S.aufstiegM)) : "") +
     row("Abstieg", fmtHm(S.abstiegM), "<span>Summe der Abfahrten</span>") +
     row("Aufstieg in Liften", fmtHm(S.liftAufstiegM)) +
     row("Strecke Abfahrten", fmtKm(S.pistenM / 1000)) +
@@ -224,13 +276,7 @@ function skiBauen(t, A, quelle) {
 
   /* --- Lifte (gleiche Lifte tragen dieselbe Nummer) --- */
   const lifte = A.lifte.length
-    ? `<ol class="gsthl skilifte" id="skilifte">${A.lifte
-        .map(
-          (s, i) => `<li><button type="button" class="gsth skili" data-i="${i}" aria-label="Lift ${s.liftNr}: zeigen"><span class="gsthn skin2">L${s.liftNr}</span>
-      <span class="gsthm"><b>${gsUhr(s.t0)}</b><span class="gsthv">${fmtAuf(s.gewinnM)}</span><span class="skistufe"><span>${SKI_LIFT[s.liftArt]}</span></span></span>
-      <small class="gsths"><span>${fmtDauer(s.dauerS)}</span> · <span>${fmtKm(s.streckeM / 1000)}</span>${s.luecke ? ' · <span class="skiluecke">enthält eine Lücke</span>' : ""}</small></button></li>`
-        )
-        .join("")}</ol><p class="mut gsnote">Die Art des Lifts ist aus der Geschwindigkeit geschätzt. Gleiche Lifte (Tal- und Bergstation am selben Ort) tragen dieselbe Nummer.</p>`
+    ? `<ol class="gsthl skilifte" id="skilifte">${skiLiftListe(A)}</ol><p class="mut gsnote" id="skilihint">Die Art des Lifts ist aus der Geschwindigkeit geschätzt. Gleiche Lifte (Tal- und Bergstation am selben Ort) tragen dieselbe Nummer.</p>`
     : '<p class="mut" id="skilinone">An diesem Tag wurde kein Lift erkannt.</p>';
 
   $("#gsload").hidden = true;
@@ -240,6 +286,7 @@ function skiBauen(t, A, quelle) {
     figs +
     `<div class="gsgrp">` +
     sec("tag", "gs3d", "Tagesübersicht", "", stage) +
+    sec("zeit", "skizeit", "Zeitverteilung", fmtDauer(S.zeit.gesamt), skiZeitHtml(A)) +
     sec("ab", "skiab", "Abfahrten", fmtAnzahl(S.abfahrtAnzahl, "Abfahrt", "Abfahrten"), liste) +
     sec("map", "map", "Karte", fmtKm(S.gesamtM / 1000), karte, false) +
     sec("prof", "prof", "Höhenprofil", "", prof) +
@@ -248,13 +295,167 @@ function skiBauen(t, A, quelle) {
     `</div>`;
 
   const m0 = gsLs("skifarbe");
-  SKI = {A, t, t0, t1, modus: R.MODI.includes(m0) ? m0 : "tempo", spur: null, sel: -1, layer: null, marken: [], start: skiStartansicht(A), dunkel: skiDunkel()};
+  SKI = {A, t, t0, t1, modus: R.MODI.includes(m0) ? m0 : "tempo", spur: null, sel: -1, layer: null, marken: [], start: skiStartansicht(A), dunkel: skiDunkel(), osm: {status: "", n: {abfahrten: 0, lifte: 0}, daten: null}};
   SKI.spur = R.spur(A, SKI.modus, SKI.dunkel);
   skiKarte();
   skiFarbe(SKI.modus, true);
   skiStage();
   skiBedienung();
   skiHebe();
+  skiZeitStile();
+  skiOsmStart();
+  if (typeof skiExportStart === "function") skiExportStart();
+}
+
+/* ---------- Namen aus OpenStreetMap laden und zuordnen (3.111.0) ----------
+   Rückfall still: ohne Verbindung, bei Fehler des Kartendienstes, ohne passende Wege oder bei ausgeschaltetem Schalter bleibt alles wie bisher („Abfahrt 5“, „L1“, Farbe aus dem Gefälle). */
+const skiOsmAn = () => gsLs("skiosm") !== "0";
+function skiOsmStart() {
+  const cb = document.getElementById("skiosm"),
+    neu = document.getElementById("skiosmneu");
+  if (!cb) return;
+  cb.checked = skiOsmAn();
+  cb.onchange = () => {
+    gsLsSet("skiosm", cb.checked ? "1" : "0");
+    skiOsmLaden(false);
+  };
+  if (neu) neu.onclick = () => skiOsmLaden(true);
+  skiOsmLaden(false);
+}
+function skiOsmRahmen(A) {
+  const fx = A.fixes;
+  let s = 90,
+    w = 180,
+    n = -90,
+    e = -180;
+  for (let i = A.startIdx; i <= A.endeIdx; i++) {
+    s = Math.min(s, fx[i].lat);
+    n = Math.max(n, fx[i].lat);
+    w = Math.min(w, fx[i].lon);
+    e = Math.max(e, fx[i].lon);
+  }
+  const pad = 0.004; // etwa 450 m: auch Pisten und Lifte knapp neben der Spur
+  return [s - pad, w - pad * 1.5, n + pad, e + pad * 1.5].map(x => +x.toFixed(5));
+}
+async function skiOsmLaden(neu) {
+  const S = SKI;
+  if (!S) return;
+  const o = S.osm,
+    A = S.A;
+  const fertig = () => {
+    if (SKI !== S) return;
+    skiOsmZustand();
+    skiNamenAktualisieren();
+  };
+  if (!skiOsmAn()) {
+    SkiRechnung.osmAnwenden(A, null);
+    o.status = "aus";
+    o.n = {abfahrten: 0, lifte: 0};
+    return fertig();
+  }
+  o.status = "laedt";
+  skiOsmZustand();
+  const [bs, bw, bn, be] = skiOsmRahmen(A);
+  let j = null;
+  try {
+    const r = await fetch(`/api/tours/${encodeURIComponent(S.t.id)}/ski-pisten?s=${bs}&w=${bw}&n=${bn}&e=${be}${neu ? "&neu=1" : ""}`);
+    if (r.ok) j = await r.json();
+  } catch (x) {
+    j = null; // keine Verbindung: still zurück auf die Nummern
+  }
+  if (SKI !== S) return;
+  if (!j || !Array.isArray(j.ways)) {
+    SkiRechnung.osmAnwenden(A, null);
+    o.status = "fehler";
+    o.n = {abfahrten: 0, lifte: 0};
+    return fertig();
+  }
+  o.daten = j;
+  o.n = SkiRechnung.osmAnwenden(A, j);
+  o.status = !j.ways.length ? "leer" : o.n.abfahrten + o.n.lifte ? (j.gespeichert ? "gespeichert" : "ok") : "keine";
+  fertig();
+}
+function skiOsmZustand() {
+  const S = SKI,
+    z = document.getElementById("skiosmz"),
+    neu = document.getElementById("skiosmneu");
+  if (!S || !z) return;
+  const o = S.osm,
+    A = S.A;
+  let t = "";
+  if (o.status === "laedt") t = "Pistennamen werden geladen …";
+  else if (o.status === "ok" || o.status === "gespeichert") t = `Zugeordnet: ${fmtZahl(o.n.abfahrten, 0)} Abfahrten, ${fmtZahl(o.n.lifte, 0)} Lifte (von ${fmtZahl(A.abfahrten.length, 0)} und ${fmtZahl(A.lifte.length, 0)})${o.status === "gespeichert" ? " · gespeichert" : ""}`;
+  else if (o.status === "keine") t = "In OpenStreetMap passt hier keine Piste und kein Lift sicher zur Spur. Es gelten die Nummern.";
+  else if (o.status === "leer") t = "In OpenStreetMap gibt es hier keine Pisten und Lifte. Es gelten die Nummern.";
+  else if (o.status === "fehler") t = "Die Pistennamen sind gerade nicht erreichbar. Es gelten die Nummern.";
+  z.textContent = t;
+  z.hidden = !t;
+  if (neu) neu.hidden = !(o.status === "ok" || o.status === "gespeichert" || o.status === "keine" || o.status === "leer" || o.status === "fehler");
+}
+/* Listen, Karte, Marken und Wertekarte mit den (neuen oder entfernten) Namen neu zeichnen */
+function skiNamenAktualisieren() {
+  const S = SKI;
+  if (!S) return;
+  const ab = document.getElementById("skiabl"),
+    li = document.getElementById("skilifte"),
+    hint = document.getElementById("skilihint");
+  if (ab) ab.innerHTML = skiAbListe(S.A);
+  if (li) li.innerHTML = skiLiftListe(S.A);
+  if (hint) hint.textContent = S.A.lifte.some(l => l.osm) ? "Name und Art des Lifts stammen, wo vorhanden, aus OpenStreetMap, sonst ist die Art aus der Geschwindigkeit geschätzt. Gleiche Lifte (Tal- und Bergstation am selben Ort) tragen dieselbe Nummer." : "Die Art des Lifts ist aus der Geschwindigkeit geschätzt. Gleiche Lifte (Tal- und Bergstation am selben Ort) tragen dieselbe Nummer.";
+  skiZeichne();
+  skiHebe();
+}
+
+/* Werte der Zeitverteilung (Breite, Lage) als Eigenschaften setzen: kein Inline-Stil im Quelltext (data-fl, data-l, data-w) */
+function skiZeitStile() {
+  document.querySelectorAll("#skizeit [data-fl], #skizeit [data-l]").forEach(e => {
+    if (e.dataset.fl) e.style.flex = e.dataset.fl;
+    if (e.dataset.l) e.style.setProperty("--l", e.dataset.l);
+    if (e.dataset.w) e.style.setProperty("--w", e.dataset.w);
+  });
+}
+/* ---------- Zeitverteilung (3.111.0): Balken der Anteile, Legende mit Werten, Tageszeitleiste ----------
+   Rollen aus SkiRechnung (summary.zeit, zeitleiste): Piste, Lift, Warten, Pause, Aufstieg zu Fuß, Übriges. Farben und Muster stehen in style.css (skiz-…), die Werte stehen immer im Text daneben. */
+function skiZeitHtml(A) {
+  const Z = A.summary.zeit,
+    G = Math.max(1, Z.gesamt),
+    t0 = A.t[A.startIdx],
+    dt = Math.max(1, A.t[A.endeIdx] - t0),
+    teile = SKI_ZEIT.filter(z => Z[z[0]] >= 1);
+  const bar = teile.map(z => `<i class="skiz skiz-${z[0]}" data-fl="${Z[z[0]].toFixed(1)}"></i>`).join("");
+  const leg = teile
+    .map(z => `<li><i class="skizsw skiz-${z[0]}" aria-hidden="true"></i><span class="skizn">${z[1]}<small>${z[2]}</small></span><b class="skizv">${fmtDauer(Z[z[0]])}</b><span class="skizp">${fmtZahl((100 * Z[z[0]]) / G, 0)} %</span></li>`)
+    .join("");
+  // Zeitleiste: Abschnitte in der Reihenfolge des Tages, Beschriftung zu vollen Stunden (höchstens sieben)
+  const seg = A.zeitleiste
+    .map(l => `<i class="skiz skiz-${l.rolle}" data-l="${(((l.t0 - t0) / dt) * 100).toFixed(3)}%" data-w="${(((l.t1 - l.t0) / dt) * 100).toFixed(3)}%"></i>`)
+    .join("");
+  // Beschriftung zu runden Uhrzeiten: Abstand 15, 30, 60, 120 oder 180 Minuten, so dass höchstens sechs Marken entstehen
+  const schrittMin = [15, 30, 60, 120, 180].find(m => dt / 60000 / m <= 6) || 240,
+    ticks = [],
+    h = new Date(t0);
+  if (schrittMin < 60) h.setMinutes(Math.floor(h.getMinutes() / schrittMin) * schrittMin, 0, 0);
+  else {
+    h.setMinutes(0, 0, 0);
+    h.setHours(Math.floor(h.getHours() / (schrittMin / 60)) * (schrittMin / 60));
+  }
+  for (let m = h.getTime(); m < t0 + dt && ticks.length < 12; m += schrittMin * 60000) {
+    if (m > t0 + dt * 0.04 && m < t0 + dt * 0.96) ticks.push(`<span class="skizx" data-l="${(((m - t0) / dt) * 100).toFixed(3)}%">${gsUhr(m)}</span>`);
+  }
+  const lifte = A.lifte.length,
+    wn = A.summary.wartenAnzahl,
+    notiz = [];
+  if (Z.warten >= 1 && lifte)
+    notiz.push(`<p class="mut gsnote" id="skizwarten">Gewartet wurde an ${fmtZahl(wn, 0)} von ${fmtZahl(lifte, 0)} Liftfahrten, Wartezeit im Schnitt: ${fmtDauer(Z.warten / Math.max(1, wn))}</p>`);
+  if (Z.pauseOhneAufzeichnung >= 60) notiz.push(`<p class="mut gsnote" id="skizluecke">Von den Pausen sind ${fmtDauer(Z.pauseOhneAufzeichnung)} ohne Aufzeichnung (Uhr aus oder kein Empfang).</p>`);
+  return `<div class="skizeit" id="skizeit">
+    <div class="skizbar" id="skizbar" role="img" aria-label="Anteile der Zeit am Tag">${bar}</div>
+    <ul class="skizleg" id="skizleg" aria-label="Zeitverteilung">${leg}</ul>
+    <p class="skizkopf"><b>Der Tag im Verlauf</b> <span class="mut">${gsUhr(t0)} <span>bis</span> ${gsUhr(t0 + dt)}</span></p>
+    <div class="skizlt" id="skizlt" role="img" aria-label="Tageszeitleiste"><div class="skizseg">${seg}</div>${ticks.join("")}</div>
+    ${notiz.join("")}
+    <p class="mut gsnote">Warten am Lift ist Stillstand bis 10 Minuten nahe der Talstation, unmittelbar vor einem Lift. Eine Pause ist Stillstand ab 3 Minuten sonst, auch eine Lücke über 10 Minuten ohne Aufzeichnung. Aufstieg zu Fuß ist langsames Steigen ohne Lift (Tour, Fellaufstieg). Alles ist aus den GPS-Daten geschätzt.</p>
+  </div>`;
 }
 
 /* Startansicht: Kamera talwärts vom Tag (Ebene durch die Höhen der Abfahrten: bergab zeigt −(b, c)), 49° Blickwinkel; zoom 0 = so nah, dass der ganze Tag das Bild füllt */
@@ -351,6 +552,18 @@ function skiKarte() {
       }
     });
 }
+/* Liftname zu einem Punkt des Tages (Lifte tragen ihr Ergebnis in s.osm) */
+function skiLiftNameBei(A, i) {
+  const l = A.lifte.find(x => i >= x.a && i <= x.e);
+  return l ? (skiLiftName(l) ? `L${l.liftNr} ${skiLiftName(l)}` : "") : "";
+}
+/* Text für eine Leaflet-Hilfe: als Textknoten, nie als HTML (Namen sind Daten) */
+function skiTipText(t) {
+  const e = document.createElement("span");
+  e.textContent = t;
+  e.setAttribute("translate", "no");
+  return e;
+}
 /* Linienzüge nach Klasse: erst Rand (hell), dann Farbe; Lifte gestrichelt, Nummern an den Abfahrten */
 function skiZeichne() {
   const S = SKI,
@@ -388,17 +601,21 @@ function skiZeichne() {
         ab = r[3] === 0;
       if (lat.length < 2) continue;
       L.polyline(lat, {color: "#ffffff", weight: w + 3, opacity: 0.85, interactive: false, lineCap: "round", lineJoin: "round"}).addTo(S.layer);
-      const pl = L.polyline(lat, {color: sp.farben[r[2]], weight: w, opacity: 1, dashArray: sp.strich[r[2]] ? "8 7" : null, lineCap: "round", lineJoin: "round", interactive: ab});
+      const lnm = ab ? skiAbName(A.abfahrten[r[4] - 1]) : r[3] === 1 ? skiLiftNameBei(A, r[0]) : "",
+        pl = L.polyline(lat, {color: sp.farben[r[2]], weight: w, opacity: 1, dashArray: sp.strich[r[2]] ? "8 7" : null, lineCap: "round", lineJoin: "round", interactive: ab || !!lnm});
       if (ab) pl.on("click", () => skiWaehle(r[4] - 1, "karte"));
+      if (lnm) pl.bindTooltip(skiTipText(lnm), {sticky: true, direction: "top"});
       pl.addTo(S.layer);
     }
   }
   for (const s of A.abfahrten) {
     const p = fx[s.a],
+      nm = skiAbName(s),
+      st = s.osm && s.osm.stufe >= 0 ? ` skin${s.osm.stufe}` : "", // Rand in der Farbe der Piste (OpenStreetMap)
       m = L.marker([p.lat, p.lon], {
-        icon: L.divIcon({className: "skinr", html: `<span>${s.nr}</span>`, iconSize: [26, 26], iconAnchor: [13, 13]}),
+        icon: L.divIcon({className: "skinr" + st, html: `<span>${s.nr}</span>`, iconSize: [26, 26], iconAnchor: [13, 13]}),
         keyboard: false,
-        title: `Abfahrt ${s.nr}`,
+        title: nm ? `Abfahrt ${s.nr}: ${nm}` : `Abfahrt ${s.nr}`,
       });
     m.on("click", () => skiWaehle(s.nr - 1, "karte"));
     m.addTo(S.layer);
@@ -457,7 +674,7 @@ function skiHebe(passen) {
   }
   if (hud) {
     hud.hidden = !s;
-    hud.innerHTML = s ? `<span><i>Abfahrt</i> <b>${s.nr}</b></span><span><i>Geschwindigkeit</i> <b>${fmtTempo(s.vMaxKmh, {d: 0})}</b></span><span><i>Gefälle</i> <b>${fmtPct(s.gefMaxPct)}</b></span>` : "";
+    hud.innerHTML = s ? `<span><i>Abfahrt</i> <b>${s.nr}</b>${skiAbName(s) ? ` <b class="skihudn" translate="no">${esc(skiAbName(s))}</b>` : ""}</span><span><i>Geschwindigkeit</i> <b>${fmtTempo(s.vMaxKmh, {d: 0})}</b></span><span><i>Gefälle</i> <b>${fmtPct(s.gefMaxPct)}</b></span>` : "";
   }
   const g = window.GS_STAGE;
   if (g && g.setUebersicht) g.setUebersicht({sel: s ? [s.a, s.e] : null});
@@ -475,11 +692,11 @@ function skiTipp(hit) {
 /* Wertekarte der gewählten Abfahrt: Werte und Höhenprofil (nach der gewählten Färbung) */
 function skiKarteHtml(s) {
   const dl = (l, v) => `<div class="skikr"><dt>${l}</dt><dd>${v}</dd></div>`;
-  return `<div class="skikh"><span class="skikn" aria-hidden="true">${s.nr}</span><b>Abfahrt ${s.nr}</b><span class="skikz">${gsUhr(s.t0)}</span>${skiStufeHtml(s.stufe)}<button type="button" class="skikx" id="skikx" aria-label="Auswahl aufheben" title="Auswahl aufheben">${sbIcon("x")}</button></div>
+  return `<div class="skikh"><span class="skikn" aria-hidden="true">${s.nr}</span><b>Abfahrt ${s.nr}</b>${skiNameHtml(s)}<span class="skikz">${gsUhr(s.t0)}</span>${skiStufeAb(s)}<button type="button" class="skikx" id="skikx" aria-label="Auswahl aufheben" title="Auswahl aufheben">${sbIcon("x")}</button></div>
     <dl class="skikdl">${dl("Geschwindigkeit", `Ø ${fmtTempo(s.vAvgKmh, {d: 0})} · max. ${fmtTempo(s.vMaxKmh, {d: 0})}`)}${dl("Höhe", `${fmtHm(s.hStart)} → ${fmtHm(s.hEnde)} <small>(${fmtAb(s.verlustM)})</small>`)}${dl(
     "Gefälle",
     `Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)}) · max. ${fmtPct(s.gefMaxPct)}`
-  )}${dl("Länge", fmtKm(s.streckeM / 1000))}${dl("Dauer", fmtDauer(s.dauerS))}</dl>
+  )}${s.osm && s.osm.stufe >= 0 ? dl("Gefälle-Farbe", skiStufeHtml(s.stufe)) : ""}${dl("Länge", fmtKm(s.streckeM / 1000))}${dl("Dauer", fmtDauer(s.dauerS))}</dl>
     <div class="skikprof" id="skikprof" role="img" aria-label="Höhenprofil der Abfahrt">${skiProfilAb(s)}<span class="skikpa">${fmtHm(s.hStart)}</span><span class="skikpb">${fmtHm(s.hEnde)}</span></div>`;
 }
 /* Höhenprofil einer Abfahrt (SVG, x = Strecke, Farbe nach der gewählten Färbung) */
@@ -613,8 +830,7 @@ function skiMarken(o, api) {
     bel.push({x: p[0], y: p[1], r});
     gez.push({art, nr, x: p[0], y: p[1], r});
   };
-  const zeichneKapsel = (p, text, alpha, nr) => {
-    const w = o.measureText(text).width + 8;
+  const zeichneKapsel = (p, text, alpha, nr, w) => {
     o.globalAlpha = alpha;
     o.beginPath();
     if (o.roundRect) o.roundRect(p[0] - w / 2, p[1] - 8, w, 16, 8);
@@ -632,7 +848,8 @@ function skiMarken(o, api) {
   const farbeKreis = (s, ziel) => {
     const gew = sel === s.nr - 1;
     if (gew) return ziel ? ["#fff3b0", "#16202b", "#16202b"] : ["#ffd400", "#16202b", "#16202b"];
-    return ziel ? [papier, ink, ink] : [ink, papier, papier];
+    const pf = s.osm && s.osm.stufe >= 0 ? SkiRechnung.FARBEN_GEF[s.osm.stufe] : null; // Rand in der Farbe der Piste (OpenStreetMap), sonst hell bzw. dunkel
+    return ziel ? [papier, pf || ink, ink] : [ink, pf || papier, papier];
   };
   const abfahrt = (s, ziel) => {
     const i = ziel ? s.e : s.a,
@@ -644,6 +861,26 @@ function skiMarken(o, api) {
     if (!p) return;
     const [fu, ra, sc] = farbeKreis(s, ziel);
     zeichneKreis(p, r, String(s.nr), fu, ra, sc, (api.sichtbar(i) ? 1 : 0.5) * (sel >= 0 && !gew ? 0.7 : 1), ziel ? "ziel" : "start", s.nr);
+    // Name der gewählten Abfahrt neben dem Start (nur dort, sonst wird das Bild unruhig)
+    const nm = !ziel && gew ? skiAbName(s) : "";
+    if (nm) {
+      const t = skiKurz(nm, 26),
+        w = o.measureText(t).width + 12;
+      o.globalAlpha = 1;
+      o.beginPath();
+      const lx = p[0] + r + 4 + w > api.W - 2 ? p[0] - r - 4 - w : p[0] + r + 4;
+      if (o.roundRect) o.roundRect(lx, p[1] - 9, w, 18, 9);
+      else o.rect(lx, p[1] - 9, w, 18);
+      o.fillStyle = papier;
+      o.fill();
+      o.lineWidth = 1.5;
+      o.strokeStyle = s.osm && s.osm.stufe >= 0 ? SkiRechnung.FARBEN_GEF[s.osm.stufe] : ink;
+      o.stroke();
+      o.fillStyle = ink;
+      o.textAlign = "left";
+      o.fillText(t, lx + 6, p[1] + 0.5);
+      o.textAlign = "center";
+    }
   };
   // 1. die gewählte Abfahrt (immer), 2. Starts, 3. Lifte, 4. Ziele
   if (sel >= 0) {
@@ -656,8 +893,11 @@ function skiMarken(o, api) {
       i = (l.a + l.e) >> 1,
       p0 = api.pt(i);
     if (!p0) continue;
-    const p = platz(p0, 10, false);
-    if (p) zeichneKapsel(p, `L${g.nr}`, (api.sichtbar(i) ? 1 : 0.5) * (sel >= 0 ? 0.7 : 1), g.nr);
+    const nm = g.osm && g.osm.name ? skiKurz(g.osm.name, 16) : "",
+      text = nm ? `L${g.nr} ${nm}` : `L${g.nr}`,
+      w = o.measureText(text).width + 8,
+      p = platz(p0, Math.max(10, w / 2), false);
+    if (p) zeichneKapsel(p, text, (api.sichtbar(i) ? 1 : 0.5) * (sel >= 0 ? 0.7 : 1), g.nr, w);
   }
   for (const s of A.abfahrten) if (s.nr - 1 !== sel) abfahrt(s, true);
   o.restore();

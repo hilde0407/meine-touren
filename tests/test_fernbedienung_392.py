@@ -33,9 +33,9 @@ def _handy(code, befehl, c=None):
 
 
 def test_version_392():
-    assert config.VERSION.startswith("3.110.0 · Meine Touren")
-    assert 'const V = "mt-v250"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'SL_APPV = "3.110.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.111.0 · Meine Touren")
+    assert 'const V = "mt-v251"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'SL_APPV = "3.111.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
 
 
 def test_code_signiert_und_kurzlebig():

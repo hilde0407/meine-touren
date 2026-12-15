@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.111.0 – Ski: Pistennamen, Bild und Video zum Teilen, Zeitverteilung
+
+- Namen und Pistenfarben der Pisten und Lifte aus OpenStreetMap (Schalter, Standard an; Ergebnis in der Tour gespeichert; ohne Treffer oder Netz bleibt es bei Abfahrt 5 und L1).
+- **Als Bild teilen …**: Standbild der Tagesübersicht (1080 × 1350 oder 1080 × 1080) mit Titel, Datum, Kennzahlen, Zeitverteilung, Legende und Quellenhinweis; Video (13 s Kamerafahrt) nur, wo der Browser es kann.
+- Abschnitt **Zeitverteilung** (Piste, Lift, Warten am Lift, Pausen, Aufstieg zu Fuß, Übriges) mit Tageszeitleiste; Lücken ohne Aufzeichnung über 10 Minuten sind Pausen, kein Lift.
+
 ## Version 3.110.0 – Ski: nur noch die Tagesübersicht, neu gestaltet
 
 - Tagesfilm und „Einzelne Abfahrt“ (Echtzeit mit Skifahrer, Sessel, Kabine) sind ganz entfernt.

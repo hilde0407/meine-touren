@@ -75,7 +75,7 @@ def test_aufbau_kennzahlen_reihenfolge_keine_reiter(pw, app):
         assert "Tagesfilm" not in body and "Einzelne Abfahrt" not in body and "Highlight" not in body
         # Reihenfolge der Abschnitte
         ids = pg.evaluate("() => [...document.querySelectorAll('#gsbody [id^=tls-ski]')].map(e => e.id)")
-        assert ids == ["tls-skitag", "tls-skiab", "tls-skimap", "tls-skiprof", "tls-skibilanz", "tls-skili"], ids
+        assert ids == ["tls-skitag", "tls-skizeit", "tls-skiab", "tls-skimap", "tls-skiprof", "tls-skibilanz", "tls-skili"], ids
         assert pg.locator("#skimodus .skimb").count() == 3
         assert pg.errors == [] and pg.fremd == []
     finally:

@@ -8,12 +8,17 @@
    2. Glätten: Höhe erst mit einem Median über 5 Punkte (Ausreißer), dann Mittel über ±3 s. Horizontale Geschwindigkeit aus der Sehne zwischen den Positionen bei t−3 s und t+3 s (Zittern im Stand
       fällt so weg), Steigrate aus der geglätteten Höhe bei t−8 s und t+8 s. Fenster enden vor einer Lücke (mehr als 60 s ohne Punkt), nie quer darüber.
    3. Beschriften je Punkt: Abfahrt (sinkt mit mindestens 0,35 m/s bei mindestens 2 m/s), Lift (steigt mit mindestens 0,3 m/s), Stand (unter 1 m/s und keine Höhenänderung), sonst Zwischenstück.
-      Lücken: eine Lücke mit Höhengewinn ist Lift (Seilbahn im Tunnel, kein Empfang), mit Höhenverlust Abfahrt, sonst Pause (automatische Pause der Uhr).
+      Lücken: eine Lücke mit Höhengewinn ist Lift (Seilbahn im Tunnel, kein Empfang), mit Höhenverlust Abfahrt, sonst Pause (automatische Pause der Uhr); eine Lücke über 10 min ist immer Pause (3.111.0).
    4. Läufe gleicher Beschriftung zusammenfassen und kurze Läufe der Umgebung zuschlagen (Hysterese, immer der kürzeste zuerst): ein Halt bis 60 s oder ein flaches Stück bis 180 s innerhalb einer Abfahrt,
       ein Gegenanstieg bis 60 s und 12 m innerhalb einer Abfahrt zerteilen sie nicht; ein Halt bis 5 min oder eine kurze Senke (bis 45 s) innerhalb eines Lifts bleibt Lift (Pause im Lift ist keine Pause).
       Eine Abfahrt braucht mindestens 20 s und 15 m Höhenverlust, ein Lift mindestens 30 s und 15 m Aufstieg, eine Pause mindestens 30 s.
    5. Grenzen schärfen: der Beginn einer Abfahrt sitzt am höchsten, das Ende am tiefsten Punkt in ±15 s um die Grenze.
    6. Je Abschnitt rechnen (Strecke, Abstieg, Geschwindigkeit, Gefälle), Fahrten (Bus, Auto) mit Hilfsregeln aussondern, Lifte nach der Geschwindigkeit einordnen.
+   7. (3.111.0) Rollen der Zeit: Piste, Lift, Warten am Lift (Stillstand bis 10 min nahe der Talstation, unmittelbar vor dem Lift), Pause (Stillstand ab 3 min sonst, auch eine Lücke ohne Aufzeichnung über 10 min), Aufstieg zu Fuß
+      (langsames Steigen ohne Lift: unter 1,6 m/s, mindestens 60 s und 15 m), Übriges (kurze Halte, Zwischenstücke, Fahrten). summary.zeit zählt sie auf, a.zeitleiste gibt sie in der Reihenfolge des Tages.
+   8. (3.111.0) Namen aus OpenStreetMap: ordneZu(a, osm) ordnet jede Abfahrt einer Piste (piste:type=downhill) und jeden Lift einer Seilbahn (aerialway) zu: Punkte der Spur im Abstand von etwa 12 m, je Punkt der nächste Weg
+      (Abstand höchstens 30 m bzw. 35 m, Richtung höchstens 60° bzw. 35° vom Weg abweichend, ohne Vorzeichen); Wege gleichen Namens zählen zusammen; es braucht mindestens die Hälfte der Punkte, bei zwei Wegen auf denselben Punkten
+      mit fast gleichem Abstand gibt es keinen Namen (kein Falschtreffer). Die Rechnung ist rein: ohne OSM-Daten bleibt alles wie bisher.
    Die Zeit geht auf: Dauer = Abfahrten + Lifte + Pausen + Zwischenstücke + Fahrten (je Abschnitt von Punkt zu Punkt). */
 (function (root) {
   "use strict";
@@ -63,6 +68,22 @@
     GONDEL_MS: 3.8, // ab 3,8 m/s Gondel oder Sessellift, darunter Schlepplift (oder langsamer Sessellift)
     MIN_DAUER_S: 120,
     MIN_HOEHE_M: 20,
+    LUECKE_PAUSE_S: 600, // s: eine Lücke ohne Punkte, die länger dauert, ist eine Pause ohne Aufzeichnung, kein Lift (3.111.0; Mittagspause mit ausgeschalteter Uhr)
+    FUSS_MS: 1.6, // m/s: Steigen mit weniger Geschwindigkeit im Mittel ist Aufstieg zu Fuß (Tour, Aufstieg mit Fellen), kein Lift
+    FUSS_MIN_S: 60,
+    FUSS_MIN_M: 15,
+    WARTEN_M: 150, // m: Stillstand bis zu so weit von der Talstation und unmittelbar vor dem Lift ist Warten am Lift
+    WARTEN_MAX_S: 600, // s: längerer Stillstand dort gilt als Pause
+    PAUSE_LANG_S: 180, // s: Stillstand ab 3 min ist eine Pause, kürzere Halte zählen zum Übrigen
+    ABD_MIN: 0.5, // Mindestanteil der Spur, der auf einer Piste bzw. einem Lift aus OpenStreetMap liegen muss (Anteil der Punkte)
+    ABD_TEIL: 0.25, // Anteil, ab dem eine weitere Piste als Teil der Abfahrt genannt wird
+    ABD_NEU: 0.2, // … und der Anteil, den sie neu (nicht schon von einer anderen Piste) abdeckt
+    OSM_ABST_PISTE_M: 30,
+    OSM_ABST_LIFT_M: 35,
+    OSM_WINKEL_PISTE: 60, // Grad (ohne Vorzeichen)
+    OSM_WINKEL_LIFT: 35,
+    OSM_PROBE_M: 12, // m: Abstand der Probepunkte entlang der Spur
+    OSM_MIN_WEG_M: 120, // m: kürzere Abfahrten und Lifte bekommen keinen Namen
   };
 
   /* ---------- Geo ---------- */
@@ -264,7 +285,7 @@
       const d = (t[i + 1] - t[i]) / 1000;
       if (d > C.LUECKE_S) {
         const g = alt[i + 1] - alt[i];
-        lab[i] = g >= C.LIFT_MIN_M ? "U" : g <= -C.AB_MIN_M ? "A" : "S";
+        lab[i] = d > C.LUECKE_PAUSE_S ? "S" : g >= C.LIFT_MIN_M ? "U" : g <= -C.AB_MIN_M ? "A" : "S";
       }
     }
 
@@ -405,13 +426,16 @@
         bewegt = 0,
         wegB = 0,
         luecke = false,
+        lueckeS = 0,
         vmax = 0,
         hmax = -1e9,
         hmin = 1e9;
       for (let i = a; i <= e; i++) {
         if (i > a) {
-          if (dt[i] > C.LUECKE_S) luecke = true;
-          else {
+          if (dt[i] > C.LUECKE_S) {
+            luecke = true;
+            lueckeS += dt[i];
+          } else {
             weg += vh[i] >= C.STAND_MS ? step[i] : 0;
             if (vh[i] >= C.STAND_MS) {
               bewegt += dt[i];
@@ -430,11 +454,15 @@
       s.hoechstM = hmax;
       s.tiefstM = hmin;
       s.luecke = luecke;
+      s.lueckeS = lueckeS; // Zeit ohne Punkte (Lücken über 60 s) in diesem Abschnitt
       return s;
     });
     const NAME = {A: "abfahrt", U: "lift", S: "pause", F: "zwischen", R: "fahrt"};
     const abfahrten = [],
-      lifte = [];
+      lifte = [],
+      aufstiege = [];
+    /* Aufstieg zu Fuß (3.111.0): langsames Steigen ohne Lift, ohne Lücke; als Lift erkannt (steigt mit mindestens 0,3 m/s) oder als Zwischenstück (flacher Aufstieg) */
+    const zuFuss = s => !s.luecke && s.dauerS >= C.FUSS_MIN_S && s.dHoehe >= C.FUSS_MIN_M && s.bewegtS >= s.dauerS * 0.5 && s.vAvgMs < C.FUSS_MS && s.dHoehe / s.dauerS >= 0.1;
     const kindIdx = new Uint8Array(n); // 0 Abfahrt, 1 Lift, 2 Pause, 3 Zwischenstück, 4 Fahrt
     const abNr = new Uint16Array(n); // Nummer der Abfahrt je Punkt, sonst 0
     const KI = {A: 0, U: 1, S: 2, F: 3, R: 4};
@@ -470,6 +498,13 @@
         s.vMaxKmh = kmh(s.vMaxMs);
         s.vAvgKmh = kmh(s.vAvgMs);
         abfahrten.push(s);
+      } else if ((s.kind === "U" || s.kind === "F") && zuFuss(s)) {
+        s.art = "aufstieg";
+        s.nr = aufstiege.length + 1;
+        s.aufstiegM = s.dHoehe;
+        s.vAvgKmh = kmh(s.vAvgMs);
+        for (let i = s.a; i < Math.min(s.b, n); i++) kindIdx[i] = 3; // gezeichnet wie ein Zwischenstück (kein Lift)
+        aufstiege.push(s);
       } else if (s.kind === "U") {
         s.nr = lifte.length + 1;
         s.gewinnM = Math.max(0, s.dHoehe);
@@ -493,6 +528,29 @@
       l.liftNr = g.nr;
     }
 
+    /* ---- Rollen der Zeit (3.111.0): Piste, Lift, Warten am Lift, Pause, Aufstieg zu Fuß, Übriges ---- */
+    const BASIS = {A: "piste", U: "lift", S: "halt", F: "sonst", R: "sonst"};
+    for (const s of abschnitte) s.rolle = s.art === "aufstieg" ? "aufstieg" : BASIS[s.kind];
+    abschnitte.forEach((l, k) => {
+      if (l.rolle !== "lift") return;
+      const kette = [];
+      let dsum = 0,
+        mitStand = false;
+      for (let j = k - 1; j >= 0; j--) {
+        const q = abschnitte[j];
+        if (!(q.kind === "S" || (q.kind === "F" && q.rolle === "sonst"))) break;
+        if (distanceM(fixes[q.a].lat, fixes[q.a].lon, fixes[l.a].lat, fixes[l.a].lon) > C.WARTEN_M) break;
+        dsum += q.dauerS;
+        if (dsum > C.WARTEN_MAX_S || q.luecke && q.dauerS > C.LUECKE_PAUSE_S) break;
+        kette.push(q);
+        if (q.kind === "S") mitStand = true;
+      }
+      if (mitStand) {
+        for (const q of kette) q.rolle = "warten";
+        l.gewartet = true;
+      }
+    });
+    for (const s of abschnitte) if (s.rolle === "halt") s.rolle = s.dauerS >= C.PAUSE_LANG_S ? "pause" : "sonst";
     /* ---- Tagesbilanz ---- */
     const sum = x => x.reduce((q, y) => q + y, 0),
       zeit = k => sum(abschnitte.filter(s => s.kind === k).map(s => s.dauerS));
@@ -504,6 +562,26 @@
       startIdx = aktiv[0].a;
       endeIdx = Math.max(aktiv[aktiv.length - 1].e, startIdx + 1);
     }
+    /* Zeit je Rolle im aktiven Zeitraum (von der ersten Bewegung bis zur letzten; Stand davor und danach zählt nicht), Abschnitte an den Rändern abgeschnitten */
+    const ROLLEN = ["piste", "lift", "warten", "pause", "aufstieg", "sonst"],
+      tA = t[startIdx],
+      tE = t[endeIdx],
+      zeitRolle = {gesamt: 0, pauseOhneAufzeichnung: 0};
+    for (const r of ROLLEN) zeitRolle[r] = 0;
+    const zeitleiste = [];
+    for (const s of abschnitte) {
+      const a0 = Math.max(s.t0, tA),
+        a1 = Math.min(s.t1, tE);
+      if (a1 <= a0) continue;
+      const d = (a1 - a0) / 1000;
+      zeitRolle[s.rolle] += d;
+      zeitRolle.gesamt += d;
+      if (s.rolle === "pause") zeitRolle.pauseOhneAufzeichnung += Math.min(s.lueckeS, d);
+      const l = zeitleiste[zeitleiste.length - 1];
+      if (l && l.rolle === s.rolle && a0 - l.t1 < 1) l.t1 = a1;
+      else zeitleiste.push({rolle: s.rolle, t0: a0, t1: a1});
+    }
+
     const best = (arr, f) => arr.reduce((b, s) => (b == null || f(s) > f(b) ? s : b), null);
     let hoechst = -1e9,
       tiefst = 1e9;
@@ -516,10 +594,14 @@
       dauerS: gesamtS,
       aktivS: gesamtS - zeit("S"),
       abfahrtS: zeit("A"),
-      liftS: zeit("U"),
+      liftS: sum(lifte.map(x => x.dauerS)),
       pauseS: zeit("S"),
       zwischenS: zeit("F"),
       fahrtS: zeit("R"),
+      zeit: zeitRolle,
+      aufstiegAnzahl: aufstiege.length,
+      aufstiegM: sum(aufstiege.map(x => x.aufstiegM)),
+      wartenAnzahl: lifte.filter(x => x.gewartet).length, // Liftfahrten mit Warten davor
       abfahrtAnzahl: abfahrten.length,
       liftAnzahl: lifte.length,
       abstiegM: sum(abfahrten.map(s => s.verlustM)),
@@ -541,7 +623,7 @@
     };
     const vKmh = new Float64Array(n);
     for (let i = 0; i < n; i++) vKmh[i] = kmh(vh[i]);
-    return {fixes, t, alt, vz, vh, vKmh, gef, cum, kindIdx, abNr, abschnitte, abfahrten, lifte, liftGruppen, fahrten, summary, startIdx, endeIdx};
+    return {fixes, t, alt, vz, vh, vKmh, gef, cum, kindIdx, abNr, abschnitte, abfahrten, lifte, aufstiege, liftGruppen, fahrten, zeitleiste, summary, startIdx, endeIdx};
   }
 
   /* Stufe nach Gefälle in Prozent: 0 grün, 1 blau, 2 rot, 3 schwarz */
@@ -600,6 +682,203 @@
   }
 
 
-  root.SkiRechnung = {C, distanceM, parseGpx, pruefe, bereinige, analyze, spur, profil, idxAt, stufeGef, stufeTempo, STUFE_NAME, MODI, FARBEN_GEF, FARBEN_TEMPO, FARBEN_ZEIT, FARBE_LIFT, FARBE_LIFT_NACHT, FARBE_ZW};
+  /* ---------- Namen und Pistenfarben aus OpenStreetMap (3.111.0) ----------
+     Eingabe osm = {ways: [{k: "piste" | "lift", id, n (Name), r (Nummer), d (piste:difficulty), a (aerialway), g: [[lat, lon], …]}]} (Form der Antwort von GET /api/tours/<id>/ski-pisten).
+     Ausgabe je Abfahrt und Lift {key, name, ref, stufe (0 grün … 3 schwarz, −1 unbekannt), art (Lift), abdeckung (0…1), namen: [{name, ref, stufe, abdeckung}]} oder null (keine sichere Zuordnung). */
+  const OSM_STUFEN = {
+    novice: 0, green: 0, gruen: 0, "grün": 0, vert: 0, verde: 0, anfaenger: 0, "anfänger": 0,
+    easy: 1, blue: 1, blau: 1, bleu: 1, azul: 1, leicht: 1, facile: 1, "fácil": 1, facil: 1,
+    intermediate: 2, red: 2, rot: 2, rouge: 2, rojo: 2, mittel: 2, moyen: 2, medio: 2,
+    advanced: 3, expert: 3, black: 3, schwarz: 3, noir: 3, negro: 3, schwer: 3, difficile: 3, "difícil": 3, dificil: 3, extreme: 3,
+  };
+  /* piste:difficulty (englisch oder deutsch/französisch/spanisch, auch „blue;red“ = der erste Wert) → 0…3, sonst −1. Europäische Zuordnung: easy = blau, intermediate = rot, advanced = schwarz. */
+  function pistenStufe(d) {
+    if (d == null) return -1;
+    const v = String(d)
+      .toLowerCase()
+      .split(/[;,/]/)[0]
+      .trim();
+    return Object.prototype.hasOwnProperty.call(OSM_STUFEN, v) ? OSM_STUFEN[v] : -1;
+  }
+  /* aerialway → Liftart: sessel, gondel, seilbahn, schlepp, band, kombi, standseil; Stützen, Stationen, Transportbahnen und Seilrutschen sind keine Lifte (null) */
+  const OSM_LIFT = {chair_lift: "sessel", gondola: "gondel", cable_car: "seilbahn", mixed_lift: "kombi", drag_lift: "schlepp", "t-bar": "schlepp", "j-bar": "schlepp", platter: "schlepp", rope_tow: "schlepp", magic_carpet: "band", funicular: "standseil"};
+  const liftArtOsm = a => (a != null && Object.prototype.hasOwnProperty.call(OSM_LIFT, String(a).toLowerCase()) ? OSM_LIFT[String(a).toLowerCase()] : null);
+
+  /* Wege in ein Raster legen (Zellen von 60 m); je Art (piste, lift) eines */
+  function osmIndex(osm, lat0, lon0) {
+    const kx = RAD * R * Math.cos(lat0 * RAD),
+      ky = RAD * R,
+      CELL = 60,
+      ix = {kx, ky, lat0, lon0, CELL, piste: new Map(), lift: new Map(), ways: [], n: {piste: 0, lift: 0}};
+    for (const w of (osm && osm.ways) || []) {
+      if (!w || !Array.isArray(w.g) || w.g.length < 2) continue;
+      const kind = w.k === "lift" ? "lift" : "piste",
+        stufe = kind === "piste" ? pistenStufe(w.d) : -1,
+        art = kind === "lift" ? liftArtOsm(w.a) : null;
+      if (kind === "lift" && !art) continue;
+      const name = w.n ? String(w.n).trim() : "",
+        ref = w.r ? String(w.r).trim() : "",
+        key = name || (kind === "lift" ? "#" + (w.id != null ? w.id : ix.ways.length) : ref ? "r:" + ref : stufe >= 0 ? "d:" + stufe : null);
+      if (key == null) continue; // ohne Namen, Nummer und Farbe sagt der Weg nichts
+      const wi = ix.ways.length;
+      ix.ways.push({key, name, ref, stufe, art, kind});
+      ix.n[kind]++;
+      let px = null,
+        py = null;
+      for (const q of w.g) {
+        const x = (q[1] - lon0) * kx,
+          y = (q[0] - lat0) * ky;
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+          px = null;
+          continue;
+        }
+        if (px !== null && (x !== px || y !== py)) {
+          const L = Math.hypot(x - px, y - py),
+            seg = {x1: px, y1: py, x2: x, y2: y, L, w: wi},
+            c0 = Math.floor(Math.min(px, x) / CELL),
+            c1 = Math.floor(Math.max(px, x) / CELL),
+            r0 = Math.floor(Math.min(py, y) / CELL),
+            r1 = Math.floor(Math.max(py, y) / CELL);
+          for (let cx = c0; cx <= c1; cx++)
+            for (let cy = r0; cy <= r1; cy++) {
+              const k = cx + "," + cy,
+                l = ix[kind].get(k);
+              if (l) l.push(seg);
+              else ix[kind].set(k, [seg]);
+            }
+        }
+        px = x;
+        py = y;
+      }
+    }
+    return ix;
+  }
+
+  /* Probepunkte entlang eines Abschnitts: etwa alle OSM_PROBE_M Meter Weg, nur in Bewegung; je Punkt Lage (m) und Richtung (Einheitsvektor) */
+  function osmProben(a, ix, i0, i1) {
+    const P = [];
+    let last = -1e9;
+    for (let i = i0; i <= i1; i++) {
+      if (a.vh[i] < C.STAND_MS) continue;
+      if (a.cum[i] - last < C.OSM_PROBE_M) continue;
+      last = a.cum[i];
+      P.push({i, x: (a.fixes[i].lon - ix.lon0) * ix.kx, y: (a.fixes[i].lat - ix.lat0) * ix.ky});
+    }
+    for (let j = 0; j < P.length; j++) {
+      const p = P[Math.max(0, j - 1)],
+        q = P[Math.min(P.length - 1, j + 1)],
+        L = Math.hypot(q.x - p.x, q.y - p.y);
+      P[j].dx = L > 1 ? (q.x - p.x) / L : 0;
+      P[j].dy = L > 1 ? (q.y - p.y) / L : 0;
+    }
+    return P;
+  }
+
+  /* Zuordnung eines Abschnitts zu den Wegen der Art kind ("piste" | "lift"); null, wenn nichts sicher passt */
+  function osmZuordnen(a, ix, i0, i1, kind) {
+    const maxD = kind === "lift" ? C.OSM_ABST_LIFT_M : C.OSM_ABST_PISTE_M,
+      cosMin = Math.cos(((kind === "lift" ? C.OSM_WINKEL_LIFT : C.OSM_WINKEL_PISTE) * Math.PI) / 180),
+      grid = ix[kind];
+    if (!grid.size || a.cum[i1] - a.cum[i0] < C.OSM_MIN_WEG_M) return null;
+    const P = osmProben(a, ix, i0, i1);
+    if (P.length < 6) return null;
+    const keys = new Map();
+    P.forEach((p, j) => {
+      const cx = Math.floor(p.x / ix.CELL),
+        cy = Math.floor(p.y / ix.CELL),
+        best = new Map(); // Schlüssel → kleinster Abstand an diesem Punkt
+      for (let ax = cx - 1; ax <= cx + 1; ax++)
+        for (let ay = cy - 1; ay <= cy + 1; ay++) {
+          const l = grid.get(ax + "," + ay);
+          if (!l) continue;
+          for (const sg of l) {
+            const vx = sg.x2 - sg.x1,
+              vy = sg.y2 - sg.y1,
+              t = Math.max(0, Math.min(1, ((p.x - sg.x1) * vx + (p.y - sg.y1) * vy) / (sg.L * sg.L))),
+              d = Math.hypot(p.x - (sg.x1 + t * vx), p.y - (sg.y1 + t * vy));
+            if (d > maxD) continue;
+            if ((p.dx || p.dy) && Math.abs((vx * p.dx + vy * p.dy) / sg.L) < cosMin) continue; // quer zur Spur: keine Zuordnung
+            const w = ix.ways[sg.w];
+            if (!best.has(w.key) || best.get(w.key).d > d) best.set(w.key, {d, w});
+          }
+        }
+      for (const [k, v] of best) {
+        let e = keys.get(k);
+        if (!e) keys.set(k, (e = {key: k, hits: new Set(), sumD: 0, first: j, name: "", ref: "", stufe: -1, art: null}));
+        e.hits.add(j);
+        e.sumD += v.d;
+        if (v.w.name && !e.name) e.name = v.w.name;
+        if (v.w.ref && !e.ref) e.ref = v.w.ref;
+        if (v.w.stufe >= 0 && e.stufe < 0) e.stufe = v.w.stufe;
+        if (v.w.art && !e.art) e.art = v.w.art;
+      }
+    });
+    const N = P.length,
+      liste = [...keys.values()].sort((x, y) => y.hits.size - x.hits.size || x.sumD / x.hits.size - y.sumD / y.hits.size);
+    if (!liste.length || liste[0].hits.size / N < C.ABD_TEIL) return null;
+    const top = liste[0],
+      mD = e => e.sumD / e.hits.size;
+    // zwei verschiedene Wege auf denselben Punkten mit fast gleichem Abstand: nicht raten
+    for (const e of liste.slice(1)) {
+      if (e.hits.size < top.hits.size * 0.8) break;
+      let gemeinsam = 0;
+      for (const j of e.hits) if (top.hits.has(j)) gemeinsam++;
+      if (gemeinsam >= e.hits.size * 0.7 && Math.abs(mD(e) - mD(top)) < 4 && (e.name !== top.name || e.stufe !== top.stufe || e.art !== top.art)) return null;
+    }
+    const gewaehlt = [],
+      gedeckt = new Set();
+    for (const e of liste) {
+      if (e.hits.size / N < C.ABD_TEIL && gewaehlt.length) continue;
+      let neu = 0;
+      for (const j of e.hits) if (!gedeckt.has(j)) neu++;
+      if (gewaehlt.length && neu / N < C.ABD_NEU) continue;
+      gewaehlt.push(e);
+      for (const j of e.hits) gedeckt.add(j);
+      if (gewaehlt.length >= 3) break;
+    }
+    if (gedeckt.size / N < C.ABD_MIN) return null;
+    const namen = gewaehlt
+      .slice()
+      .sort((x, y) => x.first - y.first)
+      .map(e => ({key: e.key, name: e.name, ref: e.ref, stufe: e.stufe, art: e.art, abdeckung: e.hits.size / N}));
+    return {key: top.key, name: top.name, ref: top.ref, stufe: top.stufe >= 0 ? top.stufe : (namen.find(x => x.stufe >= 0) || {stufe: -1}).stufe, art: top.art, abdeckung: gedeckt.size / N, namen};
+  }
+
+  /* Alle Abfahrten und Lifte des Tages zuordnen. Rückgabe {abfahrten: [Ergebnis | null], lifte: [Ergebnis | null], gruppen: {liftNr: Ergebnis}, n: {abfahrten, lifte (zugeordnet)}} */
+  function ordneZu(a, osm) {
+    const out = {abfahrten: [], lifte: [], gruppen: {}, n: {abfahrten: 0, lifte: 0}};
+    if (!osm || !Array.isArray(osm.ways) || !a.fixes.length) return (a.abfahrten.forEach(() => out.abfahrten.push(null)), a.lifte.forEach(() => out.lifte.push(null)), out);
+    const f0 = a.fixes[a.startIdx],
+      ix = osmIndex(osm, f0.lat, f0.lon);
+    for (const s of a.abfahrten) out.abfahrten.push(osmZuordnen(a, ix, s.a, s.e, "piste"));
+    for (const s of a.lifte) out.lifte.push(s.luecke ? null : osmZuordnen(a, ix, s.a, s.e, "lift"));
+    // gleiche Lifte (Gruppe): das häufigste Ergebnis gilt für alle Fahrten
+    const je = {};
+    a.lifte.forEach((s, i) => {
+      if (out.lifte[i]) (je[s.liftNr] = je[s.liftNr] || []).push(out.lifte[i]);
+    });
+    for (const nr of Object.keys(je)) {
+      const z = {};
+      for (const r of je[nr]) (z[r.key] = z[r.key] || {n: 0, r}).n++;
+      out.gruppen[nr] = Object.values(z).sort((x, y) => y.n - x.n)[0].r;
+    }
+    a.lifte.forEach((s, i) => {
+      if (!out.lifte[i] && out.gruppen[s.liftNr] && !s.luecke) out.lifte[i] = out.gruppen[s.liftNr];
+    });
+    out.n.abfahrten = out.abfahrten.filter(Boolean).length;
+    out.n.lifte = out.lifte.filter(Boolean).length;
+    return out;
+  }
+  /* Ergebnis an die Abschnitte hängen: s.osm (oder null); setzt auch g.osm der Liftgruppen. Mit osm = null werden alte Zuordnungen entfernt. */
+  function osmAnwenden(a, osm) {
+    const z = ordneZu(a, osm);
+    a.abfahrten.forEach((s, i) => (s.osm = z.abfahrten[i]));
+    a.lifte.forEach((s, i) => (s.osm = z.lifte[i]));
+    for (const g of a.liftGruppen) g.osm = z.gruppen[g.nr] || null;
+    return z.n;
+  }
+
+
+  root.SkiRechnung = {C, pistenStufe, liftArtOsm, ordneZu, osmAnwenden, distanceM, parseGpx, pruefe, bereinige, analyze, spur, profil, idxAt, stufeGef, stufeTempo, STUFE_NAME, MODI, FARBEN_GEF, FARBEN_TEMPO, FARBEN_ZEIT, FARBE_LIFT, FARBE_LIFT_NACHT, FARBE_ZW};
   if (typeof module !== "undefined" && module.exports) module.exports = root.SkiRechnung;
 })(typeof window !== "undefined" ? window : globalThis);

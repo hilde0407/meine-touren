@@ -3149,3 +3149,43 @@ html.mob .skimap{height:300px}
 .skitv{flex:none;min-width:64px;text-align:right;font:600 14px var(--d);font-variant-numeric:tabular-nums}
 .skiab[aria-pressed=true] .skitbar{background:color-mix(in srgb,var(--ink) 14%,var(--soft))}
 @media (max-width:480px){.skimb{font-size:14px}}
+
+/* 3.111.0 Ski: Namen aus OpenStreetMap, Zeitverteilung, Bild und Video zum Teilen */
+.skinm{font:600 16px var(--d);overflow-wrap:anywhere}
+.skihudn{font-weight:600}
+.skiosm .skisym{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--ink)}
+.skinr.skin0 span{border-color:#2e9e4f}.skinr.skin1 span{border-color:#1f78d1}.skinr.skin2 span{border-color:#d62828}.skinr.skin3 span{border-color:#111111}
+.skiosmb{margin-top:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--card);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.skiosmt{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink);cursor:pointer}
+.skiosmt input{width:20px;height:20px;accent-color:var(--bars)}
+.skiosmz{margin:0;font-size:14px;flex:1 1 220px}.skiosmz[hidden]{display:none}
+.skiosmq{margin:0;font-size:13px;flex:1 1 100%}
+.skiosmn{min-height:44px}.skiosmn[hidden]{display:none}
+.skiexp{margin-top:10px}.skiexp .btn{min-height:44px}
+.skiexl{margin:0 0 10px;font-size:14px}
+.skiexf{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.skiexf .btn{min-height:44px}.skiexf .btn small{font-size:13px;margin-left:6px;color:var(--mut)}
+.skiexf .btn[aria-pressed=true]{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}.skiexf .btn[aria-pressed=true] small{color:var(--yellow-ink)}
+.skiexv{display:flex;justify-content:center;background:var(--soft);border-radius:var(--r);padding:8px}
+.skiexc{max-width:100%;max-height:52vh;height:auto;width:auto;border-radius:10px;display:block}
+.skiexm{margin:8px 0 0;font-size:14px;min-height:20px}.skiexerr{color:var(--accent2)}
+.skiexfoot{flex-wrap:wrap}.skiexfoot .btn{min-height:44px}
+/* Zeitverteilung: Farben und Muster (die Werte stehen immer im Text daneben) */
+.skiz-piste{--c:#2f7fe0}.skiz-lift{--c:#5b6575}.skiz-warten{--c:#f08c00}.skiz-pause{--c:#8e44ad}.skiz-aufstieg{--c:#2e9e4f}.skiz-sonst{--c:#9aa1ab}
+.skiz{display:block;background:var(--c)}
+.skiz.skiz-warten{background-image:radial-gradient(rgba(255,255,255,.75) 1.3px,transparent 1.7px);background-size:7px 7px}
+.skiz.skiz-pause{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 3px,transparent 3px 7px)}
+.skiz.skiz-aufstieg{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 2px,transparent 2px 8px)}
+.skizbar{display:flex;gap:2px;height:26px;border-radius:13px;overflow:hidden;background:var(--soft)}.skizbar .skiz{min-width:3px}
+.skizleg{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2px 24px}
+.skizleg li{display:grid;grid-template-columns:16px minmax(0,1fr) auto 44px;align-items:center;column-gap:10px;min-height:44px;border-bottom:1px solid var(--rule)}
+.skizsw{width:16px;height:16px;border-radius:4px}
+.skizn{font-size:15px;color:var(--ink)}.skizn small{display:block;font-size:13px;color:var(--mut)}
+.skizv{font:600 16px var(--d);font-variant-numeric:tabular-nums;text-align:right}
+.skizp{font-size:14px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.skizkopf{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:18px 0 6px;font-size:15px}
+.skizlt{position:relative;margin-bottom:30px}
+.skizseg{position:relative;height:30px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.skizseg .skiz{position:absolute;top:0;bottom:0;left:var(--l);width:var(--w);min-width:2px}
+.skizx{position:absolute;top:34px;left:var(--l);transform:translateX(-50%);font-size:12px;line-height:16px;color:var(--mut);white-space:nowrap}
+.skizx::before{content:"";position:absolute;left:50%;top:-6px;height:5px;border-left:1px solid var(--mut)}
+@media (max-width:480px){.skizleg{grid-template-columns:1fr}}

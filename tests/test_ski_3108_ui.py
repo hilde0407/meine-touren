@@ -1,4 +1,4 @@
-"""3.108.0 (ab 3.110.0 nur noch Einstieg, Fehlerfälle, Schnittstelle und Testhilfen; die Tagesübersicht prüft test_ski_3110_ui.py) – Ski Alpin (Browser, Chromium; 390 und 1280 px, hell/dunkel, Deutsch, Englisch, Französisch, Spanisch).
+"""3.108.0 (ab 3.111.0 nur noch Einstieg, Fehlerfälle, Schnittstelle und Testhilfen; die Tagesübersicht prüft test_ski_3110_ui.py) – Ski Alpin (Browser, Chromium; 390 und 1280 px, hell/dunkel, Deutsch, Englisch, Französisch, Spanisch).
 Seiten: Tourseite (#/tour/<id>) mit der Karte „Ski“ nur bei Sportart Ski alpin (auch in einer Liste), Unterseite #/tour/<id>/ski mit Kennzahlen, Karte (Farbe nach Gefälle, Geschwindigkeit, Abfahrt),
 Liste der Abfahrten, 3D-Abfahrten (Bühne der Flug-Seite mit Skifahrer-Figur), Höhenprofil, Tagesbilanz und Lifte. Alle Daten sind konstruiert (tests/ski_fixture.py, 1 Hz, drei Abfahrten mit Liften, Rauschen).
 Kacheln werden im Browser nachgestellt (page.route auf /tiles/dem|osm|sat/…); nie ein Fremdserver. Der Geländeweg läuft mit echtem WebGL (Chromium headless, SwiftShader); steht WebGL nicht zur Verfügung,
@@ -69,7 +69,7 @@ uvicorn.run(app, host="127.0.0.1", port=%(port)d, log_level="warning")
 def app(tmp_path_factory):
     tmp = tmp_path_factory.mktemp("ski3108")
     data = tmp / "data"
-    env = dict(os.environ, DATA_DIR=str(data), PHOTOS_DIR=str(tmp / "p"), BACKUP_DIR=str(tmp / "b"), MT_NO_SCHEDULER="1", MT_NO_WARM="1")
+    env = dict(os.environ, DATA_DIR=str(data), PHOTOS_DIR=str(tmp / "p"), BACKUP_DIR=str(tmp / "b"), MT_NO_SCHEDULER="1", MT_NO_WARM="1", TILE_FETCH="0")      # 3.111.0: der Server holt nichts aus dem Netz (auch keine Pistennamen)
     out = subprocess.run([sys.executable, "-c", SEED % {"root": str(ROOT), "data": str(data)}], capture_output=True, text=True, cwd=ROOT, env=env)
     assert out.returncode == 0, out.stderr
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
@@ -86,7 +86,7 @@ def app(tmp_path_factory):
         pr.kill(); pr.wait(5)
 
 
-def _seite(pw, app, tour="s1", hash_="/ski", width=1280, height=None, scheme="light", lang="de", init=None, attrappe=False, dem=True, osm=True, sat=True, touch=None):
+def _seite(pw, app, tour="s1", hash_="/ski", width=1280, height=None, scheme="light", lang="de", init=None, attrappe=False, dem=True, osm=True, sat=True, touch=None, vorher=None):
     b = pw.chromium.launch()
     ctx = b.new_context(locale="de-DE", viewport={"width": width, "height": height or (900 if width > 500 else 844)}, color_scheme=scheme, device_scale_factor=1, reduced_motion="reduce",
                         service_workers="block", has_touch=(width < 500) if touch is None else touch)
@@ -123,6 +123,8 @@ def _seite(pw, app, tour="s1", hash_="/ski", width=1280, height=None, scheme="li
     kachel("dem", DEM, dem)
     kachel("osm", OSM, osm)
     kachel("sat", SAT, sat)
+    if vorher:
+        vorher(pg)                                                                       # 3.111.0: z. B. die Antwort der Pistennamen nachstellen
     pg.goto(f"{app['url']}/#/tour/{tour}{hash_}")
     return pg
 
