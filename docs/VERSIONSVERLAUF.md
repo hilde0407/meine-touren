@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.115.0 – Ein Wort je Sache, Rückfrage beim Leeren, Bausteine zusammengelegt
+
+- „Ø Tempo“ und „Höchster Punkt“ überall in vier Sprachen; Planung „Leeren“ fragt nach; Menü „Ansehen“ mit Flug, Ski, Tagesübersicht, 3D-Strecke (nur dort).
+- Zustand zeigt „Touren ohne gespeicherte Strecke“ nicht mehr doppelt (Datenpflege).
+- Bausteine zusammengelegt: „Steigung und Tempo“, „Rang“, „Frühere Touren“; alte Ansichten, Sicherungen und Codes werden übersetzt. Leitfaden Regeln 50 bis 53. Test `test_zusammenlegung_3150.py`.
+
 ## Version 3.113.2 – Bedienkonzept-Prüfung (Politur)
 
 - Einheitliche Wörter nach dem Leitfaden: Rücksprünge nennen das Ziel („‹ Zurück zur Tour“, „‹ Alle Gebiete“), Dateien heißen überall „exportieren“ (Planung, Tourblatt, Reiseblatt), „importiere eine GPX-Datei“, „Teilen nicht möglich: …“; Zustand „Touren ohne gespeicherte Strecke“ wie in der Datenpflege.
