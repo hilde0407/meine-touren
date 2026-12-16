@@ -5047,4 +5047,7 @@ Standort teilen || Share location || Partager la position || Compartir ubicació
 Verlorene App-Aufzeichnungen suchen || Search for lost app recordings || Rechercher les enregistrements perdus de l’app || Buscar grabaciones perdidas de la app
 experimentell || experimental || expérimental || experimental
 funktioniert immer || always works || fonctionne toujours || siempre funciona
+Alle Punkte entfernen? || Remove all points? || Retirer tous les points ? || ¿Quitar todos los puntos?
+Alle {} Punkte der Strecke werden entfernt. Die gespeicherte Planung bleibt unverändert. || All {} points of the route will be removed. The saved plan stays unchanged. || Les {} points du tracé seront retirés. Le plan enregistré reste inchangé. || Se quitarán los {} puntos del trazado. La planificación guardada no cambia.
+Alle {} Punkte der Strecke werden entfernt. Das lässt sich nicht rückgängig machen. || All {} points of the route will be removed. This cannot be undone. || Les {} points du tracé seront retirés. Cette action est irréversible. || Se quitarán los {} puntos del trazado. No se puede deshacer.
 `;

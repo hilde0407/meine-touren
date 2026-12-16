@@ -610,7 +610,7 @@ def test_plan_page(page):
     assert 20 <= r[0] <= 25 and r[2] == 2
     page.fill("#pn", "Meine Testplanung"); page.click("#psave"); quiet(page, 800)
     assert "gespeichert" in page.inner_text("#pmsg") and "Meine Testplanung" in page.inner_text("#plist")
-    page.click("#pclr"); page.wait_for_timeout(300)
+    page.click("#pclr"); page.click(".uidlg .uidanger"); page.wait_for_timeout(300)               # 3.115.0: Rückfrage „Alle Punkte entfernen?“
     assert page.evaluate("document.querySelector('#pf').innerText").startswith("Setze")
     page.click("#plist [data-p]"); quiet(page, 1800)
     assert page.input_value("#pn") == "Meine Testplanung" and abs(km() - k1) < 0.05      # gewählte Alternative bleibt erhalten

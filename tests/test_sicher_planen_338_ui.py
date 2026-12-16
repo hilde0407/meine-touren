@@ -205,7 +205,7 @@ def test_plan_check_stufen_zu_wenig_und_englisch(pw, app):
         expect(pg.locator("#pcb")).to_contain_text("Gefunden: 0 Touren dieser Sportart in den letzten 12 Monaten, nötig sind mindestens 6.")
         assert "Deine längste Tour" not in pg.inner_text("#pcb") and "Reine Gehzeit" not in pg.inner_text("#pcb")      # Gehzeit gibt es für Rad nicht
         # leere Planung: Karte verborgen
-        pg.click("#pclr")
+        pg.click("#pclr"); pg.click(".uidlg .uidanger")      # 3.115.0: Rückfrage beim Leeren
         expect(pg.locator("#pcheck")).to_be_hidden(timeout=TL)
     finally:
         pg.browser_.close()

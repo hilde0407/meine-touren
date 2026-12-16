@@ -697,7 +697,17 @@ VIEWS.plan = async (pid, q) => {
     P.wp.pop();
     changed();
   };
-  $("#pclr").onclick = () => {
+  $("#pclr").onclick = async () => {
+    /* 3.115.0 (Regel 2): Leeren wirft alle gesetzten Punkte weg und lässt sich nicht zurücknehmen → Rückfrage (Abbrechen links, benannte Hauptaktion rechts); ohne Punkte gibt es nichts zu verlieren */
+    if (P.wp.length) {
+      const ok = await uiConfirm({
+        title: "Alle Punkte entfernen?",
+        text: `Alle ${P.wp.length} Punkte der Strecke werden entfernt. ` + (P.id ? "Die gespeicherte Planung bleibt unverändert." : "Das lässt sich nicht rückgängig machen."),
+        ok: "Entfernen",
+        danger: true,
+      });
+      if (!ok) return;
+    }
     P.wp = [];
     P.id = null;
     P.sel = null;
