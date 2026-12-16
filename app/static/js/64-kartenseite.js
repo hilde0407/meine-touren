@@ -48,7 +48,7 @@ const KA_DEF = ["touren", "km", "up"];
 const kaTxt = (st, aus) => [st.y ? String(st.y) : "alle Jahre", aus ? "im Kartenausschnitt" : "auf der Karte"].join(", ");
 Object.assign(window.SL_WT, {
   kzahlen: {
-    fam: "karte", cat: "karte", icon: "met", name: "Karten-Kennzahlen", title: () => "Karten-Kennzahlen", multi: true, w: "halb", seiten: ["karte"], defaults: {values: KA_DEF, basis: "filter"},
+    fam: "karte", cat: "karte", icon: "met", name: "Kennzahlen", title: () => "Kennzahlen", multi: true, w: "halb", seiten: ["karte"], defaults: {values: KA_DEF, basis: "filter"},
     desc: "Touren, Strecke, Aufstieg und Zeit der Touren, die die Karte gerade zeigt (Jahr und Sportarten oben auf der Karte) oder die den sichtbaren Ausschnitt berühren. Die Zahlen folgen jeder Änderung der Karte.",
     fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, def: KA_DEF, options: KA_VALUES}, {k: "basis", kind: "radio", def: "filter", label: "Zählen", options: [["filter", "Gefilterte Touren"], ["ausschnitt", "Im Kartenausschnitt"]]}, {kind: "title"}],
     preview: () => slPvTiles([["42", "Touren"], ["512 km", "Strecke"], ["14 300 m", "Aufstieg"]]),

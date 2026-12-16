@@ -87,7 +87,7 @@ FIELDS = {"v", "order", "hidden", "closed", "open", "page", "widgets", "cfg", "w
 WIDTHS = ("voll", "zweidrittel", "halb", "drittel")
 # Bausteine, die eine Tour brauchen (Typkennungen wie in static/js/50-bausteine.js und 51-bausteine-tour.js, fam "tour"): nicht in der Übersicht
 TOUR_ONLY = frozenset(("kennzahlen", "tempo", "vergleich", "pulszonen", "wetter", "fotostreifen", "notiz", "splits", "steigung", "bewegung", "durchschnitt", "jahresrang",
-                       "planergebnis", "tageslicht", "gipfel", "vergleiche", "stimmung", "fotohighlights", "miniprofil", "steckbrief"))
+                       "planergebnis", "tageslicht", "gipfel", "vergleiche", "stimmung", "fotohighlights", "miniprofil", "steckbrief", "steigtempo"))       # 3.115.0: steigtempo; tempo, steigung, miniprofil, vergleich sind alte Kennungen (baustein_umzug.py)
 # 3.22.0: Bausteine, die nur auf der Statistikseite stehen (Typkennungen wie in static/js/57-bausteine-statistik.js)
 STATISTIK_ONLY = frozenset(("stmonate", "stentwicklung", "stlaengen", "sthoehe"))                 # 3.45.0: „Top-Touren“ (sttop) ist jetzt der Baustein „Bestwerte“
 # 3.23.0: Hinweis-Bausteine (Typkennungen wie in static/js/58-bausteine-hinweise.js): nur auf Übersicht und Statistik, einige nur auf der Übersicht
@@ -107,11 +107,14 @@ KARTE_TYPEN = frozenset(("kzahlen", "kliste", "klegende"))
 # 3.65.0: Bausteine der Gebiete-Seiten (static/js/68-gebiete.js): Übersicht „gebiete“: gbzahlen (Kennzahlen aller Gebiete); ein Gebiet „gebiet“: gfotos („Fotos“ des Gebiets, Fotos der Touren dort) und gmonate („Beste Monate“ bzw. Jahre)
 GEBIETE_TYPEN = frozenset(("gbzahlen",))
 GEBIET_TYPEN = frozenset(("gfotos", "gmonate"))
-# 3.68.0: „Vor einem Jahr in dieser Gegend“ (Typ vorjahr, static/js/60-bausteine-erinnerungen.js): Touren früherer Jahre im selben Gebiet um diese Jahreszeit; Standard-Abschnitt der Übersicht und der Gebietsseite, nur dort.
-# Konfiguration wie bei „Neueste Touren“ (n 1–10, title; die Oberfläche bietet 3, 5 und 8 an)
+# 3.68.0: „Vor einem Jahr in dieser Gegend“ (Typ vorjahr, static/js/60-bausteine-erinnerungen.js): Touren früherer Jahre im selben Gebiet um diese Jahreszeit; Standard-Abschnitt der Übersicht und der Gebietsseite.
+# 3.115.0: heißt jetzt „Frühere Touren“ und nimmt „Heute vor X Jahren“ (quelle heute) und „Wiederentdecken“ (quelle zufall) auf; Einstellung quelle gegend | heute | zufall (Standard gegend), n und title wie bisher
+# Konfiguration wie bei „Letzte Touren“ (n 1–10, title; die Oberfläche bietet 3, 5 und 8 an)
 VORJAHR_TYPE = "vorjahr"
 # 3.113.0: „Letzter Skitag“ (Typ skitag, static/js/79-bausteine-skitag.js): nur auf der Übersicht; keine Einstellung außer title
 SKITAG_TYPE = "skitag"
+# 3.115.0: zusammengelegte Bausteine (app/baustein_umzug.py ZUSAMMEN): Typ -> Einstellung -> erlaubte Werte
+ZUSAMMEN_ENUM = {"steigtempo": {"ansicht": ("tempo", "verteilung", "profil")}, "jahresrang": {"bezug": ("jahr", "strecke")}, "vorjahr": {"quelle": ("gegend", "heute", "zufall")}}
 SEITEN_TYPEN = {"reise": REISE_TYPEN, "serie": REISE_TYPEN, "reisen": REISEN_TYPEN, "gebiete": GEBIETE_TYPEN, "gebiet": GEBIET_TYPEN, "fotos": FOTO_TYPEN, "karte": KARTE_TYPEN}          # Seitenschlüssel -> Bausteine, die nur dort stehen dürfen
 ALLE_SEITEN_TYPEN = REISE_TYPEN | REISEN_TYPEN | FOTO_TYPEN | KARTE_TYPEN | GEBIETE_TYPEN | GEBIET_TYPEN
 HINWEIS_ARTEN = ("ziel", "meilenstein", "auffaellig", "pause", "rekord", "woche", "erholung", "sicherung")
@@ -440,6 +443,11 @@ def _cfg(v, typ=None):
         if k in KNOWN:
             out[k] = _known(k, x)
             continue
+        if typ in ZUSAMMEN_ENUM and k in ZUSAMMEN_ENUM[typ]:         # 3.115.0: Auswahl der zusammengelegten Bausteine (feste Liste)
+            if not isinstance(x, str) or x not in ZUSAMMEN_ENUM[typ][k]:
+                raise HTTPException(400, f"Ungültiger Wert für „{k}“ in der Konfiguration")
+            out[k] = x
+            continue
         if typ == "geplant" and k == "gegangen":          # 3.38.1: „Gegangene geplante Touren auch zeigen“ (Baustein „Geplante Touren“), nur Ja/Nein
             if not isinstance(x, bool):
                 raise HTTPException(400, "Ungültiger Wert für „gegangen“ in der Konfiguration")
@@ -575,8 +583,8 @@ def clean(doc, key=None, goals=None):
                 raise HTTPException(400, "Hinweis-Bausteine gibt es nur auf der Übersicht und der Statistik")
             if x["type"] in HINWEIS_NUR_UEBERSICHT and key == "statistik":
                 raise HTTPException(400, "Dieser Hinweis-Baustein gibt es nur auf der Übersicht")
-            if x["type"] == VORJAHR_TYPE and key not in (None, "uebersicht", "gebiet"):
-                raise HTTPException(400, "Der Baustein „Vor einem Jahr in dieser Gegend“ gibt es nur auf der Übersicht und auf der Seite eines Gebiets")
+            if x["type"] == VORJAHR_TYPE and key not in (None, "uebersicht", "gebiet", "statistik", "tour-haupt", "tour-auswertung"):      # 3.115.0: „Frühere Touren“ (auch Heute vor X Jahren, Wiederentdecken) nicht auf Reise-, Fotos- und Kartenseiten
+                raise HTTPException(400, "Der Baustein „Frühere Touren“ gibt es nur auf der Übersicht, der Statistik, der Tourseite und auf der Seite eines Gebiets")
             if x["type"] == SKITAG_TYPE and key not in (None, "uebersicht"):
                 raise HTTPException(400, "Der Baustein „Letzter Skitag“ gibt es nur auf der Übersicht")
             if x["type"] == kennzahl.TYPE and key in ("tour-haupt", "tour-auswertung"):

@@ -29,7 +29,7 @@ const rsLabels = (labels, max = 10) => {
 
 Object.assign(window.SL_WT, {
   rkennzahl: {
-    fam: "reise", cat: "reise", icon: "met", name: "Reise-Kennzahlen", title: () => "Reise-Kennzahlen", multi: true, w: "halb", seiten: ["reise", "serie"], defaults: {values: RK_DEF},
+    fam: "reise", cat: "reise", icon: "met", name: "Kennzahlen", title: () => "Kennzahlen", multi: true, w: "halb", seiten: ["reise", "serie"], defaults: {values: RK_DEF},
     desc: "Die wichtigsten Zahlen dieser Reise (oder Mehrtagestour) als Kacheln: Reisetage, Touren, Strecke, Aufstieg, Abstieg, Dauer und Länder. Welche Kacheln erscheinen, wählst du in den Einstellungen.",
     fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, def: RK_DEF, options: RK_VALUES}, {kind: "title"}],
     preview: () => slPvTiles([["6", "Reisetage"], ["212 km", "Strecke"], ["3 100 m", "Aufstieg"]]),
@@ -86,7 +86,7 @@ Object.assign(window.SL_WT, {
     },
   },
   rnzahlen: {
-    fam: "reisen", cat: "reise", icon: "met", name: "Reisen-Kennzahlen", title: () => "Reisen-Kennzahlen", w: "halb", seiten: ["reisen"], defaults: {values: ["reisen", "tage", "km", "up", "laender"]},
+    fam: "reisen", cat: "reise", icon: "met", name: "Kennzahlen", title: () => "Kennzahlen", w: "halb", seiten: ["reisen"], defaults: {values: ["reisen", "tage", "km", "up", "laender"]},
     desc: "Alle Reisen auf einen Blick: wie viele Reisen, Reisetage, Strecke, Aufstieg und Länder zusammenkommen.",
     fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, def: ["reisen", "tage", "km", "up", "laender"], options: RN_VALUES}, {kind: "title"}],
     preview: () => slPvTiles([["7", "Reisen"], ["46", "Reisetage"], ["1 480 km", "Strecke"]]),
@@ -128,7 +128,7 @@ SL_TPL.push(
     items: [["kopf", "voll"], ["karte", "halb"], ["w:rkmtag", "halb"], ["touren", "voll"]]},
   {id: "re-fotos", fam: "reise", name: "Fotoreise", desc: "Für die Erinnerung: oben die besten Fotos der Reise als Show, dann Karte und Kennzahlen, darunter alle Fotos und die Touren.",
     items: [["kopf", "voll"], ["w:rdiashow", "voll", {mode: "best", view: "show", n: 12, ratio: "sq", size: "m", link: true}], ["karte", "voll"], ["w:rkennzahl", "voll"], ["fotos", "voll"], ["touren", "voll"]]},
-  {id: "re-tage", fam: "reise", name: "Tag für Tag", desc: "Für den Verlauf: Reise-Kennzahlen und Strecke je Tag nebeneinander, darunter Karte, Statistik nach Sportart und die Touren.",
+  {id: "re-tage", fam: "reise", name: "Tag für Tag", desc: "Für den Verlauf: Kennzahlen und Strecke je Tag nebeneinander, darunter Karte, Statistik nach Sportart und die Touren.",
     items: [["kopf", "voll"], ["w:rkennzahl", "halb"], ["w:rkmtag", "halb"], ["karte", "voll"], ["stat", "voll"], ["touren", "voll"]]},
   {id: "se-kompakt", fam: "serie", name: "Kompakt", desc: "Wenig auf einen Blick: Kopf und Karte oben, daneben die Strecke je Tag, darunter die Etappen. Statistik, 3D-Strecke und Fotos sind entfernt.",
     items: [["kopf", "voll"], ["karte", "halb"], ["w:rkmtag", "halb"], ["touren", "voll"]]},

@@ -128,6 +128,13 @@ const SL_ALIAS = {
   hnwoche: c => ["ziele", {view: "balken", zeit: "woche", ...slPick(c, ["sports", "title"])}],
   holenknopf: c => ["zeppimport", {view: "knopf", ...slPick(c, ["title"])}],                      // 3.48.0: „Touren holen (nur Knopf)“ ist die Darstellung „Nur Knopf“ von „Touren holen“
   rekorde: c => ["bestwerte", {n: 1, werte: ["km", "hm", "tempo"], ...slPick(c, ["sports", "range", "yr", "eigen", "title"])}],
+  /* 3.115.0 Bausteine zusammengelegt (gleiche Tabelle wie app/baustein_umzug.py, ZUSAMMEN): die frühere Darstellung ist jetzt eine Auswahl des neuen Bausteins */
+  tempo: c => ["steigtempo", {...slPick(c, ["title"]), ansicht: "tempo"}],
+  steigung: c => ["steigtempo", {...slPick(c, ["title"]), ansicht: "verteilung"}],
+  miniprofil: c => ["steigtempo", {...slPick(c, ["title"]), ansicht: "profil"}],
+  vergleich: c => ["jahresrang", {...slPick(c, ["title"]), bezug: "strecke"}],
+  heutevor: c => ["vorjahr", {...slPick(c, ["title"]), quelle: "heute"}],
+  wiederentdecken: c => ["vorjahr", {...slPick(c, ["title"]), quelle: "zufall"}],
   sttop: c => ["bestwerte", {n: c.n === 8 ? 10 : [1, 3, 5, 10].includes(c.n) ? c.n : 5, werte: [["km", "hm", "dauer", "tempo"].includes(c.wert) ? c.wert : "km"], ...slPick(c, ["sports", "range", "yr", "eigen", "title"])}],
 };
 function slAliasW(w) {

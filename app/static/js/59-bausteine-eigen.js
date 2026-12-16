@@ -386,7 +386,7 @@ function kzDialog(id, cfg0) {
   }, "slkz");
 }
 
-SL_CATS.push(["eigene", "Eigene Kennzahlen"]);
+SL_CATS.push(["eigene", "Eigenes"]);
 Object.assign(window.SL_WT, {
   [KZ_TYPE]: {
     fam: "uebersicht", cat: "eigene", icon: "met", name: "Eigene Kennzahl", title: cfg => (cfg && cfg.title) || "Eigene Kennzahl", multi: true, w: "drittel", seiten: ["uebersicht", "statistik"],

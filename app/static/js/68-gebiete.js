@@ -84,7 +84,7 @@ const GM_METRIC = {count: ["Touren", t => 1, v => fmtAnzahl(v, "Tour", "Touren")
 const gbNoArea = b => slNote(b, "Dieser Baustein gehört auf die Seite eines Gebiets.");
 Object.assign(window.SL_WT, {
   gbzahlen: {
-    fam: "gebiete", cat: "gebiet", icon: "met", name: "Gebiete-Kennzahlen", title: () => "Gebiete-Kennzahlen", multi: true, w: "halb", seiten: ["gebiete"], defaults: {values: GB_DEF},
+    fam: "gebiete", cat: "gebiet", icon: "met", name: "Kennzahlen", title: () => "Kennzahlen", multi: true, w: "halb", seiten: ["gebiete"], defaults: {values: GB_DEF},
     desc: "Alle Gebiete auf einen Blick: in wie vielen Gebieten und Ländern du Touren gemacht hast, wie viele Touren und wie viele Kilometer in einem Gebiet liegen und wie viele Touren in keinem bekannten Gebiet.",
     fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, def: GB_DEF, options: GB_VALUES}, {kind: "title"}],
     preview: () => slPvTiles([["14", "Gebiete"], ["5", "Länder"], ["1 480 km", "Strecke"]]),

@@ -117,7 +117,7 @@ Object.assign(window.SL_WT, {
     fam: "tour", cat: "zahlen", icon: "trend", name: "Rang im Jahr", title: () => "Rang im Jahr", multi: true, defaults: {metric: "km", scope: "all"},
     desc: "Die wievielte längste (oder höchste, längste Dauer) Tour des Jahres das ist, mit allen Touren des Jahres als Säulen.",
     fields: [{k: "metric", kind: "radio", label: "Rang nach", options: [["km", "Strecke"], ["up", "Aufstieg"], ["dur", "Dauer"]]}, {k: "scope", kind: "radio", label: "Vergleichen mit", options: [["all", "Allen Touren des Jahres"], ["sport", "Touren derselben Sportart"]]}],
-    preview: () => slPrev('<p class="slcmp">Platz 3 von 41</p><svg viewBox="0 0 120 20" class="slpvs" aria-hidden="true">' + [20, 17, 15, 12, 11, 9, 8, 6, 5, 4, 3, 2].map((h, i) => `<rect class="${i === 2 ? "slhl" : ""}" x="${i * 10 + 1}" y="${20 - h}" width="8" height="${h}" rx="1"/>`).join("") + "</svg>"),
+    preview: () => slPrev('<p class="slcmp">Rang 3 von 41</p><svg viewBox="0 0 120 20" class="slpvs" aria-hidden="true">' + [20, 17, 15, 12, 11, 9, 8, 6, 5, 4, 3, 2].map((h, i) => `<rect class="${i === 2 ? "slhl" : ""}" x="${i * 10 + 1}" y="${20 - h}" width="8" height="${h}" rx="1"/>`).join("") + "</svg>"),
     render(c, b, cfg, {t}) {
       if (!t) return slNote(b, "Keine Tour.");
       const key = {km: o => o.km, up: o => o.up_m || 0, dur: o => o.h}[cfg.metric] || (o => o.km),
@@ -125,11 +125,11 @@ Object.assign(window.SL_WT, {
         pool = TOURS.filter(o => o.y === t.y && (cfg.scope !== "sport" || o.sport === t.sport) && key(o) > 0);
       if (!pool.some(o => o.id === t.id) || pool.length < 2) return slNote(b, "In diesem Jahr gibt es noch keine weitere Tour zum Vergleichen.");
       const v = pool.map(key).sort((x, y) => y - x), rank = 1 + v.filter(x => x > key(t)).length, shown = v.slice(0, 60),
-        label = `Säulendiagramm: alle Touren ${t.y} nach ${what}, diese Tour liegt auf Platz ${rank}`;
-      b.innerHTML = `<p class="slcmp">Platz ${rank} von ${pool.length}</p><p class="mut slcmpn">Touren im Jahr ${t.y}${cfg.scope === "sport" ? ` (${esc(sName(t.sport))})` : ""}, sortiert nach ${what}</p>` +
+        label = `Säulendiagramm: alle Touren ${t.y} nach ${what}, diese Tour liegt auf Rang ${rank}`;
+      b.innerHTML = `<p class="slcmp">Rang ${rank} von ${pool.length}</p><p class="mut slcmpn">Touren im Jahr ${t.y}${cfg.scope === "sport" ? ` (${esc(sName(t.sport))})` : ""}, sortiert nach ${what}</p>` +
         slCols(shown, {hl: rank <= 60 ? rank - 1 : -1, dim: [], label, cls: "slsm"}) +
         `<p class="mut slcap">${rank === 1 ? "Das ist die Spitze des Jahres." : `Die Spitze liegt bei ${{km: fmtKm, up: slHm, dur: x => fmtDauer(x * 3600, {summe: true})}[cfg.metric || "km"](v[0])}.`}</p>`;
-      slBadge(c, `Platz <b>${rank}</b> von ${pool.length}`);
+      slBadge(c, `Rang <b>${rank}</b> von ${pool.length}`);
     },
   },
   tageslicht: {
@@ -265,6 +265,39 @@ Object.assign(window.SL_WT, {
     },
   },
 });
+/* =====================  3.115.0 Bausteine zusammengelegt: „Rang“ und „Steigung und Tempo“  =====================
+   Was inhaltlich dasselbe zeigt, ist ein Baustein mit einer Auswahl (nichts geht verloren, keine Funktion entfällt). Die alten Kennungen bleiben gültig:
+   gespeicherte Ansichten, Vorlagen, Sicherungen und Ansichtscodes mit „vergleich“, „tempo“, „steigung“ und „miniprofil“ werden beim Laden abgebildet (SL_ALIAS in 49-seitenlayout.js,
+   app/baustein_umzug.py ZUSAMMEN). Die früheren Darstellungen bleiben als Teile erhalten; der neue Baustein wählt je nach Einstellung die passende.
+   Rang (jahresrang):  bezug jahr (Standard: „Rang im Jahr“ mit metric und scope) | strecke („Rang auf dieser Strecke“, nach Tempo)
+   Steigung und Tempo (steigtempo): ansicht tempo (drei Kacheln) | verteilung (sieben Steigungsklassen als Balken) | profil (Höhenprofil nach Steigung eingefärbt) */
+{
+  const W = window.SL_WT, J = W.jahresrang, V = W.vergleich, SV = {tempo: W.tempo, verteilung: W.steigung, profil: W.miniprofil};
+  delete W.vergleich;
+  delete W.tempo;
+  delete W.steigung;
+  delete W.miniprofil;
+  const jahrRender = J.render, jahrPrev = J.preview;
+  Object.assign(J, {
+    name: "Rang", title: cfg => (cfg && cfg.bezug === "strecke" ? "Rang auf dieser Strecke" : "Rang im Jahr"), defaults: {bezug: "jahr", metric: "km", scope: "all"},
+    desc: "Die wievielte Tour das ist: im Jahr (nach Strecke, Aufstieg oder Dauer, mit allen Touren des Jahres als Säulen) oder auf derselben Strecke (nach Tempo, mit Link zur Auswertung).",
+    fields: [
+      {k: "bezug", kind: "radio", def: "jahr", label: "Rang", options: [["jahr", "Im Jahr"], ["strecke", "Auf dieser Strecke"]]},
+      {...J.fields[0], show: {bezug: ["jahr"]}}, {...J.fields[1], show: {bezug: ["jahr"]}},
+    ],
+    preview: () => jahrPrev(),
+    render: (c, b, cfg, ctx) => (cfg && cfg.bezug === "strecke" ? V.render(c, b, cfg, ctx) : jahrRender(c, b, cfg, ctx)),
+  });
+  W.steigtempo = {
+    fam: "tour", cat: "grafik", icon: "trend", name: "Steigung und Tempo", multi: true, cfgOnAdd: true, defaults: {ansicht: "tempo"},
+    title: cfg => (SV[(cfg && cfg.ansicht) || "tempo"] || SV.tempo).title(cfg),
+    desc: "Alles zur Steigung der Strecke: dein Tempo bergauf, eben und bergab als drei Kacheln, die Verteilung der Steigung auf sieben Klassen oder das Höhenprofil nach Steigung eingefärbt.",
+    fields: [{k: "ansicht", kind: "radio", def: "tempo", label: "Ansicht", options: [["tempo", "Tempo bergauf, eben, bergab"], ["verteilung", "Steigungs-Verteilung"], ["profil", "Höhenprofil nach Steigung"]]}],
+    preview: () => SV.verteilung.preview(),
+    render: (c, b, cfg, ctx) => (SV[(cfg && cfg.ansicht) || "tempo"] || SV.tempo).render(c, b, cfg || {}, ctx),
+  };
+}
+
 
 /* =====================  3.39.0 Plan und Ergebnis (Soll/Ist) an der Tourseite  =====================
    Hat eine gelaufene Tour eine verknüpfte Planung (plans.tour_id, 3.38.0), steht an der Tourseite die Karte „Plan und Ergebnis“: Kennzahlen Soll/Ist mit Unterschied (Text UND Symbol), die geplante Linie

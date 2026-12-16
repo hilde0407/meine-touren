@@ -37,7 +37,7 @@ const foYear = info => {
 };
 Object.assign(window.SL_WT, {
   fkennzahl: {
-    fam: "fotos", cat: "foto", icon: "cam", name: "Foto-Kennzahlen", title: () => "Foto-Kennzahlen", multi: true, w: "halb", seiten: ["fotos"], defaults: {values: FO_DEF},
+    fam: "fotos", cat: "foto", icon: "cam", name: "Kennzahlen", title: () => "Kennzahlen", multi: true, w: "halb", seiten: ["fotos"], defaults: {values: FO_DEF},
     desc: "Wie viele Fotos du hast, wie viele davon einer Tour zugeordnet sind, aus wie vielen Touren, Jahren und Ländern sie stammen. Länder erscheinen nur, wenn sie zu den Touren schon bekannt sind.",
     fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, def: FO_DEF, options: FO_VALUES}, {kind: "title"}],
     preview: () => slPvTiles([["1 240", "Fotos"], ["86 %", "Einer Tour zugeordnet"], ["2019–2026", "Jahre"]]),
@@ -75,7 +75,7 @@ Object.assign(window.SL_WT, {
   },
 });
 SL_TPL.push(
-  {id: "fo-zahlen", fam: "fotos", name: "Mit Kennzahlen", desc: "Oben die Foto-Kennzahlen und die Fotos je Jahr nebeneinander, darunter wie gewohnt die Jahresleiste und die Fotos.",
+  {id: "fo-zahlen", fam: "fotos", name: "Mit Kennzahlen", desc: "Oben die Kennzahlen und die Fotos je Jahr nebeneinander, darunter wie gewohnt die Jahresleiste und die Fotos.",
     items: [["kopf", "voll"], ["w:fkennzahl", "halb"], ["w:fjahre", "halb"], ["jahre", "voll"], ["raster", "voll"]]},
   {id: "fo-ruhig", fam: "fotos", name: "Nur Fotos", desc: "Ruhig und kurz: Kopf und Fotos des Jahres, ohne Jahresleiste (das Jahr steht in der Adresse).",
     items: [["kopf", "voll"], ["raster", "voll"]]},

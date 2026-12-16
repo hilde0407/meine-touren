@@ -13,6 +13,14 @@ Oberfläche (static/js/49-seitenlayout.js, SL_ALIAS), damit auch Zwischenspeiche
   sttop         bestwerte   n wie bisher (8 → 10), werte [wert]
   holenknopf    zeppimport  view knopf   (3.48.0: „Touren holen (nur Knopf)“ ist die Darstellung „Nur Knopf“ von „Touren holen“; title bleibt)
 
+3.115.0 „Bausteine zusammenlegen“ (gleiche Tabelle in der Oberfläche; nichts geht verloren, die frühere Darstellung ist jetzt eine Auswahl des Bausteins):
+  tempo         steigtempo  ansicht tempo       („Steigung und Tempo“: Tempo bergauf, eben, bergab)
+  steigung      steigtempo  ansicht verteilung  (Steigungs-Verteilung)
+  miniprofil    steigtempo  ansicht profil      (Höhenprofil nach Steigung)
+  vergleich     jahresrang  bezug strecke       („Rang“: Platz auf dieser Strecke; „Rang im Jahr“ ist bezug jahr, der Standard)
+  heutevor      vorjahr     quelle heute        („Frühere Touren“: Heute vor X Jahren)
+  wiederentdecken vorjahr   quelle zufall       (Wiederentdecken; „Vor einem Jahr in dieser Gegend“ ist quelle gegend, der Standard)
+
 Ziele werden nur noch an einer Stelle gepflegt (Tabelle „goals“, Statistik → Ziele). Hatte ein alter Baustein ein eigenes Ziel (Jahresziel: goal/metric, Wochenziel: ziel/einheit,
 Sammel-Baustein „Hinweise“: woche_ziel/woche_einheit), wird es beim Umzug als Ziel der Statistik übernommen – aber nur, wenn es für denselben Zeitraum, dieselbe Sportart und
 dieselbe Messgröße noch kein Ziel gibt (das vorhandene Ziel gilt). Wochenziele stehen in „goals“ mit period = "week" und year = 0.
@@ -26,7 +34,10 @@ from datetime import date
 ZIELE = "ziele"
 BESTWERTE = "bestwerte"
 HOLEN = "zeppimport"
-ALT = ("jahresziel", "jahresziele", "hnziel", "hnwoche", "rekorde", "sttop", "holenknopf")
+ALT = ("jahresziel", "jahresziele", "hnziel", "hnwoche", "rekorde", "sttop", "holenknopf", "tempo", "steigung", "miniprofil", "vergleich", "heutevor", "wiederentdecken")
+# 3.115.0: alter Typ -> (neuer Typ, feste Einstellung); der Titel bleibt, andere Einstellungen hatten diese Bausteine nicht
+ZUSAMMEN = {"tempo": ("steigtempo", {"ansicht": "tempo"}), "steigung": ("steigtempo", {"ansicht": "verteilung"}), "miniprofil": ("steigtempo", {"ansicht": "profil"}),
+            "vergleich": ("jahresrang", {"bezug": "strecke"}), "heutevor": ("vorjahr", {"quelle": "heute"}), "wiederentdecken": ("vorjahr", {"quelle": "zufall"})}
 GOAL_METRICS = ("km", "up", "count", "hours")
 PERIODS = ("year", "week")
 BW_WERTE = ("km", "hm", "dauer", "tempo", "monat")
@@ -85,6 +96,9 @@ def alias(typ, cfg):
         if z and z > 0:
             goals.append({"period": "week", "year": 0, "sport": _sport1(cfg), "metric": "count" if cfg.get("einheit") == "touren" else "km", "target": float(z), "quelle": typ})
         return ZIELE, {"view": "balken", "zeit": "woche", **_pick(cfg, _KEEP)}, goals
+    if typ in ZUSAMMEN:                                                  # 3.115.0
+        neu, fest = ZUSAMMEN[typ]
+        return neu, {**_pick(cfg, ("title",)), **fest}, goals
     if typ == "holenknopf":                                              # 3.48.0
         return HOLEN, {"view": "knopf", **_pick(cfg, ("title",))}, goals
     if typ == "rekorde":
