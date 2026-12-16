@@ -86,7 +86,7 @@ def test_ski_seite_nennt_bewegungszeit():
 
 def test_zustand_nennt_die_pruefung_wie_die_datenpflege():
     h = (ROOT / "app" / "health.py").read_text(encoding="utf-8")
-    assert 'add("Touren ohne gespeicherte Strecke"' in h and 'add("Touren ohne Strecke"' not in h
+    assert 'add("Touren ohne gespeicherte Strecke"' not in h and 'add("Touren ohne Strecke"' not in h   # 3.115.0: nur noch in der Datenpflege
     assert "Touren ohne gespeicherte Strecke" in _js("68-datenpflege.js")
 
 
