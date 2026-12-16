@@ -2,6 +2,12 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.117.0 – Bedienkonzept: Schalter speichern sofort
+
+- Schalter der Verwaltung speichern sofort (nur sich selbst, Meldung „Einstellung gespeichert“); „Einstellungen speichern“ bleibt für Textfelder.
+- „Wegen folgen“ in der Planung ist ein Schiebeschalter; „Freigegebene Links“ steht in Verwaltung → Sicherung & Zugang; „Jetzt sichern“ im Zustand ist umrandet.
+- Punkte im Puls-Diagramm haben eine große Tippfläche; Kennzahlen der Tagesübersicht und des Skitags am Handy dreispaltig; Knöpfe der 3D-Ansicht bei Ski und Tagesübersicht 44 px; Hilfetext der Planung 13 px. Einzelheiten: docs/versionen/3.117.0.md.
+
 ## Version 3.116.1 – Leistenfarbe oben
 
 - Android-App: Statusleiste und unterer Rand übernehmen die Farbe der Kopfzeile (hell/dunkel). Einzelheiten: docs/versionen/3.116.1.md.

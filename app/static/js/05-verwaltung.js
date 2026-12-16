@@ -309,7 +309,7 @@ VIEWS.admin = async (_, q) => {
       try {
         await api("/api/settings", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({[e.dataset.k]: e.type === "checkbox" ? (e.checked ? "1" : "0") : e.value})});
         m.className = "swok mut fs13";
-        m.textContent = "Gespeichert";
+        m.textContent = "Einstellung gespeichert";
         clearTimeout(m._t);
         m._t = setTimeout(() => (m.textContent = ""), 2500);
       } catch (er) {

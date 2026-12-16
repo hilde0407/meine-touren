@@ -3590,6 +3590,7 @@ Nur Touren ab Datum (TT.MM.JJJJ, leer = alle) || Only tours from date (DD.MM.YYY
 Neue Touren täglich automatisch holen || Fetch new tours automatically every day || Récupérer automatiquement les nouveaux parcours chaque jour || Obtener rutas nuevas automáticamente cada día
 Datum bitte als TT.MM.JJJJ eingeben ({}) || Please enter the date as DD.MM.YYYY ({}) || Veuillez saisir la date au format JJ.MM.AAAA ({}) || Introduce la fecha como DD.MM.AAAA ({})
 Einstellungen gespeichert || Settings saved || Réglages enregistrés || Ajustes guardados
+Einstellung gespeichert || Setting saved || Réglage enregistré || Ajuste guardado
 Speichern nicht möglich: {} || Saving is not possible: {} || Impossible d’enregistrer : {} || No se puede guardar: {}
 Statistik-Gruppe „{}“ || Statistics group “{}” || Groupe de statistiques « {} » || Grupo de estadísticas «{}»
 Statistik-Gruppe „{}“ löschen || Delete statistics group “{}” || Supprimer le groupe de statistiques « {} » || Eliminar el grupo de estadísticas «{}»
