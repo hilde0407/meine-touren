@@ -4640,6 +4640,7 @@ Anders würfeln || Roll again || Tirer au sort à nouveau || Volver a sortear
 Flug || Flight || Vol || Vuelo
 Flug ansehen › || View flight › || Voir le vol › || Ver vuelo ›
 Flugdaten, Höhenprofil, Thermiken und 3D-Flug dieses Gleitschirmflugs || Flight data, elevation profile, thermals and 3D flight of this paragliding flight || Données du vol, profil d’altitude, ascendances et vol 3D de ce vol en parapente || Datos del vuelo, perfil de altitud, térmicas y vuelo 3D de este vuelo en parapente
+Flugdaten, Höhenprofil und Thermiken dieses Gleitschirmflugs || Flight data, elevation profile and thermals of this paragliding flight || Données du vol, profil d’altitude et ascendances de ce vol en parapente || Datos del vuelo, perfil de altitud y térmicas de este vuelo en parapente
 Flug wird geladen … || Loading flight … || Chargement du vol … || Cargando el vuelo …
 Kein Gleitschirmflug || Not a paragliding flight || Pas un vol en parapente || No es un vuelo en parapente
 Die Flug-Ansicht gibt es nur für Touren mit der Sportart Gleitschirm. Auf der Tour änderst du die Sportart mit „Sportart ändern …“. || The flight view is only available for tours with the sport Paragliding. On the tour, change the sport with “Change sport …”. || La vue du vol n’existe que pour les parcours du sport Parapente. Sur le parcours, vous changez le sport avec « Changer de sport … ». || La vista del vuelo solo existe para rutas del deporte Parapente. En la ruta se cambia el deporte con «Cambiar deporte …».
