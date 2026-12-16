@@ -187,7 +187,7 @@ function gsBauen(t, fixes, a, s, takt, wind, wertung, quelle) {
     best = (th.length < 4 ? [] : th).map((x, i) => [x.avgClimb, i]).sort((x, y) => y[0] - x[0]).slice(0, Math.min(3, th.length)).map(x => x[1]);
   const fig = (v, u, l) => `<div class="fig"><div class="v">${v}${u ? `<span class="u">${u}</span>` : ""}</div><div class="l">${l}</div></div>`,
     dur = fmtDauerTeile(s.durationS);
-  const figs = `<div class="figs gsfigs" id="gsfigs">${fig(dur.v, dur.u, "Flugdauer")}${fig(fmtZahl(s.maxAlt, 0), "m", "Max. Höhe")}${fig(fmtZahl(s.totalClimb, 0), "m", "Aufstieg")}${fig(
+  const figs = `<div class="figs gsfigs" id="gsfigs">${fig(dur.v, dur.u, "Flugdauer")}${fig(fmtZahl(s.maxAlt, 0), "m", "Höchster Punkt")}${fig(fmtZahl(s.totalClimb, 0), "m", "Aufstieg")}${fig(
     fmtKm(s.trackLengthM / 1000, {einheit: false}),
     "km",
     "Strecke"

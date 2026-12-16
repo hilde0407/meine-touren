@@ -238,7 +238,7 @@ def test_flugdaten_thermiken_profil_und_wertung(pw, app):
     try:
         _bereit(pg)
         labels = pg.locator("#gsfigs .l").all_inner_texts()
-        assert labels == ["Flugdauer", "Max. Höhe", "Aufstieg", "Strecke", "Max. Steigen", "Thermiken"], labels
+        assert labels == ["Flugdauer", "Höchster Punkt", "Aufstieg", "Strecke", "Max. Steigen", "Thermiken"], labels
         assert pg.locator("#gsthl .gsth").count() == 2
         assert pg.locator("#gsps path.gsl").count() >= 3 and pg.locator("#gsps rect.gsthr").count() == 2        # Steigen, Gleiten, Sinken; zwei Thermiken
         d = pg.locator("#gsdaten").inner_text()

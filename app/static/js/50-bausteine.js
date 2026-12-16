@@ -109,7 +109,7 @@ function bwTop(A, w, n) {
   const f = BW_F[w];
   return A.filter(t => f(t) > 0).sort((x, y) => f(y) - f(x) || (x.start_ts || 0) - (y.start_ts || 0) || x.date.localeCompare(y.date)).slice(0, n).map(t => ({t, v: f(t)}));
 }
-const SL_KZ = [["km", "Strecke"], ["up", "Aufstieg"], ["down", "Abstieg"], ["dur", "Dauer"], ["pace", "Tempo"], ["hr", "Puls (Durchschnitt)"], ["kcal", "Kalorien"]];
+const SL_KZ = [["km", "Strecke"], ["up", "Aufstieg"], ["down", "Abstieg"], ["dur", "Dauer"], ["pace", "Ø Tempo"], ["hr", "Puls (Durchschnitt)"], ["kcal", "Kalorien"]];
 Object.assign(window.SL_WT, {
   /* ---------------- Tourseite ---------------- */
   kennzahlen: {
@@ -122,7 +122,7 @@ Object.assign(window.SL_WT, {
       const want = (cfg.values && cfg.values.length ? cfg.values : ["km", "up", "dur", "pace"]).filter(v => SL_KZ.some(k => k[0] === v)),
         tiles = {
           km: [fmtKm(t.km), "Strecke"], up: [fmtHm(t.up_m), "Aufstieg"], down: [fmtHm(t.down_m), "Abstieg"],
-          dur: [fmtDauer(t.h * 3600), "Dauer"], pace: t.h ? [fmtTempo(t.km / t.h), "Tempo im Schnitt"] : null,
+          dur: [fmtDauer(t.h * 3600), "Dauer"], pace: t.h ? [fmtTempo(t.km / t.h), "Ø Tempo"] : null,
         };
       if (want.includes("hr")) {
         const h = await api(`/api/tours/${encodeURIComponent(t.id)}/hr`).catch(() => null);

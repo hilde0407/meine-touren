@@ -1,7 +1,7 @@
 /* =====================  3.112.0 Touren: Seite „Tagesübersicht“ (#/tour/<id>/uebersicht) für Wandern, Rad und andere Touren  =====================
    Gilt für alle Touren mit Strecke außer Skitagen (eigene Ansicht „Ski“) und Gleitschirmflügen (eigene Ansicht „Flug“) und nur mit Zeit und Höhe in der Strecke. Die Tourseite (#/tour/<id>) bekommt bei solchen Touren die
    Einstiegskarte „Tagesübersicht“ (waEintragHtml, aufgerufen in 03-tour.js); die Unterseite lädt die Strecke in voller Auflösung (GET /api/tours/<id>/flug-gpx, app/flug.py, ohne Prüfung der Sportart) und rechnet im Browser
-   (js/80-wander-rechnung.js). Aufbau von oben nach unten: Kennzahlen (Strecke, Aufstieg, Abstieg, Dauer, Bewegungszeit, Höchster Punkt, Geschwindigkeit Ø, Höchste Geschwindigkeit) · Tagesübersicht (3D-Gelände im Sommer-
+   (js/80-wander-rechnung.js). Aufbau von oben nach unten: Kennzahlen (Strecke, Aufstieg, Abstieg, Dauer, Bewegungszeit, Höchster Punkt, Ø Tempo, Höchste Geschwindigkeit) · Tagesübersicht (3D-Gelände im Sommer-
    oder Winterlook, die Spur als Linie mit Schatten, Färben nach Tempo, Steigung, Höhe oder Tageszeit mit Legende, Etappen als Nummernmarken, Gipfel, Pausen; darunter die Wertekarte der gewählten Etappe mit Höhenprofil) ·
    Etappen (Liste in der Reihenfolge der Tour, bei Mehrtagestouren je Tag, mit Balken; Antippen hebt hervor und die Kamera fliegt hin) · Höhenprofil · Tourbilanz. Die Bühne (3D, Zoom, Vollbild) nutzt dieselben Bausteine wie die
    Seiten „Flug“ und „Ski“ (GsTerrain3D / GsView3D, AnsichtVollbild); ohne WebGL gilt die einfache Ansicht. Leitfaden Regel 42. Alles Ausgewertete ist eine Schätzung aus den GPS-Daten. */
@@ -205,7 +205,7 @@ function waBauen(t, A, quelle) {
     fmtZahl(S.hoechstM, 0),
     "m",
     "Höchster Punkt"
-  )}${fig(fmtZahl(S.vAvgKmh, 1), "km/h", "Geschwindigkeit Ø")}${fig(fmtZahl(S.vMaxKmh, 1), "km/h", "Höchste Geschwindigkeit")}</div>`;
+  )}${fig(fmtZahl(S.vAvgKmh, 1), "km/h", "Ø Tempo")}${fig(fmtZahl(S.vMaxKmh, 1), "km/h", "Höchste Geschwindigkeit")}</div>`;
   const row = (l, v, k = "") => `<div class="gsr"><dt>${l}</dt><dd>${v}${k ? `<small>${k}</small>` : ""}</dd></div>`;
 
   /* --- Tagesübersicht (Bühne, Färbung, Legende, Wertekarte) --- */
@@ -240,7 +240,7 @@ function waBauen(t, A, quelle) {
       hoechste === e && A.etappen.length > 1 ? '<span class="gsbest">Höchster Punkt</span>' : ""
     }</span>
       <span class="watb"><span class="watbar" aria-hidden="true"><i data-f="${(e.streckeM / sMax).toFixed(3)}" data-c="${waBalkenFarbe(e, "tempo", A)}"></i></span><span class="watv">${fmtDauer(e.dauerS)}</span></span>
-      <small class="gsths"><span>Geschwindigkeit Ø ${fmtTempo(e.vAvgKmh, {d: 1})}</span> · <span>Höhe ${fmtHm(e.hStart)} → ${fmtHm(e.hEnde)}</span>${ende ? ` · <span class="waende">${ende}</span>` : ""}</small></button></li>`;
+      <small class="gsths"><span>Ø Tempo ${fmtTempo(e.vAvgKmh, {d: 1})}</span> · <span>Höhe ${fmtHm(e.hStart)} → ${fmtHm(e.hEnde)}</span>${ende ? ` · <span class="waende">${ende}</span>` : ""}</small></button></li>`;
   });
   liste += `</ol>`;
 
@@ -262,7 +262,7 @@ function waBauen(t, A, quelle) {
     row("Abstieg", fmtHm(S.abM)) +
     row("Höchster Punkt", fmtHm(S.hoechstM)) +
     row("Tiefster Punkt", fmtHm(S.tiefstM)) +
-    row("Geschwindigkeit Ø", fmtTempo(S.vAvgKmh), "<span>in Bewegung</span>") +
+    row("Ø Tempo", fmtTempo(S.vAvgKmh), "<span>in Bewegung</span>") +
     row("Höchste Geschwindigkeit", fmtTempo(S.vMaxKmh)) +
     row("Aufzeichnung", `${fmtZahl(fixes.length, 0)} <span>Messpunkte</span>`, `${quelle === "original" ? "<span>Originaldatei</span>" : "<span>gespeicherte Strecke</span>"}${S.mitGeschwindigkeit ? " · <span>mit Geschwindigkeit der Uhr</span>" : ""}`) +
     `</dl>`;

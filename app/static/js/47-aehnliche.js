@@ -32,7 +32,7 @@ function aeRow(r, bestId) {
     sub = [r.name ? `<span>${esc(r.name)}</span>` : "", r.geraet ? `<span class="aedev">${esc(r.geraet)}</span>` : ""].filter(Boolean).join(" · ");
   return `<li class="aer${r.aktuell ? " cur" : ""}"><div class="aeh">${head}${tags}</div>${sub ? `<div class="aesub">${sub}</div>` : ""}<div class="aem">` +
     aeCell("Dauer", aeDur(r.dauer_s), dl.dauer) + aeCell("Strecke", r.strecke_m == null ? "–" : fmtKm(r.strecke_m / 1000), dl.strecke) +
-    aeCell("Aufstieg", r.auf_m == null ? "–" : fmtHm(r.auf_m), dl.auf) + aeCell("Tempo", r.tempo_kmh == null ? "–" : fmtTempo(r.tempo_kmh), dl.tempo) + `</div></li>`;
+    aeCell("Aufstieg", r.auf_m == null ? "–" : fmtHm(r.auf_m), dl.auf) + aeCell("Ø Tempo", r.tempo_kmh == null ? "–" : fmtTempo(r.tempo_kmh), dl.tempo) + `</div></li>`;
 }
 /* Kurzaussage: [fett, Zusatz] – der Text steht in der Zeile des Abschnitts und im Kopf des Inhalts */
 function aeSaid(a) {

@@ -182,7 +182,7 @@ function skiAbListe(A) {
         A.summary.steilste === s ? '<span class="gsbest">steilste</span>' : ""
       }${A.summary.laengste === s ? '<span class="gsbest">längste</span>' : ""}</span>
       <span class="skitb"><span class="skitbar" aria-hidden="true"><i style="--f:${f};--c:${R.FARBEN_TEMPO[R.stufeTempo(s.vMaxKmh)]}"></i></span><span class="skitv">${fmtTempo(s.vMaxKmh, {d: 0})}</span></span>
-      <small class="gsths"><span>Geschwindigkeit Ø ${fmtTempo(s.vAvgKmh, {d: 0})}</span> · <span>Gefälle Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)})</span> · <span>max. ${fmtPct(s.gefMaxPct)} (${skiGrad(
+      <small class="gsths"><span>Ø Tempo ${fmtTempo(s.vAvgKmh, {d: 0})}</span> · <span>Gefälle Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)})</span> · <span>max. ${fmtPct(s.gefMaxPct)} (${skiGrad(
         s.gefMaxGrad
       )})</span>${s.luecke ? ' · <span class="skiluecke">enthält eine Lücke</span>' : ""}</small></button></li>`;
     })

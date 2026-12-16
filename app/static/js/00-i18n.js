@@ -231,7 +231,6 @@ lokal gespeichert|stored locally
 🎨 Streckenfarbe|🎨 Track colour
 🎨 Strecken|🎨 Tracks
 Dauer|Duration
-Tempo im Schnitt|Average speed
 Höchster Punkt|Highest point
 Fotos hinzufügen …|Add photos …
 Zeit per GPS prüfen|Check time via GPS
@@ -347,7 +346,7 @@ Satellit|Satellite
 Lade Strecke …|Loading track …
 Analyse|Analysis
 Bewegungszeit|Moving time
-Ø-Tempo in Bewegung|Avg. pace while moving
+Ø Tempo in Bewegung|Avg. speed while moving
 Steigung auf der Karte zeigen|Show gradient on map
 Pausen auf der Karte zeigen|Show pauses on map
 Mit anderer Tour vergleichen …|Compare with another tour …

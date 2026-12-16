@@ -2210,7 +2210,6 @@ Deine längste Wanderung mit Name und Datum der Tour. || Your longest hike with 
 Ziel: 1000 km im Jahr || Goal: 1000 km a year || Objectif : 1000 km par an || Objetivo: 1000 km al año
 1000 km im Jahr || 1000 km a year || 1000 km par an || 1000 km al año
 Fortschrittsbalken für dein Jahresziel in Kilometern. || Progress bar for your yearly goal in kilometres. || Barre de progression pour votre objectif annuel en kilomètres. || Barra de progreso de tu objetivo anual en kilómetros.
-Durchschnittstempo || Average speed || Vitesse moyenne || Velocidad media
 Deine mittlere Geschwindigkeit der letzten 12 Monate. || Your average speed over the last 12 months. || Votre vitesse moyenne des 12 derniers mois. || Tu velocidad media de los últimos 12 meses.
 Größter Aufstieg || Greatest ascent || Plus grand dénivelé positif || Mayor desnivel positivo
 Die Tour mit dem größten Aufstieg. || The tour with the most ascent. || Le parcours avec le plus de dénivelé. || La ruta con más desnivel.
@@ -4668,7 +4667,6 @@ Die Strecke dieser Tour hat zu wenige Punkte für eine Flugauswertung. || The tr
 Die Aufzeichnung zeigt keinen Flug: Sie ist zu kurz oder die Höhe ändert sich kaum. || The recording shows no flight: it is too short or the elevation hardly changes. || L’enregistrement ne montre pas de vol : il est trop court ou l’altitude varie à peine. || La grabación no muestra ningún vuelo: es demasiado corta o la altitud apenas cambia.
 Für diese Tour liegt keine Strecke vor. || There is no track for this tour. || Il n’y a pas de tracé pour ce parcours. || No hay trazado para esta ruta.
 Flugdauer || Flight time || Durée du vol || Duración del vuelo
-Max. Höhe || Max. altitude || Altitude max. || Altitud máx.
 Max. Steigen || Max. climb || Montée max. || Ascenso máx.
 Thermiken || Thermals || Thermiques || Térmicas
 {} Thermiken || {} thermals || {} thermiques || {} térmicas
@@ -4832,7 +4830,7 @@ längste || longest || la plus longue || más largo
 Strecke Abfahrten || Distance of the runs || Distance des descentes || Distancia de los descensos
 Höchste Geschwindigkeit || Top speed || Vitesse maximale || Velocidad máxima
 Steilstes Gefälle || Steepest gradient || Pente maximale || Pendiente máxima
-Geschwindigkeit Ø {} || Speed avg. {} || Vitesse moy. {} || Velocidad media {}
+Ø Tempo {} || Avg. speed {} || Vitesse moy. {} || Velocidad media {}
 Gefälle Ø {} || Gradient avg. {} || Pente moy. {} || Pendiente media {}
 Aktive Zeit || Active time || Temps actif || Tiempo activo
 Dauer ohne Pausen || Duration without breaks || Durée sans pauses || Duración sin pausas
@@ -4948,7 +4946,8 @@ ab {} m || from {} m || à partir de {} m || desde {} m
 unter {} % || below {} % || moins de {} % || menos de {} %
 Start einer Etappe || Start of a stage || Début d’une étape || Inicio de una etapa
 Ende einer Etappe || End of a stage || Fin d’une étape || Fin de una etapa
-Geschwindigkeit Ø || Speed avg. || Vitesse moy. || Velocidad media
+Ø Tempo || Avg. speed || Vitesse moy. || Velocidad media
+Ø Tempo gesamt || Avg. speed overall || Vitesse moy. totale || Velocidad media total
 Tourbilanz || Tour summary || Bilan de la sortie || Balance de la ruta
 Eine Etappe antippen zeigt ihre Werte. || Tap a stage to see its values. || Touchez une étape pour voir ses valeurs. || Toca una etapa para ver sus valores.
 Tag {} || Day {} || Jour {} || Día {}

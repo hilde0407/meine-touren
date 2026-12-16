@@ -211,7 +211,7 @@ def test_aufbau_kennzahlen_und_reihenfolge(pw, app):
         figs = pg.locator("#wafigs .fig")
         assert figs.count() == 8
         txt = [figs.nth(i).inner_text().replace("\n", " ") for i in range(8)]
-        for i, w in enumerate(("Strecke", "Aufstieg", "Abstieg", "Dauer", "Bewegungszeit", "Höchster Punkt", "Geschwindigkeit Ø", "Höchste Geschwindigkeit")):
+        for i, w in enumerate(("Strecke", "Aufstieg", "Abstieg", "Dauer", "Bewegungszeit", "Höchster Punkt", "Ø Tempo", "Höchste Geschwindigkeit")):
             assert w in txt[i], txt
         assert txt[0].startswith("14,") or txt[0].startswith("15,"), txt[0]          # Soll 14,3 km (mit Zittern der Lage etwas mehr)
         assert txt[1].startswith("1.1") or txt[1].startswith("1,1") or txt[1].startswith("1 1") or txt[1].startswith("1 ") or "110" in txt[1], txt[1]

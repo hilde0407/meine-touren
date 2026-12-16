@@ -85,7 +85,7 @@ Object.assign(window.SL_WT, {
     fam: "tour", cat: "grafik", icon: "cmp", name: "Diese Tour und dein Durchschnitt", title: () => "Diese Tour und dein Durchschnitt", defaults: {values: ["km", "up", "pace"]},
     kurz: cfg => (cfg.basis === "all" ? ["Alle Touren"] : cfg.basis === "year" ? ["Touren dieses Jahres"] : []),
     desc: "Strecke, Aufstieg, Tempo oder Dauer dieser Tour gegen den Median deiner Touren gleicher Sportart, als Balken mit Marke.",
-    fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, options: [["km", "Strecke"], ["up", "Aufstieg"], ["pace", "Tempo"], ["dur", "Dauer"]]},
+    fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, options: [["km", "Strecke"], ["up", "Aufstieg"], ["pace", "Ø Tempo"], ["dur", "Dauer"]]},
       {k: "basis", kind: "radio", def: "sport", label: "Vergleichen mit", options: [["sport", "Gleiche Sportart"], ["all", "Allen Touren"], ["year", "Touren dieses Jahres"]]}, {kind: "title"}],
     preview: () => slPrev('<svg viewBox="0 0 120 40" class="slpvs" aria-hidden="true"><rect class="slhb" x="0" y="4" width="84" height="8" rx="4"/><rect class="slmk" x="58" y="1" width="2" height="14"/><rect class="slhb" x="0" y="24" width="40" height="8" rx="4"/><rect class="slmk" x="58" y="21" width="2" height="14"/></svg>'),
     render(c, b, cfg, {t}) {
@@ -96,7 +96,7 @@ Object.assign(window.SL_WT, {
       const pace = o => (o.h > 0.2 ? o.km / o.h : null),
         M = {
           km: ["Strecke", t.km, others.map(o => o.km), slKm], up: ["Aufstieg", t.up_m, others.map(o => o.up_m).filter(v => v != null), slHm],
-          pace: ["Tempo", pace(t), others.map(pace).filter(v => v != null), v => fmtTempo(v)], dur: ["Dauer", t.h > 0 ? t.h * 3600 : null, others.filter(o => o.h > 0).map(o => o.h * 3600), s => fmtDauer(s, {summe: true})],
+          pace: ["Ø Tempo", pace(t), others.map(pace).filter(v => v != null), v => fmtTempo(v)], dur: ["Dauer", t.h > 0 ? t.h * 3600 : null, others.filter(o => o.h > 0).map(o => o.h * 3600), s => fmtDauer(s, {summe: true})],
         },
         want = (cfg.values && cfg.values.length ? cfg.values : ["km", "up", "pace"]).filter(k => M[k]),
         rows = want.map(k => {
@@ -292,7 +292,7 @@ const planErgModus = () => {
 };
 /* 3.48.0 Rückblick „Wie ist es gelaufen?“ (ohne Plan): Dauer, Strecke, Aufstieg und Tempo gegenüber den eigenen Touren derselben Sportart der letzten 12 Monate und den ähnlichen Touren
    (Median-Verhältnis, Schwellen 80 %/125 %, Server: app/tourrueckblick.py). Mit verknüpftem Plan gilt allein Plan und Ergebnis. */
-const RB_ROWS = [["dauer", "Dauer"], ["strecke", "Strecke"], ["auf", "Aufstieg"], ["tempo", "Tempo"]];
+const RB_ROWS = [["dauer", "Dauer"], ["strecke", "Strecke"], ["auf", "Aufstieg"], ["tempo", "Ø Tempo"]];
 const RB_WORD = {
   dauer: {unter: "kürzer als üblich", aehnlich: "ähnlich lang wie üblich", ueber: "länger als üblich"},
   strecke: {unter: "kürzer als üblich", aehnlich: "ähnlich lang wie üblich", ueber: "länger als üblich"},
