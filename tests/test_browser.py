@@ -845,7 +845,7 @@ def test_links_overview(page):
     page.locator("[data-rv]").first.click()
     page.wait_for_selector(".uidlg .uibox"); page.locator(".uidlg .uifoot button", has_text="Widerrufen").click()
     page.wait_for_function("n => document.querySelectorAll('[data-rv]').length === n - 1", arg=n, timeout=ms(15000))
-    page.goto(base + "#/admin"); page.wait_for_selector("#lklink", timeout=ms(15000))
+    page.goto(base + "#/admin"); page.wait_for_selector("#lklink", state="attached", timeout=ms(15000))
 
 
 def test_share_slideshow_button(page):

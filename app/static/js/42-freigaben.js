@@ -91,7 +91,13 @@ const _admLk = VIEWS.admin;
 VIEWS.admin = async (...a) => {
   await _admLk(...a);
   const m = $("#main");
-  if (m && !m.querySelector("#lklink")) m.insertAdjacentHTML("afterbegin", `<div class="row mb12"><a class="btn alt sm" id="lklink" href="#/links">🔗 Freigegebene Links verwalten</a></div>`);
+  /* 3.117.0: der Knopf steht im Reiter „Sicherung & Zugang“ (dort geht es um Zugriff), nicht mehr über der Überschrift; ohne Reiter (Betrachter) unter der Überschrift */
+  const ziel = m && m.querySelector('.atab[data-t="sicher"] .gbody');
+  if (m && !m.querySelector("#lklink")) {
+    const h = `<div class="row mb12"><a class="btn alt sm" id="lklink" href="#/links">🔗 Freigegebene Links</a></div>`;
+    if (ziel) ziel.insertAdjacentHTML("beforeend", h);
+    else m.insertAdjacentHTML("afterbegin", h);
+  }
 };
 document.addEventListener("click", e => {
   if (!e.target.closest || !e.target.closest("#umenu")) return;

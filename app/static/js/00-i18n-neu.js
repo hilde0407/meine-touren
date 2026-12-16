@@ -2947,6 +2947,7 @@ Keine Reise || Not a trip || Pas un voyage || No es un viaje
 Teilen & Export || Share & export || Partager & exporter || Compartir y exportar
 Freigegebene Links verwalten || Manage shared links || Gérer les liens partagés || Gestionar enlaces compartidos
 🔗 Freigegebene Links verwalten || 🔗 Manage shared links || 🔗 Gérer les liens partagés || 🔗 Gestionar enlaces compartidos
+🔗 Freigegebene Links || 🔗 Shared links || 🔗 Liens partagés || 🔗 Enlaces compartidos
 km/h im Schnitt || km/h on average || km/h en moyenne || km/h de media
 Skifahren || Skiing || Ski || Esquí
 Orte & Ausrüstung || Places & gear || Lieux & équipement || Lugares y equipo

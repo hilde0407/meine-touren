@@ -172,7 +172,7 @@ async function pulsDraw(main, Y) {
     py = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
   let dots = "";
   [lo + 5, (lo + hi) / 2, hi - 5].forEach(v => (dots += `<line x1="${L0}" x2="${W}" y1="${py(v)}" y2="${py(v)}" stroke="var(--rule)"/><text x="${L0 - 6}" y="${py(v) + 4}" text-anchor="end">${Math.round(v)}</text>`));
-  dots += seq.map(x => `<a href="#/tour/${x.id}"><circle cx="${px(x).toFixed(1)}" cy="${py(x.avg).toFixed(1)}" r="4.5" fill="${sCol(x.t.sport)}" stroke="var(--card)" stroke-width="1.5"><title>${esc(x.t.name)} – ${fmtDatumKurz(x.t.date)}: Ø ${x.avg}\u00a0bpm, max ${x.max}\u00a0bpm</title></circle></a>`).join("");
+  dots += seq.map(x => `<a href="#/tour/${x.id}"><circle class="pthit" cx="${px(x).toFixed(1)}" cy="${py(x.avg).toFixed(1)}" r="22" fill="transparent"/><circle cx="${px(x).toFixed(1)}" cy="${py(x.avg).toFixed(1)}" r="4.5" fill="${sCol(x.t.sport)}" stroke="var(--card)" stroke-width="1.5"><title>${esc(x.t.name)} – ${fmtDatumKurz(x.t.date)}: Ø ${x.avg}\u00a0bpm, max ${x.max}\u00a0bpm</title></circle></a>`).join("");
   dots += `<text x="${L0}" y="${H - 8}">${fmtDatumKurz(seq[0].t.date)}</text><text x="${W}" y="${H - 8}" text-anchor="end">${fmtDatumKurz(seq[seq.length - 1].t.date)}</text>`;
   const hard = [...sel].map(x => ({...x, hs: (x.zones[3] + x.zones[4]) / x.sec})).sort((a, b) => b.hs - a.hs || b.avg - a.avg).slice(0, 8),
     zbar = `<div class="zbar">${zs.map((s, i) => `<span style="flex:${Math.max(s, 0.001)};background:${HR_ZC[i]}" title="Z${i + 1} ${HR_ZN[i]}: ${fmtDauer(s)}"></span>`).join("")}</div>
