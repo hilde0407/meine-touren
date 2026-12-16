@@ -48,6 +48,10 @@ import java.util.function.Supplier;
  * Hinweis: Alles hier läuft nur auf einem Gerät mit Google Play Services und einem Chromecast im selben WLAN; es ist ohne Gerät nicht prüfbar.
  */
 public class CastBridge {
+    /** 3.113.1: gesetzt von MainActivity – true, solange eine fremde oberste Seite läuft (dann tut keine Brückenmethode etwas). */
+    volatile java.util.function.BooleanSupplier sperre;
+    private boolean gesperrt() { java.util.function.BooleanSupplier s = sperre; return s != null && s.getAsBoolean(); }
+
     private final Activity act;
     private final WebView web;
     private final Supplier<String> server;
@@ -195,12 +199,13 @@ public class CastBridge {
         act.runOnUiThread(() -> web.evaluateJavascript("window.dispatchEvent(new CustomEvent('mtcast',{detail:" + json + "}))", null));
     }
 
-    @JavascriptInterface public boolean verfuegbar() { return ok; }
+    @JavascriptInterface public boolean verfuegbar() { if (gesperrt()) return false; return ok; }
 
-    @JavascriptInterface public String status() { return CastRegeln.status(zustand, geraet, ""); }
+    @JavascriptInterface public String status() { if (gesperrt()) return ""; return CastRegeln.status(zustand, geraet, ""); }
 
     @JavascriptInterface
     public void start() {
+        if (gesperrt()) return;
         act.runOnUiThread(() -> {
             try {
                 if (!ok) { melde("fehler", "", "nicht-verfuegbar"); return; }
@@ -268,6 +273,7 @@ public class CastBridge {
 
     @JavascriptInterface
     public String basis(String b, String quelle) {
+        if (gesperrt()) return "";
         try {
             String n = b == null ? "" : b.trim();
             if (n.isEmpty()) { basis = ""; basisAusdruecklich = false; return "ok"; }
@@ -284,6 +290,7 @@ public class CastBridge {
 
     @JavascriptInterface
     public String senden(String url, String titel) {
+        if (gesperrt()) return "";
         try {
             if (!ok) return "nicht-verfuegbar";
             String b = basis;
@@ -342,6 +349,7 @@ public class CastBridge {
 
     @JavascriptInterface
     public void stop() {
+        if (gesperrt()) return;
         act.runOnUiThread(() -> {
             try {
                 if (sm != null) sm.endCurrentSession(true);

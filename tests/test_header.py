@@ -13,7 +13,7 @@ def test_security_headers():
     from app import main
     c = TestClient(main.app)
     r = c.get("/")
-    assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-frame-options"] == "SAMEORIGIN"
+    assert r.headers["x-content-type-options"] == "nosniff" and r.headers["x-frame-options"] == "DENY"
     csp = r.headers["content-security-policy"]
     assert "script-src 'self' blob:;" in csp and "'unsafe-inline'" not in csp.split("script-src")[1].split(";")[0] and "object-src 'none'" in csp
     assert c.get("/api/version").headers["x-content-type-options"] == "nosniff"
@@ -50,7 +50,7 @@ def test_csp_diashow_nur_gstatic_mehr_3830():
     from app import main
     c = TestClient(main.app)
     sl = c.get("/slideshow.html").headers["content-security-policy"]
-    assert sl.replace(" https://www.gstatic.com", "") == main.CSP_APP and sl != main.CSP_APP
+    assert sl.replace(" https://www.gstatic.com", "") == main.CSP_APP.replace(" frame-src 'none';", "") and sl != main.CSP_APP     # 3.113.1: Diashow ohne frame-src
     assert sl.count("gstatic") == 1 and "'unsafe-inline'" not in sl.split("script-src")[1].split(";")[0] and "unsafe-eval" not in sl
     assert "object-src 'none'" in sl and "connect-src 'self' https://tile" in sl and "gstatic" not in sl.split("connect-src")[1]
     for p in ("/", "/index.html", "/share.html", "/show.html", "/rueckblick.html", "/reset.html", "/s/gibtsnicht", "/reset/gibtsnicht"):

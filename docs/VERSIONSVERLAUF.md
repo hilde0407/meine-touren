@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.113.1 – Sicherheit: Brücke der Android-App nur für eigene Seiten
+
+- Härtung zu MT-06: Fremde oberste Seiten bekommen keine Brücke (Abnehmen, Sperre, Wiederanbringen), fremde Unterframes werden nicht geladen, Links an andere Apps nur mit Web-/mailto-/tel-/geo-/sms-Adressen, Seiten ohne `<iframe>`: CSP `frame-src 'none'`, `frame-ancestors 'none'`, `X-Frame-Options: DENY`.
+
 ## Version 3.113.0 – Baustein „Letzter Skitag“
 
 - Neuer Baustein der Übersicht: Titel und Datum des jüngsten Skitags (Ski alpin, höchstens 12 Monate alt), Abfahrten, Abstieg, Höchste Geschwindigkeit, Dauer und eine schmale Zeitverteilungs-Leiste; Antippen öffnet die Ski-Seite. Ohne Skitag unsichtbar.

@@ -52,6 +52,8 @@ jobs:
           java -cp /tmp/jc de.meinetouren.app.CastRegelnCheck
           javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/UrlScope.java tests/android/UrlScopeCheck.java
           java -cp /tmp/jc de.meinetouren.app.UrlScopeCheck
+          javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/UrlScope.java android/app/src/main/java/de/meinetouren/app/BrueckenWaechter.java tests/android/BrueckenWaechterCheck.java
+          java -cp /tmp/jc de.meinetouren.app.BrueckenWaechterCheck
       - name: Signierschlüssel bereitstellen (falls als Secret hinterlegt)
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

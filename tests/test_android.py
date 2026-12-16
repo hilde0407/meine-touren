@@ -61,7 +61,7 @@ def test_bridge_device_info_wired():
     ma = (d / "MainActivity.java").read_text(encoding="utf8")
     assert "public String deviceInfo()" in ma and "DeviceInfo.json(installId(), Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, appVersion())" in ma
     assert "getPackageInfo(getPackageName(), 0).versionName" in ma and "BuildConfig" not in ma
-    assert 'public String version() { return appVersion(); }' in ma and 'o.put("version", appVersion())' in ma
+    assert 'public String version() { if (waechter.fremd()) return ""; return appVersion(); }' in ma and 'o.put("version", appVersion())' in ma
     assert not re.search(r'"\d+\.\d+\.\d+"', ma) and not re.search(r'MeineTourenApp/\d', ma), "fest eingetragene Versionsnummer"
     assert "UUID.randomUUID()" in ma and '"install_id"' in ma
     for verboten in ("ANDROID_ID", "getImei", "getDeviceId", "getSerial", "Build.SERIAL", "getMacAddress", "AdvertisingId"):

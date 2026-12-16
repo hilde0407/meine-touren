@@ -58,10 +58,11 @@ _EXT = "https://tile.openstreetmap.org https://tile.opentopomap.org https://serv
 # Für die Hauptoberfläche: nur eigene Skripte (kein Inline-JavaScript), Kacheln/Höhendaten nur von den bekannten Kartenservern.
 CSP_APP = ("default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
            f"img-src 'self' data: blob: {_EXT}; connect-src 'self' {_EXT}; font-src 'self' data:; media-src 'self' blob:; "
-           "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
+           "object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'")      # 3.113.1: kein <iframe> in der Oberfläche (weder eigener noch fremder), niemand bettet die Seiten ein
 # 3.83.0: NUR die Diashow darf das Google-Cast-Sender-Skript laden (Streamen im Browser; wird erst beim Tippen auf den Cast-Knopf eingefügt). Sonst nichts erweitert.
 CAST_SDK_QUELLE = "https://www.gstatic.com"
-CSP_SLIDESHOW = CSP_APP.replace("script-src 'self' blob:;", f"script-src 'self' blob: {CAST_SDK_QUELLE};", 1)
+# Die Diashow behält die bisherige Regel für Frames (frame-src folgt default-src 'self'), weil das Cast-Skript ohne Gerät/Browser-Test nicht geprüft ist, ob es einen Frame braucht.
+CSP_SLIDESHOW = CSP_APP.replace("script-src 'self' blob:;", f"script-src 'self' blob: {CAST_SDK_QUELLE};", 1).replace(" frame-src 'none';", "", 1)
 
 
 @app.middleware("http")
@@ -69,7 +70,7 @@ async def no_stale_static(request: Request, call_next):
     r = await call_next(request)
     p = request.url.path
     r.headers.setdefault("X-Content-Type-Options", "nosniff")
-    r.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    r.headers.setdefault("X-Frame-Options", "DENY")
     r.headers.setdefault("Referrer-Policy", "same-origin")
     if p in ("/", "/index.html", "/share.html", "/rueckblick.html", "/show.html", "/slideshow.html", "/reset.html", "/fernbedienung.html") or p.startswith(("/s/", "/reset/")):
         r.headers.setdefault("Content-Security-Policy", CSP_SLIDESHOW if p == "/slideshow.html" else CSP_APP)

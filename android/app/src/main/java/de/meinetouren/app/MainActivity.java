@@ -39,6 +39,8 @@ import java.util.UUID;
 public class MainActivity extends Activity {
     private static final int REQ_PERM = 11, REQ_FILE = 12, REQ_PHOTO = 13;
     private WebView web;
+    private Bridge bridge;
+    private final BrueckenWaechter waechter = new BrueckenWaechter();      // 3.113.1: Brücken nur für eigene Seiten (Härtung zu MT-06)
     private CastBridge cast;
     private SharedPreferences prefs;
     private ValueCallback<Uri[]> fileCb;
@@ -59,17 +61,28 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setGeolocationEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);                                   // 3.113.1: file:///android_asset/ (setup.html, error.html) bleibt davon unberührt
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setSupportMultipleWindows(false);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
         s.setUserAgentString(s.getUserAgentString() + " MeineTourenApp/" + appVersion());
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
-        web.addJavascriptInterface(new Bridge(), "MTApp");
+        bridge = new Bridge();
+        web.addJavascriptInterface(bridge, "MTApp");
         cast = new CastBridge(this, web, this::server);      // 3.81.0: „Auf Fernseher streamen“ (Chromecast) – window.MTCast; ohne Google Play bleibt verfuegbar() false
         cast.init();
         web.addJavascriptInterface(cast, "MTCast");
+        cast.sperre = waechter::fremd;                          // 3.113.1: Brücke nur für eigene Seiten
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 try {
+                    if (BrueckenWaechter.fremdesDokument(r.isForMainFrame(), r.getRequestHeaders(), r.getUrl().toString(), server())) {      // 3.113.1: kein fremder Unterframe
+                        AppLog.log("Fremder Unterframe nicht geladen");
+                        return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden", new java.util.HashMap<String, String>(), new java.io.ByteArrayInputStream(new byte[0]));
+                    }
                     if (OfflineCache.wanted(server(), r)) return OfflineCache.serve(MainActivity.this, r);
                 } catch (Throwable t) { AppLog.log("Offline-Speicher: " + t.getClass().getSimpleName()); }
                 return null;
@@ -80,7 +93,7 @@ public class MainActivity extends Activity {
                 String u = r.getUrl().toString();
                 String base = server();
                 if (base.length() > 0 && UrlScope.inScope(u, base)) return false;      // 3.112.1 (MT-06): Schema, Host und Port, nicht nur der Anfang der Adresse
-                if (u.startsWith("file:///android_asset/")) return false;
+                if (BrueckenWaechter.assetSeite(u)) return false;                       // 3.113.1: nur setup.html und error.html aus den Assets
                 if (base.length() > 0 && UrlScope.httpsUmstellung(u, base)) {                       // Weiterleitung http -> https beim selben Host: in der App bleiben
                     if (r.isForMainFrame()) {
                         prefs.edit().putString("server", u.replaceAll("^(https://[^/]+).*$", "$1")).apply();
@@ -88,8 +101,30 @@ public class MainActivity extends Activity {
                     }
                     return false;
                 }
+                if (!r.isForMainFrame()) return true;                                   // 3.113.1: ein Unterframe startet keine andere App
+                if (!BrueckenWaechter.externOk(u)) { AppLog.log("Link abgelehnt (Schema)"); return true; }
                 try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); } catch (Exception e) { /* keine App */ }
                 return true;
+            }
+
+            /* 3.113.1: Wächter – bei einer fremden obersten Seite die Brücken abnehmen, bei Rückkehr wieder anbringen (und einmal neu laden) */
+            @Override
+            public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
+                BrueckenWaechter.Aktion a = waechter.gestartet(url, server());
+                if (a == BrueckenWaechter.Aktion.ENTFERNEN) {
+                    v.removeJavascriptInterface("MTApp");
+                    v.removeJavascriptInterface("MTCast");
+                    AppLog.log("Fremde Seite: Brücken abgenommen");
+                } else if (a == BrueckenWaechter.Aktion.ANBRINGEN) {
+                    v.addJavascriptInterface(bridge, "MTApp");
+                    v.addJavascriptInterface(cast, "MTCast");
+                    AppLog.log("Eigene Seite: Brücken wieder angebracht");
+                }
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                if (waechter.fertig(url, server())) v.reload();
             }
 
             @Override
@@ -352,7 +387,8 @@ public class MainActivity extends Activity {
                 if (go == null) {
                     Toast.makeText(this, getString(R.string.send_failed), Toast.LENGTH_LONG).show();
                     web.loadUrl(server() + "/");
-                } else web.loadUrl(go);
+                } else if (UrlScope.inScope(go, server()) || UrlScope.httpsUmstellung(go, server())) web.loadUrl(go);      // 3.113.1: Ziel aus der Serverantwort nur im eigenen Ursprung
+                else web.loadUrl(server() + "/");
             });
         }).start();
     }
@@ -403,13 +439,14 @@ public class MainActivity extends Activity {
 
     /* ---------- Brücke zur Weboberfläche ---------- */
     public class Bridge {
-        @JavascriptInterface public String version() { return appVersion(); }
+        @JavascriptInterface public String version() { if (waechter.fremd()) return ""; return appVersion(); }
         /** Ab 3.49.0: Geräteangaben für „Meine Geräte“ (zufällige Installationskennung, Hersteller, Modell, Android- und App-Version) als JSON. */
-        @JavascriptInterface public String deviceInfo() { return DeviceInfo.json(installId(), Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, appVersion()); }
-        @JavascriptInterface public String serverUrl() { return server(); }
+        @JavascriptInterface public String deviceInfo() { if (waechter.fremd()) return ""; return DeviceInfo.json(installId(), Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, appVersion()); }
+        @JavascriptInterface public String serverUrl() { if (waechter.fremd()) return ""; return server(); }
 
         @JavascriptInterface
         public void setServer(String u) {
+            if (waechter.fremd()) return;
             final String v = normalizeServer(u);
             prefs.edit().putString("server", v).apply();
             runOnUiThread(() -> web.loadUrl(v.length() == 0 ? "file:///android_asset/setup.html" : v + "/"));
@@ -417,21 +454,23 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void changeServer() {
+            if (waechter.fremd()) return;
             prefs.edit().remove("server").apply();
             runOnUiThread(() -> web.loadUrl("file:///android_asset/setup.html"));
         }
 
-        @JavascriptInterface public void startRecording(String sport, String name) { prefs.edit().putInt("photos_taken", 0).apply(); Recorder.get(MainActivity.this).start(sport, name); }
-        @JavascriptInterface public boolean addWaypoint(String note) { return Recorder.get(MainActivity.this).addWaypoint(note); }
-        @JavascriptInterface public String waypoints() { return Recorder.get(MainActivity.this).store().waypointsJson(); }
-        @JavascriptInterface public void pauseRecording() { Recorder.get(MainActivity.this).pause(); }
-        @JavascriptInterface public void resumeRecording() { Recorder.get(MainActivity.this).resume(); }
-        @JavascriptInterface public void stopRecording(String name) { Recorder.get(MainActivity.this).stop(name); }
-        @JavascriptInterface public String status() { return Recorder.get(MainActivity.this).statusJson(); }
-        @JavascriptInterface public String points(int max) { return Recorder.get(MainActivity.this).store().pointsJson(max); }
-        @JavascriptInterface public String takeFinished() { return Recorder.get(MainActivity.this).finishedGpx(); }
+        @JavascriptInterface public void startRecording(String sport, String name) { if (waechter.fremd()) return; prefs.edit().putInt("photos_taken", 0).apply(); Recorder.get(MainActivity.this).start(sport, name); }
+        @JavascriptInterface public boolean addWaypoint(String note) { if (waechter.fremd()) return false; return Recorder.get(MainActivity.this).addWaypoint(note); }
+        @JavascriptInterface public String waypoints() { if (waechter.fremd()) return ""; return Recorder.get(MainActivity.this).store().waypointsJson(); }
+        @JavascriptInterface public void pauseRecording() { if (waechter.fremd()) return; Recorder.get(MainActivity.this).pause(); }
+        @JavascriptInterface public void resumeRecording() { if (waechter.fremd()) return; Recorder.get(MainActivity.this).resume(); }
+        @JavascriptInterface public void stopRecording(String name) { if (waechter.fremd()) return; Recorder.get(MainActivity.this).stop(name); }
+        @JavascriptInterface public String status() { if (waechter.fremd()) return ""; return Recorder.get(MainActivity.this).statusJson(); }
+        @JavascriptInterface public String points(int max) { if (waechter.fremd()) return ""; return Recorder.get(MainActivity.this).store().pointsJson(max); }
+        @JavascriptInterface public String takeFinished() { if (waechter.fremd()) return ""; return Recorder.get(MainActivity.this).finishedGpx(); }
         @JavascriptInterface
         public boolean takePhoto() {
+            if (waechter.fremd()) return false;
             Recorder r = Recorder.get(MainActivity.this);
             String st = r.state();
             if (!"recording".equals(st) && !"paused".equals(st)) return false;
@@ -457,36 +496,38 @@ public class MainActivity extends Activity {
             });
             return true;
         }
-        @JavascriptInterface public String photoMode() { return RecPhotos.mode(MainActivity.this); }
-        @JavascriptInterface public void setPhotoMode(String m) { prefs.edit().putString("photo_mode", "end".equals(m) ? "end" : "now").apply(); }
-        @JavascriptInterface public void setRoute(String pts, String name) { Navi.setRoute(MainActivity.this, pts, name); }
-        @JavascriptInterface public String routePoints() { return Navi.points(MainActivity.this); }
-        @JavascriptInterface public void clearRoute() { Navi.clear(MainActivity.this); }
-        @JavascriptInterface public String routeInfo() { return Navi.info(MainActivity.this); }
-        @JavascriptInterface public boolean offlineServed() { return OfflineCache.offline(); }
-        @JavascriptInterface public String offlineStats() { return OfflineCache.stats(MainActivity.this); }
-        @JavascriptInterface public void clearOffline() { OfflineCache.clear(MainActivity.this); }
-        @JavascriptInterface public boolean weatherOn() { return WeatherWatch.enabled(MainActivity.this); }
-        @JavascriptInterface public void setWeather(boolean on) { WeatherWatch.setEnabled(MainActivity.this, on); }
-        @JavascriptInterface public String weatherInfo() { return WeatherWatch.info(); }
-        @JavascriptInterface public String lang() { return GuideText.lang; }
-        @JavascriptInterface public void setLang(String l) { Navi.setLang(MainActivity.this, l); }
-        @JavascriptInterface public void setGuide(boolean on) { Navi.setEnabled(MainActivity.this, on); }
-        @JavascriptInterface public void guideTest() { Navi.speak(MainActivity.this, GuideText.test()); }
-        @JavascriptInterface public void uploadPhotos() { RecPhotos.flushAsync(MainActivity.this); }
+        @JavascriptInterface public String photoMode() { if (waechter.fremd()) return ""; return RecPhotos.mode(MainActivity.this); }
+        @JavascriptInterface public void setPhotoMode(String m) { if (waechter.fremd()) return; prefs.edit().putString("photo_mode", "end".equals(m) ? "end" : "now").apply(); }
+        @JavascriptInterface public void setRoute(String pts, String name) { if (waechter.fremd()) return; Navi.setRoute(MainActivity.this, pts, name); }
+        @JavascriptInterface public String routePoints() { if (waechter.fremd()) return ""; return Navi.points(MainActivity.this); }
+        @JavascriptInterface public void clearRoute() { if (waechter.fremd()) return; Navi.clear(MainActivity.this); }
+        @JavascriptInterface public String routeInfo() { if (waechter.fremd()) return ""; return Navi.info(MainActivity.this); }
+        @JavascriptInterface public boolean offlineServed() { if (waechter.fremd()) return false; return OfflineCache.offline(); }
+        @JavascriptInterface public String offlineStats() { if (waechter.fremd()) return ""; return OfflineCache.stats(MainActivity.this); }
+        @JavascriptInterface public void clearOffline() { if (waechter.fremd()) return; OfflineCache.clear(MainActivity.this); }
+        @JavascriptInterface public boolean weatherOn() { if (waechter.fremd()) return false; return WeatherWatch.enabled(MainActivity.this); }
+        @JavascriptInterface public void setWeather(boolean on) { if (waechter.fremd()) return; WeatherWatch.setEnabled(MainActivity.this, on); }
+        @JavascriptInterface public String weatherInfo() { if (waechter.fremd()) return ""; return WeatherWatch.info(); }
+        @JavascriptInterface public String lang() { if (waechter.fremd()) return ""; return GuideText.lang; }
+        @JavascriptInterface public void setLang(String l) { if (waechter.fremd()) return; Navi.setLang(MainActivity.this, l); }
+        @JavascriptInterface public void setGuide(boolean on) { if (waechter.fremd()) return; Navi.setEnabled(MainActivity.this, on); }
+        @JavascriptInterface public void guideTest() { if (waechter.fremd()) return; Navi.speak(MainActivity.this, GuideText.test()); }
+        @JavascriptInterface public void uploadPhotos() { if (waechter.fremd()) return; RecPhotos.flushAsync(MainActivity.this); }
         @JavascriptInterface
         public String photoInfo() {
+            if (waechter.fremd()) return "";
             try {
                 return new org.json.JSONObject().put("taken", prefs.getInt("photos_taken", 0)).put("pending", RecPhotos.pending(MainActivity.this).length)
                         .put("busy", RecPhotos.busy()).put("error", RecPhotos.error()).toString();
             } catch (Exception e) { return "{}"; }
         }
-        @JavascriptInterface public String backups() { return Recorder.get(MainActivity.this).backupsJson(); }
-        @JavascriptInterface public String backupGpx(String f) { return Recorder.get(MainActivity.this).backupGpx(f); }
-        @JavascriptInterface public void markUploaded() { Recorder.get(MainActivity.this).discard(); }
-        @JavascriptInterface public void discardRecording() { Recorder.get(MainActivity.this).discard(); }
+        @JavascriptInterface public String backups() { if (waechter.fremd()) return ""; return Recorder.get(MainActivity.this).backupsJson(); }
+        @JavascriptInterface public String backupGpx(String f) { if (waechter.fremd()) return ""; return Recorder.get(MainActivity.this).backupGpx(f); }
+        @JavascriptInterface public void markUploaded() { if (waechter.fremd()) return; Recorder.get(MainActivity.this).discard(); }
+        @JavascriptInterface public void discardRecording() { if (waechter.fremd()) return; Recorder.get(MainActivity.this).discard(); }
         @JavascriptInterface
         public String diagnose() {
+            if (waechter.fremd()) return "";
             org.json.JSONObject o = new org.json.JSONObject();
             try {
                 android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
@@ -508,33 +549,38 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openUrl(String u) {
+            if (waechter.fremd()) return;
+            if (!BrueckenWaechter.openUrlOk(u)) { AppLog.log("openUrl abgelehnt (Schema)"); return; }      // 3.113.1: nie file:, content:, intent: …
             runOnUiThread(() -> {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
                 catch (Exception e) { Toast.makeText(MainActivity.this, R.string.no_app, Toast.LENGTH_LONG).show(); }
             });
         }
 
-        @JavascriptInterface public String logText() { return AppLog.tail(30000); }
-        @JavascriptInterface public void clearLog() { AppLog.clear(); }
-        @JavascriptInterface public void appLog(String m) { AppLog.log("[Web] " + m); }
+        @JavascriptInterface public String logText() { if (waechter.fremd()) return ""; return AppLog.tail(30000); }
+        @JavascriptInterface public void clearLog() { if (waechter.fremd()) return; AppLog.clear(); }
+        @JavascriptInterface public void appLog(String m) { if (waechter.fremd()) return; AppLog.log("[Web] " + m); }
 
         @JavascriptInterface
         public void shareText(String text) {
+            if (waechter.fremd()) return;
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, text.split("\n")[0].length() > 80 ? "Meine Touren" : text.split("\n")[0]);
                 startActivity(Intent.createChooser(i, getString(R.string.send_with)));
             });
         }
 
-        @JavascriptInterface public boolean hasPermission() { return hasLoc(); }
+        @JavascriptInterface public boolean hasPermission() { if (waechter.fremd()) return false; return hasLoc(); }
 
         @JavascriptInterface
         public void requestPermission() {
+            if (waechter.fremd()) return;
             runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_PERM));
         }
 
         @JavascriptInterface
         public void openBatterySettings() {
+            if (waechter.fremd()) return;
             runOnUiThread(() -> {
                 try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
                 catch (Exception e) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }

@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.113.1](3.113.1.md) – Sicherheit: JavaScript-Brücke der Android-App nur für eigene Seiten; keine Frames.
 - [3.113.0](3.113.0.md) – Neuer Baustein „Letzter Skitag“ in der Übersicht (Bilanz und Zeitverteilung des jüngsten Skitags).
 - [3.112.6](3.112.6.md) – Video-Export: nie eine leere Aufnahme.
 - [3.112.5](3.112.5.md) – Sicherheit: Größengrenzen für Uploads und Anfragen, XML nur mit defusedxml (keine Entitäten).
