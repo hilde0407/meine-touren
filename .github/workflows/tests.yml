@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: bash -n deploy/install.sh && bash -n deploy/update.sh && bash -n deploy/restore.sh && bash -n ct/meine-touren.sh && bash -n install/meine-touren-install.sh
   windows:
     # Windows ist doppelt so teuer und findet selten etwas: nur monatlich, manuell, oder wenn die Commit-Nachricht "[windows]" enthält (volle Suite, wie bisher)
@@ -50,15 +50,15 @@ jobs:
       PYTHONIOENCODING: utf-8
       JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .pw-browsers
           key: pw-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}
