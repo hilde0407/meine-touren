@@ -523,6 +523,14 @@
       };
       requestAnimationFrame(schritt);
     });
+    // 3.112.6: auf langsamen Geräten (oder Software-Grafik) kommt in der Schleife nur ein Einzelbild zustande; MediaRecorder liefert dann mitunter keinen Datenblock. Ein paar zusätzliche Bilder im Abstand und ein ausdrückliches requestData() stellen sicher, dass die Aufnahme nicht leer bleibt.
+    for (let i = 0; i < 4 && !abgebrochen(); i++) {
+      bild();
+      await new Promise(r => setTimeout(r, 120));
+    }
+    try {
+      mr.requestData();
+    } catch (e) {}
     mr.stop();
     await ende;
     g.setView(v0);

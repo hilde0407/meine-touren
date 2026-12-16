@@ -1,6 +1,7 @@
 """3.112.5 – Sicherheitsbericht 2026-12, MT-11: Größengrenzen für /api/import-files, /api/photo-upload, /api/photo-meta, JSON-Körper und /api/dl
 (app/grenzen.py). Jede Grenze wird mit kleinen Testwerten ausgelöst (die echten Grenzen stehen als Konstanten, Prüfung der Werte in test_konstanten)."""
 import asyncio
+import threading
 import io
 import json
 import sys
@@ -66,7 +67,19 @@ def _asgi(pfad, headers, app, empfang):
     async def send(m):
         gesendet.append(m)
     scope = {"type": "http", "method": "POST", "path": pfad, "headers": [(k.encode(), v.encode()) for k, v in headers.items()]}
-    asyncio.run(grenzen.GrenzenMiddleware(app)(scope, empfang, send))
+    # in einem eigenen Thread mit eigener Ereignisschleife: im CI läuft im Hauptthread schon eine (andere Plugins/Tests), asyncio.run() wäre dort verboten
+    fehler = []
+
+    def lauf():
+        try:
+            asyncio.run(grenzen.GrenzenMiddleware(app)(scope, empfang, send))
+        except BaseException as e:  # noqa: BLE001
+            fehler.append(e)
+    t = threading.Thread(target=lauf)
+    t.start()
+    t.join()
+    if fehler:
+        raise fehler[0]
     return gesendet
 
 

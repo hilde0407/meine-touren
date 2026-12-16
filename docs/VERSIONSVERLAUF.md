@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.112.6 – Video-Export robuster
+
+- Das Video der Ski-Übersicht wird auch auf langsamen Geräten nicht mehr leer; zusätzliche Bilder und ein ausdrückliches Anfordern der Daten am Ende.
+
 ## Version 3.112.5 – Sicherheit: Größengrenzen, XML ohne Entitäten
 
 - Größengrenzen für Datei-Import, Foto-Upload, Foto-Auslesen, JSON-Anfragen und `/api/dl` (413 mit „<Vorgang> nicht möglich: Datei zu groß (höchstens N MB)“); Prüfung vor dem Einlesen.

@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.112.6](3.112.6.md) – Video-Export: nie eine leere Aufnahme.
 - [3.112.5](3.112.5.md) – Sicherheit: Größengrenzen für Uploads und Anfragen, XML nur mit defusedxml (keine Entitäten).
 - [3.112.4](3.112.4.md) – Pistennamen: leichtere Abfrage, zwei weitere Spiegel, Antwortanfang in der Ursache.
 - [3.112.3](3.112.3.md) – Eigener Release-Schlüssel statt Debug-Schlüssel (einmal neu installieren).
