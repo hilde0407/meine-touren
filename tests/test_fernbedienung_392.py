@@ -34,7 +34,7 @@ def _handy(code, befehl, c=None):
 
 def test_version_392():
     assert config.VERSION.startswith("3.116.0 · Meine Touren")
-    assert 'const V = "mt-v263"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v264"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert 'SL_APPV = "3.116.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
 
 

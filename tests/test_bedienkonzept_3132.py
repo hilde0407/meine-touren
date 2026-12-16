@@ -94,4 +94,4 @@ def test_version_3132():
     from app import config
     assert config.VERSION.startswith("3.116.0 · Meine Touren")
     assert 'SL_APPV = "3.116.0"' in _js("54-ansichten.js")
-    assert re.search(r'const V = "mt-v263"', (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8"))
+    assert re.search(r'const V = "mt-v264"', (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8"))

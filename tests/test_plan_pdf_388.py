@@ -242,7 +242,7 @@ def test_version_und_unterlagen():
     from app import config
     assert config.VERSION.startswith("3.116.0 · Meine Touren")
     sw = (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v263"' in sw and "plans\\/[^/]+\\/pdf" in sw
+    assert 'const V = "mt-v264"' in sw and "plans\\/[^/]+\\/pdf" in sw
     assert 'SL_APPV = "3.116.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
     note = (ROOT / "docs" / "versionen" / "3.88.0.md").read_text(encoding="utf-8")
     assert note.startswith("# 3.88.0") and "Nicht auf einem echten Gerät" in note and "Drucker" in note

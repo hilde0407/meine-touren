@@ -172,4 +172,4 @@ def test_version_394():
     root = Path(__file__).resolve().parent.parent
     assert config.VERSION.startswith("3.116.0 · Meine Touren")
     assert 'SL_APPV = "3.116.0"' in (root / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
-    assert '"mt-v263"' in (root / "app/static/sw.js").read_text(encoding="utf-8")
+    assert '"mt-v264"' in (root / "app/static/sw.js").read_text(encoding="utf-8")
