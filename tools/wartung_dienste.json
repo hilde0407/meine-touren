@@ -1,0 +1,21 @@
+{
+  "_hinweis": "Fremddienste, die die App nutzt (Prüfung 4 von tools/wartung.py): nur leichte Anfragen (HEAD oder kleine GET) mit höflichem User-Agent. `ok` = erlaubte Statuscodes (Standard 200-399). Neue Dienste der App hier eintragen. Beschreibung: docs/WARTUNG.md.",
+  "user_agent": "MeineTouren-Wartung/1.0 (monatlicher Erreichbarkeitstest; +https://github.com/hilde0407/meine-touren)",
+  "zeitgrenze_s": 10,
+  "dienste": [
+    {"name": "Overpass overpass-api.de", "url": "https://overpass-api.de/api/status", "methode": "GET"},
+    {"name": "Overpass lz4.overpass-api.de", "url": "https://lz4.overpass-api.de/api/status", "methode": "GET"},
+    {"name": "Overpass private.coffee", "url": "https://overpass.private.coffee/api/status", "methode": "GET"},
+    {"name": "Overpass kumi.systems", "url": "https://overpass.kumi.systems/api/status", "methode": "GET"},
+    {"name": "Overpass openstreetmap.fr", "url": "https://overpass.openstreetmap.fr/api/status", "methode": "GET"},
+    {"name": "Overpass maps.mail.ru", "url": "https://maps.mail.ru/osm/tools/overpass/api/status", "methode": "GET"},
+    {"name": "Open-Meteo Vorhersage", "url": "https://api.open-meteo.com/v1/forecast?latitude=47&longitude=11&current=temperature_2m", "methode": "GET"},
+    {"name": "Open-Meteo Archiv", "url": "https://archive-api.open-meteo.com/v1/archive?latitude=47&longitude=11&start_date=2024-01-01&end_date=2024-01-01&daily=temperature_2m_max", "methode": "GET"},
+    {"name": "Nominatim", "url": "https://nominatim.openstreetmap.org/status.php", "methode": "GET"},
+    {"name": "Kacheln OpenStreetMap", "url": "https://tile.openstreetmap.org/0/0/0.png", "methode": "HEAD"},
+    {"name": "Kacheln OpenTopoMap", "url": "https://tile.opentopomap.org/0/0/0.png", "methode": "HEAD"},
+    {"name": "Kacheln Esri Luftbild", "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/0/0/0", "methode": "HEAD"},
+    {"name": "Höhenkacheln (AWS Terrarium)", "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/0/0/0.png", "methode": "HEAD"},
+    {"name": "Update-Quelle GitHub-Releases", "url": "https://api.github.com/repos/hilde0407/meine-touren/releases/latest", "methode": "GET", "hinweis": "404 heißt: keine Veröffentlichung oder Repository privat"}
+  ]
+}

@@ -1,0 +1,44 @@
+name: Wartung
+
+# Monatliche Wartungsprüfung (tools/wartung.py, Beschreibung: docs/WARTUNG.md): prüft nur und schreibt das Issue „Wartung JJJJ-MM“.
+# Sie ändert keinen Code und veröffentlicht nichts; Schreibrecht gibt es nur für Issues.
+on:
+  schedule:
+    - cron: "41 4 2 * *"          # monatlich am 2., 04:41 UTC
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue „Wartung JJJJ-MM“ anlegen/aktualisieren (aus: nur Bericht in der Zusammenfassung des Laufs)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: wartung
+  cancel-in-progress: false
+
+jobs:
+  wartung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Prüfwerkzeug installieren
+        run: python -m pip install pip-audit==2.10.1
+      - name: Wartungsprüfung
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MIT_ISSUE: ${{ github.event_name == 'schedule' && 'true' || inputs.issue }}
+        run: |
+          A=(--ausgabe wartung-bericht.md)
+          [ "$MIT_ISSUE" = "true" ] && A+=(--issue)
+          python tools/wartung.py "${A[@]}"

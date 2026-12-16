@@ -1,0 +1,50 @@
+# Monatliche Abhängigkeits-Updates als Sammel-Pull-Requests (Beschreibung: docs/WARTUNG.md).
+# Dependabot öffnet nur Pull-Requests; zusammengeführt wird von Hand nach grünen Tests, veröffentlicht wird nie automatisch.
+# Android/Gradle-Updates immer mit Gerätetest. Die Obergrenze in requirements.txt (opentelemetry-api<1.46) bleibt bis zur Prüfung bestehen.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    target-branch: main
+    schedule:
+      interval: monthly
+      day: monday
+      time: "05:30"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "Wartung:"
+    labels: ["wartung"]
+    groups:
+      python:
+        patterns: ["*"]
+  - package-ecosystem: gradle
+    directory: "/android"
+    target-branch: main
+    schedule:
+      interval: monthly
+      day: monday
+      time: "05:40"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "Wartung:"
+    labels: ["wartung"]
+    groups:
+      android:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: main
+    schedule:
+      interval: monthly
+      day: monday
+      time: "05:50"
+      timezone: Europe/Berlin
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "Wartung:"
+    labels: ["wartung"]
+    groups:
+      actions:
+        patterns: ["*"]

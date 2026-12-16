@@ -1,0 +1,10 @@
+{
+  "_hinweis": "Soll-Werte für tools/wartung.py (Prüfung 3, Android-Zielniveau). Von Hand pflegen, wenn Google die Vorgabe ändert (meist im Sommer); danach `stand` auf das Datum setzen. Beschreibung: docs/WARTUNG.md.",
+  "stand": "2026-12-16",
+  "quelle": "https://developer.android.com/google/play/requirements/target-sdk",
+  "ziel_sdk_pflicht": 36,
+  "frist": "2026-08-31",
+  "ziel_sdk_empfohlen": 36,
+  "compile_sdk_empfohlen": 36,
+  "min_sdk_empfohlen": 26
+}

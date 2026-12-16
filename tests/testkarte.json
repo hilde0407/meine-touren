@@ -17,6 +17,8 @@
   "version_zeilen": ["VERSION\\s*=", "const V\\s*=", "versionName", "versionCode", "mt-v\\d+"],
   "ignorieren": ["docs/*", "*.md", "LICENSE", "install/*", "deploy/*", "ct/*", "mac/*", "windows/*", "tests/*.png", "tests/*.gpx", "tests/*.fit"],
   "regeln": [
+    {"muster": "tools/wartung*", "tests": ["tests/test_wartung.py"], "stopp": true},
+    {"muster": "tests/test_wartung.py", "tests": ["tests/test_wartung.py"], "stopp": true},
     {"muster": "tests/test_bruecke_3131.py", "tests": ["tests/test_bruecke_3131.py", "tests/test_header.py"]},
     {"muster": "app/grenzen.py", "tests": ["tests/test_grenzen_3125.py", "tests/test_dateien_3753.py", "tests/test_sicherheit_3121.py"]},
     {"muster": "app/dl.py", "tests": ["tests/test_grenzen_3125.py", "tests/test_dateien_3753.py"]},
