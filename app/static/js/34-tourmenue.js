@@ -5,7 +5,7 @@ const TACT = [
   {
     key: "view", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`, label: "Ansehen", title: "Tour ansehen",
     items: [
-      ["gsego", "Flug", "Flugdaten, Höhenprofil, Thermiken und 3D-Flug dieses Gleitschirmflugs"],
+      ["gsego", "Flug", "Flugdaten, Höhenprofil und Thermiken dieses Gleitschirmflugs"],
       ["skigo", "Ski", "Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags"],
       ["wago", "Tagesübersicht", "Etappen, Pausen, Geschwindigkeit, Steigung und Gelände in 3D dieser Tour"],
       ["e3d", "3D-Strecke", "Die Strecke im 3D-Gelände ansehen"],

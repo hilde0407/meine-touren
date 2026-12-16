@@ -294,7 +294,7 @@ def test_katalog_und_standard_wiederherstellen(pw, app):
     pg = _page(pw, app, "#/dash", READY_HOME)
     try:
         expect(_karte(pg)).to_be_visible(timeout=T)
-        assert pg.evaluate("() => SL_WT.vorjahr.seiten.join()") == "uebersicht,gebiet" and pg.evaluate("() => SL_WT.vorjahr.cat") == "rueck"
+        assert pg.evaluate("() => SL_WT.vorjahr.seiten.join()") == "uebersicht,gebiet,tour,statistik" and pg.evaluate("() => SL_WT.vorjahr.cat") == "rueck"
         _edit(pg)
         entferne(pg, "vorjahr")
         wieder_hinzufuegen(pg, "vorjahr")
