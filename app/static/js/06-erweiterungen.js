@@ -582,7 +582,7 @@ VIEWS.admin = async (...a) => {
         (h.duplicates.length
           ? `<p class="mut mt8">Doppelte Namen: ${h.duplicates.map(d => esc(d.name) + " (" + d.tours.map(t => `<a href="#/tour/${t.id}">${t.date}</a>`).join(", ") + ")").join(" · ")}</p>`
           : "") +
-        `<p class="mut fs13 mt8">Rechnet die Statistikseiten (Tempo, Puls, Neuland, Wiederholungen, Wanderführer) nach dem Start im Hintergrund vor. Bei knappem Arbeitsspeicher geschieht das nie; ausgeschaltet rechnen sie erst beim Öffnen der Seite. Wirkt nach „Speichern“.</p>` + swField("vorrechnen", "Statistiken vorrechnen");
+        `<p class="mut fs13 mt8">Rechnet die Statistikseiten (Tempo, Puls, Neuland, Wiederholungen, Wanderführer) nach dem Start im Hintergrund vor. Bei knappem Arbeitsspeicher geschieht das nie; ausgeschaltet rechnen sie erst beim Öffnen der Seite. Der Schalter wirkt sofort.</p>` + swField("vorrechnen", "Statistiken vorrechnen");
       swSet("vorrechnen", h.vorrechnen ? "1" : "0");
       if (typeof dpfKurz === "function") dpfKurz(b);                       // 3.90.1: eine Zeile „Datenpflege“ mit Link zum Reiter „Daten & Pflege“ (68-datenpflege.js)
       const bb = b.querySelector('[data-act="backup"]');

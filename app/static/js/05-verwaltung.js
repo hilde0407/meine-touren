@@ -291,6 +291,33 @@ VIEWS.admin = async (_, q) => {
       $("#ok").textContent = "Speichern nicht möglich: " + (e.message || e);
     }
   };
+  /* 3.117.0 (Regel 4): Schalter und Auswahlfelder der Verwaltung speichern sofort und nur sich selbst (nie halbfertige Textfelder);
+     „Einstellungen speichern“ bleibt für Textfelder (Adressen, Zugangsdaten). Rückmeldung „Gespeichert“ neben dem Schalter. */
+  if (!window._swSofort) {
+    window._swSofort = 1;
+    document.addEventListener("change", async ev => {
+      const e = ev.target;
+      if (!e || !e.matches || !e.matches('input[type="checkbox"][data-k], select[data-k]') || !document.querySelector("#save")) return;
+      const box = e.closest(".field") || e.parentElement;
+      let m = box.querySelector(":scope > .swok");
+      if (!m) {
+        m = document.createElement("span");
+        m.className = "swok mut fs13";
+        m.setAttribute("role", "status");
+        box.appendChild(m);
+      }
+      try {
+        await api("/api/settings", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({[e.dataset.k]: e.type === "checkbox" ? (e.checked ? "1" : "0") : e.value})});
+        m.className = "swok mut fs13";
+        m.textContent = "Gespeichert";
+        clearTimeout(m._t);
+        m._t = setTimeout(() => (m.textContent = ""), 2500);
+      } catch (er) {
+        m.className = "swok bad fs13";
+        m.textContent = "Speichern nicht möglich: " + (er.message || er);
+      }
+    });
+  }
   const poll = async () => {
     const j = await api("/api/jobs").catch(() => null);
     if (!j || !$("#log")) return;

@@ -3276,3 +3276,7 @@ html.mob .starrow button.st{flex:0 0 44px}                                      
 #pf>.mut{grid-column:1/-1}                                                             /* Hinweis der Planung steht über die ganze Breite, nicht in der ersten Spalte */
 html.mob .row>label.chk{display:inline-flex;align-items:center;min-height:44px}         /* Kontrollkästchen in Zeilen der Verwaltung: ganze Zeile antippbar */
 .rsup,.rsup input[type=file]{max-width:100%;min-width:0}                                 /* Sicherungsdatei wählen: bei großer Schrift nicht über den Rand */
+
+/* =====================  3.117.0 Bedienkonzept (Vorschläge Priorität 2 und 3)  ===================== */
+.pmode small{font-size:13px}                                                            /* Hilfeblock Planung: 13 px statt Browservorgabe 10,8 px (Skala ab 12 px) */
+.swok{margin-left:10px}                                                                  /* Rückmeldung „Gespeichert“ neben einem Schalter der Verwaltung */
