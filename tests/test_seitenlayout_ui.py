@@ -449,8 +449,8 @@ def test_catalog_add_configure_and_remove_widgets_on_the_tour_page(pw, app):
     try:
         _edit(pg)
         _catalog(pg)
-        assert pg.locator(".slcard").count() == 41                  # 20 Tour-Bausteine plus 21 Bausteine der Übersicht (3.45.0: „Ziele“ und „Bestwerte“ statt „Jahresziel“, „Ziele“, „Rekorde“; in der zugeklappten Gruppe „Allgemein“)
-        assert pg.locator(".slcard .slpv").count() == 41 and pg.locator(".slcard p").first.inner_text().strip()
+        assert pg.locator(".slcard").count() == 37                  # 3.115.0: 37 (vorher 41, vier Bausteine zusammengelegt); davor 20 Tour-Bausteine plus 21 Bausteine der Übersicht (3.45.0: „Ziele“ und „Bestwerte“ statt „Jahresziel“, „Ziele“, „Rekorde“; in der zugeklappten Gruppe „Allgemein“)
+        assert pg.locator(".slcard .slpv").count() == 37 and pg.locator(".slcard p").first.inner_text().strip()
         pg.locator('[data-add="kennzahlen"]').click()
         pg.wait_for_selector('[data-wtype="kennzahlen"] .utile', timeout=T)
         assert pg.locator('[data-wtype="kennzahlen"] .utile').count() == 4

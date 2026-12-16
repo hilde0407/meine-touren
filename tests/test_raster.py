@@ -45,8 +45,12 @@ def test_server_list_matches_the_registry_in_the_scripts():
     from app import layout
     src = "".join((JS / f).read_text(encoding="utf-8") for f in ("50-bausteine.js", "51-bausteine-tour.js", "52-bausteine-uebersicht.js"))
     types = dict(re.findall(r'^  (\w+): \{\n    fam: "(\w+)"', src, re.M))
-    assert len(types) >= 40, types
-    assert {k for k, f in types.items() if f == "tour"} == set(layout.TOUR_ONLY)
+    types.update(re.findall(r'^  W\.(\w+) = \{\n    fam: "(\w+)"', src, re.M))                      # 3.115.0: „steigtempo“ entsteht beim Zusammenlegen
+    from app import baustein_umzug
+    for alt in baustein_umzug.ZUSAMMEN:
+        types.pop(alt, None)                                                                       # die alten Teile bleiben im Quelltext, werden aber aus dem Katalog entfernt
+    assert len(types) >= 36, types
+    assert {k for k, f in types.items() if f == "tour"} == set(layout.TOUR_ONLY) - set(baustein_umzug.ZUSAMMEN)
     meta = re.search(r"const META = \{(.*?)\n  \};", src, re.S).group(1)
     widths = dict(re.findall(r'(\w+): "(voll|zweidrittel|halb|drittel)"', meta))
     assert set(widths) == set(types), set(types) ^ set(widths)

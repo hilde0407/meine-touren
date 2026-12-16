@@ -113,11 +113,12 @@ def test_vorjahr_ist_standardabschnitt_nur_auf_uebersicht_und_gebiet():
     from app import layout
     assert "vorjahr" in layout.STD_IDS["uebersicht"] and "vorjahr" in layout.STD_IDS["gebiet"]
     assert "vorjahr" not in layout.STD_IDS["statistik"] and "vorjahr" not in layout.STD_IDS["reise"]
+    assert layout.clean({"v": 1, "widgets": [{"id": "vj1", "type": "vorjahr", "cfg": {"quelle": "heute"}}]}, "statistik")["widgets"][0]["cfg"] == {"quelle": "heute"}      # 3.115.0: „Frühere Touren“ ersetzt „Heute vor Jahren“ und „Wiederentdecken“, die dort erlaubt waren
     doc = {"v": 1, "widgets": [{"id": "vj1", "type": "vorjahr", "cfg": {"n": 8, "title": "Früher hier"}}], "order": ["vj1"], "cfg": {"vorjahr": {"n": 3}}}
     for key in ("uebersicht", "gebiet"):
         out = layout.clean(doc, key)
         assert out["widgets"][0]["type"] == "vorjahr" and out["widgets"][0]["cfg"] == {"n": 8, "title": "Früher hier"} and out["cfg"]["vorjahr"] == {"n": 3}
-    for key in ("reise", "statistik", "tour-haupt", "gebiete", "fotos", "karte"):
+    for key in ("reise", "gebiete", "fotos", "karte"):
         with pytest.raises(HTTPException) as e:
             layout.clean({"v": 1, "widgets": [{"id": "vj1", "type": "vorjahr", "cfg": {}}]}, key)
         assert e.value.status_code == 400

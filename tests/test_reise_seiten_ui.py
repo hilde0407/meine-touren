@@ -749,13 +749,13 @@ def test_english_texts(pw, app):
         txt = pg.locator("#trx").inner_text()
         for de in ("Reisetage", "Strecke je Tag", "Stärkster Tag", "Kennzahlen", "Statistik nach Sportart", "an 6 Tagen"):
             assert de not in txt, de
-        assert "Trip days" in txt and "Strongest day" in txt and "Trip key figures" in txt and "Distance per day" in txt, txt[:600]
+        assert "Trip days" in txt and "Strongest day" in txt and "Key figures" in txt and "Distance per day" in txt, txt[:600]
         pg.wait_for_function("() => /Strongest day: Oct/.test(document.querySelector('#tlw-wt1').textContent) || /Strongest day/.test(document.querySelector('#tlw-wt1').textContent)", timeout=T)
         _edit(pg)
         pg.locator("#slbar [data-a=add]").click()
         pg.wait_for_selector(".slcat .slcard", timeout=T)
         names = pg.locator(".slcat .slcard h3").all_inner_texts()
-        assert "Photos" in names and "Trip key figures" in names, names
+        assert "Photos" in names and "Key figures" in names, names
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()

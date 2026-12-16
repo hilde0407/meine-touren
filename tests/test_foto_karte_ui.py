@@ -288,7 +288,7 @@ def test_english_texts(pw, app):
         txt = pg.locator("#fox").inner_text()
         for de in ("Kennzahlen", "Fotos je Jahr", "Einer Tour zugeordnet", "Meiste Fotos"):
             assert de not in txt, de
-        assert "Photo figures" in txt and "Photos per year" in txt and "Assigned to a tour" in txt, txt[:500]
+        assert "Key figures" in txt and "Photos per year" in txt and "Assigned to a tour" in txt, txt[:500]
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
