@@ -9,6 +9,7 @@ Der Browser darf nur diesen Server erreichen; Kartenkacheln, Höhenkacheln und S
 Es werden nie echte Daten benutzt: der Datenordner liegt im temporären Ordner. Dunkel wird nur dort aufgenommen, wo das Handbuch es zeigt (51, 52, 61).
 """
 import io
+import json
 import math
 import os
 import random
@@ -96,7 +97,7 @@ class Umgebung:
         self.tmp = Path(tempfile.gettempdir()) / "meine-touren-handbuch"
         shutil.rmtree(self.tmp, ignore_errors=True)
         self.tmp.mkdir(parents=True)
-        self.env = dict(os.environ, DATA_DIR=str(self.tmp / "data"), PHOTOS_DIR=str(self.tmp / "p"), BACKUP_DIR=str(self.tmp / "b"), MT_NO_SCHEDULER="1", MT_NO_WARM="1")
+        self.env = dict(os.environ, DATA_DIR=str(self.tmp / "data"), PHOTOS_DIR=str(self.tmp / "p"), BACKUP_DIR=str(self.tmp / "b"), MT_NO_SCHEDULER="1", MT_NO_WARM="1", TILE_FETCH="0")      # der Server holt nichts aus dem Netz (Kacheln und Pistennamen werden im Browser nachgestellt)
         for k in ("MT_DEMO", "MT_DATA", "MT_FOTOS"):
             self.env.pop(k, None)
         self.pr = None
@@ -340,7 +341,6 @@ def _(pw, env, out):
 @bild("03-touren-filter")
 def _(pw, env, out):
     s = sitz(pw, env); s.gehe("tours")
-    s.pg.select_option("select >> nth=0", index=1) if False else None
     rot(s, "main select, #app select, .page select")
     ablegen(s, "03-touren-filter"); s.close()
 
@@ -1072,6 +1072,173 @@ def _(pw, env, out):
     s = flug_seite(pw, env, hoehe=3000)
     y = s.pg.evaluate("() => { const h = [...document.querySelectorAll('h2, h3, summary, .hd')].find(e => /Höhenprofil/.test(e.textContent)); return h.getBoundingClientRect().top + scrollY - 30; }")
     ablegen(s, "82-flug-hoehenprofil-thermiken", voll=True, clip={"x": 0, "y": y, "width": 1280, "height": 1330}); s.close()
+
+
+# ---- Ski, Tagesübersicht (Wandern/Rad), Gerätecheck, Flug-Kameras (3.107.0 bis 3.112.6): nur erfundene Spuren (seed_daten.py), Gelände aus tests/kachel_attrappe.py, Overpass nachgestellt ----
+def _spur_von(env, tid):
+    """Punkte (lat, lon, Höhe) der erfundenen Tour aus der gespeicherten GPX (Server der Handbuch-Umgebung)."""
+    for pfad in ("ski-gpx", "flug-gpx"):
+        try:
+            t = urllib.request.urlopen(f"{env.url}/api/tours/{tid}/{pfad}", timeout=30).read().decode("utf-8")
+        except Exception:
+            continue
+        pts = [(float(a), float(b), float(c)) for a, b, c in re.findall(r'<trkpt lat="([\d.-]+)" lon="([\d.-]+)">\s*<ele>([\d.-]+)</ele>', t)]
+        if pts:
+            return pts
+    raise RuntimeError("Spur nicht lesbar: " + tid)
+
+
+def _tour_id(env, name):
+    return {t["name"]: t["id"] for t in env.get("/api/tours")}[name]
+
+
+def gelaende_attrappe(s, pts):
+    """Gelände passend zur Spur: Höhenkacheln und Bilder aus tests/kachel_attrappe.py (Modus „spur“); ersetzt die einfachen Kacheln der Sitzung."""
+    sys.path.insert(0, str(REPO))
+    from tests import kachel_attrappe as K
+    os.environ["TMPDIR"] = tempfile.mkdtemp(prefix="mt-hb-gelaende-")          # eigener Zwischenspeicher je Szene
+    K.spur(pts)
+
+    def kachel(r):
+        m = re.search(r"/tiles/(\w+)/(\d+)/(\d+)/(\d+)", r.request.url)
+        if not m:
+            return r.continue_()
+        r.fulfill(status=200, body=K.png(m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4))), content_type="image/png")
+    s.pg.route(re.compile(r".*/tiles/\w+/\d+/\d+/\d+.*"), kachel)
+
+
+def bis_buehne(s, tid, pfad, ok_selektor):
+    p = s.pg
+    p.evaluate("h => { location.hash = h; }", f"#/tour/{tid}/{pfad}")
+    p.wait_for_selector(ok_selektor, timeout=60000)
+    p.wait_for_function("() => { const g = document.querySelector('#gsstage'); return !!g && ['gelaende', 'einfach'].includes(g.dataset.ansicht); }", timeout=240000)
+    p.wait_for_function("() => { const g = window.GS_STAGE; return !!g && (g.hasSurround === true || !!g.surroundError); }", timeout=240000)
+    p.wait_for_function("() => { const g = window.GS_STAGE; return !!g && g.trackPoints > 20; }", timeout=60000)
+    s.ruhe(1500)
+
+
+def aufklappen(s):
+    s.pg.evaluate("() => document.querySelectorAll('details.tls').forEach(d => d.open = true)"); s.ruhe(400)
+
+
+def block(s, name, sel_von, sel_bis=None, pad=12):
+    """Bild von der Seitenbreite vom Anfang des ersten bis zum Ende des zweiten Elements (oder nur des ersten)."""
+    p = s.pg
+    p.evaluate(ANONYM_JS)
+    r = p.evaluate("""([a, b]) => { const A = document.querySelector(a), B = document.querySelector(b || a); A.scrollIntoView({block: 'start'}); window.scrollTo(0, 0);
+        const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect(); return [ra.top + scrollY, rb.bottom + scrollY]; }""", [sel_von, sel_bis])
+    p.evaluate("() => window.GS_STAGE && GS_STAGE.flugEnde && GS_STAGE.flugEnde()"); s.ruhe(500)
+    p.screenshot(path=str(OUT / (name + ".png")), full_page=True, clip={"x": 0, "y": max(0, r[0] - pad), "width": 1280, "height": r[1] - r[0] + 2 * pad}); print("Bild", name, flush=True)
+
+
+@bild("ski-bilder")
+def _(pw, env, out):
+    tid = _tour_id(env, "Skitag am Beispielhorn")
+    s = sitz(pw, env, hoehe=1000)
+    gelaende_attrappe(s, _spur_von(env, tid))
+    zustand = {"ways": None}
+
+    def osm(r):                                  # Overpass nachgestellt: erst nicht erreichbar (Server ohne Netz), dann erfundene Namen
+        if zustand["ways"] is None:
+            return r.continue_()
+        r.fulfill(status=200, content_type="application/json", body=json.dumps({"v": 1, "quelle": "OpenStreetMap", "lizenz": "ODbL", "bbox": [0, 0, 1, 1], "ts": 1, "gespeichert": False, "ways": zustand["ways"]}))
+    s.pg.route("**/api/tours/*/ski-pisten**", osm)
+    try:
+        s.gehe("tour/" + tid, 3000)
+        s.pg.wait_for_selector("#skiein", timeout=30000)
+        block(s, "ski-karte", "#skiein", pad=20)
+        bis_buehne(s, tid, "ski", "#skifigs")
+        aufklappen(s)
+        zustand["ways"] = s.pg.evaluate("""() => { const A = SKI.A, g = x => A.fixes.slice(x.a, x.e + 1).filter((f, i) => i % 3 === 0).map(f => [f.lat + 6 / 111320, f.lon]);
+          const namen = ['Sonnenhang', 'Talabfahrt Beispieltal', 'Musterrinne'], stufe = ['easy', 'intermediate', 'advanced'];
+          const gruppe = A.abfahrten.map((a, i) => 'ABACBCABCA'.charCodeAt(i) - 65), seen = {}, res = [];
+          A.abfahrten.forEach((a, i) => { const k = gruppe[i]; if (seen[k] === undefined) { seen[k] = 1; res.push({k: 'piste', id: 100 + k, n: namen[k], r: String(k + 1), d: stufe[k], g: g(a)}); } });
+          const l = A.lifte.filter(x => !x.luecke)[0]; if (l) res.push({k: 'lift', id: 200, n: 'Beispielhorn-Bahn', a: 'gondola', g: g(l).map(q => [q[0] - 6 / 111320 + 5 / 111320, q[1]])});
+          return res; }""")
+        print("Abfahrten:", s.pg.evaluate("() => SKI.A.abfahrten.length"), "Lifte:", s.pg.evaluate("() => SKI.A.lifte.length"))
+        s.pg.wait_for_selector("#skiosmneu", state="visible", timeout=60000); s.pg.click("#skiosmneu")
+        s.pg.wait_for_function("() => /Zugeordnet/.test(document.getElementById('skiosmz').textContent)", timeout=60000)
+        print("OSM:", s.pg.inner_text("#skiosmz").replace("\n", " "))
+        s.ruhe(800)
+        block(s, "ski-uebersicht", "#skifigs", "#gsstage", pad=16)
+        block(s, "ski-schalter", "#skimodus", "#skiexp", pad=16)
+        block(s, "ski-pisten", "#tls-skiab")
+        s.pg.click("#skiab-2"); s.ruhe(2500)
+        block(s, "ski-wertekarte", "#skikarte", pad=16)
+        block(s, "ski-zeit", "#tls-skizeit")
+        s.pg.locator("#skiexbtn").scroll_into_view_if_needed(); s.pg.click("#skiexbtn")
+        s.pg.wait_for_selector("#skiexc[data-fertig]", state="attached", timeout=60000); s.ruhe(800)
+        s.pg.screenshot(path=str(OUT / "ski-export.png")); print("Bild ski-export", flush=True)
+        assert not s.fehler, s.fehler
+        assert not s.fremd, s.fremd
+    finally:
+        s.close()
+
+
+@bild("wandern-bilder")
+def _(pw, env, out):
+    tid = _tour_id(env, "Wanderung zum Musterjoch")
+    s = sitz(pw, env, hoehe=1000)
+    gelaende_attrappe(s, _spur_von(env, tid))
+    try:
+        s.pg.add_init_script("try{localStorage.setItem('waLook','sommer');}catch(e){}")
+        s.gehe("tour/" + tid, 3000)
+        s.pg.wait_for_selector("#waein", timeout=30000)
+        block(s, "wandern-karte", "#waein", pad=20)
+        bis_buehne(s, tid, "uebersicht", "#wafigs")
+        aufklappen(s)
+        print(s.pg.evaluate("() => [...document.querySelectorAll('#gsbody details.tls, #gsbody #waetl, #gsbody #wamodus')].map(e => e.tagName + '#' + e.id).join(' ')"))
+        block(s, "wandern-uebersicht", "#wafigs", "#gsstage", pad=16)
+        block(s, "wandern-etappen", "#tls-waet")
+        s.pg.locator("#waetl button").nth(1).click(); s.ruhe(2500)
+        block(s, "wandern-wertekarte", "#wakarte", pad=16)
+        block(s, "wandern-profil", "#tls-waprof")
+        assert not s.fehler, s.fehler
+        assert not s.fremd, s.fremd
+    finally:
+        s.close()
+
+
+@bild("flug-kameras")
+def _(pw, env, out):
+    """Flug-Seite mit den Kameras Kino und Vollbild (3.107.0)."""
+    s = sitz(pw, env, hoehe=1500)
+    gelaende_attrappe(s, _spur_von(env, "flug1"))
+    try:
+        s.gehe("tour/flug1/flug", 3000)
+        s.pg.wait_for_function("() => { const x = document.querySelector('#gsstage'); return !!x && x.dataset.ansicht === 'gelaende'; }", timeout=60000)
+        s.ruhe(3000)
+        s.pg.select_option("#gscam", "cine"); s.ruhe(6000)
+        s.pg.evaluate(ANONYM_JS); s.pg.screenshot(path=str(OUT / "flug-kino.png"), clip={"x": 0, "y": 0, "width": 1280, "height": 1450}); print("Bild flug-kino", flush=True)
+        s.pg.select_option("#gscam", "orbit"); s.ruhe(800)
+        s.pg.click("#gsfs"); s.ruhe(3500)
+        s.pg.screenshot(path=str(OUT / "flug-vollbild.png")); print("Bild flug-vollbild", flush=True)
+    finally:
+        s.close()
+
+
+@bild("geraetecheck-bilder")
+def _(pw, env, out):
+    s = sitz(pw, env, hoehe=900)
+    try:
+        s.pg.add_init_script("try{localStorage.setItem('mt_debug','1');}catch(e){}")
+        s.gehe("admin?tab=allgemein", 2500)
+        loc = s.pg.locator("#dbgsw"); loc.scroll_into_view_if_needed(); s.ruhe(300)
+        s.pg.evaluate("() => document.querySelector('#dbgsw').closest('.panel').id = 'devpanel'")
+        block(s, "geraetecheck-einstellung", "#devpanel", "#gcpanel", pad=16)
+        s.gehe("geraetecheck", 1500)
+        s.pg.evaluate("""() => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 });      // erfundenes, übliches Handy statt der Messwerte dieses Rechners
+          for (const K of [WebGLRenderingContext, WebGL2RenderingContext]) { const g = K.prototype.getParameter; K.prototype.getParameter = function (n) { return n === 37446 ? 'Mali-G715 (Beispiel)' : n === 37445 ? 'ARM' : g.call(this, n); }; }
+          window.GC_MESS = { dauerMs: 100, szene: async () => ({ abstaende: Array.from({ length: 120 }, (_, i) => 8.3 + (i % 17 === 0 ? 1.2 : 0)) }) };
+}""")
+        s.pg.click("#gcgo"); s.pg.wait_for_selector("#gcres .gczeile", timeout=60000); s.ruhe(800)
+        s.pg.evaluate(ANONYM_JS)
+        print(s.pg.inner_text("#gctext")[:600])
+        ablegen(s, "geraetecheck-ergebnis", voll=True)
+        assert not s.fehler, s.fehler
+    finally:
+        s.close()
+
 
 
 def pflege(pw, env, name, zeile=None, hoehe=1500):

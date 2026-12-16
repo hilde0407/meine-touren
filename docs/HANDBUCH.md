@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.106.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.112.6 (Text; neue Bilder für Ski, Tagesübersicht, Gerätecheck und die Kameras des 3D-Flugs, alle übrigen Bilder entstanden mit 3.106.0)**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -8,7 +8,7 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 * Dieses Handbuch gibt es auch als **PDF**: [Handbuch-Meine-Touren.pdf](Handbuch-Meine-Touren.pdf).
 * Alle Bilder zeigen **Beispieldaten** (Demo-Modus, erfundene Touren). Die Texte auf den Knöpfen sind so geschrieben, wie du sie in der App siehst.
 
-> **Hinweis zu den Bildern:** Alle Aufnahmen zeigen **erfundene Beispieldaten** (Touren im Schwarzwald, erfundene Wanderführer, Fotos, Wetterwerte, Uhr-Belastungen und Ausrüstung); es kommen keine echten Namen, Orte oder Fotos vor. Die **Kartenkacheln** sind künstlich erzeugt (grüne und braune Flächen mit Wegen und Gewässern, **keine** echte Karte von OpenStreetMap); in der App siehst du dort die echte Karte. Das **Gelände der 3D-Ansichten** (Gleitschirmflug) ist ebenfalls künstlich. Die Fotos der Beispieltouren sind einfache Farbverläufe mit Bergsilhouette. Die Aufnahmen entstanden mit Version 3.106.0, am Computer in Hell (einige Bilder auch in Dunkel), am Handy mit 390 Pixel Breite. Weil die Beispieldaten für die Bausteine zusätzlich ergänzt wurden, passen Zahlen wie die Tourenzahl nur innerhalb eines Bildes zusammen. Neu seit der letzten Fassung: Wanderführer-Beschreibung, eigener Wanderführer, Einkehr, Vorschläge, Soll-Ist-Vergleich, Gleitschirm-Flugseite und Datenpflege („nicht automatisch behebbar“).
+> **Hinweis zu den Bildern:** Alle Aufnahmen zeigen **erfundene Beispieldaten** (Touren im Schwarzwald, erfundene Wanderführer, Fotos, Wetterwerte, Uhr-Belastungen und Ausrüstung); es kommen keine echten Namen, Orte oder Fotos vor. Die **Kartenkacheln** sind künstlich erzeugt (grüne und braune Flächen mit Wegen und Gewässern, **keine** echte Karte von OpenStreetMap); in der App siehst du dort die echte Karte. Das **Gelände der 3D-Ansichten** (Gleitschirmflug) ist ebenfalls künstlich. Die Fotos der Beispieltouren sind einfache Farbverläufe mit Bergsilhouette. Die Aufnahmen entstanden mit Version 3.106.0 (die Bilder zu Ski, Tagesübersicht, Gerätecheck und den Kameras Kino und Vollbild mit 3.112.6), am Computer in Hell (einige Bilder auch in Dunkel), am Handy mit 390 Pixel Breite. Weil die Beispieldaten für die Bausteine zusätzlich ergänzt wurden, passen Zahlen wie die Tourenzahl nur innerhalb eines Bildes zusammen. Bei den Bildern zu **Ski** und **Tagesübersicht** sind der Skitag, die Wanderung, das Gelände und alle **Pistennamen** erfunden (die Abfrage bei OpenStreetMap wurde nachgestellt); der **Gerätecheck** zeigt die Messwerte eines Rechners, nicht die eines Handys. Neu seit der letzten Fassung: Ski, Tagesübersicht, Gerätecheck, Release-Signierung der Android-App und Größengrenzen (siehe die Versionstabelle in 18.5), davor Wanderführer-Beschreibung, eigener Wanderführer, Einkehr, Vorschläge, Soll-Ist-Vergleich, Gleitschirm-Flugseite und Datenpflege („nicht automatisch behebbar“).
 
 <a id="inhalt"></a>
 
@@ -207,6 +207,8 @@ Alle Wege findest du unter **Verwaltung → Touren holen** („Woher deine Toure
 4. **Importieren** anklicken.
 
 Dateien ohne GPS (Schlaf, Alltag, Indoor) werden übersprungen und gezählt. Doppelte werden erkannt.
+
+**Größengrenzen (ab 3.112.5):** Der Server weist zu große Uploads ab, bevor er sie einliest. Beim Datei-Import gelten 100 MB je Datei und 300 MB je Anfrage, für ein Foto beim Hochladen und Auslesen 100 MB, für übrige Anfragen 16 MB (größer nur dort, wo Strecken als Text mitkommen, etwa Aufzeichnung aus der App 70 MB und Wanderführer 100 MB). Die Meldung lautet dann zum Beispiel „Datei-Import nicht möglich: Datei zu groß (höchstens 100 MB)“; vorn steht der Vorgang („Foto-Upload“, „Foto-Auslesen“, bei übrigen Anfragen „Anfrage“ mit „Daten zu groß“). Hilfe: die ZIP-Datei in kleinere Teile aufteilen oder das Foto verkleinern. Normale Handyfotos, GPX-Sammlungen und Garmin-Exporte liegen weit darunter.
 
 ![Bereich „Garmin, Suunto & andere Uhren“ mit Anleitung „So kommst du an die Dateien“](handbuch/bilder/40-import-dateien.png)
 
@@ -583,9 +585,13 @@ Bei Touren mit der Sportart **Gleitschirm** (auch wenn die Tour mehrere Sportart
 * **Flugdaten:** Start, Landung, Flugdauer, Max. Höhe, Aufstieg, Strecke und Luftlinie, Max. Steigen und Sinken, Steigen in Thermiken, Gleitzahl, Geschwindigkeit, Anteile Gleiten, Kreisen, Hangflug. Alles ist aus den GPS-Daten **berechnet** (Schätzung) und hängt davon ab, wie dicht die Strecke aufgezeichnet wurde. Bei lokal gespeicherten Touren (GPX-, FIT-, Zepp-Import) rechnet die Seite mit der Originaldatei, sonst mit der gespeicherten Strecke (höchstens 1500 Punkte).
 * **Thermiken:** Liste mit Höhengewinn, Steigen und Dauer. Antippen springt im Höhenprofil und im 3D-Flug zu diesem Zeitpunkt.
 * **Höhenprofil:** Steigen grün, Sinken rot; die Marke lässt sich ziehen.
-* **3D-Flug:** Knöpfe **Abspielen/Pause**, Zeitregler, **Tempo**, **Umkreisen/Verfolger/Pilotensicht**, **Karte/Satellit**, Zoom, **Ansicht zurücksetzen**, **Vollbild**. Mit einem Finger oder der Maus drehen und neigen, mit zwei Fingern oder dem Mausrad zoomen. Die Höhe ist überhöht dargestellt. Zuerst erscheint die **einfache Ansicht**, danach das **Gelände**. Geht das Gelände nicht (kein WebGL, Höhendaten oder Karte nicht erreichbar), bleibt es bei der einfachen Ansicht oder dem Gelände ohne Karte; eine Meldung sagt warum, **Noch einmal versuchen** lädt neu.
+* **3D-Flug:** Knöpfe **Abspielen/Pause**, Zeitregler, **Tempo**, **Umkreisen/Verfolger/Pilotensicht/Kino**, **Karte/Satellit**, Zoom, **Ansicht zurücksetzen**, **Vollbild**. Mit einem Finger oder der Maus drehen und neigen, mit zwei Fingern oder dem Mausrad zoomen. Die Höhe ist überhöht dargestellt. Zuerst erscheint die **einfache Ansicht**, danach das **Gelände**. Geht das Gelände nicht (kein WebGL, Höhendaten oder Karte nicht erreichbar), bleibt es bei der einfachen Ansicht oder dem Gelände ohne Karte; eine Meldung sagt warum, **Noch einmal versuchen** lädt neu.
 * **Tempo (ab 3.105.5):** Der Regler **Tempo** stellt die Wiedergabe stufenlos von **Echtzeit** (1×) bis **480×** ein, in der Skala logarithmisch: unten in kleinen, oben in großen Schritten. Neben dem Regler steht der Faktor, zum Beispiel „37×“. Die Knöpfe **15×**, **60×** und **240×** springen gleich auf diese Stufen; markiert ist immer die **nächstliegende** Stufe (ab 3.106.0, gemessen auf der logarithmischen Skala wie der Regler), auch wenn der Regler zwischen den Stufen steht, zum Beispiel bei 37× die Stufe 60×; der Regler rastet in der Nähe einer Stufe ein. Mit den Pfeiltasten am Regler geht es in kleinen Schritten. Das Tempo bleibt beim Wechsel der Kamera, bei Pause und Neustart der Ansicht erhalten und wird auf diesem Gerät gemerkt.
 * **Pilotensicht (ab 3.105.5):** Die Kamera sitzt am Gleitschirm (Flughöhe plus 2 m, nie unter dem Gelände) und schaut in Flugrichtung. Der Kurs wird aus den Messpunkten geglättet, damit das Bild in Kurven und Thermikkreisen nicht ruckt; leicht nach unten oder oben geneigt, je nachdem ob der Flug sinkt oder steigt, und in Kurven dezent zur Seite geneigt. Ziehen schaut sich um (begrenzt), zwei Finger oder das Mausrad zoomen, **Ansicht zurücksetzen** richtet den Blick wieder nach vorn. Die Pilotensicht gibt es nur mit dem **Gelände**; in der **einfachen Ansicht** steht dazu ein Hinweis. **Umkreisen** bleibt die Vorgabe, die Wahl wird auf diesem Gerät gemerkt. Bei hohem Tempo wird der Kurs zusätzlich geglättet und dreht höchstens mit etwa 140 Grad je Sekunde nach.
+* **Landschaft (ab 3.107.0):** Um das feine Gelände im Fluggebiet liegt eine größere, gröbere **Umgebung**, die im Hintergrund nachgeladen wird: Das Gelände endet nicht mehr an einer Kante, sondern geht in Nebel und Himmel über. Der Boden ist schärfer, besonders beim Heranzoomen und in Verfolger, Pilotensicht und Kino.
+* **Umkreisen (ab 3.107.0):** Bei Zoom 1 passt der ganze Flug ins Bild; wer weiter heranzoomt, dem folgt die Kamera dem Piloten und bleibt über den Bergen. Ein Doppeltipp setzt die Ansicht zurück. Die Knöpfe **Gelände stärker überhöhen** und **Gelände weniger überhöhen** ändern die Überhöhung.
+* **Kino (ab 3.107.0):** Die Kamera wechselt alle paar Sekunden die Einstellung (Verfolger, Vorbeiflug, Umkreisen, Gegenblick, Überblick) und bleibt dabei über dem Gelände. Ein Tipp aufs Bild wechselt sofort. Der Gleitschirm erscheint als gezeichnetes Symbol mit Kappe, Leinen und Pilot, in Kurven schräg.
+* **Vollbild (ab 3.107.0):** **Vollbild** zeigt die 3D-Ansicht auf dem ganzen Bildschirm (ohne die Funktion des Browsers auf einer festen Ebene über der Seite). Die Bedienung liegt über dem Bild; ein Tipp aufs Bild blendet sie ein und aus, nach 4 Sekunden verschwindet sie von selbst. Beenden: der Knopf, die Taste Esc oder „Zurück“.
 * **Wertung und Wind:** freie Strecke, flaches Dreieck und FAI-Dreieck mit den Faktoren 1,0 / 1,2 / 1,4 je km und ein Wind aus dem Versatz der Thermikkreise. Beides ist eine **Schätzung**, keine offizielle Wertung.
 
 <img src="handbuch/bilder/78-flug-tourseite.png" style="max-height:120mm" alt="Tourseite eines Gleitschirmflugs mit der Karte Flug, Flug ansehen und 3D-Strecke">
@@ -608,7 +614,82 @@ Bei Touren mit der Sportart **Gleitschirm** (auch wenn die Tour mehrere Sportart
 
 *Abbildung 7o: **Höhenprofil** (Steigen grün, Gleiten schwarz, Thermiken gelb hinterlegt), **Flugdaten** und die Liste der **Thermiken** des Beispielflugs.*
 
+<img src="handbuch/bilder/flug-kino.png" style="max-height:150mm" alt="3D-Flug mit der Kamera Kino und dem Hinweis dazu">
+
+*Abbildung 7p: Die Kamera **Kino** (neu seit 3.107.0) mit dem Hinweis unter der Auswahl; das Gelände ist künstlich.*
+
+<img src="handbuch/bilder/flug-vollbild.png" style="max-height:150mm" alt="3D-Flug im Vollbild">
+
+*Abbildung 7q: Das **Vollbild** (3.107.0): Das Gelände füllt den Bildschirm, die Bedienung liegt darüber (künstliches Gelände).*
+
 **Externe Quellen des Geländes** (nur beim Öffnen des 3D-Gelände geladen, immer über den eigenen Server, der die Kacheln zwischenspeichert; ohne Netz bleibt die einfache Ansicht): Höhenkacheln „Terrain Tiles“ (Terrarium) von AWS (`s3.amazonaws.com/elevation-tiles-prod`; Daten u. a. von Mapzen, USGS, SRTM und weiteren, siehe registry.opendata.aws/terrain-tiles), Karte © OpenStreetMap-Mitwirkende, Satellitenbild Esri World Imagery. Die Flugdaten selbst gehen nie nach außen.
+
+### 7.5b Skitag: die Seite „Ski“ (ab 3.108.0)
+
+Touren mit der Sportart **Ski alpin** (auch in einer Liste wie „Wandern, Ski alpin“) zeigen auf der Tourseite die Karte **Ski** mit dem Knopf **Abfahrten ansehen ›**. Die Seite (Adresse `#/tour/<id>/ski`) rechnet aus den GPS-Daten, welche Teile des Tages **Abfahrten**, **Lifte** und **Pausen** waren. Ohne Zeit oder Höhe in der Strecke steht **Keine Skidaten** mit dem Grund, bei einer anderen Sportart **Kein Skitag**. Alle Werte sind **Schätzungen** aus den GPS-Daten; sie hängen davon ab, wie dicht die Uhr aufgezeichnet hat.
+
+<img src="handbuch/bilder/ski-karte.png" alt="Tourseite mit der Karte Ski und dem Knopf Abfahrten ansehen">
+
+*Abbildung 7r: Die Karte **Ski** auf der Tourseite.*
+
+* **Kennzahlen:** **Abfahrten**, **Abstieg** (Summe der Abfahrten), **Strecke Abfahrten**, **Höchste Geschwindigkeit**, **Höchster Punkt** und **Dauer**.
+* **Tagesübersicht (3D, ab 3.110.0):** Der ganze Tag liegt im Gelände, in der Startansicht passen alle Abfahrten und Lifte ins Bild. Das Gelände zeigt **Schnee** (weiche Schattierung, steile Flanken als Fels, Höhenlinien alle 20 m) oder die **Karte** (Schalter **Darstellung**). Die Abfahrten sind Linien mit Saum und Schatten, die **Lifte** gestrichelt mit Nummern **L1, L2 …**; Start (Nummer) und Ziel (Ring) jeder Abfahrt sind markiert. **Färben nach:** **Tempo**, **Gefälle** oder **Tageszeit**, mit Legende; die Wahl bleibt gemerkt. Ein Finger oder die Maus dreht, zwei Finger oder das Mausrad zoomen, ein Doppeltipp setzt die Ansicht zurück, **Vollbild** füllt den Bildschirm. Eine Abfahrt antippen (im Bild, in der Liste oder bei einem Lift) hebt sie hervor und die Kamera fliegt hin. Ohne WebGL gibt es eine einfache Ansicht.
+
+<img src="handbuch/bilder/ski-uebersicht.png" alt="Seite Ski: Kennzahlen und Tagesübersicht im Gelände">
+
+*Abbildung 7s: Die Seite **Ski**: oben die Kennzahlen, darunter die **Tagesübersicht** im Gelände, Abfahrten nach Tempo gefärbt, Lifte gestrichelt (erfundener Skitag, künstliches Gelände).*
+
+* **Pistennamen aus OpenStreetMap (ab 3.111.0):** Der Schalter **Pistennamen aus OpenStreetMap laden** (Vorgabe an, gemerkt) holt Namen, Farben der Pisten und die Art der Lifte von OpenStreetMap (Overpass). Gesendet wird nur das Rechteck um den Skitag, nichts über dich oder die Tour. Die Zuordnung ist vorsichtig: Eine Abfahrt bekommt einen Namen nur, wenn mindestens die Hälfte ihrer Punkte auf einer Piste liegt; passen zwei Pisten gleich gut, bleibt es bei der Nummer (**Abfahrt 5**, **L1**). Fährst du über zwei Pisten, stehen beide Namen in der Reihenfolge der Fahrt. Die **Farbe der Piste** (blau, rot, schwarz, grün) steht neben dem Namen und ist nicht die **Gefälle-Farbe** aus der Rechnung. Das Ergebnis wird je Tour gespeichert (90 Tage, ein leeres Ergebnis nur einen Tag; es ist Teil der Datenbank und der Sicherung) und ohne Netz weiter angezeigt. **Neu laden** holt es frisch, auch während der Ruhezeit nach einem Fehler. Ist OpenStreetMap überlastet, fragt die App mehrere Server nacheinander (ab 3.112.2 vier, ab 3.112.4 sechs, mit leichterer Abfrage); klappt keiner, gelten die Nummern, und unter der Meldung steht die **Ursache** (zum Beispiel „HTTP 504“, „Zeitüberschreitung“ oder der Anfang der Serverantwort). Dann hilft **Neu laden** später noch einmal. Wer nichts abfragen will, schaltet den Schalter aus; der Server-Betreiber kann den Abruf mit `TILE_FETCH=0` ganz sperren. Quelle: © OpenStreetMap-Mitwirkende (ODbL).
+
+<img src="handbuch/bilder/ski-schalter.png" alt="Färben nach, Legende, Schalter Pistennamen aus OpenStreetMap laden und Als Bild teilen">
+
+*Abbildung 7t: **Färben nach**, die Legende, der Schalter **Pistennamen aus OpenStreetMap laden** mit der Meldung „Zugeordnet: 10 Abfahrten, 10 Lifte“ und **Neu laden** sowie der Knopf **Als Bild teilen …**.*
+
+<img src="handbuch/bilder/ski-pisten.png" alt="Liste der Abfahrten mit Pistennamen und Pistenfarben">
+
+*Abbildung 7u: Die **Abfahrten** mit Uhrzeit, Pistenname und Pistenfarbe, Strecke, Abstieg, Tempo-Balken und den Marken „schnellste“, „längste“, „steilste“ (erfundene Namen).*
+
+<img src="handbuch/bilder/ski-wertekarte.png" alt="Wertekarte einer Abfahrt mit Höhenprofil">
+
+*Abbildung 7v: Die Wertekarte einer angetippten Abfahrt: Geschwindigkeit, Höhe, Gefälle, Länge und Dauer, mit Höhenprofil.*
+
+* **Zeitverteilung (ab 3.111.0):** Der aktive Tag (von der ersten bis zur letzten Bewegung) als Balken mit Minuten und Prozent: **Auf der Piste**, **Im Lift**, **Warten am Lift** (Stillstand bis 10 Minuten, bis 150 m von der Talstation, unmittelbar vor einem Lift), **Pausen** (sonstiger Stillstand ab 3 Minuten; auch eine Lücke ohne Aufzeichnung über 10 Minuten), bei Fußaufstiegen **Aufstieg zu Fuß** (langsam bergauf, kein Lift) und **Übrige Zeit** (kurze Halte, Zwischenstücke, Fahrten). Darunter zeigt **Der Tag im Verlauf** dieselben Farben als Leiste mit Uhrzeiten, dazu steht, an wie vielen Liftfahrten gewartet wurde.
+
+<img src="handbuch/bilder/ski-zeit.png" alt="Zeitverteilung des Skitags">
+
+*Abbildung 7w: Die **Zeitverteilung** mit dem Tag im Verlauf (die 45 Minuten Mittagspause erscheinen als **Pausen**).*
+
+* **Weitere Abschnitte:** **Karte** (Leaflet, mit **Ganzen Tag zeigen**), **Höhenprofil** mit den farbigen Abfahrten, **Tagesbilanz** (Dauer, aktive Zeit, Zeit auf der Piste, im Lift, Warten, Pausen, Abfahrten, Lifte, Abstieg, Aufstieg in Liften, Strecke Abfahrten und gesamt, längste, schnellste und steilste Abfahrt, größter Abstieg, höchster und tiefster Punkt) und die **Lifte** mit Name und Art (Sessellift, Gondelbahn, Seilbahn, Schlepplift …), wenn OpenStreetMap sie kennt. Das Gefälle wird nur über Stücke ab 100 m gerechnet; Werte über 80 % zählen als Messfehler.
+* **Als Bild teilen … (ab 3.111.0):** Standbild der Tagesübersicht (so, wie sie gerade auf dem Bildschirm steht: Färbung, gewählte Abfahrt, Blickwinkel) als PNG im **Hochformat 4:5** (1080 × 1350) oder **Quadrat 1:1** (1080 × 1080), mit Titel, Datum, Kennzahlen, Zeitverteilung, Legende und Quellenhinweis. **Bild speichern** legt es ab (in der Android-App im Ordner „Downloads“), **Teilen** reicht es an andere Apps weiter, wo der Browser das kann. **Video aufnehmen** (13 Sekunden Kamerafahrt, 720 Pixel breit) erscheint nur, wenn der Browser es kann; ab 3.112.6 wird die Aufnahme auch auf langsamen Geräten nicht mehr leer.
+
+<img src="handbuch/bilder/ski-export.png" alt="Dialog Als Bild teilen mit Vorschau">
+
+*Abbildung 7x: Der Dialog **Als Bild teilen** mit Vorschau, **Video aufnehmen** und **Bild speichern**.*
+
+### 7.5c Tagesübersicht für Wandern, Rad und andere Touren (ab 3.112.0)
+
+Touren mit Strecke, **Zeit und Höhe** (nicht Ski, nicht Gleitschirm) zeigen auf der Tourseite die Karte **Tagesübersicht** mit dem Knopf **Tagesübersicht ansehen ›** (Adresse `#/tour/<id>/uebersicht`). Fehlt Zeit oder Höhe, steht **Keine Übersicht** mit dem Grund. Die Seite zeigt acht Kennzahlen (**Strecke**, **Aufstieg**, **Abstieg**, **Dauer**, **Bewegungszeit**, **Höchster Punkt**, **Geschwindigkeit Ø**, **Höchste Geschwindigkeit**), die Tour im 3D-Gelände, die **Etappen**, das **Höhenprofil** und die eingeklappte **Tourbilanz**.
+
+<img src="handbuch/bilder/wandern-karte.png" alt="Tourseite mit der Karte Tagesübersicht">
+
+*Abbildung 7y: Die Karte **Tagesübersicht** auf der Tourseite einer (erfundenen) Wanderung.*
+
+<img src="handbuch/bilder/wandern-uebersicht.png" alt="Seite Tagesübersicht: Kennzahlen und Tour im Gelände im Sommerlook">
+
+*Abbildung 7z: Die Seite **Tagesübersicht**: Kennzahlen und die Tour im **Sommerlook** (Wiese, Fels, Wald, braune Höhenlinien), nach **Tempo** gefärbt; Start (1), Etappenenden, **Höchster Punkt** (Dreieck) und **Pausen** mit Dauer (künstliches Gelände).*
+
+* **Darstellung:** **Sommer**, **Winter** oder **Karte**; die Vorgabe richtet sich nach der Jahreszeit der Tour (November bis März Winter).
+* **Färben nach:** **Tempo**, **Steigung** (mit Vorzeichen), **Höhe** oder **Tageszeit**, mit Legende; die Wahl bleibt gemerkt. Kurze Stücke gleicher Farbe (unter 80 m oder 30 s) werden zusammengelegt.
+* **Etappen:** Eine Tour wird bei **Pausen** ab 10 Minuten (im Umkreis von 100 m), nach **Gipfeln** und an **Wendepunkten** geteilt; Touren über mehrere Tage werden je **Tag** geteilt (Nacht ab 5 Stunden). Jede Etappe hat Strecke, Aufstieg, Abstieg, Dauer, Geschwindigkeit, Höhe und die Pause davor oder danach; ein Balken zeigt die Dauer im Vergleich. Eine Etappe antippen (Liste oder Bild) hebt sie hervor, die Kamera fliegt hin, und die Wertekarte zeigt ihre Werte.
+* **Bedienung:** Ein Finger dreht und neigt, zwei Finger zoomen, ein Doppeltipp setzt zurück, **Vollbild** füllt den Bildschirm. Ohne WebGL gibt es eine einfache Ansicht.
+
+<img src="handbuch/bilder/wandern-etappen.png" alt="Etappen mit Pausen">
+
+*Abbildung 7aa: Die **Etappen** der Beispielwanderung: Gipfelrast (20 Minuten) und Einkehr (35 Minuten) trennen sie.*
+
+<img src="handbuch/bilder/wandern-profil.png" alt="Höhenprofil mit gewählter Etappe">
+
+*Abbildung 7ab: Das **Höhenprofil**, gefärbt nach Tempo; die gewählte Etappe ist hinterlegt, der höchste Punkt ist markiert.*
 
 ### 7.6 Fotos der Tour
 
@@ -1402,7 +1483,16 @@ Die Verwaltung sehen alle Benutzer außer Betrachtern, jeder für seine eigenen 
 * **Protokoll:** Meldungen der Hintergrundarbeiten.
 * **Heimatort und Puls:** Heimatort suchen und wählen (wird sofort gespeichert); **Maximalpuls (bpm)** für die Pulszonen (leer = 185 bzw. der höchste gemessene Wert).
 * **Seitenanordnung (ab 3.66.0):** **Alle Seiten auf Werkseinstellung zurücksetzen …** (mit Rückfrage und dem Kontrollkästchen „Auch meine eigenen Ansichten löschen“, siehe 13.7). Touren, Ziele und Einstellungen bleiben unberührt.
-* **Entwicklermodus:** blendet Ansichten zur Fehlersuche ein (Selbsttest, vollständiges Protokoll …). Im Alltag nicht nötig.
+* **Entwicklermodus:** blendet Ansichten zur Fehlersuche ein (Selbsttest, vollständiges Protokoll, App-Test …). Im Alltag nicht nötig. Der Schalter gilt für das Gerät, an dem du ihn einschaltest. Mit ihm erscheint darunter der Kasten **Gerätecheck** (ab 3.112.0, am Handy auch im Menü **Mehr**).
+* **Gerätecheck (ab 3.112.0, nur mit Entwicklermodus):** Die Seite `#/geraetecheck` prüft in etwa 5 Sekunden, ob das Gerät die 3D-Ansichten schafft; lass sie währenddessen im Vordergrund. **Prüfen** misst die **3D-Grafik (WebGL)** (Version, Texturgröße, Grafikchip), die **Bildrate** in einer kleinen 3D-Geländeszene (Mittel und die schwächsten 5 %), das **Gerät** (Arbeitsspeicher, Kerne, Bildschirm), **Fehler seit dem Start**, **Browser / WebView**, die **Verbindung** und den **Speicherplatz**. Jede Zeile hat eine Ampel mit Farbe und Text (**In Ordnung**, **Eingeschränkt**, **Problem**, **Unbekannt**) und das **Gesamtergebnis**. **Ergebnis kopieren** legt den Text in die Zwischenablage; er enthält die App-Version, die Handy-Bezeichnung und die Messwerte, aber keine Namen, Orte, Serveradressen oder Touren. Ohne Entwicklermodus zeigt die Adresse nur „Nur im Entwicklermodus“.
+
+<img src="handbuch/bilder/geraetecheck-einstellung.png" style="max-height:60mm" alt="Verwaltung: Schalter Entwicklermodus und Kasten Gerätecheck">
+
+*Abbildung 15a: Verwaltung → Allgemein: der Schalter **Entwicklermodus** und darunter der Kasten **Gerätecheck**.*
+
+<img src="handbuch/bilder/geraetecheck-ergebnis.png" style="max-height:150mm" alt="Gerätecheck mit Ergebnis">
+
+*Abbildung 15b: Der **Gerätecheck** mit Ergebnis (am Computer aufgenommen; die Messwerte für Arbeitsspeicher und Grafikchip sind erfunden).*
 
 #### Reiter „Daten & Pflege“ (ab 3.90.1)
 
@@ -1543,9 +1633,9 @@ Nur die **Ausreißer** brauchen die Strecken selbst; das rechnet **Neu prüfen**
 
 **Installation:**
 
-1. Die APK wird auf GitHub gebaut (Actions → „Android-App“) und bei einer Veröffentlichung an das Release angehängt. Ohne Signierschlüssel entsteht eine Debug-APK; sie lässt sich ebenfalls installieren („Aus unbekannten Quellen“ erlauben).
+1. Die APK wird auf GitHub gebaut (Actions → „Android-App“) und bei einer Veröffentlichung an das Release angehängt. Seit 3.112.3 wird sie mit einem **eigenen Release-Schlüssel** signiert; der Build prüft das Zertifikat und bricht ab, wenn der Schlüssel fehlt. Eine Debug-APK (ohne diese Schlüssel gebaut) lässt sich ebenfalls installieren („Aus unbekannten Quellen“ erlauben), ist aber nicht für den Alltag gedacht.
 2. Beim ersten Start gibst du die **Serveradresse** ein (auch `http://192.168.178.230` ist möglich). Sie lässt sich in der Verwaltung ändern.
-3. Neue Versionen lassen sich über die alte installieren; die App wird immer mit demselben Schlüssel signiert. Die Oberfläche kommt vom Server und ist sofort aktuell; neue Funktionen der App selbst (seit 3.49.0 die Anmeldung als Aufzeichnungsgerät) brauchen die neue APK. Welche App-Version läuft, zeigt **Mehr → Info**.
+3. Neue Versionen lassen sich über die alte installieren, weil die App immer mit demselben Schlüssel signiert wird. **Einmalig ab 3.112.3:** Das Zertifikat ist neu (vorher signierte der öffentliche Debug-Schlüssel). Android installiert die neue Fassung **nicht** über eine alte App. Sichere zuerst deine Daten (Touren liegen auf dem Server und bleiben unberührt; Aufzeichnungen, die noch auf dem Handy auf das Hochladen warten, vorher senden), **deinstalliere** die App, installiere die neue APK und gib die Serveradresse wieder ein. Danach laufen Updates wieder ohne Deinstallation. Die Oberfläche kommt vom Server und ist sofort aktuell; neue Funktionen der App selbst (seit 3.49.0 die Anmeldung als Aufzeichnungsgerät) brauchen die neue APK. Welche App-Version läuft, zeigt **Mehr → Info**.
 
 **Wichtig:**
 
@@ -1649,6 +1739,9 @@ Läufe der Zepp-Uhr sind in beiden Apps „Laufen“ (seit 3.50.0). Seit 3.59.0 
 | **Ein Baustein fehlt auf der Seite.** | **Seite anpassen → Baustein hinzufügen**: Entfernte Bausteine stehen oben als **Wieder hinzufügen** (13.2). |
 | **Nach einem Update fehlt etwas.** | Browser-Seite neu laden (Strg+F5). Die App zwischenspeichert Seiten. |
 | **„Die Sicherung kann nicht geschrieben werden …“ oder „Letzte Sicherung fehlgeschlagen“.** | Grund steht in der Meldung. Bei „Permission denied“: Ordnerrechte setzen (Kapitel 2, Betrieb). Dann **Erneut sichern** klicken (Leiste oder Verwaltung → Sicherung & Zugang). |
+| **„… nicht möglich: Datei zu groß (höchstens N MB)“.** | Die Datei oder Anfrage überschreitet die Grenze des Servers (seit 3.112.5, siehe 4.1). Kleinere Teile hochladen. |
+| **Bei Ski bleibt es bei „Abfahrt 5“ und „L1“.** | Pistennamen kommen von OpenStreetMap. Ist der Schalter **Pistennamen aus OpenStreetMap laden** aus, der Dienst überlastet oder der Server ohne Netz, gelten die Nummern; die **Ursache** steht unter der Meldung. **Neu laden** versucht es später noch einmal (7.5b). Wo OpenStreetMap keine Piste kennt, bleibt es ebenfalls bei der Nummer. |
+| **Die Android-App lässt sich nicht aktualisieren („App nicht installiert“).** | Ab 3.112.3 hat die App ein neues Signaturzertifikat: einmal deinstallieren und neu installieren (Kapitel 16). |
 | **Server nicht erreichbar.** | Läuft der Dienst? Beim Proxmox- oder Debian-Setup: `journalctl -u meine-touren -f`. Bei Docker: `docker compose logs`. |
 
 ### 18.4 Häufige Fragen
@@ -1664,6 +1757,30 @@ Läufe der Zepp-Uhr sind in beiden Apps „Laufen“ (seit 3.50.0). Seit 3.59.0 
 **Wie lösche ich eine Tour?** Tour → **Bearbeiten → Tour löschen**. Sie wird nur aus Meine Touren entfernt, nie bei Komoot oder Zepp.
 
 **Wie ziehe ich auf einen neuen Server um?** Verwaltung → Sicherung & Zugang → **Umzugspaket erstellen**, auf dem neuen Server installieren, dann `meine-touren-restore <Paket>`.
+
+[↑ Inhaltsverzeichnis](#inhalt)
+
+---
+
+### 18.5 Was ist neu: Versionen ab 3.105.0
+
+Die Tabelle nennt, was für die Bedienung wichtig ist. Ausführliche Beschreibungen mit Technik und Grenzen stehen in `docs/versionen/<Version>.md`, die Kurzfassung im [Versionsverlauf](VERSIONSVERLAUF.md).
+
+| Version | Neu |
+|---|---|
+| **3.105.0 bis 3.105.7** | Gleitschirmflug: Flug-Ansicht mit Flugdaten, Thermiken, Höhenprofil und 3D-Flug; **3D-Strecke** für alle Sportarten (3.105.2); Tempo-Regler und Pilotensicht (3.105.5). Siehe 7.5a. |
+| **3.106.0, 3.106.1** | Gleitschirm: gemessene Flughöhe statt Geländehöhe, Tempo-Schnellwahl rastet auf der nächsten Stufe. Sicherheit: Anmeldesperre nicht mehr umgehbar (Docker), Webhook-Adresse nur für Administratoren. |
+| **3.107.0** | 3D-Flug wie in der App Flugbuch: größere **Landschaft** um das Gelände, schärferer Boden, neue Kamera **Kino**, **Vollbild**. Siehe 7.5a. |
+| **3.108.0, 3.108.1** | Neu: Seite **Ski** für Skitage (Abfahrten, Lifte, Pausen, Karte, Liste, Tagesbilanz, 3D); 3.108.1 mit Winterlook und Kameras am Boden. Siehe 7.5b. |
+| **3.109.0, 3.110.0** | 3.109.0 mit Tagesübersicht und Tagesfilm; seit 3.110.0 nur noch die neu gestaltete **Tagesübersicht** (Tagesfilm und Einzelansicht entfallen): Schnee-Gelände, **Färben nach**, Marken, Liftnummern, Wertekarte. |
+| **3.111.0** | Ski: **Pistennamen aus OpenStreetMap** (Schalter, Speicher je Tour, **Neu laden**), **Als Bild teilen …** (Bild und Video), **Zeitverteilung** mit Warten am Lift, Pausen und Aufstieg zu Fuß. |
+| **3.112.0** | **Tagesübersicht** für Wandern, Rad und andere Touren (Sommerlook, Etappen, Färben nach, Höhenprofil) und der **Gerätecheck** im Entwicklermodus. Siehe 7.5c und 15.1. |
+| **3.112.1** | Sicherheitsprüfung 2026-12: Dateien werden strenger und schneller gelesen (GPX, TCX, gzip), Schutz vor Zielen im eigenen Netz bei Routing und Cast, Kacheln ohne Anmeldung nur aus Freigabeseiten, Selbstupdate nur mit passender Prüfsumme, Adressprüfung in der Android-App. |
+| **3.112.2** | Pistennamen robuster: bei Störung steht die **Ursache** unter der Meldung, **Neu laden** ignoriert die Ruhezeit, vier Overpass-Server mit Wiederholung. |
+| **3.112.3** | Android: die APK wird mit einem **eigenen Release-Schlüssel** signiert. **Einmal deinstallieren und neu installieren** (vorher Daten sichern, Kapitel 16). |
+| **3.112.4** | Pistennamen: leichtere Abfrage, zwei weitere Server, bei „keine JSON-Antwort“ steht der Anfang der Antwort in der Ursache. |
+| **3.112.5** | Sicherheit: **Größengrenzen** für Uploads und Anfragen („Datei zu groß (höchstens N MB)“, siehe 4.1), Wanderführer-GPX nur noch mit `defusedxml` gelesen (neue Abhängigkeit; Installation und Update nehmen sie aus `requirements.txt`). |
+| **3.112.6** | Ski: Das Video der Tagesübersicht wird auch auf langsamen Geräten nicht mehr leer. |
 
 [↑ Inhaltsverzeichnis](#inhalt)
 

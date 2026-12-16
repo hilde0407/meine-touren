@@ -76,6 +76,41 @@ DOLOMITEN = [   # vier Tage, weit weg von zu Hause (Reise)
 FLUG_START = datetime(2026, 7, 4, 9, 0, 0, tzinfo=timezone.utc)
 
 
+def ski_tag(seed=7):
+    """Erfundener Skitag in einem erfundenen Skigebiet (Lage frei erfunden, 47,0 N / 11,0 O): drei Pisten vom selben Gipfel ins selbe Tal, eine Bahn zurück, zehn Abfahrten, Mittagspause.
+    2 s Takt, leichtes GPS-Zittern. Gibt Punkte im Format von tests/ski_fixture.py zurück (s, lat, lon, alt, v)."""
+    import math as m
+    rnd = random.Random(seed); KY = 111320.0; KX = KY * m.cos(m.radians(47.0))
+    ox, oy, oz = 0.0, 0.0, 2100.0; tx, ty, tz = 1800.0, -2200.0, 1500.0
+    def piste(off, wellen, ph):
+        pl = []
+        for i in range(1201):
+            u = i / 1200.0; seit = off * m.sin(m.pi * u) ** 1.4 + wellen * m.sin(u * m.pi * 5 + ph) * m.sin(m.pi * u)
+            pl.append((ox + (tx - ox) * u + seit * 0.77, oy + (ty - oy) * u + seit * 0.63, oz + (tz - oz) * (0.55 * u + 0.45 * (1 - m.cos(m.pi * u)) / 2)))
+        return pl
+    pisten = {"A": piste(0, 45, 0.3), "B": piste(160, 60, 1.7), "C": piste(-190, 50, 3.1)}
+    lift = [(tx + 150 + (ox + 150 - tx - 150) * i / 400.0, ty + (oy - ty) * i / 400.0, tz + 18 + (oz + 18 - tz - 18) * i / 400.0) for i in range(401)]
+    out = []
+    def laufe(pl, vf, t):
+        d = [0.0]
+        for a, b in zip(pl, pl[1:]): d.append(d[-1] + m.hypot(b[0] - a[0], b[1] - a[1]))
+        pos = 0.0
+        while pos < d[-1]:
+            i = min(len(pl) - 1, next(k for k, q in enumerate(d) if q >= pos)); out.append((t, *pl[i], max(0.5, vf(pos / d[-1])))); pos += max(0.5, vf(pos / d[-1])) * 2; t += 2
+        out.append((t, *pl[-1], 0.0)); return t + 2
+    def stehe(pos, t, sek):
+        for _ in range(int(sek / 2)): out.append((t, *pos, 0.0)); t += 2
+        return t
+    t = 0; faktor = [1.0, 0.8, 1.15, 0.9, 1.05, 0.7, 1.1, 0.95, 1.0, 0.85]
+    t = stehe(lift[0], t, 120)
+    for n, k in enumerate("ABACBCABCA"):
+        t = laufe(lift, lambda u: 5.2, t)
+        t = stehe(lift[-1], t, 45 * 60 if n == 5 else 25)
+        f = faktor[n]; t = laufe(pisten[k], lambda u, f=f: f * (6.5 + 7.0 * m.sin(m.pi * u) ** 0.8), t)
+        t = stehe(pisten[k][-1], t, rnd.randint(70, 190))
+    return [{"s": tt, "lat": 47.0 + (y + rnd.gauss(0, 1.1)) / KY, "lon": 11.0 + (x + rnd.gauss(0, 1.1)) / KX, "alt": z + rnd.gauss(0, 1.5), "v": v} for (tt, x, y, z, v) in out]
+
+
 def foto_jpeg(i, w=1200, h=800):
     """Neutrales Beispielfoto: Farbverlauf mit Bergsilhouette (keine Menschen, keine Orte)."""
     from PIL import Image, ImageDraw
@@ -305,6 +340,12 @@ def main():
         if r:
             d = datetime.fromtimestamp(r["start_ts"], TZ)
             db.execute("UPDATE tours SET name=? WHERE id=?", (f"{wort} {d:%d.%m.%Y %H:%M}", r["id"]))
+    # Skitag und Wanderung für die Seiten „Ski“ und „Tagesübersicht“ (ab 3.108.0 / 3.112.0): erfundene Spuren aus den Testbaukästen (Lage 47,0 N / 11,0 O bzw. 47,5 N / 11,8 O, frei erfunden)
+    from tests import ski_fixture as SF, wander_fixture as WF
+    skitag = ski_tag()
+    tracks.adopt(SF.gpx(skitag, start=datetime(2026, 2, 14, 8, 10, 0, tzinfo=timezone.utc), name="Skitag am Beispielhorn"), "Skitag am Beispielhorn.gpx", name="Skitag am Beispielhorn")
+    wtour = WF.wanderung(start=datetime(2026, 6, 6, 6, 40, 0, tzinfo=timezone.utc))
+    tracks.adopt(wtour.gpx(name="Wanderung zum Musterjoch"), "Wanderung zum Musterjoch.gpx", name="Wanderung zum Musterjoch")
     wanderfuehrer()
     db.execute("INSERT INTO devices(name,kind,model,since,until,active,note) VALUES(?,?,?,?,?,?,?)", ("Beispieluhr", "zepp", "Beispielmodell", "2025-01-01", "", 1, ""))
     from app import extras
