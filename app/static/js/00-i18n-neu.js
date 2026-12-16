@@ -4921,7 +4921,7 @@ Bild speichern || Save image || Enregistrer l’image || Guardar imagen
 Video wird erstellt … {} % || Creating video … {} % || Création de la vidéo … {} % || Creando el vídeo … {} %
 Die Aufnahme wurde abgebrochen. || The recording was cancelled. || L’enregistrement a été annulé. || Se canceló la grabación.
 Das Bild konnte nicht erstellt werden. || The image could not be created. || L’image n’a pas pu être créée. || No se pudo crear la imagen.
-Teilen ist nicht möglich: {} || Sharing is not possible: {} || Le partage n’est pas possible : {} || No se puede compartir: {}
+Teilen nicht möglich: {} || Sharing not possible: {} || Partage impossible : {} || No se puede compartir: {}
 Bild speichern nicht möglich: {} || Cannot save the image: {} || Impossible d’enregistrer l’image : {} || No se puede guardar la imagen: {}
 Alle Werte sind aus den GPS-Daten berechnet (Schätzung). || All values are calculated from the GPS data (estimate). || Toutes les valeurs sont calculées à partir des données GPS (estimation). || Todos los valores se calculan a partir de los datos GPS (estimación).
 Pistennamen || Slope names || Noms des pistes || Nombres de pistas
@@ -5026,4 +5026,26 @@ Bilanz deines letzten Skitags (Sportart Ski alpin, höchstens 12 Monate her): Ab
 Sobald du einen Skitag aufgezeichnet hast, siehst du hier seine Bilanz. || As soon as you have recorded a ski day, you will see its summary here. || Dès que tu as enregistré une journée de ski, tu verras ici son bilan. || En cuanto hayas grabado un día de esquí, verás aquí su balance.
 Ski-Seite dieses Skitags öffnen || Open the ski page of this ski day || Ouvrir la page ski de cette journée || Abrir la página de esquí de este día
 Für diesen Skitag liegt keine Auswertung vor. || There is no analysis for this ski day. || Il n’y a pas d’analyse pour cette journée de ski. || No hay análisis de este día de esquí.
+Als PDF exportieren || Export as PDF || Exporter en PDF || Exportar como PDF
+PDF-Datei erzeugen und speichern || Create and save the PDF file || Créer et enregistrer le fichier PDF || Crear y guardar el archivo PDF
+Strecke als GPX-Datei exportieren || Export the track as a GPX file || Exporter le tracé en fichier GPX || Exportar el trazado como archivo GPX
+Setze mindestens zwei Punkte oder importiere eine GPX-Datei. || Set at least two points or import a GPX file. || Placez au moins deux points ou importez un fichier GPX. || Coloca al menos dos puntos o importa un archivo GPX.
+Punkte || Points || Points || Puntos
+links || left || à gauche || a la izquierda
+rechts || right || à droite || a la derecha
+Alternativen || Alternatives || Alternatives || Alternativas
+Puls im Schnitt || Average heart rate || Fréquence cardiaque moyenne || Frecuencia cardíaca media
+Mit Herzfrequenz || With heart rate || Avec fréquence cardiaque || Con frecuencia cardíaca
+Zuletzt gemeldeten Standort zeigen || Show last reported location || Afficher la dernière position signalée || Mostrar la última ubicación notificada
+Ein Punkt je Tour, eingefärbt nach Sportart. Antippen öffnet die Tour. || One dot per tour, coloured by sport. Tap to open the tour. || Un point par parcours, coloré selon le sport. Touchez pour ouvrir le parcours. || Un punto por ruta, coloreado por deporte. Toca para abrir la ruta.
+Hier eine Notiz eintragen … || Enter a note here … || Saisissez une note ici … || Escribe aquí una nota …
+Anfahrt, Einkehr, beste Jahreszeit … || Getting there, refreshments, best season … || Accès, restauration, meilleure saison … || Cómo llegar, dónde comer, mejor época …
+Neuland ({} km) || New ground ({} km) || Terres nouvelles ({} km) || Terreno nuevo ({} km)
+Server (leer = automatisch) || Server (empty = automatic) || Serveur (vide = automatique) || Servidor (vacío = automático)
+Webhook-Adresse || Webhook address || Adresse du webhook || Dirección del webhook
+Tipp: || Tip: || Astuce : || Consejo:
+Standort teilen || Share location || Partager la position || Compartir ubicación
+Verlorene App-Aufzeichnungen suchen || Search for lost app recordings || Rechercher les enregistrements perdus de l’app || Buscar grabaciones perdidas de la app
+experimentell || experimental || expérimental || experimental
+funktioniert immer || always works || fonctionne toujours || siempre funciona
 `;

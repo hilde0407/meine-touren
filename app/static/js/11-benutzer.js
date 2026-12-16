@@ -186,8 +186,10 @@ function applyView() {
         .map(([k, l]) => `<button class="btn ${viewPref() === k ? "" : "alt"} sm" data-vm="${k}">${l}</button>`)
         .join("")}</div>${tlFotosChk()}
       <div class="row mt16"><button class="btn alt sm" id="mab">ℹ️ Info: Version &amp; Ersteller</button></div>
-      ${ME.user ? `<div class="row mt16"><button class="btn alt" id="mlo">Abmelden (${esc(ME.user.name)})</button></div>` : ""}`);
+      ${ME.user ? `<div class="row mt16"><button class="btn alt" id="mlo">Abmelden (${esc(ME.user.name)})</button></div>` : ""}
+      <div class="uifoot"><button class="btn ghost" id="mx">Schließen</button></div>`);                            // 3.113.2: wie bei den Menüs der Tourseite
     m2.querySelectorAll("a").forEach(a => (a.onclick = () => m2.remove()));
+    m2.querySelector("#mx").onclick = () => m2.remove();
     if (typeof slPgSheetWire === "function") slPgSheetWire(m2);                 // 3.97.0: „Diese Seite“: Seite anpassen, Ansichten, auf der Übersicht „Touren holen“
     m2.querySelectorAll("[data-vm]").forEach(
       b =>

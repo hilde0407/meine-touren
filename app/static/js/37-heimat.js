@@ -9,7 +9,7 @@ VIEWS.admin = async (...a) => {
   const row = sv.parentElement;
   row.insertAdjacentHTML("beforebegin", `<div class="panel gap" id="homep"><h2>Heimatort und Puls</h2>
     <p class="mut fs14 m0-0-8">Touren in der Nähe (bis etwa 60 km) zählen nicht als Reise. Leer lassen, dann erkennt die App den Heimatort aus deinen Touren.</p>
-    <div class="field"><label>Heimatort <span class="mut fs13">(wird sofort gespeichert)</span></label><div class="row g6"><input id="hsq" placeholder="Ort oder Adresse suchen …" value="${esc(s.home_name || "")}" class="fx1"><button class="btn sm" id="hsb">Suchen</button><button class="btn alt sm" id="hsc" title="Heimatort entfernen">✕</button></div></div>
+    <div class="field"><label>Heimatort <span class="mut fs13">(wird sofort gespeichert)</span></label><div class="row g6"><input id="hsq" placeholder="Ort oder Adresse suchen …" value="${esc(s.home_name || "")}" class="fx1"><button class="btn sm" id="hsb">Suchen</button><button class="btn alt sm" id="hsc" title="Heimatort entfernen" aria-label="Heimatort entfernen">✕</button></div></div>
     <div id="hsr"></div>
     <input type="hidden" data-k="home_name" id="hn" value="${esc(s.home_name || "")}"><input type="hidden" data-k="home_lat" id="hla" value="${esc(s.home_lat || "")}"><input type="hidden" data-k="home_lng" id="hlo" value="${esc(s.home_lng || "")}">
     <div class="field mt14"><label>Maximalpuls (bpm) für die Pulszonen</label><input type="number" min="100" max="230" data-k="hr_max" value="${esc(s.hr_max || "")}" placeholder="leer = 185 bzw. höchster gemessener Wert" class="mw320"></div>

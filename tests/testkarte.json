@@ -20,6 +20,8 @@
     {"muster": "tools/wartung*", "tests": ["tests/test_wartung.py"], "stopp": true},
     {"muster": "tests/test_wartung.py", "tests": ["tests/test_wartung.py"], "stopp": true},
     {"muster": "tests/test_bruecke_3131.py", "tests": ["tests/test_bruecke_3131.py", "tests/test_header.py"]},
+    {"muster": "tests/test_bedienkonzept_3132.py", "tests": ["tests/test_bedienkonzept_3132.py"]},
+    {"muster": "docs/LEITFADEN-BEGRIFFE.md", "tests": ["tests/test_bedienkonzept_3132.py", "tests/test_begriffe_361.py"]},
     {"muster": "app/grenzen.py", "tests": ["tests/test_grenzen_3125.py", "tests/test_dateien_3753.py", "tests/test_sicherheit_3121.py"]},
     {"muster": "app/dl.py", "tests": ["tests/test_grenzen_3125.py", "tests/test_dateien_3753.py"]},
     {"muster": "app/xmlsafe.py", "tests": ["tests/test_xmlsicher_3125.py", "tests/test_wanderfuehrer_*.py"]},

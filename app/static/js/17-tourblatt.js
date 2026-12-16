@@ -20,7 +20,7 @@ function pdfPhotoBind(onChange) {
   $("#pdfn").onchange = save;
 }
 /* echte PDF-Datei vom Server (Vektor-Text, Karte, Höhenprofil, Fotos) */
-const pdfBtn = () => `<button class="btn" id="pdfdl" title="Fertige PDF-Datei herunterladen">PDF herunterladen</button>`;
+const pdfBtn = () => `<button class="btn" id="pdfdl" title="PDF-Datei erzeugen und speichern">Als PDF exportieren</button>`;
 const pdfBindDl = path => {
   const b = $("#pdfdl");
   if (b) b.onclick = () => (location.href = `${path}?photos_on=${PDFP.on ? 1 : 0}&n=${PDFP.n}`);

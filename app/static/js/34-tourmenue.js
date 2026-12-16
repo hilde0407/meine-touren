@@ -38,7 +38,7 @@ const TACT = [
       ["shr", "Diashow-Link", "Link zur Foto-Diashow dieser Tour"],
       ["eshr", "Links verwalten …", "Erzeugte Links ansehen, kopieren, widerrufen"],
       ["-", "Exportieren"],
-      ["egpx", "Als GPX exportieren", "Strecke als GPX-Datei herunterladen"],
+      ["egpx", "Als GPX exportieren", "Strecke als GPX-Datei exportieren"],
       ["ekpk", "Komoot-Paket …", "GPX mit Pins und Notiz, ausgewählte Fotos – zum Selbst-Hochladen"],
     ],
   },

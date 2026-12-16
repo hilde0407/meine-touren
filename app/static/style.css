@@ -3270,3 +3270,10 @@ html.mob .skimap{height:300px}
 .sktsw{width:12px;height:12px;border-radius:3px}
 .sktn{font-size:14px;color:var(--mut)}.sktv{font-size:14px;font-variant-numeric:tabular-nums}.sktp{display:none}
 .sktnote{margin:8px 0 0;font-size:14px}
+
+/* =====================  3.113.2 Bedienkonzept-Politur: Tippflächen und Meldungen in Kennzahlen  ===================== */
+.lvl button{min-height:44px}.lvl button small{font-size:13px}                              /* Lawinenwarnstufe (Tour bearbeiten): Tippfläche 44 px, Schrift aus der Skala statt Browservorgabe */
+html.mob .starrow button.st{flex:0 0 44px}                                             /* Sterne schrumpften in der schmalen Zeile auf 40 px */
+#pf>.mut{grid-column:1/-1}                                                             /* Hinweis der Planung steht über die ganze Breite, nicht in der ersten Spalte */
+html.mob .row>label.chk{display:inline-flex;align-items:center;min-height:44px}         /* Kontrollkästchen in Zeilen der Verwaltung: ganze Zeile antippbar */
+.rsup,.rsup input[type=file]{max-width:100%;min-width:0}                                 /* Sicherungsdatei wählen: bei großer Schrift nicht über den Rand */

@@ -140,7 +140,7 @@ VIEWS.flight = async id => {
     <select id="fb" title="Karte"><option value="osm">Straßenkarte</option><option value="topo">Topografisch</option><option value="sat">Satellit</option></select>
     <select id="fst" title="3D-Strecke: Darstellung" aria-label="3D-Strecke: Darstellung"><option value="fluessig">Darstellung: Flüssig</option><option value="normal">Darstellung: Normal</option><option value="schoen">Darstellung: Schön</option></select>
     <select id="fq" title="Videoqualität"><option value="1280">Video: Standard</option><option value="1600" selected>Video: Hoch</option><option value="1920">Video: Sehr hoch</option></select>
-    <button class="btn ghost sm" id="frec" title="Strecke als Video aufnehmen und speichern">⏺ Video</button><button class="btn ghost sm" id="ffs" title="Vollbild">⛶</button></div>
+    <button class="btn ghost sm" id="frec" title="Strecke als Video aufnehmen und speichern">⏺ Video</button><button class="btn ghost sm" id="ffs" title="Vollbild" aria-label="Vollbild">⛶</button></div>
    <div class="fnav" id="fnav" role="group" aria-label="Kamera steuern">
     <button type="button" id="fnn" class="fnb" title="Norden / Draufsicht" aria-label="Norden / Draufsicht"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="fnring" cx="12" cy="12" r="11"/><g id="fnk"><path class="fnk-n" d="M12 2.5l3.6 9.5H8.4z"/><path class="fnk-s" d="M12 21.5l3.6-9.5H8.4z"/></g></svg></button>
     <button type="button" id="fnh" class="fnb" title="Hilfe zur Bedienung" aria-label="Hilfe zur Bedienung" aria-expanded="false" aria-controls="fhint">?</button>
