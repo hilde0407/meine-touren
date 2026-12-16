@@ -203,6 +203,12 @@ class Sitzung:
             except Exception:
                 pass
         self.ruhe(300)
+        if self.pg.locator("#tlw-skitag").count():         # Baustein „Letzter Skitag“ (3.113.0): erst fotografieren, wenn er gerechnet hat (sonst steht „Skitag wird geladen …“)
+            try:
+                self.pg.wait_for_selector("#tlw-skitag .sktfigs", timeout=60000)
+            except Exception:
+                pass
+            self.ruhe(300)
 
     def ruhe(self, ms=800):
         try:
@@ -263,7 +269,19 @@ ANONYM_JS = """() => {
 }"""
 
 
+def skitag_fertig(s):
+    """Baustein „Letzter Skitag“ (falls auf der Seite) hat fertig gerechnet; nach Umbauten der Seite steht sonst „Skitag wird geladen …“ im Bild."""
+    if s.pg.locator("#tlw-skitag").count():
+        try:
+            s.pg.locator("#tlw-skitag").scroll_into_view_if_needed()        # der Baustein rechnet erst, wenn er im Bild ist
+            s.pg.wait_for_selector("#tlw-skitag .sktfigs", timeout=60000)
+        except Exception:
+            print("  Hinweis: Baustein Letzter Skitag wurde nicht fertig", flush=True)
+        s.ruhe(300)
+
+
 def ablegen(s, name, voll=False, clip=None):
+    skitag_fertig(s)
     s.pg.evaluate(ANONYM_JS)
     s.pg.evaluate("window.scrollTo(0,0)")
     s.pg.screenshot(path=str(OUT / (name + ".png")), full_page=voll, clip=clip)
@@ -271,6 +289,7 @@ def ablegen(s, name, voll=False, clip=None):
 
 def streifen(s, name, loc, pad=14, hoch=None):
     """Bild von der Seitenbreite (1280) und der Höhe des Elements plus Rand."""
+    skitag_fertig(s)
     s.pg.evaluate(ANONYM_JS)
     loc.scroll_into_view_if_needed()
     s.pg.wait_for_timeout(300)

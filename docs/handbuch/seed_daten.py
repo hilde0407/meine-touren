@@ -346,6 +346,16 @@ def main():
     tracks.adopt(SF.gpx(skitag, start=datetime(2026, 2, 14, 8, 10, 0, tzinfo=timezone.utc), name="Skitag am Beispielhorn"), "Skitag am Beispielhorn.gpx", name="Skitag am Beispielhorn")
     wtour = WF.wanderung(start=datetime(2026, 6, 6, 6, 40, 0, tzinfo=timezone.utc))
     tracks.adopt(wtour.gpx(name="Wanderung zum Musterjoch"), "Wanderung zum Musterjoch.gpx", name="Wanderung zum Musterjoch")
+    # Wetter und Region auch für Skitag und Wanderung (sonst melden Datenpflege „Touren ohne Region“ und die Statistik „Wetter holen“, und die App würde das Netz fragen)
+    rnd = random.Random(6)
+    for t in db.query("SELECT id,start_ts FROM tours WHERE lat IS NOT NULL AND id NOT IN (SELECT id FROM weather)"):
+        m = datetime.fromtimestamp(t["start_ts"], TZ).month
+        mitte = 10 + 11 * math.sin((m - 4) / 12 * 2 * math.pi)
+        db.execute("INSERT OR REPLACE INTO weather(id,js,ts) VALUES(?,?,?)", (t["id"], json.dumps(
+            {"tmin": round(mitte - 3, 1), "tmax": round(mitte + 4, 1), "precip": 0.0, "wind": round(8 + rnd.random() * 14), "code": 0, "text": "Klar",
+             "hours": 5, "snowfall": 0, "snow72": 0, "snow_depth": None}), int(time.time())))
+    for r in db.query("SELECT id FROM tours WHERE lat IS NOT NULL AND id NOT IN (SELECT id FROM tour_geo)"):
+        db.execute("INSERT OR REPLACE INTO tour_geo(id,country,state,county,place,ts) VALUES(?,?,?,?,?,?)", (r["id"], "Deutschland", "Baden-Württemberg", "Breisgau-Hochschwarzwald", "Schwarzwald", int(_time.time())))
     wanderfuehrer()
     db.execute("INSERT INTO devices(name,kind,model,since,until,active,note) VALUES(?,?,?,?,?,?,?)", ("Beispieluhr", "zepp", "Beispielmodell", "2025-01-01", "", 1, ""))
     from app import extras
