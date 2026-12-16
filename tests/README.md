@@ -51,6 +51,9 @@ Eine Stichprobe soll schnell sein (eine vorhandene Datei mit ohnehin gestartetem
 * Browsertests starten ihren Server als Unterprozess auf einem freien Port (`port 0`) mit eigenem `DATA_DIR` unter `tmp_path_factory`; nie feste Ports oder feste Pfade verwenden.
 
 * `test_begriffe_361.py` – Begriffe und Bedienlogik nach [docs/LEITFADEN-BEGRIFFE.md](../docs/LEITFADEN-BEGRIFFE.md): die entfallenen Wörter dürfen in sichtbaren Texten und im Handbuch nicht wieder auftauchen. Neue Ausnahmen nur mit Grund in `AUSNAHMEN`.
+* `test_bedienkonzept_3132.py` – Bedienkonzept-Politur 3.113.2 (Leitfaden Regeln 45 bis 49) am Quelltext: Rücksprünge nennen das Ziel, „exportieren“/„importieren“, Tippflächen und `aria-label` der Symbolknöpfe, „Schließen“ im Blatt „Mehr“, Name der Zustandszeile, Übersetzungen der neuen Texte. In `tests/testkarte.json` eingetragen.
+* `test_zusammenlegung_3150.py` – Zusammenlegung der Bausteine 3.115.0: alte Kennungen (tempo, steigung, miniprofil, vergleich, heutevor, wiederentdecken) beim Speichern, Öffnen der Datenbank, in Export und Ansichtscode übersetzt, Alias-Tabelle Browser = Server, Quelltext der Entscheidungen (Ø Tempo, Höchster Punkt, Leeren, Menü „Ansehen“). In `tests/testkarte.json` eingetragen.
+* `test_tempo_3151.py` – Ø Tempo = Strecke durch Bewegungszeit (3.115.1, `app/bewegung.py`): Zahlen an einer Fixture mit Pause, Tourenliste (`mv_s`), Ähnliche Touren, Bestwerte, eigene Kennzahl, Rückblick, PDF-Zeilen, Rückfall auf die Dauer, Wächter gegen Tempo mit Gesamtdauer (Ausnahmen mit Grund in `ERLAUBT`), Köpfe von Ski-Seite und Tagesübersicht.
 
 ## Hilfen (`tests/helpers_ui.py`)
 

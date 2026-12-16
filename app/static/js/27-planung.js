@@ -366,7 +366,7 @@ VIEWS.plan = async (pid, q) => {
     <div class="m16-0-4"><b>Links</b></div><ul class="plk" id="plinks" aria-label="Links"></ul>
     <div class="row g8 m0"><button class="btn alt sm" id="pladd" type="button">Link hinzufügen</button></div>
     <p class="mut fs13 m6-0-0">Links werden mit „Plan speichern“ gesichert und nie automatisch aufgerufen oder als Vorschau geladen. Erlaubt sind nur Adressen mit http:// oder https://.</p></div></details>
-   <div class="row mt12"><button class="btn" id="psave">Plan speichern</button><button class="btn alt" id="pdl">⬇ Als GPX herunterladen</button><button class="btn alt" id="ppdf" title="Gespeicherte Planung als PDF-Blatt zum Mitnehmen: Karte, Höhenprofil, Notfall (A4, auch in Schwarzweiß lesbar)">⬇ Als PDF exportieren</button><span id="pmsg" class="mut"></span></div>
+   <div class="row mt12"><button class="btn" id="psave">Plan speichern</button><button class="btn alt" id="pdl">⬇ Als GPX exportieren</button><button class="btn alt" id="ppdf" title="Gespeicherte Planung als PDF-Blatt zum Mitnehmen: Karte, Höhenprofil, Notfall (A4, auch in Schwarzweiß lesbar)">⬇ Als PDF exportieren</button><span id="pmsg" class="mut"></span></div>
    <div class="sec"><h2>Gespeicherte geplante Touren</h2><span class="sub">${plans.length ? plans.length + " geplante Touren" : "noch keine"}</span></div>
    <div class="panel"><div class="rows" id="plist" aria-label="Gespeicherte geplante Touren">${plans.length ? plans.map(planRow).join("") : `<p class="mut">Gespeicherte geplante Touren erscheinen hier.</p>`}</div></div>`;
   map = mkMap("pm", {layers: true});
@@ -443,7 +443,7 @@ VIEWS.plan = async (pid, q) => {
     const F = (v, u, l) => `<div class="fig"><div class="v">${v}<span class="u">${u}</span></div><div class="l">${l}</div></div>`;
     $("#pf").innerHTML = pth.length > 1
       ? F(fmtKm(km, {d: 2, einheit: false}), "km", "Strecke") + F(up != null ? nf(up, 0) : "…", "m", "Aufstieg") + F(P.down != null ? nf(P.down, 0) : "…", "m", "Abstieg") + F(P.max != null ? nf(P.max, 0) : "…", "m", "Höchster Punkt") + F(fmtDauerTeile(est.h * 3600).v, fmtDauerTeile(est.h * 3600).u, `Geschätzte Zeit inkl. Pausen (${hmm(est.lo)}–${hmm(est.hi)})`)
-      : `<div class="mut">Setze mindestens zwei Punkte oder lade eine GPX-Datei.</div>`;
+      : `<div class="mut">Setze mindestens zwei Punkte oder importiere eine GPX-Datei.</div>`;
     $("#pb").textContent = pth.length > 1
       ? m.n
         ? `Zeit nach deinem Tempo aus ${m.n} ähnlichen Touren (im Schnitt ${fmtTempo(m.kmh)}, Dauer inklusive Pausen).`
@@ -697,7 +697,17 @@ VIEWS.plan = async (pid, q) => {
     P.wp.pop();
     changed();
   };
-  $("#pclr").onclick = () => {
+  $("#pclr").onclick = async () => {
+    /* 3.115.0 (Regel 2): Leeren wirft alle gesetzten Punkte weg und lässt sich nicht zurücknehmen → Rückfrage (Abbrechen links, benannte Hauptaktion rechts); ohne Punkte gibt es nichts zu verlieren */
+    if (P.wp.length) {
+      const ok = await uiConfirm({
+        title: "Alle Punkte entfernen?",
+        text: `Alle ${P.wp.length} Punkte der Strecke werden entfernt. ` + (P.id ? "Die gespeicherte Planung bleibt unverändert." : "Das lässt sich nicht rückgängig machen."),
+        ok: "Entfernen",
+        danger: true,
+      });
+      if (!ok) return;
+    }
     P.wp = [];
     P.id = null;
     P.sel = null;

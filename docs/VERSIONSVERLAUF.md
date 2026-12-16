@@ -2,9 +2,26 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
-## Version 3.114.0 – Android-App: Zielniveau Android 16 (API 36)
+## Version 3.116.0 – Android-Zielniveau 36
 
-- compileSdk/targetSdk 36 (Google-Play-Vorgabe ab 31.08.2026), Gradle-Plugin 8.10.1, Gradle 8.11.1; Rand-zu-Rand mit Rahmen um die Seite (Optik unverändert), Zurück-Rückruf für Vorhersage-Zurück. Noch nicht auf einem Gerät geprüft.
+- Android-App: compileSdk/targetSdk 36, Rand-zu-Rand-Rahmen, Zurück-Rückruf, neue Bauwerkzeuge. Einzelheiten: docs/versionen/3.116.0.md.
+
+## Version 3.115.1 – Ø Tempo durch Bewegungszeit, kürzerer Kopf von Ski und Tagesübersicht
+
+- „Ø Tempo“ ist überall Strecke durch **Bewegungszeit** (wie im Tourentagebuch), nicht mehr durch die Dauer: Tourseite, Tourblatt, PDF, Bausteine, Statistik, Ähnliche Touren, Rückblick, Bestwerte, Rekorde, eigene Kennzahl, Datenpflege. Neu `app/bewegung.py` (Zwischenspeicher je Tour, nichts in der Datenbank). Test `test_tempo_3151.py`.
+- Kopf der Ski-Seite: Abfahrten, Abstieg, Höchste Geschwindigkeit; Kopf der Tagesübersicht: Etappen, Pausen, Höchste Geschwindigkeit (Rest in Tagesbilanz bzw. Tourbilanz).
+
+## Version 3.115.0 – Ein Wort je Sache, Rückfrage beim Leeren, Bausteine zusammengelegt
+
+- „Ø Tempo“ und „Höchster Punkt“ überall in vier Sprachen; Planung „Leeren“ fragt nach; Menü „Ansehen“ mit Flug, Ski, Tagesübersicht, 3D-Strecke (nur dort).
+- Zustand zeigt „Touren ohne gespeicherte Strecke“ nicht mehr doppelt (Datenpflege).
+- Bausteine zusammengelegt: „Steigung und Tempo“, „Rang“, „Frühere Touren“; alte Ansichten, Sicherungen und Codes werden übersetzt. Leitfaden Regeln 50 bis 53. Test `test_zusammenlegung_3150.py`.
+
+## Version 3.113.2 – Bedienkonzept-Prüfung (Politur)
+
+- Einheitliche Wörter nach dem Leitfaden: Rücksprünge nennen das Ziel („‹ Zurück zur Tour“, „‹ Alle Gebiete“), Dateien heißen überall „exportieren“ (Planung, Tourblatt, Reiseblatt), „importiere eine GPX-Datei“, „Teilen nicht möglich: …“; Zustand „Touren ohne gespeicherte Strecke“ wie in der Datenpflege.
+- Tippflächen: Lawinenwarnstufe, Sterne, Kontrollkästchen in Zeilen; Hinweis der Planung in voller Breite; Sicherungsdatei läuft bei großer Schrift nicht über den Rand; Symbolknöpfe mit `aria-label`; Blatt „Mehr“ mit „Schließen“.
+- 23 fehlende Übersetzungen (EN/FR/ES) ergänzt; Leitfaden Regeln 45 bis 49. Test `test_bedienkonzept_3132.py`.
 
 ## Version 3.113.1 – Sicherheit: Brücke der Android-App nur für eigene Seiten
 

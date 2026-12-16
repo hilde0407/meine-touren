@@ -186,7 +186,6 @@ lokal gespeichert|enregistré localement
 🎨 Streckenfarbe|🎨 Couleur du tracé
 🎨 Strecken|🎨 Tracés
 Dauer|Durée
-Tempo im Schnitt|Allure moyenne
 Höchster Punkt|Point culminant
 Fotos hinzufügen …|Ajouter des photos …
 Zeit per GPS prüfen|Vérifier l’heure par GPS
@@ -295,7 +294,7 @@ Satellit|Satellite
 Lade Strecke …|Chargement du tracé …
 Analyse|Analyse
 Bewegungszeit|Temps en mouvement
-Ø-Tempo in Bewegung|Allure moy. en mouvement
+Ø Tempo in Bewegung|Vitesse moy. en mouvement
 Steigung auf der Karte zeigen|Afficher la pente sur la carte
 Pausen auf der Karte zeigen|Afficher les pauses sur la carte
 Mit anderer Tour vergleichen …|Comparer avec un autre parcours …
@@ -826,7 +825,6 @@ lokal gespeichert|guardada localmente
 🎨 Streckenfarbe|🎨 Color del trazado
 🎨 Strecken|🎨 Trazados
 Dauer|Duración
-Tempo im Schnitt|Ritmo medio
 Höchster Punkt|Punto más alto
 Fotos hinzufügen …|Añadir fotos …
 Zeit per GPS prüfen|Comprobar la hora con GPS
@@ -935,7 +933,7 @@ Satellit|Satélite
 Lade Strecke …|Cargando trazado …
 Analyse|Análisis
 Bewegungszeit|Tiempo en movimiento
-Ø-Tempo in Bewegung|Ritmo medio en movimiento
+Ø Tempo in Bewegung|Velocidad media en movimiento
 Steigung auf der Karte zeigen|Mostrar la pendiente en el mapa
 Pausen auf der Karte zeigen|Mostrar las pausas en el mapa
 Mit anderer Tour vergleichen …|Comparar con otra ruta …

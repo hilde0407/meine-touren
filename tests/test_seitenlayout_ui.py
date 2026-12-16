@@ -449,8 +449,8 @@ def test_catalog_add_configure_and_remove_widgets_on_the_tour_page(pw, app):
     try:
         _edit(pg)
         _catalog(pg)
-        assert pg.locator(".slcard").count() == 41                  # 20 Tour-Bausteine plus 21 Bausteine der Übersicht (3.45.0: „Ziele“ und „Bestwerte“ statt „Jahresziel“, „Ziele“, „Rekorde“; in der zugeklappten Gruppe „Allgemein“)
-        assert pg.locator(".slcard .slpv").count() == 41 and pg.locator(".slcard p").first.inner_text().strip()
+        assert pg.locator(".slcard").count() == 37                  # 3.115.0: 37 (vorher 41, vier Bausteine zusammengelegt); davor 20 Tour-Bausteine plus 21 Bausteine der Übersicht (3.45.0: „Ziele“ und „Bestwerte“ statt „Jahresziel“, „Ziele“, „Rekorde“; in der zugeklappten Gruppe „Allgemein“)
+        assert pg.locator(".slcard .slpv").count() == 37 and pg.locator(".slcard p").first.inner_text().strip()
         pg.locator('[data-add="kennzahlen"]').click()
         pg.wait_for_selector('[data-wtype="kennzahlen"] .utile', timeout=T)
         assert pg.locator('[data-wtype="kennzahlen"] .utile').count() == 4
@@ -522,7 +522,7 @@ def test_data_widgets_show_values_or_a_friendly_note(pw, app):
         t = lambda i: pg.locator(f"#tlw-{i} .tlsb").inner_text()
         assert "6,0 km" in t("wa") and "128 bpm" in t("wa") and "512 kcal" in t("wa")
         assert "Bergauf" in t("wb") or "keine Auswertung nach Steigung" in t("wb")
-        assert "Platz" in t("wc") and "von 5" in t("wc") and "Zur Auswertung" in t("wc")
+        assert "Rang" in t("wc") and "von 5" in t("wc") and "Zur Auswertung" in t("wc")
         assert pg.locator("#tlw-wd .slzb").count() == 1 and "Z1" in t("wd")
         assert "Leicht bewölkt" in t("we") and "8–15 °C" in t("we")
         assert "Keine Fotos" in t("wf")                                              # Tour ohne Fotos
@@ -578,7 +578,7 @@ def test_overview_default_and_reorder_hide_and_widgets(pw, app):
         entferne(pg, "zuletzt")
         assert pg.locator('.slit[data-sl="jahr"] input[data-a="open"]').count() == 0        # Übersichtsabschnitte sind nicht einklappbar: kein Schalter
         _catalog(pg)
-        assert pg.locator(".slcard").count() == 35 + 1 and pg.locator('.slre [data-readd="zuletzt"]').count() == 1       # 3.113.0: plus „Letzter Skitag“; 3.66.0: plus eine Karte „Letzte Touren“ zum Wiederhinzufügen (entfernt). Sonst 3.45.0: „Ziele“ und „Bestwerte“ statt „Jahresziel“, „Ziele“, „Jahresziel in Gefahr“, „Wochenziel“, „Rekorde“ (−3); 3.44.0: plus „Fitness-Einordnung“; 3.31.0: plus „Touren-Knopf“; 3.30.0: plus „Zepp-Import“; 20 Bausteine bis 3.18.0 plus „Ziele“ (3.29.0) plus „Dein Jahr“ (3.19.0) plus 9 Hinweis-Bausteine (3.23.0) plus „Eigene Kennzahl“ (3.28.0)
+        assert pg.locator(".slcard").count() == 33 + 1 and pg.locator('.slre [data-readd="zuletzt"]').count() == 1       # 3.115.0: 33 (Heute vor X Jahren und Wiederentdecken sind in „Frühere Touren“); 3.113.0: plus „Letzter Skitag“; 3.66.0: plus eine Karte „Letzte Touren“ zum Wiederhinzufügen (entfernt). Sonst 3.45.0: „Ziele“ und „Bestwerte“ statt „Jahresziel“, „Ziele“, „Jahresziel in Gefahr“, „Wochenziel“, „Rekorde“ (−3); 3.44.0: plus „Fitness-Einordnung“; 3.31.0: plus „Touren-Knopf“; 3.30.0: plus „Zepp-Import“; 20 Bausteine bis 3.18.0 plus „Ziele“ (3.29.0) plus „Dein Jahr“ (3.19.0) plus 9 Hinweis-Bausteine (3.23.0) plus „Eigene Kennzahl“ (3.28.0)
         pg.locator('[data-add="periode"]').click()
         pg.wait_for_selector('[data-wtype="periode"] .utile', timeout=T)
         pg.locator("#slbar").get_by_role("button", name="Fertig").click()

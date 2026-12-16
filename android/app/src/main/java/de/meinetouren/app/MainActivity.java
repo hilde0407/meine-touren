@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         Navi.initLang(this);
         AppLog.log("App gestartet, Server: " + prefs.getString("server", "-"));
         web = new WebView(this);
-        raender = new Raender(this, web);      // 3.114.0: Rand-zu-Rand ab Android 15 (targetSdk 35/36): Leisten als Rand um die Seite, Optik wie vorher
+        raender = new Raender(this, web);      // 3.116.0: Rand-zu-Rand ab Android 15 (targetSdk 35/36): Leisten als Rand um die Seite, Optik wie vorher
         setContentView(raender.wurzel(), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
             }
 
             @Override
-            public void doUpdateVisitedHistory(WebView v, String url, boolean isReload) {      // 3.114.0: Verlauf geändert (auch Seitenwechsel innerhalb der App) – Zurück-Rückruf nachführen
+            public void doUpdateVisitedHistory(WebView v, String url, boolean isReload) {      // 3.116.0: Verlauf geändert (auch Seitenwechsel innerhalb der App) – Zurück-Rückruf nachführen
                 zurueckRegeln();
             }
 
@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
-    /* 3.114.0: Zurück-Rückruf (Vorhersage-Zurück). Ab targetSdk 36 ruft Android onBackPressed() nicht mehr auf. Der Rückruf ist nur eingetragen,
+    /* 3.116.0: Zurück-Rückruf (Vorhersage-Zurück). Ab targetSdk 36 ruft Android onBackPressed() nicht mehr auf. Der Rückruf ist nur eingetragen,
        solange die App selbst zurückgehen muss (Vollbild-Ansicht oder Seitenverlauf); sonst gilt die Systemgeste mit Vorschau (Zurück zum Startbildschirm). */
     private android.window.OnBackInvokedCallback zurueckRueckruf;
     private boolean zurueckAktiv;

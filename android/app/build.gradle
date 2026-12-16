@@ -13,7 +13,7 @@ android {
     defaultConfig {
         applicationId 'de.meinetouren.app'
         minSdk 26
-        targetSdk 36        // 3.114.0: Google-Play-Vorgabe ab 31.08.2026; Verhaltensänderungen siehe docs/versionen/3.114.0.md
+        targetSdk 36        // 3.116.0: Google-Play-Vorgabe ab 31.08.2026; Verhaltensänderungen siehe docs/versionen/3.116.0.md
         versionCode mtCode
         versionName "${mtVer[1]}.${mtVer[2]}.${mtVer[3]}"
     }

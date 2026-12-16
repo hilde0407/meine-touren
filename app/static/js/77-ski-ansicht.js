@@ -53,12 +53,12 @@ const SKI_ZEIT = [
 ];
 const SKI_MARK = {kreis: 8, ring: 7, stat: 4}; // Halbmesser der Marken im Bild (Bildpunkte)
 
-/* Einstiegskarte auf der Tourseite (nur bei Skitagen): kein Laden der Daten, nur der Weg zur Unterseite; daneben der Knopf „3D-Strecke“ (allgemeine Ansicht #/flight/<id>) wie bei den Gleitschirmflügen */
+/* Einstiegskarte auf der Tourseite (nur bei Skitagen): kein Laden der Daten, nur der Weg zur Unterseite; die 3D-Strecke liegt (wie bei allen Touren) nur im Menü „Ansehen“ */
 function skiEintragHtml(t) {
   if (!skiIstSki(t)) return "";
   const id = encodeURIComponent(String(t.id));
   return `<section class="gsein skiein" id="skiein" aria-labelledby="skieh"><span class="gseic">${symHtml("sp:skialpin", 26)}</span><div class="gseb"><h2 class="gseh" id="skieh">Ski</h2>
-    <p class="gset">Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags</p></div><a class="btn alt gsego" id="skigo" href="#/tour/${id}/ski">Abfahrten ansehen ›</a><a class="btn ghost sm gs3dl" id="ski3dl" href="#/flight/${id}" title="Die Strecke im 3D-Gelände ansehen">3D-Strecke</a></section>`;
+    <p class="gset">Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags</p></div><a class="btn alt gsego" id="skigo" href="#/tour/${id}/ski">Ski: Abfahrten ansehen ›</a></section>`;
 }
 
 let SKI = null; // Zustand der geöffneten Ski-Seite: {A, t, modus, sel, spur, start, ...}
@@ -182,7 +182,7 @@ function skiAbListe(A) {
         A.summary.steilste === s ? '<span class="gsbest">steilste</span>' : ""
       }${A.summary.laengste === s ? '<span class="gsbest">längste</span>' : ""}</span>
       <span class="skitb"><span class="skitbar" aria-hidden="true"><i style="--f:${f};--c:${R.FARBEN_TEMPO[R.stufeTempo(s.vMaxKmh)]}"></i></span><span class="skitv">${fmtTempo(s.vMaxKmh, {d: 0})}</span></span>
-      <small class="gsths"><span>Geschwindigkeit Ø ${fmtTempo(s.vAvgKmh, {d: 0})}</span> · <span>Gefälle Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)})</span> · <span>max. ${fmtPct(s.gefMaxPct)} (${skiGrad(
+      <small class="gsths"><span>Ø Tempo ${fmtTempo(s.vAvgKmh, {d: 0})}</span> · <span>Gefälle Ø ${fmtPct(s.gefMittelPct)} (${skiGrad(s.gefMittelGrad)})</span> · <span>max. ${fmtPct(s.gefMaxPct)} (${skiGrad(
         s.gefMaxGrad
       )})</span>${s.luecke ? ' · <span class="skiluecke">enthält eine Lücke</span>' : ""}</small></button></li>`;
     })
@@ -208,12 +208,8 @@ function skiBauen(t, A, quelle) {
   const t0 = fixes[A.startIdx].t,
     t1 = fixes[A.endeIdx].t;
   const fig = (v, u, l) => `<div class="fig"><div class="v">${v}${u ? `<span class="u">${u}</span>` : ""}</div><div class="l">${l}</div></div>`;
-  const dauer = fmtDauerTeile(t1 - t0 > 0 ? (t1 - t0) / 1000 : 0);
-  const figs = `<div class="figs sm gsfigs skifigs" id="skifigs">${fig(fmtZahl(S.abfahrtAnzahl, 0), "", "Abfahrten")}${fig(fmtZahl(S.abstiegM, 0), "m", "Abstieg")}${fig(fmtKm(S.pistenM / 1000, {einheit: false}), "km", "Strecke Abfahrten")}${fig(
-    fmtZahl(S.vMaxKmh, 0),
-    "km/h",
-    "Höchste Geschwindigkeit"
-  )}${fig(fmtZahl(S.hoechstM, 0), "m", "Höchster Punkt")}${fig(dauer.v, dauer.u, "Dauer")}</div>`;
+  /* 3.115.1: Kopf wie im Tourentagebuch: Abfahrten, Abstieg, Höchste Geschwindigkeit; Dauer, Strecke Abfahrten und Höchster Punkt stehen in der Tagesbilanz (Rest auf der Tourseite) */
+  const figs = `<div class="figs sm gsfigs skifigs" id="skifigs">${fig(fmtZahl(S.abfahrtAnzahl, 0), "", "Abfahrten")}${fig(fmtZahl(S.abstiegM, 0), "m", "Abstieg")}${fig(fmtZahl(S.vMaxKmh, 0), "km/h", "Höchste Geschwindigkeit")}</div>`;
   const row = (l, v, k = "") => `<div class="gsr"><dt>${l}</dt><dd>${v}${k ? `<small>${k}</small>` : ""}</dd></div>`;
 
   /* --- Tagesübersicht (Bühne, Färbung, Legende, Wertekarte) --- */
@@ -250,7 +246,7 @@ function skiBauen(t, A, quelle) {
   const daten =
     `<dl class="gsdl" id="skidaten">` +
     row("Dauer", fmtDauer(S.zeit.gesamt), `${gsUhr(t0)} <span>bis</span> ${gsUhr(t1)}`) +
-    row("Aktive Zeit", fmtDauer(S.zeit.gesamt - S.zeit.pause), "<span>Dauer ohne Pausen</span>") +
+    row("Bewegungszeit", fmtDauer(S.zeit.gesamt - S.zeit.pause), "<span>Dauer ohne Pausen</span>") +
     SKI_ZEIT.filter(z => z[0] !== "aufstieg" || S.zeit.aufstieg > 0)
       .map(z => row(z[1], fmtDauer(S.zeit[z[0]]), `<span>${z[2]}</span>`))
       .join("") +

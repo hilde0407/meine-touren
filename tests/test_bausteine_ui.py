@@ -20,12 +20,12 @@ from tests.helpers_ui import quiet, seite_menue, tours_bereit, ms
 ROOT = Path(__file__).resolve().parent.parent
 from tests.helpers_ui import T  # noqa: E402,F401          # Wartezeit zentral (helpers_ui.FAKTOR)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht")
-TOUR_TYPES = ["kennzahlen", "tempo", "vergleich", "pulszonen", "wetter", "fotostreifen", "notiz",
-              "splits", "steigung", "bewegung", "durchschnitt", "jahresrang", "tageslicht", "gipfel", "vergleiche", "stimmung", "fotohighlights", "miniprofil", "steckbrief"]
-DASH_TYPES = ["periode", "belastung", "jahresvergleich", "letzte", "neuefotos", "auffaellig", "bestwerte", "heutevor",                 # 3.45.0: „Bestwerte“ statt „Rekorde“, „Ziele“ statt „Jahresziel“ und „Ziele“
-              "ziele", "serie", "heatmap", "meilensteine", "wochentage", "sportarten", "wiederentdecken", "orte", "uhrenzeit", "ausruestung", "geplant", "rueckblick", "saison"]
-NEW_TOUR = TOUR_TYPES[7:]
-NEW_DASH = DASH_TYPES[8:]
+TOUR_TYPES = ["kennzahlen", "pulszonen", "wetter", "fotostreifen", "notiz",                                     # 3.115.0: „Rang“ (jahresrang) und „Steigung und Tempo“ (steigtempo) nehmen vergleich, tempo, steigung, miniprofil auf
+              "splits", "bewegung", "durchschnitt", "jahresrang", "tageslicht", "gipfel", "vergleiche", "stimmung", "fotohighlights", "steckbrief", "steigtempo"]
+DASH_TYPES = ["periode", "belastung", "jahresvergleich", "letzte", "neuefotos", "auffaellig", "bestwerte",                 # 3.45.0: „Bestwerte“ statt „Rekorde“, „Ziele“ statt „Jahresziel“ und „Ziele“
+              "ziele", "serie", "heatmap", "meilensteine", "wochentage", "sportarten", "orte", "uhrenzeit", "ausruestung", "geplant", "rueckblick", "saison"]
+NEW_TOUR = TOUR_TYPES[5:]
+NEW_DASH = DASH_TYPES[7:]
 
 EXTRA = r"""
 import sys, os, time, math, random; sys.path.insert(0, %(root)r); os.environ['DATA_DIR'] = %(data)r
@@ -220,21 +220,21 @@ def test_catalog_categories_search_and_390px(pw, app):
     try:
         _edit(pg)
         _catalog(pg)
-        n_all = len(TOUR_TYPES) + len(DASH_TYPES) + 1                  # 3.20.0: auch die Bausteine der Übersicht (ohne „Auffällige Touren“, plus „Dein Jahr“)
+        n_all = len(TOUR_TYPES) + len(DASH_TYPES) + 2                  # 3.20.0: auch die Bausteine der Übersicht (ohne „Auffällige Touren“, plus „Dein Jahr“)
         # 3.45.0: die Bausteine der Übersicht stehen in der zugeklappten Gruppe „Allgemein (nicht zu dieser Tour)“
         assert pg.locator(".slcard:visible").count() == len(TOUR_TYPES) + 1 and pg.locator(".slcard .slpv").count() == n_all      # plus „Plan und Ergebnis“
         assert pg.locator(".slcnt").inner_text() == f"{n_all} Bausteine"
         heads = pg.locator(".slcath:visible").all_inner_texts()
-        assert heads == ["Zahlen", "Grafiken", "Spaß und Eigenes", "Planung", "Allgemein (nicht zu dieser Tour)"], heads          # Planung: „Plan und Ergebnis“
-        assert pg.locator(".slchip").all_inner_texts() == ["Alle", "Zahlen", "Grafiken", "Spaß und Eigenes", "Planung", "Allgemein"]
+        assert heads == ["Zahlen", "Grafiken", "Spaß", "Planung", "Eigenes", "Allgemein (nicht zu dieser Tour)"], heads          # Planung: „Plan und Ergebnis“
+        assert pg.locator(".slchip").all_inner_texts() == ["Alle", "Zahlen", "Grafiken", "Spaß", "Planung", "Eigenes", "Allgemein"]
         assert pg.locator('.slchip[aria-pressed="true"]').inner_text() == "Alle"
         # jeder Eintrag hat Vorschau, Kurzbeschreibung und Knopf
         assert pg.evaluate("() => [...document.querySelectorAll('.slcard')].filter(c => !c.querySelector('.slpv').innerHTML.trim() || !c.querySelector('p').textContent.trim() || !c.querySelector('[data-add]')).length") == 0
         # Kategorie wählen
-        pg.locator(".slchip", has_text="Spaß und Eigenes").click()
-        pg.wait_for_function("() => document.querySelectorAll('.slcard:not([hidden])').length === 3", timeout=T)
-        assert pg.locator('.slchip[aria-pressed="true"]').inner_text() == "Spaß und Eigenes" and pg.locator(".slcnt").inner_text() == "3 Bausteine"
-        assert pg.locator(".slcath:visible").all_inner_texts() == ["Spaß und Eigenes"]
+        pg.locator(".slchip", has_text="Spaß").click()
+        pg.wait_for_function("() => document.querySelectorAll('.slcard:not([hidden])').length === 2", timeout=T)
+        assert pg.locator('.slchip[aria-pressed="true"]').inner_text() == "Spaß" and pg.locator(".slcnt").inner_text() == "2 Bausteine"
+        assert pg.locator(".slcath:visible").all_inner_texts() == ["Spaß"]
         # Suche (innerhalb der Kategorie, dann über alle)
         pg.locator("#slq").fill("kalor")
         pg.wait_for_function("() => document.querySelectorAll('.slcard:not([hidden])').length === 1", timeout=T)
@@ -271,7 +271,7 @@ def test_catalog_dash_has_all_categories_and_desktop_shot(pw, app):
         _edit(pg)
         _catalog(pg)
         assert pg.locator(".slcard").count() == len(DASH_TYPES) + 14                    # 3.113.0: plus „Letzter Skitag“; 3.68.0: plus „Vor einem Jahr in dieser Gegend“; 3.48.0: „Touren-Knopf“ ist die Darstellung von „Touren holen“ (12 statt 13); 3.45.0: 7 statt 9 Hinweis-Bausteine; plus „Fitness-Einordnung“ (3.44.0), plus „Erinnerungen“ (3.32.0, mehrfach), plus „Zepp-Import“ (3.30.0), plus „Dein Jahr“ und 9 Hinweis-Bausteine (3.23.0) und „Eigene Kennzahl“ (3.28.0) (3.19.0, hat kein .tlsb und wird in test_bausteine_konfig_ui.py geprüft)
-        assert pg.locator(".slchip").all_inner_texts() == ["Alle", "Zahlen", "Grafiken", "Rückblick", "Planung", "Touren holen", "Hinweise", "Eigene Kennzahlen"]
+        assert pg.locator(".slchip").all_inner_texts() == ["Alle", "Zahlen", "Grafiken", "Rückblick", "Planung", "Touren holen", "Hinweise", "Eigenes"]
         pg.locator(".slchip", has_text="Planung").click()
         pg.wait_for_function("() => document.querySelectorAll('.slcard:not([hidden])').length === 4", timeout=T)
         assert sorted(pg.locator(".slcard:visible .slci h3").all_inner_texts()) == ["Ausrüstung", "Geplante Touren", "Meilensteine", "Ziele"]
@@ -296,22 +296,21 @@ def test_add_all_tour_widgets_render_and_look_right(pw, app):
         assert not pg.errors, pg.errors
         # Inhalte der neuen Bausteine (die Daten kommen aus den konstruierten Touren)
         assert pg.locator('[data-wtype="splits"] svg.slcol').count() == 1 and pg.locator('[data-wtype="splits"] .slfacts li').count() == 3
-        assert pg.locator('[data-wtype="steigung"] .slhist li').count() == 7
+        assert pg.locator('[data-wtype="steigtempo"] .utile').count() >= 1          # 3.115.0: Standardansicht „Tempo bergauf, eben, bergab“ (die anderen Ansichten: test_steigtempo_ansichten)
         assert pg.locator('[data-wtype="bewegung"] svg.slstrip').count() == 1 and pg.locator('[data-wtype="bewegung"] .utile').count() == 2
         assert pg.locator('[data-wtype="durchschnitt"] .slrows li').count() == 3 and pg.locator('[data-wtype="durchschnitt"] .slmk').count() == 3
-        assert pg.locator('[data-wtype="jahresrang"] .slcmp').inner_text().startswith("Platz ")
+        assert pg.locator('[data-wtype="jahresrang"] .slcmp').inner_text().startswith("Rang ")
         assert pg.locator('[data-wtype="tageslicht"] svg.slstrip').count() == 1 and "Sonnenaufgang" in pg.locator('[data-wtype="tageslicht"]').inner_text()
         assert pg.locator('[data-wtype="gipfel"] .slsign b').inner_text().endswith(" m") and pg.locator('[data-wtype="gipfel"] .utile').count() >= 3
         assert pg.locator('[data-wtype="vergleiche"] .slfun li').count() == 3 and "×" in pg.locator('[data-wtype="vergleiche"] .slfn').first.inner_text()
         assert pg.locator('[data-wtype="stimmung"] .slmood li').count() >= 4
         assert pg.locator('[data-wtype="fotohighlights"] .slfh img').count() >= 3
-        assert pg.locator('[data-wtype="miniprofil"] svg.slprof path.slpl').count() > 10
         assert "Auf dieser Strecke" in pg.locator('[data-wtype="steckbrief"]').inner_text() and pg.locator('[data-wtype="steckbrief"] .sltd').count() >= 3
         # Fotos laden wirklich
         pg.wait_for_function("() => [...document.querySelectorAll('[data-wtype=fotohighlights] img')].every(i => i.complete && i.naturalWidth > 0)", timeout=T)
         # Grafiken: Vorlesehilfen
         assert pg.evaluate(ARIA) == [] and pg.evaluate(NOLABEL) == []
-        assert pg.evaluate("() => document.querySelectorAll('[data-wtype] [role=img]').length") >= 7
+        assert pg.evaluate("() => document.querySelectorAll('[data-wtype] [role=img]').length") >= 5          # 3.115.0: Steigung und Tempo zeigt standardmäßig Kacheln (die Grafik-Ansichten prüft test_steigtempo_ansichten)
         # Kopf wie bei allen Abschnitten: Symbol, Titel, einklappbar
         assert pg.evaluate("() => [...document.querySelectorAll('[data-wtype]')].every(w => w.querySelector('summary .tli') && w.querySelector('summary h3').textContent.trim() && w.querySelector('details'))")
         pg.locator('[data-wtype="splits"] summary').click()
@@ -384,20 +383,11 @@ def test_add_all_dash_widgets_render_and_look_right(pw, app):
         assert q("meilensteine", ".slrows li").count() == 3 and "Mount Everest" in q("meilensteine", ".slrows").inner_text()
         assert q("wochentage", "svg.slcol").count() == 2 and "Lieblingstag" in q("wochentage", ".slcmp").inner_text()
         assert q("sportarten", ".slleg li").count() >= 3 and q("sportarten", "circle.slsg").count() >= 3
-        assert q("wiederentdecken", ".slrdn").count() == 1 and q("wiederentdecken", "[data-other]").count() == 1
         assert q("orte", ".slrows li").count() >= 3
         assert q("uhrenzeit", ".slrows li").count() == 2
         assert q("ausruestung", ".slrows li").count() == 3 and q("ausruestung", ".slbr.warn, .slbr.bad").count() >= 0
         assert q("geplant", ".sllist li").count() == 2
         assert q("rueckblick", "svg.slcol").count() == 1 and q("rueckblick", ".slrec").count() == 2
-        # „Andere Tour“ würfelt neu (Fokus bleibt am Knopf)
-        first = q("wiederentdecken", ".slrdn").inner_text()
-        seen = {first}
-        for _ in range(12):
-            q("wiederentdecken", "[data-other]").click()
-            pg.wait_for_function("() => document.activeElement && document.activeElement.hasAttribute('data-other')", timeout=T)
-            seen.add(q("wiederentdecken", ".slrdn").inner_text())
-        assert len(seen) >= 2
         assert pg.evaluate(ARIA) == [] and pg.evaluate(NOLABEL) == []
         _shot(pg, "uebersicht-desktop-hell-alle-bausteine.png")
     finally:
@@ -461,6 +451,53 @@ EMPTY = """async ([types, tid, mock]) => {
 }"""
 
 
+def test_steigtempo_ansichten_und_alte_kennungen(pw, app):
+    """3.115.0: „Steigung und Tempo“ hat drei Ansichten; die alten Bausteine tempo, steigung und miniprofil laden als diese Ansichten (Server und Oberfläche)."""
+    _reset(app)
+    _api(app, "tour-haupt", "PUT", {"widgets": [{"id": "wa", "type": "tempo", "cfg": {}}, {"id": "wb", "type": "steigung", "cfg": {}}, {"id": "wc", "type": "miniprofil", "cfg": {}},
+                                                 {"id": "wd", "type": "steigtempo", "cfg": {"ansicht": "verteilung"}}, {"id": "we", "type": "vergleich", "cfg": {}}, {"id": "wf", "type": "jahresrang", "cfg": {"metric": "up"}}]})
+    lay = _api(app, "tour-haupt")["layout"]["widgets"]
+    assert [(w["type"], w["cfg"]) for w in lay] == [("steigtempo", {"ansicht": "tempo"}), ("steigtempo", {"ansicht": "verteilung"}), ("steigtempo", {"ansicht": "profil"}),
+                                                   ("steigtempo", {"ansicht": "verteilung"}), ("jahresrang", {"bezug": "strecke"}), ("jahresrang", {"metric": "up"})], lay
+    pg = _tour(pw, app)
+    try:
+        pg.wait_for_function("() => document.querySelectorAll('[data-wtype] .tlsb').length >= 6 && ![...document.querySelectorAll('[data-wtype] .tlsb')].some(b => /Wird geladen/.test(b.textContent))", timeout=T)
+        assert pg.locator('[data-wid="wa"] .utile').count() >= 1 and pg.locator('[data-wid="wb"] .slhist li').count() == 7 and pg.locator('[data-wid="wd"] .slhist li').count() == 7
+        assert pg.locator('[data-wid="wc"] svg.slprof path.slpl').count() > 10
+        assert pg.locator('[data-wid="wa"] summary h3').inner_text() == "Tempo bergauf, eben, bergab" and pg.locator('[data-wid="wb"] summary h3').inner_text() == "Steigungs-Verteilung"
+        assert pg.locator('[data-wid="wc"] summary h3').inner_text() == "Höhenprofil nach Steigung"
+        assert pg.locator('[data-wid="we"] summary h3').inner_text() == "Rang auf dieser Strecke" and pg.locator('[data-wid="wf"] summary h3').inner_text() == "Rang im Jahr"
+        assert pg.locator('[data-wid="wf"] .slcmp').inner_text().startswith("Rang ")
+        assert not pg.errors, pg.errors
+    finally:
+        pg.browser_.close()
+
+
+def test_fruehere_touren_quellen_und_alte_kennungen(pw, app):
+    """3.115.0: „Frühere Touren“ (vorjahr) zeigt je nach Einstellung die Touren dieser Gegend, vom selben Datum oder eine zufällige ältere Tour; heutevor und wiederentdecken laden als diese Quellen."""
+    _reset(app)
+    _api(app, "uebersicht", "PUT", {"widgets": [{"id": "wh", "type": "heutevor", "cfg": {}}, {"id": "ww", "type": "wiederentdecken", "cfg": {}}, {"id": "wg", "type": "vorjahr", "cfg": {"n": 3}}]})
+    lay = _api(app, "uebersicht")["layout"]["widgets"]
+    assert [(w["type"], w["cfg"]) for w in lay] == [("vorjahr", {"quelle": "heute"}), ("vorjahr", {"quelle": "zufall"}), ("vorjahr", {"n": 3})], lay
+    pg = _dash(pw, app)
+    try:
+        pg.wait_for_function("() => document.querySelector('[data-wid=ww] .tlsb') && !/Wird geladen/.test(document.querySelector('[data-wid=ww] .tlsb').textContent)", timeout=T)
+        q = lambda wid, sel: pg.locator(f'[data-wid="{wid}"] {sel}')                        # noqa: E731
+        assert q("ww", ".slrdn").count() == 1 and q("ww", "[data-other]").count() == 1
+        assert q("wh", "summary h3").inner_text() == "Heute vor X Jahren" and q("ww", "summary h3").inner_text() == "Wiederentdecken"
+        # „Andere Tour“ würfelt neu (Fokus bleibt am Knopf)
+        first = q("ww", ".slrdn").inner_text()
+        seen = {first}
+        for _ in range(12):
+            q("ww", "[data-other]").click()
+            pg.wait_for_function("() => document.activeElement && document.activeElement.hasAttribute('data-other')", timeout=T)
+            seen.add(q("ww", ".slrdn").inner_text())
+        assert len(seen) >= 2
+        assert not pg.errors, pg.errors
+    finally:
+        pg.browser_.close()
+
+
 def test_empty_states_tour_widgets(pw, app):
     pg = _tour(pw, app)
     try:
@@ -469,7 +506,7 @@ def test_empty_states_tour_widgets(pw, app):
             bad = {k: v for k, v in r.items() if not v or v.startswith("FEHLER") or "Wird geladen" in v}
             assert not bad, (tid, bad)
         r = pg.evaluate(EMPTY, [NEW_TOUR, "n0", False])
-        assert r["splits"] == "Für diese Tour liegt keine Strecke vor." and r["miniprofil"] == "Für diese Tour liegt keine Strecke vor."
+        assert r["splits"] == "Für diese Tour liegt keine Strecke vor." and r["steigtempo"].startswith("Für diese Tour liegt")
         assert r["gipfel"] == "Für diese Tour liegt keine Strecke vor." and r["fotohighlights"] == "Keine Fotos vorhanden."
         r = pg.evaluate(EMPTY, [NEW_TOUR, "s0", False])
         assert r["splits"] == "Der Track dieser Tour enthält keine Zeitstempel." and r["bewegung"] == "Der Track dieser Tour enthält keine Zeitstempel."

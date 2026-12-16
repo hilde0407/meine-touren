@@ -141,7 +141,7 @@ def test_karte_bei_wanderung_nicht_bei_ski_und_flug(pw, app):
         expect(pg.locator("#wago")).to_have_text("Tagesübersicht ansehen ›")
         expect(pg.locator("#waein h2")).to_have_text("Tagesübersicht")
         h = pg.locator("#waein").bounding_box()["height"]
-        assert pg.locator("#wago").bounding_box()["height"] >= 44 and pg.locator("#wa3dl").bounding_box()["height"] >= 44 and h < 200
+        assert pg.locator("#wago").bounding_box()["height"] >= 44 and pg.locator("#wa3dl").count() == 0 and h < 200
         assert pg.locator("#skiein, #gsein").count() == 0
         for tid in ("s1", "s5", "f1", "n1"):
             pg.goto(app["url"] + f"/#/tour/{tid}")
@@ -209,12 +209,14 @@ def test_aufbau_kennzahlen_und_reihenfolge(pw, app):
     try:
         _bereit(pg, "einfach")
         figs = pg.locator("#wafigs .fig")
-        assert figs.count() == 8
-        txt = [figs.nth(i).inner_text().replace("\n", " ") for i in range(8)]
-        for i, w in enumerate(("Strecke", "Aufstieg", "Abstieg", "Dauer", "Bewegungszeit", "Höchster Punkt", "Geschwindigkeit Ø", "Höchste Geschwindigkeit")):
+        assert figs.count() == 3                                                    # 3.115.1: Kopf wie im Tourentagebuch: Etappen, Pausen, Höchste Geschwindigkeit
+        txt = [figs.nth(i).inner_text().replace("\n", " ") for i in range(3)]
+        for i, w in enumerate(("Etappen", "Pausen", "Höchste Geschwindigkeit")):
             assert w in txt[i], txt
-        assert txt[0].startswith("14,") or txt[0].startswith("15,"), txt[0]          # Soll 14,3 km (mit Zittern der Lage etwas mehr)
-        assert txt[1].startswith("1.1") or txt[1].startswith("1,1") or txt[1].startswith("1 1") or txt[1].startswith("1 ") or "110" in txt[1], txt[1]
+        bil = (pg.text_content("#wadaten") or "")                                              # alles andere steht in der Tourbilanz (nichts geht verloren)
+        for w in ("Dauer", "Bewegungszeit", "Pausen", "Etappen", "Strecke", "Aufstieg", "Abstieg", "Höchster Punkt", "Ø Tempo", "Strecke durch Bewegungszeit", "Höchste Geschwindigkeit"):
+            assert w in bil, (w, bil)
+        assert "Geschwindigkeit Ø" not in bil and "in Bewegung" not in bil
         ids = pg.evaluate("() => [...document.querySelectorAll('#gsbody [id^=tls-wa]')].map(e => e.id)")
         assert ids == ["tls-watag", "tls-waet", "tls-waprof", "tls-wabilanz"], ids
         assert pg.locator("#wamodus .wamb").count() == 4
@@ -318,8 +320,7 @@ def test_mehrtagestour_tage_und_etappen(pw, app):
         # Zeitfärbung nennt Tag und Uhrzeit
         pg.click("#wamodus .wamb[data-m=zeit]")
         assert pg.locator("#waleg li").count() == 7
-        d = pg.locator("#wafigs .fig").nth(3).inner_text()
-        assert "Dauer" in d
+        assert "Dauer" in (pg.text_content("#wadaten") or "")
         assert pg.errors == []
     finally:
         _zu(pg)

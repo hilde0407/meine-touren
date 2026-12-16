@@ -1447,7 +1447,6 @@ Dieser Monat || This month || Ce mois-ci || Este mes
 Jahresvergleich || Year comparison || Comparaison annuelle || Comparación anual
 Wählbare Kennzahlen dieser Tour als Kacheln: Strecke, Aufstieg, Dauer, Tempo, Puls, Kalorien. || Selectable key figures of this tour as tiles: distance, ascent, duration, pace, heart rate, calories. || Chiffres clés au choix de ce parcours sous forme de tuiles : distance, dénivelé positif, durée, allure, pouls, calories. || Cifras clave elegibles de esta ruta en mosaicos: distancia, ascenso, duración, ritmo, pulso, calorías.
 Durchschnittstempo bergauf, auf ebenem Weg und bergab, aus der Steigung der Strecke. || Average speed uphill, on flat ground and downhill, from the gradient of the route. || Allure moyenne en montée, à plat et en descente, d’après la pente du parcours. || Ritmo medio cuesta arriba, en llano y cuesta abajo, según la pendiente de la ruta.
-„Platz x von y“ unter allen Touren auf derselben Strecke, nach Tempo, mit Link zur Auswertung. || “Rank x of y” among all tours on the same route, by pace, with a link to the evaluation. || « Place x sur y » parmi tous les parcours sur le même tracé, selon l’allure, avec un lien vers l’évaluation. || «Puesto x de y» entre todas las rutas del mismo recorrido, según el ritmo, con enlace a la evaluación.
 Zeit in den fünf Pulszonen als Balken (nur bei Touren mit Herzfrequenz). || Time in the five heart-rate zones as a bar (only for tours with heart rate). || Temps dans les cinq zones de fréquence cardiaque sous forme de barre (uniquement pour les parcours avec pouls). || Tiempo en las cinco zonas de pulso como barra (solo en rutas con frecuencia cardíaca).
 Wetter am Tag der Tour in einer Zeile: Himmel, Temperatur, Niederschlag, Wind. || Weather on the day of the tour in one line: sky, temperature, precipitation, wind. || Météo le jour du parcours en une ligne : ciel, température, précipitations, vent. || Tiempo el día de la ruta en una línea: cielo, temperatura, precipitación, viento.
 Die ersten Fotos dieser Tour als Streifen zum Anklicken. || The first photos of this tour as a strip to click. || Les premières photos de ce parcours sous forme de bandeau cliquable. || Las primeras fotos de esta ruta como tira en la que se puede hacer clic.
@@ -1465,7 +1464,6 @@ Für die gewählten Werte liegen bei dieser Tour keine Daten vor. || There is no
 Puls (Durchschnitt) || Heart rate (average) || Pouls (moyenne) || Pulso (media)
 Für diese Tour liegt keine Auswertung nach Steigung vor (Strecke mit Höhen und Zeit nötig). || There is no evaluation by gradient for this tour (a route with elevations and time is required). || Il n’y a pas d’évaluation par pente pour ce parcours (un tracé avec altitudes et durée est nécessaire). || No hay evaluación por pendiente para esta ruta (se necesita un recorrido con alturas y tiempo).
 Auf dieser Strecke gibt es noch keine Vergleichstouren. || There are no comparison tours on this route yet. || Il n’y a pas encore de parcours de comparaison sur ce tracé. || Todavía no hay rutas de comparación en este recorrido.
-Platz {} von {} auf dieser Strecke || Rank {} of {} on this route || Place {} sur {} sur ce parcours || Puesto {} de {} en esta ruta
 nach Tempo (Strecke geteilt durch Dauer) || by pace (distance divided by duration) || selon l’allure (distance divisée par la durée) || según el ritmo (distancia dividida por la duración)
 Zur Auswertung › || To the evaluation › || Vers l’évaluation › || A la evaluación ›
 Für diese Tour wurde kein Puls aufgezeichnet. || No heart rate was recorded for this tour. || Aucun pouls n’a été enregistré pour ce parcours. || No se registró pulso en esta ruta.
@@ -1500,7 +1498,6 @@ Vor {} Jahren || {} years ago || Il y a {} ans || Hace {} años
 {} Touren || {} tours || {} parcours || {} rutas
 Zahlen || Numbers || Chiffres || Cifras
 Grafiken || Charts || Graphiques || Gráficos
-Spaß und Eigenes || Fun and your own || Plaisir et personnel || Diversión y propio
 Rückblick || Look back || Rétrospective || Retrospectiva
 Planung || Planning || Planification || Planificación
 Kategorie || Category || Catégorie || Categoría
@@ -1560,17 +1557,14 @@ Der senkrechte Strich zeigt den Median deiner {} anderen Touren (Sportart: {}). 
 Tempo {} || Pace {} || Allure {} || Ritmo {}
 Strecke {} || Distance {} || Distance {} || Distancia {}
 Rang im Jahr || Rank in the year || Classement dans l’année || Puesto en el año
-Der Platz dieser Tour unter den Touren des Jahres nach Strecke, Aufstieg oder Dauer, mit allen Touren des Jahres als Säulen. || The rank of this tour among the tours of the year by distance, ascent or duration, with all tours of the year as columns. || Le classement de ce parcours parmi ceux de l’année selon la distance, le dénivelé positif ou la durée, avec tous les parcours de l’année en colonnes. || El puesto de esta ruta entre las rutas del año según distancia, desnivel positivo o duración, con todas las rutas del año en columnas.
 Rang nach || Rank by || Classement selon || Puesto según
 Vergleichen mit || Compare with || Comparer avec || Comparar con
 Allen Touren des Jahres || All tours of the year || Tous les parcours de l’année || Todas las rutas del año
 Touren derselben Sportart || Tours of the same sport || Parcours du même sport || Rutas del mismo deporte
-Platz {} von {} || Rank {} of {} || Place {} sur {} || Puesto {} de {}
 Platz || Rank || Place || Puesto
 von {} || of {} || sur {} || de {}
 Touren im Jahr {}, sortiert nach {} || Tours in {}, sorted by {} || Parcours en {}, triés par {} || Rutas en {}, ordenadas por {}
 Touren im Jahr {} ({}), sortiert nach {} || Tours in {} ({}), sorted by {} || Parcours en {} ({}), triés par {} || Rutas en {} ({}), ordenadas por {}
-Säulendiagramm: alle Touren {} nach {}, diese Tour liegt auf Platz {} || Column chart: all tours of {} by {}, this tour is in place {} || Diagramme en colonnes : tous les parcours de {} selon {}, ce parcours est à la place {} || Gráfico de columnas: todas las rutas de {} según {}, esta ruta está en el puesto {}
 Das ist die Spitze des Jahres. || This is the top of the year. || C’est le sommet de l’année. || Es la mejor del año.
 Die Spitze liegt bei {}. || The top is at {}. || Le sommet est à {}. || La mejor marca es {}.
 Tageslicht || Daylight || Lumière du jour || Luz diurna
@@ -1746,7 +1740,6 @@ Am liebsten bist du {} unterwegs. || You like to be out {}. || Vous aimez partir
 Säulendiagramm der Wochentage, am häufigsten {} || Column chart of weekdays, most often {} || Diagramme en colonnes des jours de la semaine, le plus souvent {} || Gráfico de columnas de los días de la semana, con más frecuencia {}
 Säulendiagramm der Tageszeiten, am häufigsten {} || Column chart of times of day, most often {} || Diagramme en colonnes des moments de la journée, le plus souvent {} || Gráfico de columnas de los momentos del día, con más frecuencia {}
 Dafür braucht es mindestens drei Touren. || This needs at least three tours. || Il faut au moins trois parcours pour cela. || Para esto hacen falta al menos tres rutas.
-Sportarten-Verteilung || Sports distribution || Répartition des sports || Distribución de deportes
 Welche Sportarten du wie oft machst, als Ring mit Legende, nach Anzahl der Touren, Kilometern oder Zeit. || Which sports you do and how often, as a ring with a legend, by number of tours, distance or time. || Quels sports vous pratiquez et à quelle fréquence, en anneau avec légende, selon le nombre de parcours, la distance ou le temps. || Qué deportes practicas y con qué frecuencia, como anillo con leyenda, según número de rutas, distancia o tiempo.
 Verteilung nach || Distribution by || Répartition selon || Distribución según
 Dauer || Duration || Durée || Duración
@@ -2181,7 +2174,6 @@ mehr Kilometer || more kilometres || plus de kilomètres || más kilómetros
 gegenüber {} || compared with {} || par rapport à {} || respecto a {}
 Noch keine Links freigegeben. In einer Tour findest du „Link senden“ und „Diashow senden“, im Jahresrückblick „Als Link teilen“. || No links shared yet. In a tour you will find “Send” and “Send slideshow”, in the year in review “Share as link”. || Aucun lien partagé pour l’instant. Dans un parcours, vous trouverez « Envoyer » et « Envoyer le diaporama », dans le bilan de l’année « Partager par lien ». || Aún no hay enlaces compartidos. En una ruta encontrarás «Enviar» y «Enviar pase de fotos», en el resumen del año «Compartir como enlace».
 Eigene Kennzahl || Custom metric || Indicateur personnalisé || Indicador propio
-Eigene Kennzahlen || Custom metrics || Indicateurs personnalisés || Indicadores propios
 Eigene Kennzahl erstellen || Create custom metric || Créer un indicateur personnalisé || Crear indicador propio
 Eigene Kennzahl bearbeiten || Edit custom metric || Modifier l’indicateur personnalisé || Editar indicador propio
 Stelle selbst zusammen, was du wissen willst: Messgröße, Rechenart, Filter, Vergleich mit dem Vorjahr, Ziel mit Fortschrittsbalken oder eine Formel wie Aufstieg je km. Ohne Programmieren, mit Vorlagen zum Start. || Put together what you want to know yourself: measure, calculation, filter, comparison with the previous year, goal with progress bar or a formula such as ascent per km. No programming needed, with templates to get started. || Composez vous-même ce que vous voulez savoir : grandeur, calcul, filtre, comparaison avec l’année précédente, objectif avec barre de progression ou formule comme le dénivelé par km. Sans programmer, avec des modèles pour démarrer. || Crea tú mismo lo que quieres saber: magnitud, cálculo, filtro, comparación con el año anterior, objetivo con barra de progreso o una fórmula como el desnivel por km. Sin programar, con plantillas para empezar.
@@ -2210,7 +2202,6 @@ Deine längste Wanderung mit Name und Datum der Tour. || Your longest hike with 
 Ziel: 1000 km im Jahr || Goal: 1000 km a year || Objectif : 1000 km par an || Objetivo: 1000 km al año
 1000 km im Jahr || 1000 km a year || 1000 km par an || 1000 km al año
 Fortschrittsbalken für dein Jahresziel in Kilometern. || Progress bar for your yearly goal in kilometres. || Barre de progression pour votre objectif annuel en kilomètres. || Barra de progreso de tu objetivo anual en kilómetros.
-Durchschnittstempo || Average speed || Vitesse moyenne || Velocidad media
 Deine mittlere Geschwindigkeit der letzten 12 Monate. || Your average speed over the last 12 months. || Votre vitesse moyenne des 12 derniers mois. || Tu velocidad media de los últimos 12 meses.
 Größter Aufstieg || Greatest ascent || Plus grand dénivelé positif || Mayor desnivel positivo
 Die Tour mit dem größten Aufstieg. || The tour with the most ascent. || Le parcours avec le plus de dénivelé. || La ruta con más desnivel.
@@ -2403,7 +2394,6 @@ Reisen: Strecke je Jahr || Trips: distance per year || Voyages : distance par an
 Reisen je Jahr || Trips per year || Voyages par an || Viajes por año
 Reisetage je Jahr || Trip days per year || Jours de voyage par an || Días de viaje por año
 Dieser Baustein gehört auf die Seite einer Reise oder Mehrtagestour. || This block belongs on the page of a trip or multi-day tour. || Ce bloc a sa place sur la page d’un voyage ou d’un parcours de plusieurs jours. || Este bloque va en la página de un viaje o de una ruta de varios días.
-Reise-Kennzahlen || Trip key figures || Chiffres clés du voyage || Cifras clave del viaje
 Die wichtigsten Zahlen dieser Reise (oder Mehrtagestour) als Kacheln: Reisetage, Touren, Strecke, Aufstieg, Abstieg, Dauer und Länder. Welche Kacheln erscheinen, wählst du in den Einstellungen. || The key numbers of this trip (or multi-day tour) as tiles: trip days, tours, distance, ascent, descent, duration and countries. You choose which tiles appear in the settings. || Les chiffres essentiels de ce voyage (ou parcours de plusieurs jours) en vignettes : jours de voyage, parcours, distance, dénivelé positif, dénivelé négatif, temps en route et pays. Vous choisissez les vignettes affichées dans les réglages. || Las cifras principales de este viaje (o ruta de varios días) como fichas: días de viaje, rutas, distancia, desnivel positivo, desnivel negativo, duración y países. En los ajustes eliges qué fichas aparecen.
 an {} Tagen mit Touren || on {} days with tours || sur {} jours avec parcours || en {} días con rutas
 Für die gewählten Werte liegen bei dieser Reise keine Daten vor. || There is no data for the selected values on this trip. || Il n’y a pas de données pour les valeurs choisies sur ce voyage. || No hay datos de los valores elegidos en este viaje.
@@ -2427,7 +2417,6 @@ Tournamen sind im Link sichtbar; er enthält die besten bis zu 300 Fotos der Rei
 Tournamen sind im Link sichtbar; er enthält nur die besten 300 der {} Fotos der Reise || Tour names are visible in the link; it contains only the best 300 of the {} photos of the trip || Les noms des sorties sont visibles dans le lien ; il ne contient que les 300 meilleures des {} photos du voyage || Los nombres de las rutas son visibles en el enlace; solo contiene las 300 mejores de las {} fotos del viaje
 Link kopiert (24 Stunden gültig, ohne Konto ansehbar; Tournamen sind sichtbar; enthält die besten bis zu 300 Fotos der Reise) || Link copied (valid 24 hours, viewable without an account; tour names are visible; contains the best up to 300 photos of the trip) || Lien copié (valable 24 heures, sans compte ; les noms des sorties sont visibles ; contient les meilleures photos du voyage, jusqu’à 300) || Enlace copiado (válido 24 horas, se puede ver sin cuenta; los nombres de las rutas son visibles; contiene las mejores fotos del viaje, hasta 300)
 Link kopiert (24 Stunden gültig, ohne Konto ansehbar; Tournamen sind sichtbar; enthält nur die besten 300 der {} Fotos der Reise) || Link copied (valid 24 hours, viewable without an account; tour names are visible; contains only the best 300 of the {} photos of the trip) || Lien copié (valable 24 heures, sans compte ; les noms des sorties sont visibles ; ne contient que les 300 meilleures des {} photos du voyage) || Enlace copiado (válido 24 horas, se puede ver sin cuenta; los nombres de las rutas son visibles; solo contiene las 300 mejores de las {} fotos del viaje)
-Reisen-Kennzahlen || Trips key figures || Chiffres clés des voyages || Cifras clave de los viajes
 Alle Reisen auf einen Blick: wie viele Reisen, Reisetage, Strecke, Aufstieg und Länder zusammenkommen. || All trips at a glance: how many trips, trip days, distance, metres of elevation and countries add up. || Tous les voyages en un coup d’œil : combien de voyages, de jours de voyage, de distance, de m de dénivelé positif et de pays au total. || Todos los viajes de un vistazo: cuántos viajes, días de viaje, distancia, m de desnivel positivo y países suman.
 Noch keine Reisen erkannt. || No trips detected yet. || Aucun voyage détecté pour l’instant. || Aún no se han detectado viajes.
 Für die gewählten Werte liegen keine Daten vor. || There is no data for the selected values. || Il n’y a pas de données pour les valeurs choisies. || No hay datos de los valores elegidos.
@@ -2441,7 +2430,7 @@ Stärkstes Jahr: {} || Strongest year: {} || Année la plus forte : {} || Año m
 Wenig auf einen Blick: Kopf und Karte oben, daneben die Strecke je Tag, darunter die Touren. Statistik, 3D-Strecke und Fotos sind entfernt. || Little at a glance: header and map on top, the distance per day beside it, the tours below. Statistics, 3D route and photos are removed. || Peu à la fois : en-tête et carte en haut, à côté la distance par jour, dessous les parcours. Statistiques, parcours 3D et photos sont retirés. || Poco de un vistazo: cabecera y mapa arriba, al lado la distancia por día, debajo las rutas. Estadísticas, ruta 3D y fotos están quitados.
 Fotoreise || Photo trip || Voyage photo || Viaje de fotos
 Für die Erinnerung: oben die Foto-Show der Reise, dann Karte und Kennzahlen, darunter alle Fotos und die Touren. || For remembering: the trip’s photo show on top, then map and key figures, below all photos and the tours. || Pour le souvenir : en haut le diaporama photo du voyage, puis carte et chiffres clés, dessous toutes les photos et les parcours. || Para el recuerdo: arriba el pase de fotos del viaje, luego mapa y cifras clave, debajo todas las fotos y las rutas.
-Für den Verlauf: Reise-Kennzahlen und Strecke je Tag nebeneinander, darunter Karte, Statistik nach Sportart und die Touren. || For the course of the trip: trip key figures and distance per day side by side, below map, statistics by sport and the tours. || Pour le déroulement : chiffres clés du voyage et distance par jour côte à côte, dessous carte, statistiques par sport et parcours. || Para el recorrido: cifras clave del viaje y distancia por día lado a lado, debajo mapa, estadísticas por deporte y rutas.
+Für den Verlauf: Kennzahlen und Strecke je Tag nebeneinander, darunter Karte, Statistik nach Sportart und die Touren. || For the course of the trip: trip key figures and distance per day side by side, below map, statistics by sport and the tours. || Pour le déroulement : chiffres clés du voyage et distance par jour côte à côte, dessous carte, statistiques par sport et parcours. || Para el recorrido: cifras clave del viaje y distancia por día lado a lado, debajo mapa, estadísticas por deporte y rutas.
 Nur Reisen || Trips only || Voyages seulement || Solo viajes
 Ruhig und kurz: die Reisen mit ihren Kennzahlen, ohne Mehrtagestouren und Alben. || Calm and short: the trips with their key figures, without multi-day tours and albums. || Calme et court : les voyages avec leurs chiffres clés, sans parcours de plusieurs jours ni albums. || Tranquilo y breve: los viajes con sus cifras clave, sin rutas de varios días ni álbumes.
 Reisen im Überblick || Trips overview || Aperçu des voyages || Resumen de viajes
@@ -2472,7 +2461,6 @@ Ebenen || Layers || Calques || Capas
 Ein Säulendiagramm über die Jahre: wie viele Fotos auf jedes Jahr entfallen. Das Jahr, das die Seite gerade zeigt, ist hervorgehoben. || A column chart over the years: how many photos fall in each year. The year the page is showing is highlighted. || Un diagramme en colonnes sur les années : combien de photos par année. L’année affichée par la page est mise en évidence. || Un gráfico de columnas por años: cuántas fotos corresponden a cada año. El año que muestra la página aparece resaltado.
 Eine Liste der Touren, die den sichtbaren Kartenausschnitt berühren, neueste, längste oder mit dem größten Aufstieg zuerst. Beim Verschieben und Zoomen der Karte ändert sich die Liste. || A list of the tours that touch the visible map section, newest, longest or with the most ascent first. The list changes when you move or zoom the map. || Une liste des parcours qui touchent la zone visible de la carte, les plus récents, les plus longs ou avec le plus de dénivelé en premier. La liste change quand vous déplacez ou zoomez la carte. || Una lista de las rutas que tocan la zona visible del mapa, primero las más recientes, las más largas o con más desnivel. La lista cambia al mover o ampliar el mapa.
 Einer Tour zugeordnet || Assigned to a tour || Associées à un parcours || Asignadas a una ruta
-Foto-Kennzahlen || Photo figures || Chiffres des photos || Cifras de fotos
 Fotos je Jahr || Photos per year || Photos par année || Fotos por año
 Fotos-Seite || Photos page || Page des photos || Página de fotos
 Für den Blick über die Jahre: die Fotos je Jahr in ganzer Breite, darunter die Jahresleiste und die Fotos. || For the view across the years: the photos per year at full width, below it the year bar and the photos. || Pour une vue sur les années : les photos par année en pleine largeur, dessous la barre des années et les photos. || Para ver la evolución por años: las fotos por año a todo el ancho y debajo la barra de años y las fotos.
@@ -2488,7 +2476,6 @@ Jahresverlauf || Year by year || Évolution par année || Evolución por años
 Jeder Baustein zeigt seinen eigenen Zeitraum || Each block shows its own period || Chaque bloc affiche sa propre période || Cada bloque muestra su propio período
 Karte mit Kennzahlen || Map with figures || Carte avec chiffres || Mapa con cifras
 Karte mit Liste || Map with list || Carte avec liste || Mapa con lista
-Karten-Kennzahlen || Map figures || Chiffres de la carte || Cifras del mapa
 Keine Touren in dieser Auswahl. || No tours in this selection. || Aucun parcours dans cette sélection. || Ninguna ruta en esta selección.
 Kopf: Titel, Zahlen und Aktionen || Header: title, figures and actions || En-tête : titre, chiffres et actions || Cabecera: título, cifras y acciones
 Legende || Legend || Légende || Leyenda
@@ -2496,7 +2483,7 @@ Länder || Countries || Pays || Países
 Meiste Fotos: {} || Most photos: {} || Le plus de photos : {} || Más fotos: {}
 Mit Kennzahlen || With figures || Avec chiffres || Con cifras
 Nur die Karte || Map only || Carte seule || Solo el mapa
-Oben die Foto-Kennzahlen und die Fotos je Jahr nebeneinander, darunter wie gewohnt die Jahresleiste und die Fotos. || At the top the photo figures and the photos per year side by side, below them as usual the year bar and the photos. || En haut les chiffres des photos et les photos par année côte à côte, dessous comme d’habitude la barre des années et les photos. || Arriba las cifras de fotos y las fotos por año una al lado de la otra y debajo, como siempre, la barra de años y las fotos.
+Oben die Kennzahlen und die Fotos je Jahr nebeneinander, darunter wie gewohnt die Jahresleiste und die Fotos. || At the top the photo figures and the photos per year side by side, below them as usual the year bar and the photos. || En haut les chiffres des photos et les photos par année côte à côte, dessous comme d’habitude la barre des années et les photos. || Arriba las cifras de fotos y las fotos por año una al lado de la otra y debajo, como siempre, la barra de años y las fotos.
 Oben die Kennzahlen der Auswahl und die Legende der Sportarten, darunter die Karte mit allen Bedienfeldern. || At the top the figures of the selection and the legend of the sports, below them the map with all control panels. || En haut les chiffres de la sélection et la légende des sports, dessous la carte avec tous les panneaux. || Arriba las cifras de la selección y la leyenda de los deportes y debajo el mapa con todos los paneles.
 Ruhig und übersichtlich: nur die Karte, alle Bedienfelder sind entfernt. || Calm and clear: just the map, all control panels are removed. || Calme et clair : seulement la carte, tous les panneaux sont retirés. || Tranquilo y claro: solo el mapa, todos los paneles están quitados.
 Seeufer || Lakeshore || Bord du lac || Orilla del lago
@@ -3060,16 +3047,13 @@ Top {} || Top {} || Top {} || Top {}
 Deine Bestwerte mit Link zur Tour: längste Tour, größter Aufstieg, längste Dauer, schnellstes Tempo und stärkster Monat – als Kacheln mit dem Bestwert oder als Rangliste der besten 3, 5 oder 10. || Your records with a link to the tour: longest tour, biggest ascent, longest duration, fastest pace and strongest month – as tiles with the record or as a ranking of the best 3, 5 or 10. || Tes records avec lien vers le parcours : plus long parcours, plus grande montée, plus longue durée, allure la plus rapide et meilleur mois – en tuiles avec la record ou en classement des 3, 5 ou 10 meilleurs. || Tus récords con enlace a la ruta: ruta más larga, mayor subida, mayor duración, ritmo más rápido y mes más fuerte, como fichas con el récord o como clasificación de los 3, 5 o 10 mejores.
 Allgemein (nicht zu dieser Tour) || General (not about this tour) || Général (pas sur ce parcours) || General (no sobre esta ruta)
 Diese Bausteine zeigen nichts zu dieser Tour, sondern deine Touren insgesamt (wie auf der Übersicht). || These blocks show nothing about this tour, but all your tours (as on the overview). || Ces blocs ne montrent rien sur ce parcours, mais l’ensemble de tes parcours (comme sur l’aperçu). || Estos bloques no muestran nada de esta ruta, sino todas tus rutas (como en la vista general).
-Platz auf dieser Strecke || Rank on this route || Place sur ce tracé || Puesto en este recorrido
 Erste Fotos der Tour || First photos of the tour || Premières photos du parcours || Primeras fotos de la ruta
 Höhenprofil nach Steigung || Elevation profile by gradient || Profil d’altitude par pente || Perfil de altitud por pendiente
 Touren holen (nur Knopf) || Fetch tours (button only) || Récupérer les parcours (bouton seul) || Traer rutas (solo botón)
 Legende der Sportarten || Legend of sports || Légende des sports || Leyenda de deportes
-Neueste Touren || Newest tours || Parcours les plus récents || Rutas más recientes
 Belastung im Wochenvergleich || Load compared by week || Charge comparée par semaine || Carga comparada por semana
 Jahresrückblick {} || Year review {} || Rétrospective annuelle {} || Resumen del año {}
 Durchschnittstempo bergauf, auf ebenem Weg und bergab als drei Kacheln, aus der Steigung der Strecke. || Average speed uphill, on the flat and downhill as three tiles, from the gradient of the route. || Allure moyenne en montée, sur le plat et en descente en trois tuiles, d’après la pente du tracé. || Ritmo medio en subida, en llano y en bajada como tres fichas, a partir de la pendiente del recorrido.
-In einer Zeile: „Platz x von y“ unter allen Touren auf derselben Strecke, nach Tempo, mit Link zur Auswertung. || In one line: “rank x of y” among all tours on the same route, by pace, with a link to the analysis. || Sur une ligne : « place x sur y » parmi tous les parcours sur le même tracé, par allure, avec lien vers l’analyse. || En una línea: «puesto x de y» entre todas las rutas del mismo recorrido, por ritmo, con enlace al análisis.
 Wetter am Tag der Tour als Kacheln in einer Zeile: Himmel, Temperatur, Niederschlag, Wind. || Weather on the day of the tour as tiles in one line: sky, temperature, precipitation, wind. || Météo du jour du parcours en tuiles sur une ligne : ciel, température, précipitations, vent. || El tiempo del día de la ruta como fichas en una línea: cielo, temperatura, precipitación, viento.
 Der höchste Punkt der Tour als Wegweiser-Tafel, wann du ihn erreicht hast und wie viel der Strecke über einer wählbaren Höhe lag. || The highest point of the tour as a signpost, when you reached it and how much of the route was above a selectable altitude. || Le point le plus haut du parcours en panneau indicateur, quand tu l’as atteint et quelle part du tracé était au-dessus d’une altitude au choix. || El punto más alto de la ruta como señal indicadora, cuándo lo alcanzaste y qué parte del recorrido estuvo por encima de una altitud elegible.
 Für alle, die gern draußen sind: deine Ziele als Ring, Meilensteine, die Kalender-Heatmap, die neuesten Touren und deine Bestwerte. || For everyone who loves being outdoors: your goals as a ring, milestones, the calendar heatmap, the newest tours and your records. || Pour tous ceux qui aiment être dehors : tes objectifs en anneau, les jalons, la carte de chaleur du calendrier, les parcours les plus récents et tes records. || Para quienes disfrutan al aire libre: tus objetivos como anillo, hitos, el mapa de calor del calendario, las rutas más recientes y tus récords.
@@ -3186,7 +3170,7 @@ Gegenüber {} ähnlichen Touren auf dieser Strecke || Compared with {} similar t
 Dein {}. Besuch dieser Strecke || Your visit number {} to this route || Votre {}e passage sur ce parcours || Tu visita número {} a este recorrido
 ({} Läufe insgesamt) || ({} runs in total) || ({} parcours au total) || ({} recorridos en total)
 {}. Besuch || Visit {} || Passage {} || Visita {}
-Üblich = Median der Vergleichstouren. Unter 80 % davon gilt als kürzer, weniger oder langsamer, über 125 % als länger, mehr oder schneller. Tempo = Strecke geteilt durch die gesamte Dauer. || Usual = median of the comparison tours. Below 80 % of it counts as shorter, less or slower, above 125 % as longer, more or faster. Pace = distance divided by total time. || Habituel = médiane des sorties de comparaison. En dessous de 80 % : plus court, moins ou plus lent ; au-dessus de 125 % : plus long, plus ou plus rapide. Tempo = distance divisée par la durée totale. || Habitual = mediana de las rutas de comparación. Por debajo del 80 % cuenta como más corto, menos o más lento, por encima del 125 % como más largo, más o más rápido. Ritmo = distancia dividida por el tiempo total.
+Üblich = Median der Vergleichstouren. Unter 80 % davon gilt als kürzer, weniger oder langsamer, über 125 % als länger, mehr oder schneller. Ø Tempo = Strecke durch Bewegungszeit. || Usual = median of the comparison tours. Below 80 % of it counts as shorter, less or slower, above 125 % as longer, more or faster. Avg. speed = distance divided by moving time. || Habituel = médiane des sorties de comparaison. En dessous de 80 % : plus court, moins ou plus lent ; au-dessus de 125 % : plus long, plus ou plus rapide. Vitesse moy. = distance divisée par le temps en mouvement. || Habitual = mediana de las rutas de comparación. Por debajo del 80 % cuenta como más corto, menos o más lento, por encima del 125 % como más largo, más o más rápido. Velocidad media = distancia dividida por el tiempo en movimiento.
 Zu dieser Tour gibt es weder eine verknüpfte Planung noch genug Vergleichstouren (mindestens 5). Der Baustein erscheint nur bei Touren mit Planung oder genug Vergleichstouren. || This tour has neither a linked plan nor enough comparison tours (at least 5). The block only appears for tours with a plan or enough comparison tours. || Cette sortie n’a ni plan lié ni assez de sorties de comparaison (au moins 5). Le bloc n’apparaît que pour les sorties avec plan ou assez de sorties de comparaison. || Esta ruta no tiene ni un plan vinculado ni suficientes rutas de comparación (al menos 5). El bloque solo aparece en rutas con plan o con suficientes rutas de comparación.
 Aufzeichnen || Record || Enregistrer || Grabar
 Läuft || Running || En cours || En curso
@@ -3780,7 +3764,6 @@ Der Name war leer – der automatische Name ist eingesetzt. Zum Übernehmen noch
 {} entfernte Reisen – wiederherstellen … || {} removed trips – restore … || {} voyages retirés – rétablir … || {} viajes quitados – restaurar …
 Diese erkannten Reisen hast du aus der Liste entfernt. Die Touren sind unverändert; „Wiederherstellen“ bringt die Reise zurück. || You removed these detected trips from the list. The tours are unchanged; “Restore” brings the trip back. || Vous avez retiré ces voyages détectés de la liste. Les parcours sont inchangés ; « Rétablir » ramène le voyage. || Quitaste estos viajes detectados de la lista. Las rutas no cambian; «Restaurar» devuelve el viaje.
 Wiederherstellen || Restore || Rétablir || Restaurar
-Gebiete-Kennzahlen || Area key figures || Chiffres clés des zones || Cifras clave de las zonas
 Beste Monate || Best months || Meilleurs mois || Mejores meses
 Stärkstes Jahr || Strongest year || Meilleure année || Mejor año
 Nach Typ || By type || Par type || Por tipo
@@ -3947,7 +3930,6 @@ Zwischen {} und {} liegen {} Tage ohne gewählte Tour (insgesamt {} Lücken übe
 {} Touren gehören zu der Reise „{}“ und wechseln beim Speichern in diese Reise. || {} tours belong to the trip “{}” and move into this trip when you save. || {} parcours font partie du voyage « {} » et passent dans ce voyage à l’enregistrement. || {} rutas pertenecen al viaje «{}» y pasan a este viaje al guardar.
 {} Touren gehören zu {} anderen Reisen und wechseln beim Speichern in diese Reise. || {} tours belong to {} other trips and move into this trip when you save. || {} parcours font partie de {} autres voyages et passent dans ce voyage à l’enregistrement. || {} rutas pertenecen a {} otros viajes y pasan a este viaje al guardar.
 Vor einem Jahr in dieser Gegend || One year ago in this area || Il y a un an dans cette zone || Hace un año en esta zona
-Touren aus früheren Jahren in dem Gebiet, in dem du zuletzt unterwegs warst (auf der Seite eines Gebiets: in diesem Gebiet), und zwar um diese Jahreszeit (einen Monat davor oder danach). Mit „Neu mischen“ siehst du andere. Gibt es nichts, ist der Baustein unsichtbar. „Heute vor X Jahren“ zeigt dagegen genau dieses Datum an jedem Ort. || Tours from earlier years in the area where you were last out (on the page of an area: in this area), around this time of year (one month before or after). “Shuffle again” shows others. If there is nothing, the block is invisible. “Today X years ago”, by contrast, shows exactly this date at any place. || Parcours des années précédentes dans la zone où vous étiez en dernier (sur la page d’une zone : dans cette zone), à cette période de l’année (un mois avant ou après). « Mélanger à nouveau » en montre d’autres. S’il n’y en a pas, le bloc est invisible. « Il y a X ans aujourd’hui » montre en revanche exactement cette date, partout. || Rutas de años anteriores en la zona donde estuviste por última vez (en la página de una zona: en esa zona), en esta época del año (un mes antes o después). «Volver a mezclar» muestra otras. Si no hay nada, el bloque es invisible. «Hoy hace X años», en cambio, muestra exactamente esta fecha en cualquier lugar.
 Um diese Jahreszeit (± 1 Monat) || Around this time of year (± 1 month) || À cette période de l’année (± 1 mois) || En esta época del año (± 1 mes)
 Aus früheren Jahren gibt es um diese Jahreszeit keine Tour in diesem Gebiet. || From earlier years there is no tour in this area around this time of year. || Aucun parcours des années précédentes dans cette zone à cette période de l’année. || De años anteriores no hay ninguna ruta en esta zona en esta época del año.
 Aus früheren Jahren gibt es um diese Jahreszeit keine Tour in {}. || From earlier years there is no tour in {} around this time of year. || Aucun parcours des années précédentes dans {} à cette période de l’année. || De años anteriores no hay ninguna ruta en {} en esta época del año.
@@ -4658,6 +4640,7 @@ Anders würfeln || Roll again || Tirer au sort à nouveau || Volver a sortear
 Flug || Flight || Vol || Vuelo
 Flug ansehen › || View flight › || Voir le vol › || Ver vuelo ›
 Flugdaten, Höhenprofil, Thermiken und 3D-Flug dieses Gleitschirmflugs || Flight data, elevation profile, thermals and 3D flight of this paragliding flight || Données du vol, profil d’altitude, ascendances et vol 3D de ce vol en parapente || Datos del vuelo, perfil de altitud, térmicas y vuelo 3D de este vuelo en parapente
+Flugdaten, Höhenprofil und Thermiken dieses Gleitschirmflugs || Flight data, elevation profile and thermals of this paragliding flight || Données du vol, profil d’altitude et ascendances de ce vol en parapente || Datos del vuelo, perfil de altitud y térmicas de este vuelo en parapente
 Flug wird geladen … || Loading flight … || Chargement du vol … || Cargando el vuelo …
 Kein Gleitschirmflug || Not a paragliding flight || Pas un vol en parapente || No es un vuelo en parapente
 Die Flug-Ansicht gibt es nur für Touren mit der Sportart Gleitschirm. Auf der Tour änderst du die Sportart mit „Sportart ändern …“. || The flight view is only available for tours with the sport Paragliding. On the tour, change the sport with “Change sport …”. || La vue du vol n’existe que pour les parcours du sport Parapente. Sur le parcours, vous changez le sport avec « Changer de sport … ». || La vista del vuelo solo existe para rutas del deporte Parapente. En la ruta se cambia el deporte con «Cambiar deporte …».
@@ -4668,7 +4651,6 @@ Die Strecke dieser Tour hat zu wenige Punkte für eine Flugauswertung. || The tr
 Die Aufzeichnung zeigt keinen Flug: Sie ist zu kurz oder die Höhe ändert sich kaum. || The recording shows no flight: it is too short or the elevation hardly changes. || L’enregistrement ne montre pas de vol : il est trop court ou l’altitude varie à peine. || La grabación no muestra ningún vuelo: es demasiado corta o la altitud apenas cambia.
 Für diese Tour liegt keine Strecke vor. || There is no track for this tour. || Il n’y a pas de tracé pour ce parcours. || No hay trazado para esta ruta.
 Flugdauer || Flight time || Durée du vol || Duración del vuelo
-Max. Höhe || Max. altitude || Altitude max. || Altitud máx.
 Max. Steigen || Max. climb || Montée max. || Ascenso máx.
 Thermiken || Thermals || Thermiques || Térmicas
 {} Thermiken || {} thermals || {} thermiques || {} térmicas
@@ -4781,7 +4763,7 @@ Anpassen nicht möglich: {} || Adjusting not possible: {} || Adaptation impossib
 Bei Gleitschirmflügen gilt die gemessene Flughöhe, keine Geländehöhe. || For paragliding flights the measured flight altitude applies, not the terrain elevation. || Pour les vols en parapente, c’est l’altitude de vol mesurée qui compte, pas l’altitude du terrain. || En los vuelos en parapente vale la altitud de vuelo medida, no la altitud del terreno.
 Diese Tour wurde früher mit dem Geländemodell korrigiert: Mit „Original wiederherstellen“ kommt die gemessene Flughöhe zurück. || This tour was corrected earlier with the terrain model: “Restore original” brings back the measured flight altitude. || Ce parcours a été corrigé auparavant avec le modèle de terrain : « Restaurer l’original » rétablit l’altitude de vol mesurée. || Esta ruta se corrigió antes con el modelo del terreno: «Restaurar el original» devuelve la altitud de vuelo medida.
 Bei Gleitschirmflügen gilt die gemessene Flughöhe (Barometer oder GPS), keine Geländehöhe. Das Geländemodell beschreibt den Boden unter dem Flug und würde die Höhe des Flugs verfälschen. Die Höhe wird deshalb nicht aus dem Geländemodell korrigiert; die Höhe aus der Uhr (Messwert) und das Wiederherstellen einer früheren Korrektur bleiben möglich. || For paragliding flights the measured flight altitude (barometer or GPS) applies, not the terrain elevation. The terrain model describes the ground under the flight and would distort the altitude of the flight. The altitude is therefore not corrected from the terrain model; the altitude from the watch (a measurement) and restoring an earlier correction remain possible. || Pour les vols en parapente, c’est l’altitude de vol mesurée (baromètre ou GPS) qui compte, pas l’altitude du terrain. Le modèle de terrain décrit le sol sous le vol et fausserait l’altitude du vol. L’altitude n’est donc pas corrigée à partir du modèle de terrain ; l’altitude de la montre (une mesure) et la restauration d’une correction antérieure restent possibles. || En los vuelos en parapente vale la altitud de vuelo medida (barómetro o GPS), no la altitud del terreno. El modelo del terreno describe el suelo bajo el vuelo y falsearía la altitud del vuelo. Por eso la altitud no se corrige con el modelo del terreno; la altitud del reloj (una medición) y la restauración de una corrección anterior siguen siendo posibles.
-Abfahrten ansehen › || View runs › || Voir les descentes › || Ver descensos ›
+Ski: Abfahrten ansehen › || Skiing: view runs › || Ski : voir les descentes › || Esquí: ver descensos ›
 Skitag wird geladen … || Loading ski day … || Chargement de la journée de ski … || Cargando el día de esquí …
 Die Skidaten konnten nicht geladen werden. || The ski data could not be loaded. || Les données de ski n’ont pas pu être chargées. || No se pudieron cargar los datos de esquí.
 Kein Skitag || Not a ski day || Pas une journée de ski || No es un día de esquí
@@ -4832,7 +4814,7 @@ längste || longest || la plus longue || más largo
 Strecke Abfahrten || Distance of the runs || Distance des descentes || Distancia de los descensos
 Höchste Geschwindigkeit || Top speed || Vitesse maximale || Velocidad máxima
 Steilstes Gefälle || Steepest gradient || Pente maximale || Pendiente máxima
-Geschwindigkeit Ø {} || Speed avg. {} || Vitesse moy. {} || Velocidad media {}
+Ø Tempo {} || Avg. speed {} || Vitesse moy. {} || Velocidad media {}
 Gefälle Ø {} || Gradient avg. {} || Pente moy. {} || Pendiente media {}
 Aktive Zeit || Active time || Temps actif || Tiempo activo
 Dauer ohne Pausen || Duration without breaks || Durée sans pauses || Duración sin pausas
@@ -4921,7 +4903,7 @@ Bild speichern || Save image || Enregistrer l’image || Guardar imagen
 Video wird erstellt … {} % || Creating video … {} % || Création de la vidéo … {} % || Creando el vídeo … {} %
 Die Aufnahme wurde abgebrochen. || The recording was cancelled. || L’enregistrement a été annulé. || Se canceló la grabación.
 Das Bild konnte nicht erstellt werden. || The image could not be created. || L’image n’a pas pu être créée. || No se pudo crear la imagen.
-Teilen ist nicht möglich: {} || Sharing is not possible: {} || Le partage n’est pas possible : {} || No se puede compartir: {}
+Teilen nicht möglich: {} || Sharing not possible: {} || Partage impossible : {} || No se puede compartir: {}
 Bild speichern nicht möglich: {} || Cannot save the image: {} || Impossible d’enregistrer l’image : {} || No se puede guardar la imagen: {}
 Alle Werte sind aus den GPS-Daten berechnet (Schätzung). || All values are calculated from the GPS data (estimate). || Toutes les valeurs sont calculées à partir des données GPS (estimation). || Todos los valores se calculan a partir de los datos GPS (estimación).
 Pistennamen || Slope names || Noms des pistes || Nombres de pistas
@@ -4948,7 +4930,8 @@ ab {} m || from {} m || à partir de {} m || desde {} m
 unter {} % || below {} % || moins de {} % || menos de {} %
 Start einer Etappe || Start of a stage || Début d’une étape || Inicio de una etapa
 Ende einer Etappe || End of a stage || Fin d’une étape || Fin de una etapa
-Geschwindigkeit Ø || Speed avg. || Vitesse moy. || Velocidad media
+Ø Tempo || Avg. speed || Vitesse moy. || Velocidad media
+Ø Tempo gesamt || Avg. speed overall || Vitesse moy. totale || Velocidad media total
 Tourbilanz || Tour summary || Bilan de la sortie || Balance de la ruta
 Eine Etappe antippen zeigt ihre Werte. || Tap a stage to see its values. || Touchez une étape pour voir ses valeurs. || Toca una etapa para ver sus valores.
 Tag {} || Day {} || Jour {} || Día {}
@@ -5026,4 +5009,48 @@ Bilanz deines letzten Skitags (Sportart Ski alpin, höchstens 12 Monate her): Ab
 Sobald du einen Skitag aufgezeichnet hast, siehst du hier seine Bilanz. || As soon as you have recorded a ski day, you will see its summary here. || Dès que tu as enregistré une journée de ski, tu verras ici son bilan. || En cuanto hayas grabado un día de esquí, verás aquí su balance.
 Ski-Seite dieses Skitags öffnen || Open the ski page of this ski day || Ouvrir la page ski de cette journée || Abrir la página de esquí de este día
 Für diesen Skitag liegt keine Auswertung vor. || There is no analysis for this ski day. || Il n’y a pas d’analyse pour cette journée de ski. || No hay análisis de este día de esquí.
+Als PDF exportieren || Export as PDF || Exporter en PDF || Exportar como PDF
+PDF-Datei erzeugen und speichern || Create and save the PDF file || Créer et enregistrer le fichier PDF || Crear y guardar el archivo PDF
+Strecke als GPX-Datei exportieren || Export the track as a GPX file || Exporter le tracé en fichier GPX || Exportar el trazado como archivo GPX
+Setze mindestens zwei Punkte oder importiere eine GPX-Datei. || Set at least two points or import a GPX file. || Placez au moins deux points ou importez un fichier GPX. || Coloca al menos dos puntos o importa un archivo GPX.
+Punkte || Points || Points || Puntos
+links || left || à gauche || a la izquierda
+rechts || right || à droite || a la derecha
+Alternativen || Alternatives || Alternatives || Alternativas
+Puls im Schnitt || Average heart rate || Fréquence cardiaque moyenne || Frecuencia cardíaca media
+Mit Herzfrequenz || With heart rate || Avec fréquence cardiaque || Con frecuencia cardíaca
+Zuletzt gemeldeten Standort zeigen || Show last reported location || Afficher la dernière position signalée || Mostrar la última ubicación notificada
+Ein Punkt je Tour, eingefärbt nach Sportart. Antippen öffnet die Tour. || One dot per tour, coloured by sport. Tap to open the tour. || Un point par parcours, coloré selon le sport. Touchez pour ouvrir le parcours. || Un punto por ruta, coloreado por deporte. Toca para abrir la ruta.
+Hier eine Notiz eintragen … || Enter a note here … || Saisissez une note ici … || Escribe aquí una nota …
+Anfahrt, Einkehr, beste Jahreszeit … || Getting there, refreshments, best season … || Accès, restauration, meilleure saison … || Cómo llegar, dónde comer, mejor época …
+Neuland ({} km) || New ground ({} km) || Terres nouvelles ({} km) || Terreno nuevo ({} km)
+Server (leer = automatisch) || Server (empty = automatic) || Serveur (vide = automatique) || Servidor (vacío = automático)
+Webhook-Adresse || Webhook address || Adresse du webhook || Dirección del webhook
+Tipp: || Tip: || Astuce : || Consejo:
+Standort teilen || Share location || Partager la position || Compartir ubicación
+Verlorene App-Aufzeichnungen suchen || Search for lost app recordings || Rechercher les enregistrements perdus de l’app || Buscar grabaciones perdidas de la app
+experimentell || experimental || expérimental || experimental
+funktioniert immer || always works || fonctionne toujours || siempre funciona
+Alle Punkte entfernen? || Remove all points? || Retirer tous les points ? || ¿Quitar todos los puntos?
+Alle {} Punkte der Strecke werden entfernt. Die gespeicherte Planung bleibt unverändert. || All {} points of the route will be removed. The saved plan stays unchanged. || Les {} points du tracé seront retirés. Le plan enregistré reste inchangé. || Se quitarán los {} puntos del trazado. La planificación guardada no cambia.
+Alle {} Punkte der Strecke werden entfernt. Das lässt sich nicht rückgängig machen. || All {} points of the route will be removed. This cannot be undone. || Les {} points du tracé seront retirés. Cette action est irréversible. || Se quitarán los {} puntos del trazado. No se puede deshacer.
+Spaß || Fun || Plaisir || Diversión
+Eigenes || Your own || Personnel || Propio
+Rang || Rank || Rang || Puesto
+Rang auf dieser Strecke || Rank on this route || Rang sur ce tracé || Puesto en este recorrido
+Rang {} von {} auf dieser Strecke || Rank {} of {} on this route || Rang {} sur {} sur ce parcours || Puesto {} de {} en esta ruta
+Rang {} von {} || Rank {} of {} || Rang {} sur {} || Puesto {} de {}
+Säulendiagramm: alle Touren {} nach {}, diese Tour liegt auf Rang {} || Column chart: all tours of {} by {}, this tour is in rank {} || Diagramme en colonnes : tous les parcours de {} selon {}, ce parcours est au rang {} || Gráfico de columnas: todas las rutas de {} según {}, esta ruta está en el puesto {}
+Im Jahr || In the year || Dans l’année || En el año
+Die wievielte Tour das ist: im Jahr (nach Strecke, Aufstieg oder Dauer, mit allen Touren des Jahres als Säulen) oder auf derselben Strecke (nach Tempo, mit Link zur Auswertung). || Which rank this tour has: in the year (by distance, ascent or duration, with all tours of the year as columns) or on the same route (by speed, with a link to the evaluation). || Le rang de ce parcours : dans l’année (selon la distance, le dénivelé positif ou la durée, avec tous les parcours de l’année en colonnes) ou sur le même tracé (selon la vitesse, avec un lien vers l’évaluation). || El puesto de esta ruta: en el año (según distancia, desnivel positivo o duración, con todas las rutas del año en columnas) o en el mismo recorrido (según la velocidad, con enlace a la evaluación).
+Steigung und Tempo || Gradient and speed || Pente et vitesse || Pendiente y velocidad
+Alles zur Steigung der Strecke: dein Tempo bergauf, eben und bergab als drei Kacheln, die Verteilung der Steigung auf sieben Klassen oder das Höhenprofil nach Steigung eingefärbt. || Everything about the gradient of the route: your speed uphill, flat and downhill as three tiles, the distribution of the gradient over seven classes or the elevation profile coloured by gradient. || Tout sur la pente du parcours : ta vitesse en montée, à plat et en descente en trois tuiles, la répartition de la pente en sept classes ou le profil d’altitude coloré selon la pente. || Todo sobre la pendiente del recorrido: tu velocidad cuesta arriba, en llano y cuesta abajo en tres teselas, la distribución de la pendiente en siete clases o el perfil de altitud coloreado según la pendiente.
+Frühere Touren || Past tours || Parcours passés || Rutas pasadas
+Zeigt || Shows || Affiche || Muestra
+In dieser Gegend, um diese Jahreszeit || In this area, at this time of year || Dans cette zone, à cette période de l’année || En esta zona, en esta época del año
+An diesem Datum in früheren Jahren || On this date in earlier years || À cette date les années précédentes || En esta fecha en años anteriores
+Eine zufällige ältere Tour || A random older tour || Un ancien parcours au hasard || Una ruta antigua al azar
+Touren aus der Vergangenheit, zum Erinnern. Du wählst: in dem Gebiet, in dem du zuletzt warst, um diese Jahreszeit (leer = unsichtbar), an genau diesem Datum in früheren Jahren oder eine zufällige ältere Tour mit Foto. Die Fotos der Erinnerungen sind der Baustein „Erinnerungen“. || Tours from the past, to remember. You choose: in the area where you were last, at this time of year (empty = invisible), on exactly this date in earlier years, or a random older tour with a photo. The photos of the memories are the “Memories” block. || Des parcours du passé, pour se souvenir. Au choix : dans la zone où tu étais en dernier, à cette période de l’année (vide = invisible), à cette date exacte les années précédentes ou un ancien parcours au hasard avec photo. Les photos des souvenirs sont le bloc « Souvenirs ». || Rutas del pasado, para recordar. Tú eliges: en la zona donde estuviste por última vez, en esta época del año (vacío = invisible), exactamente en esta fecha en años anteriores o una ruta antigua al azar con foto. Las fotos de los recuerdos son el bloque «Recuerdos».
+Strecke durch Bewegungszeit || Distance divided by moving time || Distance divisée par le temps en mouvement || Distancia dividida por el tiempo en movimiento
+Ø Tempo = Strecke durch Bewegungszeit. || Avg. speed = distance divided by moving time. || Vitesse moy. = distance divisée par le temps en mouvement. || Velocidad media = distancia dividida por el tiempo en movimiento.
 `;

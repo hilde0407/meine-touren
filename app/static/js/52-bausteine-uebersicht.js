@@ -336,7 +336,7 @@ Object.assign(window.SL_WT, {
     },
   },
   sportarten: {
-    fam: "uebersicht", cat: "grafik", icon: "map", name: "Sportarten-Verteilung", title: () => "Sportarten-Verteilung", defaults: {metric: "count"}, filter: {range: "all"},
+    fam: "uebersicht", cat: "grafik", icon: "map", name: "Sportarten", title: () => "Sportarten", defaults: {metric: "count"}, filter: {range: "all"},
     desc: "Welche Sportarten du wie oft machst, als Ring mit Legende, nach Anzahl der Touren, Kilometern oder Zeit.",
     fields: [{k: "metric", kind: "radio", def: "count", label: "Verteilung nach", options: [["count", "Anzahl der Touren"], ["km", "Strecke"], ["time", "Dauer"]]}, {kind: "range", def: "all"}, {kind: "title"}],
     preview: () => slPvDonut([[0.5, "slsg slsg-hike"], [0.28, "slsg slsg-bike"], [0.14, "slsg slsg-ski"], [0.08, "slsg slsg-other"]]),
@@ -1009,10 +1009,10 @@ function slYearShell(it) {
           (sie rechnen aus den geladenen Touren, ohne Tour-Kontext); Bausteine, die eine Tour brauchen (ctx.t), gehören nie in die Übersicht (app/layout.py TOUR_ONLY lehnt sie ab). */
 {
   const META = {
-    kennzahlen: "halb", tempo: "halb", vergleich: "halb", pulszonen: "halb", wetter: "halb", fotostreifen: "voll", notiz: "halb", splits: "voll", steigung: "halb", bewegung: "halb",
-    durchschnitt: "halb", jahresrang: "halb", tageslicht: "halb", gipfel: "halb", vergleiche: "halb", stimmung: "halb", fotohighlights: "voll", miniprofil: "voll", steckbrief: "halb",
-    jahr: "voll", periode: "halb", belastung: "halb", jahresvergleich: "halb", letzte: "halb", neuefotos: "voll", auffaellig: "drittel", bestwerte: "halb", heutevor: "halb",
-    serie: "halb", heatmap: "voll", meilensteine: "halb", wochentage: "halb", saison: "voll", sportarten: "halb", wiederentdecken: "voll", orte: "halb", uhrenzeit: "voll", ausruestung: "halb", geplant: "halb", rueckblick: "voll", zeppimport: "halb", planergebnis: "voll",
+    kennzahlen: "halb", steigtempo: "halb", pulszonen: "halb", wetter: "halb", fotostreifen: "voll", notiz: "halb", splits: "voll", bewegung: "halb",
+    durchschnitt: "halb", jahresrang: "halb", tageslicht: "halb", gipfel: "halb", vergleiche: "halb", stimmung: "halb", fotohighlights: "voll", steckbrief: "halb",
+    jahr: "voll", periode: "halb", belastung: "halb", jahresvergleich: "halb", letzte: "halb", neuefotos: "voll", auffaellig: "drittel", bestwerte: "halb",
+    serie: "halb", heatmap: "voll", meilensteine: "halb", wochentage: "halb", saison: "voll", sportarten: "halb", orte: "halb", uhrenzeit: "voll", ausruestung: "halb", geplant: "halb", rueckblick: "voll", zeppimport: "halb", planergebnis: "voll",
   };
   Object.entries(META).forEach(([k, w]) => {
     const T = window.SL_WT[k];

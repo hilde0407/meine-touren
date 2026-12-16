@@ -267,7 +267,7 @@ def test_zu_wenig_vergleichstouren_und_ungespeichert(pw, app):
         assert "Median" not in txt and "Länger als" not in txt
         expect(pg.locator("#phb")).to_contain_text("Noch keine Quelle für Wetter oder Lawinenbericht gespeichert")
         # neue, ungespeicherte Planung: Hinweis statt Zahlen
-        pg.click("#pclr")
+        pg.click("#pclr"); pg.click(".uidlg .uidanger")      # 3.115.0: Rückfrage beim Leeren
         expect(pg.locator("#philfe")).to_be_hidden(timeout=TL)
         pg.evaluate("() => { document.querySelector('#pg').dispatchEvent(new Event('change')); }")
         assert not pg.errors, pg.errors

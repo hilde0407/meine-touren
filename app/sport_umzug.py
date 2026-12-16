@@ -27,7 +27,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
-from . import db, gpxtools
+from . import bewegung, db, gpxtools
 
 router = APIRouter()
 
@@ -259,8 +259,10 @@ def kandidaten():
         if not t or t["id"] in seen or t["id"] in eigen or t["sport"] != "hike":
             continue
         seen.add(t["id"])
+        bewegung.fill([t])      # 3.115.1: kmh = Strecke durch Bewegungszeit
         out.append({"id": t["id"], "name": t["name"] or "", "start_ts": t["start_ts"], "km": round((t["dist_m"] or 0) / 1000, 2),
-                    "kmh": round((t["dist_m"] or 0) / t["dur_s"] * 3.6, 1) if t["dur_s"] else None, "quelle": t["source"] or "komoot", "wie": wie,
+                    "kmh": round(bewegung.tempo_kmh(t), 1) if t["dur_s"] and bewegung.tempo_kmh(t) else None,
+                    "quelle": t["source"] or "komoot", "wie": wie,
                     "trackid": w["trackid"], "ztype": w["ztype"]})
     out.sort(key=lambda x: -(x["start_ts"] or 0))
     return out

@@ -64,10 +64,13 @@ def test_aufbau_kennzahlen_reihenfolge_keine_reiter(pw, app):
     try:
         _bereit(pg, "einfach")
         figs = pg.locator("#skifigs .fig")
-        assert figs.count() == 6
-        txt = [figs.nth(i).inner_text().replace("\n", " ") for i in range(6)]
-        for i, w in enumerate(("Abfahrten", "Abstieg", "Strecke Abfahrten", "Höchste Geschwindigkeit", "Höchster Punkt", "Dauer")):
+        assert figs.count() == 3                                                    # 3.115.1: Kopf wie im Tourentagebuch
+        txt = [figs.nth(i).inner_text().replace("\n", " ") for i in range(3)]
+        for i, w in enumerate(("Abfahrten", "Abstieg", "Höchste Geschwindigkeit")):
             assert w in txt[i], txt
+        bil = (pg.text_content("#skidaten") or "")                                             # Rest steht in der Tagesbilanz
+        for w in ("Dauer", "Strecke Abfahrten", "Höchster Punkt", "Abfahrten", "Abstieg"):
+            assert w in bil, (w, bil)
         assert txt[0].startswith("3")
         # keine Reiter, kein Film, keine Einzelansicht
         assert pg.locator("[id^=skitab], #skifilm, #skifig, .skitabs").count() == 0

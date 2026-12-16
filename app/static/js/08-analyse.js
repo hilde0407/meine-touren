@@ -45,6 +45,8 @@ function analyse(c) {
   }
   return {cum, pauses, total, pausedS, segs, band, dist: cum[n - 1]};
 }
+/* 3.115.1: Bewegungszeit (s) einer Tour aus der Analyse: Aufzeichnung ohne Pausen, nie länger als die gespeicherte Dauer (gleiche Zahl wie mv_s des Servers, app/bewegung.py) */
+const bewS = (t, A) => Math.max(0, t && t.dur_s > 0 ? Math.min(A.total - A.pausedS, t.dur_s) : A.total - A.pausedS);
 /* Wetter und Analyse: Karten für die Unterseite „Auswertung“ (auf der Hauptseite nur, damit der Einstieg Kurzaussagen hat – 48-tourlayout.js nimmt sie wieder heraus).
    Liefert {wx: Promise} – die Unterseite wartet darauf, bevor sie „keine Auswertung“ meldet. */
 async function anaRun(id) {
@@ -92,12 +94,12 @@ async function anaRun(id) {
       .slice(0, 25);
   const tot = A.dist || 1,
     box = tlCard("anacard", {sec: "ana", key: "tl_ana", icon: "trend", title: "Analyse", def: false, bodyCls: "tlana",
-      badge: A.total ? `<span>Bewegungszeit</span> <b>${fmtDauer(A.total - A.pausedS)}</b>${A.pauses.length ? ` · ${A.pauses.length} Pause${A.pauses.length === 1 ? "" : "n"}` : ""}` : "Steigungsanteile"});
+      badge: A.total ? `<span>Bewegungszeit</span> <b>${fmtDauer(bewS(t, A))}</b>${A.pauses.length ? ` · ${A.pauses.length} Pause${A.pauses.length === 1 ? "" : "n"}` : ""}` : "Steigungsanteile"});
   tlBody(box).innerHTML = `<div class="rows">
     ${
       A.total
-        ? `<div class="r"><span>Bewegungszeit<small>${A.pauses.length} Pause${A.pauses.length === 1 ? "" : "n"} (ab 3 Min.) mit zusammen ${fmtDauer(A.pausedS)}</small></span><b>${fmtDauer(A.total - A.pausedS)}</b></div>
-    <div class="r"><span>Ø-Tempo in Bewegung<small>gesamt inkl. Pausen: ${fmtTempo(t.km / (A.total / 3600))}</small></span><b>${fmtTempo(t.km / Math.max(0.01, (A.total - A.pausedS) / 3600))}</b></div>`
+        ? `<div class="r"><span>Bewegungszeit<small>${A.pauses.length} Pause${A.pauses.length === 1 ? "" : "n"} (ab 3 Min.) mit zusammen ${fmtDauer(A.pausedS)}</small></span><b>${fmtDauer(bewS(t, A))}</b></div>
+    <div class="r"><span>Ø Tempo<small>Strecke durch Bewegungszeit</small></span><b>${tempoKmh(t) != null ? fmtTempo(tempoKmh(t)) : "–"}</b></div>`
         : ""
     }</div>
    <h3 class="m16-0-8 fs18">Steigung (Anteil der Strecke)</h3><div class="stack">${GR.map((b, k) => `<div style="width:${(A.band[k] / tot) * 100}%;background:${b[2]}" title="${b[3]}"></div>`).join("")}</div>
@@ -202,8 +204,8 @@ VIEWS.compare = async (_, q) => {
       km: t.km,
       up: t.up_m || 0,
       h: t.h,
-      v: t.km / (t.h || 1),
-      moving: A && A.total ? (A.total - A.pausedS) / 3600 : null,
+      v: tempoKmh(t),                                   // 3.115.1: Strecke durch Bewegungszeit
+      moving: A && A.total ? bewS(t, A) / 3600 : null,
       pauses: A ? A.pauses.length : null,
       A,
     };
@@ -226,7 +228,7 @@ VIEWS.compare = async (_, q) => {
     `<div class="row"><a class="back" href="#/tour/${ta.id}">‹ ${esc(ta.name)}</a></div><div class="sec"><h2>Tourvergleich</h2></div>
    <div class="legend mb10"><span><i style="background:${cols[0]}"></i><a href="#/tour/${ta.id}">${esc(ta.name)}</a> (${fmtDatumKurz(ta.date)})</span><span><i style="background:${cols[1]}"></i><a href="#/tour/${tb.id}">${esc(tb.name)}</a> (${fmtDatumKurz(tb.date)})</span></div>
    <div class="grid g2"><div id="cm" class="cmap"></div><div><table class="cmp"><tr><th></th><th class="n">A</th><th class="n">B</th><th class="n">B − A</th></tr>
-    ${row("Strecke", a.km, b.km, "km")}${row("Aufstieg", a.up, b.up, "m")}${row("Dauer", a.h, b.h, "h")}${row("Ø-Tempo gesamt", a.v, b.v, "km/h")}${row("Bewegungszeit", a.moving, b.moving, "h")}${row("Pausen", a.pauses, b.pauses, "")}</table>
+    ${row("Strecke", a.km, b.km, "km")}${row("Aufstieg", a.up, b.up, "m")}${row("Dauer", a.h, b.h, "h")}${row("Ø Tempo", a.v, b.v, "km/h")}${row("Bewegungszeit", a.moving, b.moving, "h")}${row("Pausen", a.pauses, b.pauses, "")}</table>
     <div class="panel gap"><h3>Höhenprofil</h3>${
       ca.length > 2 && cb.length > 2
         ? xyChart(

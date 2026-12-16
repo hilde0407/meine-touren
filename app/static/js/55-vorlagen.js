@@ -1,6 +1,6 @@
 /* =====================  3.21.0 Vorlagen für Ansichten  =====================
    Fertige Anordnungen zum Start. Eine Vorlage ist eine kurze Beschreibung, aus der das Layout-Dokument (Format wie in app/layout.py) erzeugt wird:
-     items  [[Kennung, Breite, Konfiguration?]]  Reihenfolge der sichtbaren Abschnitte; „w:<Typ>“ = Baustein dieses Typs (Kennung „t-<Typ>“), sonst ein Standard-Abschnitt der Seite
+     items  [[Kennung, Breite, Konfiguration?]]  Reihenfolge der sichtbaren Abschnitte; „w:<Typ>“ = Baustein dieses Typs (Kennung „t-<Typ>“; „w:<Typ>#<Marke>“ = derselbe Typ nochmals, Kennung „t-<Typ>-<Marke>“), sonst ein Standard-Abschnitt der Seite
      groups [{title, items: [Kennung, …], closed?}]  (3.36.0, optional) Gruppen aus den Einträgen von „items“ (einklappbarer Abschnitt, Mitglieder in der Reihenfolge von „items“)
      Standard-Abschnitte, die nicht aufgeführt sind, werden entfernt (außer den Pflicht-Abschnitten, z. B. dem Einstieg in die Auswertung).
    Die Dokumente gehen durch dieselbe Prüfung wie alles, was der Benutzer speichert (der Server prüft sie beim Speichern; tests/test_ansichten_ui.py prüft jede Vorlage dagegen). */
@@ -10,14 +10,14 @@ const SL_TPL = [
   {id: "ue-training", fam: "uebersicht", name: "Training", desc: "Für den Blick auf Form und Regelmäßigkeit: Belastung und Erholung, Wochen-Serie, diese Woche, Sportarten und der Jahresvergleich.",
     items: [["w:belastung", "halb"], ["w:serie", "halb"], ["w:periode", "halb"], ["w:sportarten", "halb"], ["w:jahresvergleich", "voll"]]},
   {id: "ue-rueckblick", fam: "uebersicht", name: "Rückblick", desc: "Für den Blick zurück: Dein Jahr, der Jahresrückblick, Heute vor X Jahren, Wiederentdecken und deine Bestwerte.",
-    items: [["jahr", "voll"], ["w:rueckblick", "voll"], ["w:heutevor", "halb"], ["w:bestwerte", "halb"], ["w:wiederentdecken", "voll"]]},
+    items: [["jahr", "voll"], ["w:rueckblick", "voll"], ["w:vorjahr#heute", "halb", {quelle: "heute"}], ["w:bestwerte", "halb"], ["w:vorjahr#zufall", "voll", {quelle: "zufall"}]]},
   {id: "ue-kompakt", fam: "uebersicht", name: "Kompakt", desc: "Wenig auf einen Blick: vier Bausteine in halber Breite, auf dem Handy untereinander.",
     items: [["jahr", "halb"], ["w:periode", "halb"], ["w:letzte", "halb"], ["w:bestwerte", "halb"]]},
   {id: "ue-hinweise", fam: "uebersicht", name: "Mit Hinweisen", desc: "Für den Alltag mit Erinnerungen: oben der Baustein „Hinweise“, der nur erscheint, wenn etwas los ist, darunter Dein Jahr, diese Woche, die neuesten Touren, deine Ziele und Meilensteine.",
     items: [["w:hinweise", "voll"], ["jahr", "voll"], ["w:periode", "halb"], ["w:letzte", "halb"], ["w:ziele", "halb", {view: "ring"}], ["w:meilensteine", "halb"]]},
   {id: "ue-gruppe", fam: "uebersicht", name: "Mit Bausteingruppe", desc: "Oben Dein Jahr, diese Woche und die neuesten Touren, darunter die einklappbare Bausteingruppe „Rückblick“ mit Jahresrückblick, Heute vor X Jahren und deinen Bestwerten.",
-    items: [["jahr", "voll"], ["w:periode", "halb"], ["w:letzte", "halb"], ["w:rueckblick", "voll"], ["w:heutevor", "halb"], ["w:bestwerte", "halb"]],
-    groups: [{title: "Rückblick", items: ["w:rueckblick", "w:heutevor", "w:bestwerte"]}]},
+    items: [["jahr", "voll"], ["w:periode", "halb"], ["w:letzte", "halb"], ["w:rueckblick", "voll"], ["w:vorjahr#heute", "halb", {quelle: "heute"}], ["w:bestwerte", "halb"]],
+    groups: [{title: "Rückblick", items: ["w:rueckblick", "w:vorjahr#heute", "w:bestwerte"]}]},
   {id: "st-rueckblick", fam: "statistik", name: "Jahresrückblick", desc: "Für den Blick auf ein Jahr: Kennzahlen, Monate, Aufstieg im Jahresverlauf, die besten Touren und die Kalender-Heatmap.",
     items: [["kpi", "voll"], ["kmmonat", "halb"], ["w:sthoehe", "halb"], ["w:bestwerte", "halb", {n: 5, werte: ["km"]}], ["bestwerte", "halb"], ["heat", "voll"]]},
   {id: "st-training", fam: "statistik", name: "Training", desc: "Für den Blick auf Form und Entwicklung: Belastung und Erholung, dein typisches Tempo, die Entwicklung deines Tempos, der Monatsvergleich und die Streckenlängen.",
@@ -27,7 +27,7 @@ const SL_TPL = [
   {id: "to-wandern", fam: "tour", name: "Wandern", desc: "Für Wanderungen: Karte und Höhenprofil, die Gipfel-Tafel, Tageslicht, Wetter und die Fotos der Tour.",
     items: [["map", "voll"], ["prof", "voll"], ["w:gipfel", "halb"], ["w:tageslicht", "halb"], ["w:wetter", "halb"], ["sum", "voll"], ["photos", "voll"]]},
   {id: "to-rad", fam: "tour", name: "Radtour / Training", desc: "Für Rad und Training: Karte und Profil, Kilometer-Splits, Steigungs-Verteilung, Puls-Zonen, Bewegung und Pause und der Vergleich mit früheren Touren.",
-    items: [["map", "voll"], ["prof", "voll"], ["w:splits", "voll"], ["w:steigung", "halb"], ["w:pulszonen", "halb"], ["w:bewegung", "halb"], ["w:vergleich", "halb"], ["sum", "voll"]]},
+    items: [["map", "voll"], ["prof", "voll"], ["w:splits", "voll"], ["w:steigtempo", "halb", {ansicht: "verteilung"}], ["w:pulszonen", "halb"], ["w:bewegung", "halb"], ["w:jahresrang", "halb", {bezug: "strecke"}], ["sum", "voll"]]},
   {id: "to-kompakt", fam: "tour", name: "Kompakt", desc: "Das Wichtigste auf einen Blick: Karte und Profil nebeneinander, darunter die Kennzahlen.",
     items: [["map", "halb"], ["prof", "halb"], ["w:kennzahlen", "voll"], ["sum", "voll"]]},
 ];
@@ -36,8 +36,8 @@ const slTplCopy = o => JSON.parse(JSON.stringify(o));
 /* Eintrag einer Vorlage → {id, type, std, w, cfg} */
 function slTplItem(fam, [ref, w, cfg]) {
   if (ref.startsWith("w:")) {
-    const type = ref.slice(2), T = window.SL_WT[type];
-    return {id: "t-" + type, type, w, cfg: {...slTplCopy((T && T.defaults) || {}), ...(cfg || {})}, title: T ? T.name || T.title((T && T.defaults) || {}) : type};
+    const [type, nr] = ref.slice(2).split("#"), T = window.SL_WT[type];                 // „w:vorjahr#heute“: derselbe Typ mehrfach, die Marke macht die Kennung eindeutig
+    return {id: "t-" + type + (nr ? "-" + nr : ""), type, w, cfg: {...slTplCopy((T && T.defaults) || {}), ...(cfg || {})}, title: T ? T.name || T.title((T && T.defaults) || {}) : type};
   }
   const r = SL_REG[fam].find(x => x.id === ref);
   return {id: ref, std: r, w, title: r ? r.title : ref};

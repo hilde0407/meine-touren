@@ -91,7 +91,7 @@ def test_gleitschirm_tour_flug_primaer_3d_strecke_sekundaer_390(pw, app, lang, s
         expect(pg.locator("#gsego")).to_have_attribute("href", "#/tour/f1/flug")
         pg.click('.tk[data-g="view"]')                                                          # 3D-Strecke bleibt erreichbar (Menü „Ansehen“, kein neuer Eintrag)
         expect(pg.locator('.tactl button[data-e="e3d"] b')).to_have_text(name)
-        assert pg.locator('.tactl button[data-e="e3d"]').count() == 1 and pg.locator('.tactl [data-e$="flug"], .tactl [data-e="gsego"]').count() == 0
+        assert pg.locator('.tactl button[data-e="e3d"]').count() == 1 and pg.locator('.tactl [data-e="gsego"]').count() == 1       # 3.115.0: „Flug“ ist ein eigener Eintrag, die 3D-Strecke bleibt einer
         assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
         assert pg.errors == []
     finally:
@@ -113,9 +113,9 @@ def test_gleitschirm_tour_zweitweg_1280(pw, app, lang):  # noqa: F811
         assert pg.locator("#gsego").bounding_box()["height"] >= 44 and not pg.locator("#e3d").is_visible()
         pg.click('.tk[data-g="view"]')
         expect(pg.locator('.tactl button[data-e="e3d"] b')).to_have_text(name)
-        assert pg.locator('.tactl button[data-e="e3d"]').count() == 1 and pg.locator('.tactl [data-e="gsego"]').count() == 0     # kein zusätzlicher Menüpunkt
-        assert pg.locator('a[href^="#/flight/"]').count() == 2                                  # 3.106.0: der Knopf der Aktionsleiste (hinter dem Menü) und der sichtbare Knopf in der Karte „Flug“
-        assert pg.locator("#gsein #gs3dl").is_visible() and name in pg.locator("#gs3dl").text_content() and pg.locator("#gs3dl").get_attribute("href") == "#/flight/f1"
+        assert pg.locator('.tactl button[data-e="e3d"]').count() == 1 and pg.locator('.tactl [data-e="gsego"] b').count() == 1     # 3.115.0: „Flug“ steht als eigener Eintrag im Menü „Ansehen“ (oberste Zeile)
+        assert pg.locator('.tactl [data-e]').first.get_attribute('data-e') == 'gsego'
+        assert pg.locator('a[href^="#/flight/"]').count() == 1 and pg.locator('#gs3dl').count() == 0      # 3.115.0: nur der Knopf der Aktionsleiste (hinter dem Menü); kein zweiter Knopf in der Karte „Flug“
         pg.click('.tactl button[data-e="e3d"]')
         pg.wait_for_selector("#fl", timeout=T)
         assert pg.url.endswith("#/flight/f1")

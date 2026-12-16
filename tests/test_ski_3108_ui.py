@@ -154,10 +154,10 @@ def test_karte_nur_bei_ski_alpin(pw, app):
     try:
         pg.wait_for_selector("#skiein", timeout=T)
         expect(pg.locator("#skigo")).to_have_attribute("href", "#/tour/s1/ski")
-        expect(pg.locator("#skigo")).to_have_text("Abfahrten ansehen ›")
+        expect(pg.locator("#skigo")).to_have_text("Ski: Abfahrten ansehen ›")
         expect(pg.locator("#skiein h2")).to_have_text("Ski")
         h = pg.locator("#skiein").bounding_box()["height"]
-        assert pg.locator("#skigo").bounding_box()["height"] >= 44 and pg.locator("#ski3dl").bounding_box()["height"] >= 44 and h < 200
+        assert pg.locator("#skigo").bounding_box()["height"] >= 44 and pg.locator("#ski3dl").count() == 0 and h < 200
         assert pg.locator("#gsein").count() == 0
         for tid in ("h1", "f1"):
             pg.goto(app["url"] + f"/#/tour/{tid}")

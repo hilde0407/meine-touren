@@ -12,7 +12,7 @@ final class RandRegeln {
      * Abstand der Seite zum Fensterrand: links, oben, rechts, unten (Pixel).
      * Systemleisten und Display-Ausschnitt (Kamera-Loch) zählen je Seite mit dem größeren Wert; unten zählt zusätzlich die Tastatur
      * (größer als die Navigationsleiste ersetzt sie, sie schließt die Leiste ein). Im Vollbild ohne Leisten entfällt der Ausschnitt
-     * (das Bild soll bis zum Rand reichen, wie vor 2.59.0 / 3.114.0), dann zählen nur die Leisten und die Tastatur.
+     * (das Bild soll bis zum Rand reichen, wie vor 2.59.0 / 3.116.0), dann zählen nur die Leisten und die Tastatur.
      */
     static int[] abstand(int[] leiste, int[] ausschnitt, int tastaturUnten, boolean vollbild) {
         int[] a = new int[4];

@@ -47,8 +47,9 @@ def stand():
 
 
 def _schritte():
-    from . import extras, more, more2, puls, routes, steigung, wiederholungen
+    from . import bewegung, extras, more, more2, puls, routes, steigung, wiederholungen
     return (
+        ("bewegung", lambda: bewegung.warm(BUDGET_S)),
         ("tempo", lambda: steigung.stats(None, budget_s=BUDGET_S)),
         ("puls", puls.api_hr_stats),
         ("hoechste", extras.api_altitude),

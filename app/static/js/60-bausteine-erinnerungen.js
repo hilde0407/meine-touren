@@ -496,3 +496,25 @@ window.SL_WT.vorjahr = {
     hnState(c, "an");
   },
 };
+
+/* =====================  3.115.0 „Frühere Touren“: drei Rückblicke in einem Baustein  =====================
+   „Heute vor X Jahren“ (heutevor), „Wiederentdecken“ (wiederentdecken) und „Vor einem Jahr in dieser Gegend“ (vorjahr) zeigen alle Touren aus der Vergangenheit; sie sind jetzt ein Baustein
+   (Kennung vorjahr) mit der Einstellung „Zeigt“ (cfg.quelle): gegend (Standard, wie bisher) | heute (an genau diesem Datum in früheren Jahren) | zufall (eine zufällige ältere Tour mit Foto).
+   Die alten Kennungen heutevor und wiederentdecken bleiben gültig (SL_ALIAS in 49-seitenlayout.js, app/baustein_umzug.py ZUSAMMEN). Die Fotos der Erinnerungen („erinn“) bleiben ein eigener Baustein. */
+{
+  const W = window.SL_WT, V = W.vorjahr, Q = {gegend: {title: V.title, render: V.render}, heute: W.heutevor, zufall: W.wiederentdecken};      // (V wird unten überschrieben, daher Kopie der alten Teile)
+  delete W.heutevor;
+  delete W.wiederentdecken;
+  const quelle = cfg => (cfg && Q[cfg.quelle] ? cfg.quelle : "gegend");
+  Object.assign(V, {
+    name: "Frühere Touren", multi: true, titelNachAuswahl: true, w: "halb", seiten: ["uebersicht", "gebiet", "tour", "statistik"], defaults: {quelle: "gegend", n: 5},
+    title: cfg => Q[quelle(cfg)].title(cfg),
+    desc: "Touren aus der Vergangenheit, zum Erinnern. Du wählst: in dem Gebiet, in dem du zuletzt warst, um diese Jahreszeit (leer = unsichtbar), an genau diesem Datum in früheren Jahren oder eine zufällige ältere Tour mit Foto. Die Fotos der Erinnerungen sind der Baustein „Erinnerungen“.",
+    fields: [
+      {k: "quelle", kind: "radio", def: "gegend", label: "Zeigt", options: [["gegend", "In dieser Gegend, um diese Jahreszeit"], ["heute", "An diesem Datum in früheren Jahren"], ["zufall", "Eine zufällige ältere Tour"]]},
+      {k: "n", kind: "radio", num: true, def: 5, label: "Anzahl", options: [[3, "3"], [5, "5"], [8, "8"]], show: {quelle: ["gegend"]}},
+      {kind: "title"},
+    ],
+    render: (c, b, cfg, ctx) => Q[quelle(cfg)].render(c, b, cfg || {}, ctx),
+  });
+}

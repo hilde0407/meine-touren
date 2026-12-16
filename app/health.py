@@ -70,10 +70,7 @@ def health():
                 "" if not sm["warn"] else "Mehr als 75 % des Speichers belegt – „Statistiken vorrechnen“ ausschalten oder dem Server mehr Arbeitsspeicher geben (mehr Swap hilft nicht)")
     except Exception:  # noqa
         pass
-    n = db.one("SELECT COUNT(*) n FROM tours")["n"]
-    from . import tracks
-    no_route = sum(1 for t in db.query("SELECT id FROM tours") if not routes.path_full(t["id"]).exists() and not tracks.gpx_file(t["id"]).exists())     # 3.105.3: mit Original-GPX fehlt nichts
-    add("Touren ohne Strecke", no_route == 0, f"{no_route} von {n}", "" if no_route == 0 else "Verwaltung → Touren holen → Komoot „Fehlende Strecken holen“")
+    # „Touren ohne gespeicherte Strecke“ steht nur in der Datenpflege (3.115.0, Regel 24: eine Prüfung, eine Zeile, eine Zahl); im Zustand bleibt der Link „Datenpflege“
     # „Fotos ohne Tour“ steht seit 3.87.0 in der Datenpflege (darunter); hier war es nur eine Anzeige ohne Bewertung
     err = extras.backup_fehler()
     if err:

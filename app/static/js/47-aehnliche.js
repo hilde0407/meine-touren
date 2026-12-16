@@ -32,7 +32,7 @@ function aeRow(r, bestId) {
     sub = [r.name ? `<span>${esc(r.name)}</span>` : "", r.geraet ? `<span class="aedev">${esc(r.geraet)}</span>` : ""].filter(Boolean).join(" · ");
   return `<li class="aer${r.aktuell ? " cur" : ""}"><div class="aeh">${head}${tags}</div>${sub ? `<div class="aesub">${sub}</div>` : ""}<div class="aem">` +
     aeCell("Dauer", aeDur(r.dauer_s), dl.dauer) + aeCell("Strecke", r.strecke_m == null ? "–" : fmtKm(r.strecke_m / 1000), dl.strecke) +
-    aeCell("Aufstieg", r.auf_m == null ? "–" : fmtHm(r.auf_m), dl.auf) + aeCell("Tempo", r.tempo_kmh == null ? "–" : fmtTempo(r.tempo_kmh), dl.tempo) + `</div></li>`;
+    aeCell("Aufstieg", r.auf_m == null ? "–" : fmtHm(r.auf_m), dl.auf) + aeCell("Ø Tempo", r.tempo_kmh == null ? "–" : fmtTempo(r.tempo_kmh), dl.tempo) + `</div></li>`;
 }
 /* Kurzaussage: [fett, Zusatz] – der Text steht in der Zeile des Abschnitts und im Kopf des Inhalts */
 function aeSaid(a) {
@@ -105,7 +105,7 @@ async function aeCard(t) {
     note = nowT && nowT.tempo_kmh == null ? `<p class="mut hrnote">Für diese Tour fehlen Zeit oder Strecke – deshalb gibt es keinen Tempovergleich.</p>` : "",
     body = (later ? `<div class="aesaid">${later}</div>` : "") + note +
       `<div class="aechart" aria-live="off"></div><ul class="aelist">${rows.map(r => aeRow(r, d.mit_tempo > 1 ? d.bestes_id : null)).join("")}</ul>` +
-      `<div class="mut hrnote"><span>Als Wiederholung gilt, wer weitgehend denselben Weg nimmt (dieselbe Erkennung wie die Markierung „Wiederholung“ in der Tourenliste).</span> <span>Tempo = Strecke geteilt durch die gesamte Dauer, Pausen eingeschlossen.</span> <span>Die Abweichung vergleicht jeden Lauf mit dieser Tour.</span></div>`;
+      `<div class="mut hrnote"><span>Als Wiederholung gilt, wer weitgehend denselben Weg nimmt (dieselbe Erkennung wie die Markierung „Wiederholung“ in der Tourenliste).</span> <span>Ø Tempo = Strecke durch Bewegungszeit.</span> <span>Die Abweichung vergleicht jeden Lauf mit dieser Tour.</span></div>`;
   const c = tlCard("aehncard", {sec: "aehn", key: "aehn", icon: "cmp", title: "Ähnliche Touren im Vergleich", badge: key, def: false});
   tlBody(c).innerHTML = body;
   const det = c.querySelector("details");

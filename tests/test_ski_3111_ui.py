@@ -208,11 +208,11 @@ def test_zeitverteilung_abschnitt_und_tagesbilanz(pw, app):
         assert ok
         # Tagesbilanz: die Zeilen stimmen mit der Rechnung überein
         txt = pg.inner_text("#skidaten")
-        for w in ("Dauer", "Aktive Zeit", "Auf der Piste", "Im Lift", "Warten am Lift", "Pausen", "Übrige Zeit"):
+        for w in ("Dauer", "Bewegungszeit", "Auf der Piste", "Im Lift", "Warten am Lift", "Pausen", "Übrige Zeit"):
             assert w in txt, (w, txt)
         assert "Aufstieg zu Fuß" not in pg.inner_text("#skidaten")                                  # kein Aufstieg an diesem Tag
         assert pg.locator("#skizwarten").count() == 1 and "Liftfahrten" in pg.inner_text("#skizwarten")
-        assert pg.evaluate("() => { const e = document.querySelector('#skifigs'); return e.innerText.includes('Dauer'); }")
+        assert pg.evaluate("() => { const e = document.querySelector('#skifigs'); return e.innerText.includes('Dauer'); }") is False        # 3.115.1: Dauer steht in der Tagesbilanz, nicht im Kopf
         assert pg.errors == []
     finally:
         _zu(pg)

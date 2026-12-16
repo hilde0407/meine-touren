@@ -195,7 +195,7 @@ def test_vorwaermen_fuellt_alle_speicher_und_antworten_sind_schnell():
     _daten(80)
     memo._C.clear(); steigung._ST.clear(); more2._NG.update(key=None, val=None)
     res = vorwaermen.warm_now()
-    assert set(res) == {"tempo", "puls", "hoechste", "karte", "neuland", "wiederholungen", "wanderfuehrer"} and all(v is not None for v in res.values())
+    assert set(res) == {"bewegung", "tempo", "puls", "hoechste", "karte", "neuland", "wiederholungen", "wanderfuehrer"} and all(v is not None for v in res.values())
     assert vorwaermen._DONE.get(None) == vorwaermen.stand() and steigung._ST
     with _client() as c:
         for ep in ("/api/stats/tempo", "/api/hr/stats", "/api/newground", "/api/repeats", "/api/records/altitude", "/api/routes", "/api/guides/progress"):

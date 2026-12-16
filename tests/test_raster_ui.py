@@ -253,7 +253,7 @@ def test_dein_jahr_can_be_added_on_the_tour_page_and_tour_widgets_not_on_the_ove
         pg.locator('#slbar [data-a="add"]').click()
         pg.wait_for_selector(".slcard", timeout=T)
         names = pg.locator(".slcard h3").evaluate_all("es => es.map(e => e.textContent)")                 # 3.45.0: Übersichts-Bausteine in der zugeklappten Gruppe „Allgemein“
-        assert "Dein Jahr" in names and "Kennzahlen" in names and "Heute vor X Jahren" in names
+        assert "Dein Jahr" in names and "Kennzahlen" in names and "Frühere Touren" in names
         assert "Auffällige Touren" not in names                                                              # nur Übersicht
         pg.locator(".slchip", has_text="Allgemein").click()
         pg.locator('.slcard:has(h3:text-is("Dein Jahr")) [data-add]').click()

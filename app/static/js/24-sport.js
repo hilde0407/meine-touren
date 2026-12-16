@@ -83,7 +83,7 @@ function sportFigs(t, m) {
     mov = m.hasT && m.tMove > 0;
   const pause = () => m.hasT && f.push(H(m.tPause, "Pausen"));
   if (g === "bike") {
-    if (mov) f.push([nf(km / (m.tMove / 3600), 1), "km/h", "Ø in Bewegung"]);
+    if (mov) f.push([nf(km / (m.tMove / 3600), 1), "km/h", "Ø Tempo"]);
     if (m.maxV) f.push([nf(m.maxV, 0), "km/h", "Höchstes Tempo"]);
     pause();
     f.push([`${Math.round((m.dUp / m.dist) * 100)} / ${Math.round((m.dDown / m.dist) * 100)}`, "%", "bergauf / bergab"]);

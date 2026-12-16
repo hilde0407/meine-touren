@@ -455,7 +455,7 @@
       try {
         await navigator.share({files: [png], title: S.t.name});
       } catch (e) {
-        if (e && e.name !== "AbortError") msg("Teilen ist nicht möglich: " + (e.message || e), true);
+        if (e && e.name !== "AbortError") msg("Teilen nicht möglich: " + (e.message || e), true);
       }
     };
     q("skiexv").onclick = async () => {

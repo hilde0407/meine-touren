@@ -85,7 +85,7 @@ Object.assign(window.SL_WT, {
     fam: "tour", cat: "grafik", icon: "cmp", name: "Diese Tour und dein Durchschnitt", title: () => "Diese Tour und dein Durchschnitt", defaults: {values: ["km", "up", "pace"]},
     kurz: cfg => (cfg.basis === "all" ? ["Alle Touren"] : cfg.basis === "year" ? ["Touren dieses Jahres"] : []),
     desc: "Strecke, Aufstieg, Tempo oder Dauer dieser Tour gegen den Median deiner Touren gleicher Sportart, als Balken mit Marke.",
-    fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, options: [["km", "Strecke"], ["up", "Aufstieg"], ["pace", "Tempo"], ["dur", "Dauer"]]},
+    fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, options: [["km", "Strecke"], ["up", "Aufstieg"], ["pace", "Ø Tempo"], ["dur", "Dauer"]]},
       {k: "basis", kind: "radio", def: "sport", label: "Vergleichen mit", options: [["sport", "Gleiche Sportart"], ["all", "Allen Touren"], ["year", "Touren dieses Jahres"]]}, {kind: "title"}],
     preview: () => slPrev('<svg viewBox="0 0 120 40" class="slpvs" aria-hidden="true"><rect class="slhb" x="0" y="4" width="84" height="8" rx="4"/><rect class="slmk" x="58" y="1" width="2" height="14"/><rect class="slhb" x="0" y="24" width="40" height="8" rx="4"/><rect class="slmk" x="58" y="21" width="2" height="14"/></svg>'),
     render(c, b, cfg, {t}) {
@@ -93,10 +93,10 @@ Object.assign(window.SL_WT, {
       const basis = cfg.basis === "all" || cfg.basis === "year" ? cfg.basis : "sport",
         others = TOURS.filter(o => o.id !== t.id && o.km > 0 && (basis === "all" || (basis === "year" ? o.y === t.y : o.sport === t.sport)));
       if (others.length < 3) return slNote(b, basis === "sport" ? "Für diesen Vergleich braucht es mindestens drei andere Touren derselben Sportart." : basis === "year" ? "Für diesen Vergleich braucht es mindestens drei andere Touren dieses Jahres." : "Für diesen Vergleich braucht es mindestens drei andere Touren.");
-      const pace = o => (o.h > 0.2 ? o.km / o.h : null),
+      const pace = o => (o.h > 0.2 ? tempoKmh(o) : null),
         M = {
           km: ["Strecke", t.km, others.map(o => o.km), slKm], up: ["Aufstieg", t.up_m, others.map(o => o.up_m).filter(v => v != null), slHm],
-          pace: ["Tempo", pace(t), others.map(pace).filter(v => v != null), v => fmtTempo(v)], dur: ["Dauer", t.h > 0 ? t.h * 3600 : null, others.filter(o => o.h > 0).map(o => o.h * 3600), s => fmtDauer(s, {summe: true})],
+          pace: ["Ø Tempo", pace(t), others.map(pace).filter(v => v != null), v => fmtTempo(v)], dur: ["Dauer", t.h > 0 ? t.h * 3600 : null, others.filter(o => o.h > 0).map(o => o.h * 3600), s => fmtDauer(s, {summe: true})],
         },
         want = (cfg.values && cfg.values.length ? cfg.values : ["km", "up", "pace"]).filter(k => M[k]),
         rows = want.map(k => {
@@ -117,7 +117,7 @@ Object.assign(window.SL_WT, {
     fam: "tour", cat: "zahlen", icon: "trend", name: "Rang im Jahr", title: () => "Rang im Jahr", multi: true, defaults: {metric: "km", scope: "all"},
     desc: "Die wievielte längste (oder höchste, längste Dauer) Tour des Jahres das ist, mit allen Touren des Jahres als Säulen.",
     fields: [{k: "metric", kind: "radio", label: "Rang nach", options: [["km", "Strecke"], ["up", "Aufstieg"], ["dur", "Dauer"]]}, {k: "scope", kind: "radio", label: "Vergleichen mit", options: [["all", "Allen Touren des Jahres"], ["sport", "Touren derselben Sportart"]]}],
-    preview: () => slPrev('<p class="slcmp">Platz 3 von 41</p><svg viewBox="0 0 120 20" class="slpvs" aria-hidden="true">' + [20, 17, 15, 12, 11, 9, 8, 6, 5, 4, 3, 2].map((h, i) => `<rect class="${i === 2 ? "slhl" : ""}" x="${i * 10 + 1}" y="${20 - h}" width="8" height="${h}" rx="1"/>`).join("") + "</svg>"),
+    preview: () => slPrev('<p class="slcmp">Rang 3 von 41</p><svg viewBox="0 0 120 20" class="slpvs" aria-hidden="true">' + [20, 17, 15, 12, 11, 9, 8, 6, 5, 4, 3, 2].map((h, i) => `<rect class="${i === 2 ? "slhl" : ""}" x="${i * 10 + 1}" y="${20 - h}" width="8" height="${h}" rx="1"/>`).join("") + "</svg>"),
     render(c, b, cfg, {t}) {
       if (!t) return slNote(b, "Keine Tour.");
       const key = {km: o => o.km, up: o => o.up_m || 0, dur: o => o.h}[cfg.metric] || (o => o.km),
@@ -125,11 +125,11 @@ Object.assign(window.SL_WT, {
         pool = TOURS.filter(o => o.y === t.y && (cfg.scope !== "sport" || o.sport === t.sport) && key(o) > 0);
       if (!pool.some(o => o.id === t.id) || pool.length < 2) return slNote(b, "In diesem Jahr gibt es noch keine weitere Tour zum Vergleichen.");
       const v = pool.map(key).sort((x, y) => y - x), rank = 1 + v.filter(x => x > key(t)).length, shown = v.slice(0, 60),
-        label = `Säulendiagramm: alle Touren ${t.y} nach ${what}, diese Tour liegt auf Platz ${rank}`;
-      b.innerHTML = `<p class="slcmp">Platz ${rank} von ${pool.length}</p><p class="mut slcmpn">Touren im Jahr ${t.y}${cfg.scope === "sport" ? ` (${esc(sName(t.sport))})` : ""}, sortiert nach ${what}</p>` +
+        label = `Säulendiagramm: alle Touren ${t.y} nach ${what}, diese Tour liegt auf Rang ${rank}`;
+      b.innerHTML = `<p class="slcmp">Rang ${rank} von ${pool.length}</p><p class="mut slcmpn">Touren im Jahr ${t.y}${cfg.scope === "sport" ? ` (${esc(sName(t.sport))})` : ""}, sortiert nach ${what}</p>` +
         slCols(shown, {hl: rank <= 60 ? rank - 1 : -1, dim: [], label, cls: "slsm"}) +
         `<p class="mut slcap">${rank === 1 ? "Das ist die Spitze des Jahres." : `Die Spitze liegt bei ${{km: fmtKm, up: slHm, dur: x => fmtDauer(x * 3600, {summe: true})}[cfg.metric || "km"](v[0])}.`}</p>`;
-      slBadge(c, `Platz <b>${rank}</b> von ${pool.length}`);
+      slBadge(c, `Rang <b>${rank}</b> von ${pool.length}`);
     },
   },
   tageslicht: {
@@ -265,6 +265,39 @@ Object.assign(window.SL_WT, {
     },
   },
 });
+/* =====================  3.115.0 Bausteine zusammengelegt: „Rang“ und „Steigung und Tempo“  =====================
+   Was inhaltlich dasselbe zeigt, ist ein Baustein mit einer Auswahl (nichts geht verloren, keine Funktion entfällt). Die alten Kennungen bleiben gültig:
+   gespeicherte Ansichten, Vorlagen, Sicherungen und Ansichtscodes mit „vergleich“, „tempo“, „steigung“ und „miniprofil“ werden beim Laden abgebildet (SL_ALIAS in 49-seitenlayout.js,
+   app/baustein_umzug.py ZUSAMMEN). Die früheren Darstellungen bleiben als Teile erhalten; der neue Baustein wählt je nach Einstellung die passende.
+   Rang (jahresrang):  bezug jahr (Standard: „Rang im Jahr“ mit metric und scope) | strecke („Rang auf dieser Strecke“, nach Tempo)
+   Steigung und Tempo (steigtempo): ansicht tempo (drei Kacheln) | verteilung (sieben Steigungsklassen als Balken) | profil (Höhenprofil nach Steigung eingefärbt) */
+{
+  const W = window.SL_WT, J = W.jahresrang, V = W.vergleich, SV = {tempo: W.tempo, verteilung: W.steigung, profil: W.miniprofil};
+  delete W.vergleich;
+  delete W.tempo;
+  delete W.steigung;
+  delete W.miniprofil;
+  const jahrRender = J.render, jahrPrev = J.preview;
+  Object.assign(J, {
+    name: "Rang", titelNachAuswahl: true, title: cfg => (cfg && cfg.bezug === "strecke" ? "Rang auf dieser Strecke" : "Rang im Jahr"), defaults: {bezug: "jahr", metric: "km", scope: "all"},
+    desc: "Die wievielte Tour das ist: im Jahr (nach Strecke, Aufstieg oder Dauer, mit allen Touren des Jahres als Säulen) oder auf derselben Strecke (nach Tempo, mit Link zur Auswertung).",
+    fields: [
+      {k: "bezug", kind: "radio", def: "jahr", label: "Rang", options: [["jahr", "Im Jahr"], ["strecke", "Auf dieser Strecke"]]},
+      {...J.fields[0], show: {bezug: ["jahr"]}}, {...J.fields[1], show: {bezug: ["jahr"]}},
+    ],
+    preview: () => jahrPrev(),
+    render: (c, b, cfg, ctx) => (cfg && cfg.bezug === "strecke" ? V.render(c, b, cfg, ctx) : jahrRender(c, b, cfg, ctx)),
+  });
+  W.steigtempo = {
+    fam: "tour", cat: "grafik", icon: "trend", name: "Steigung und Tempo", multi: true, titelNachAuswahl: true, defaults: {ansicht: "tempo"},
+    title: cfg => (SV[(cfg && cfg.ansicht) || "tempo"] || SV.tempo).title(cfg),
+    desc: "Alles zur Steigung der Strecke: dein Tempo bergauf, eben und bergab als drei Kacheln, die Verteilung der Steigung auf sieben Klassen oder das Höhenprofil nach Steigung eingefärbt.",
+    fields: [{k: "ansicht", kind: "radio", def: "tempo", label: "Ansicht", options: [["tempo", "Tempo bergauf, eben, bergab"], ["verteilung", "Steigungs-Verteilung"], ["profil", "Höhenprofil nach Steigung"]]}],
+    preview: () => SV.tempo.preview(),
+    render: (c, b, cfg, ctx) => (SV[(cfg && cfg.ansicht) || "tempo"] || SV.tempo).render(c, b, cfg || {}, ctx),
+  };
+}
+
 
 /* =====================  3.39.0 Plan und Ergebnis (Soll/Ist) an der Tourseite  =====================
    Hat eine gelaufene Tour eine verknüpfte Planung (plans.tour_id, 3.38.0), steht an der Tourseite die Karte „Plan und Ergebnis“: Kennzahlen Soll/Ist mit Unterschied (Text UND Symbol), die geplante Linie
@@ -292,7 +325,7 @@ const planErgModus = () => {
 };
 /* 3.48.0 Rückblick „Wie ist es gelaufen?“ (ohne Plan): Dauer, Strecke, Aufstieg und Tempo gegenüber den eigenen Touren derselben Sportart der letzten 12 Monate und den ähnlichen Touren
    (Median-Verhältnis, Schwellen 80 %/125 %, Server: app/tourrueckblick.py). Mit verknüpftem Plan gilt allein Plan und Ergebnis. */
-const RB_ROWS = [["dauer", "Dauer"], ["strecke", "Strecke"], ["auf", "Aufstieg"], ["tempo", "Tempo"]];
+const RB_ROWS = [["dauer", "Dauer"], ["strecke", "Strecke"], ["auf", "Aufstieg"], ["tempo", "Ø Tempo"]];
 const RB_WORD = {
   dauer: {unter: "kürzer als üblich", aehnlich: "ähnlich lang wie üblich", ueber: "länger als üblich"},
   strecke: {unter: "kürzer als üblich", aehnlich: "ähnlich lang wie üblich", ueber: "länger als üblich"},
@@ -314,7 +347,7 @@ function rbPaint(c, b, d) {
   if (d.eigene) parts.push(rbBlock(d.eigene, d.eigene.n === 1 ? "Gegenüber deiner Tour dieser Sportart in den 12 Monaten davor" : `Gegenüber deinen ${fmtAnzahl(d.eigene.n, "Tour", "Touren")} dieser Sportart in den 12 Monaten davor`));
   if (d.aehnliche) parts.push(rbBlock(d.aehnliche, `Gegenüber ${d.aehnliche.n} ähnlichen Touren auf dieser Strecke`));
   const bs = d.besuch ? `<p class="rbv"><b>Dein ${d.besuch.nr}. Besuch dieser Strecke</b> <span class="mut">(${d.besuch.von} Läufe insgesamt)</span></p>` : "";
-  b.innerHTML = `<div role="group" aria-label="Wie ist es gelaufen?">${bs}${parts.join("")}<p class="mut slcap">Üblich = Median der Vergleichstouren. Unter 80 % davon gilt als kürzer, weniger oder langsamer, über 125 % als länger, mehr oder schneller. Tempo = Strecke geteilt durch die gesamte Dauer.</p></div>`;
+  b.innerHTML = `<div role="group" aria-label="Wie ist es gelaufen?">${bs}${parts.join("")}<p class="mut slcap">Üblich = Median der Vergleichstouren. Unter 80 % davon gilt als kürzer, weniger oder langsamer, über 125 % als länger, mehr oder schneller. Ø Tempo = Strecke durch Bewegungszeit.</p></div>`;
   const first = RB_ROWS.map(([k]) => [k, (d.eigene && d.eigene.kennzahlen[k]) || (d.aehnliche && d.aehnliche.kennzahlen[k])]).find(([, m]) => m);
   slBadge(c, d.besuch ? `${d.besuch.nr}. Besuch` : first ? RB_WORD[first[0]][first[1].einordnung] : "");
 }

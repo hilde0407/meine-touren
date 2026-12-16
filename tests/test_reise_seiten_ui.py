@@ -394,7 +394,7 @@ def test_trip_blocks_can_be_added_from_the_catalog_and_only_fit_here(pw, app):
         pg.locator("#slbar [data-a=add]").click()
         pg.wait_for_selector(".slcat .slcard", timeout=T)
         names = pg.locator(".slcat .slcard h3").all_inner_texts()
-        assert {"Reise-Kennzahlen", "Strecke je Tag", "Fotos"} <= set(names) and "Reisen-Kennzahlen" not in names and "Reisen je Jahr" not in names, names
+        assert {"Kennzahlen", "Strecke je Tag", "Fotos"} <= set(names) and "Reisen je Jahr" not in names, names
         assert pg.locator('.slcard:has([data-add="rkmtag"]) [data-add="rkmtag"]').inner_text() == "Hinzufügen"
         pg.locator('[data-add="rkmtag"]').click()
         pg.wait_for_function("() => !!document.querySelector('#trx [data-wtype=rkmtag] svg.slcol')", timeout=T)
@@ -414,7 +414,7 @@ def test_trip_blocks_can_be_added_from_the_catalog_and_only_fit_here(pw, app):
         pg.locator("#slbar [data-a=add]").click()
         pg.wait_for_selector(".slcat .slcard", timeout=T)
         names = pg.locator(".slcat .slcard h3").all_inner_texts()
-        assert {"Reisen-Kennzahlen", "Reisen je Jahr"} <= set(names) and "Reise-Kennzahlen" not in names and "Strecke je Tag" not in names and "Fotos" not in names, names
+        assert {"Kennzahlen", "Reisen je Jahr"} <= set(names) and "Strecke je Tag" not in names and "Fotos" not in names, names
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -606,7 +606,7 @@ def test_export_and_import_of_a_view(pw, app, tmp_path, page, key, widget):
         d = dl.value
         assert d.suggested_filename == f"ansicht-{key}-mein-reiselayout.json"
         doc = json.loads(open(d.path(), encoding="utf-8").read())
-        assert doc["format"] == "meine-touren-ansicht" and doc["page"] == key and doc["app_version"] == "3.114.0" and list(doc["layouts"]) == [key] and doc["layouts"][key]["widgets"][0]["type"] == widget["type"]
+        assert doc["format"] == "meine-touren-ansicht" and doc["page"] == key and doc["app_version"] == "3.116.0" and list(doc["layouts"]) == [key] and doc["layouts"][key]["widgets"][0]["type"] == widget["type"]
         f = tmp_path / "gut.json"
         f.write_text(json.dumps(doc), encoding="utf-8")
         pg.locator(".slvws").get_by_role("button", name="Importieren …", exact=True).click()
@@ -747,15 +747,15 @@ def test_english_texts(pw, app):
     try:
         pg.wait_for_function("() => !!document.querySelector('#tlw-wk1 .utile') && !!document.querySelector('#tlw-wt1 svg.slcol rect')", timeout=TL)
         txt = pg.locator("#trx").inner_text()
-        for de in ("Reisetage", "Strecke je Tag", "Stärkster Tag", "Reise-Kennzahlen", "Statistik nach Sportart", "an 6 Tagen"):
+        for de in ("Reisetage", "Strecke je Tag", "Stärkster Tag", "Kennzahlen", "Statistik nach Sportart", "an 6 Tagen"):
             assert de not in txt, de
-        assert "Trip days" in txt and "Strongest day" in txt and "Trip key figures" in txt and "Distance per day" in txt, txt[:600]
+        assert "Trip days" in txt and "Strongest day" in txt and "Key figures" in txt and "Distance per day" in txt, txt[:600]
         pg.wait_for_function("() => /Strongest day: Oct/.test(document.querySelector('#tlw-wt1').textContent) || /Strongest day/.test(document.querySelector('#tlw-wt1').textContent)", timeout=T)
         _edit(pg)
         pg.locator("#slbar [data-a=add]").click()
         pg.wait_for_selector(".slcat .slcard", timeout=T)
         names = pg.locator(".slcat .slcard h3").all_inner_texts()
-        assert "Photos" in names and "Trip key figures" in names, names
+        assert "Photos" in names and "Key figures" in names, names
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()

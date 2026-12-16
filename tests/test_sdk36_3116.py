@@ -1,4 +1,4 @@
-"""3.114.0 – Android-Zielniveau 36: Gradle/Manifest/Workflow, Rand-zu-Rand-Rahmen und Zurück-Rückruf (statisch) und die Rechenregeln (reines Java)."""
+"""3.116.0 – Android-Zielniveau 36: Gradle/Manifest/Workflow, Rand-zu-Rand-Rahmen und Zurück-Rückruf (statisch) und die Rechenregeln (reines Java)."""
 import re
 import shutil
 import subprocess

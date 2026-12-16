@@ -133,7 +133,7 @@ def test_alter_ansichtscode_per_link_wird_importiert(pw, app):
 def test_vorlagen_nutzen_nur_vorhandene_bausteine(pw, app):
     pg = _open(pw, app)
     try:
-        bad = pg.evaluate("""() => SL_TPL.flatMap(t => t.items.filter(([r]) => r.startsWith('w:') && !window.SL_WT[r.slice(2)]).map(([r]) => t.id + ':' + r))""")
+        bad = pg.evaluate("""() => SL_TPL.flatMap(t => t.items.filter(([r]) => r.startsWith('w:') && !window.SL_WT[r.slice(2).split('#')[0]]).map(([r]) => t.id + ':' + r))""")
         assert bad == []
         kompakt = pg.evaluate("() => SL_TPL.find(t => t.id === 'ue-kompakt').items.map(i => i[0])")
         assert kompakt == ["jahr", "w:periode", "w:letzte", "w:bestwerte"]
@@ -233,7 +233,9 @@ def test_bestwerte_anzahl_und_abschnitt_der_statistik(pw, app):
 
 
 # ------------------------------------------------------------------------------------------------ Namen und Katalog
-NAMES = """() => {
+# 3.115.0 Namensangleichung (Volker): diese Bausteine heißen absichtlich wie der Standard-Abschnitt derselben Seite (Letzte Touren, Sportarten, Kennzahlen)
+GLEICH_DE = ["uebersicht:Letzte Touren", "statistik:Sportarten", "reise:Kennzahlen"]
+NAMES = """(GLEICH) => {
   const out = {dup: [], title: [], sec: [], old: []}, fams = ['uebersicht', 'statistik', 'tour', 'reise', 'reisen', 'fotos', 'karte'];
   for (const fam of fams) {
     const L = Object.entries(SL_WT).filter(([, T]) => slFits(T, fam)), seen = {};
@@ -241,8 +243,8 @@ NAMES = """() => {
       const n = T.name;
       if (seen[n]) out.dup.push(fam + ':' + n); seen[n] = 1;
       const t = T.title(T.defaults || {});
-      if (t !== n && !t.startsWith(n) && !(T.name === 'Diese Woche / dieser Monat') && !T.neu && !/^Strecke je Tag|Reisen je Jahr/.test(n)) out.title.push(k + ': ' + n + ' / ' + t);
-      if ((SL_REG[fam] || []).some(r => r.title === n && r.build !== k)) out.sec.push(fam + ':' + n);
+      if (t !== n && !t.startsWith(n) && !T.titelNachAuswahl && !(T.name === 'Diese Woche / dieser Monat') && !T.neu && !/^Strecke je Tag|Reisen je Jahr/.test(n)) out.title.push(k + ': ' + n + ' / ' + t);
+      if ((SL_REG[fam] || []).some(r => r.title === n && r.build !== k) && !GLEICH.includes(fam + ':' + n)) out.sec.push(fam + ':' + n);
       if (/-Kachel|-Mini|-Streifen|-Tafel|Mini-|-Knopf|-Zeitleiste/.test(n)) out.old.push(n);
     }
   }
@@ -254,7 +256,7 @@ def test_katalognamen_eindeutig_gleich_titel_nie_wie_ein_abschnitt(pw, app):
     pg = _open(pw, app)
     try:
         pg.wait_for_function("() => typeof SL_WT === 'object' && !!SL_WT.ziele && !!SL_WT.bestwerte", timeout=T)
-        r = pg.evaluate(NAMES)
+        r = pg.evaluate(NAMES, GLEICH_DE)
         assert r == {"dup": [], "title": [], "sec": [], "old": []}, r
         for t in ("jahresziel", "jahresziele", "hnziel", "hnwoche", "rekorde", "sttop"):
             assert pg.evaluate(f"() => !SL_WT['{t}']"), t
@@ -274,7 +276,7 @@ def test_katalog_der_uebersicht_und_der_statistik(pw, app, width, scheme):
         assert names.count("Ziele") == 1 and names.count("Bestwerte") == 1
         for n in ("Jahresziel", "Jahresziel in Gefahr", "Wochenziel", "Rekorde", "Top-Touren"):
             assert n not in names, n
-        assert len(names) == 35
+        assert len(names) == 33                                                                    # 3.115.0: 35 minus Heute vor X Jahren und Wiederentdecken (Frühere Touren war schon da)
         _shot(pg, f"uebersicht-katalog-{sfx}.png", full=False)
         press_until_gone(pg, "Escape", ".slcat")
         pg.goto(f"{app}/#/stats")
@@ -284,7 +286,7 @@ def test_katalog_der_uebersicht_und_der_statistik(pw, app, width, scheme):
         _catalog(pg)
         names = pg.locator(".slcard .slci h3").all_inner_texts()
         assert names.count("Ziele") == 1 and names.count("Bestwerte") == 1 and "Top-Touren" not in names
-        assert len(names) == 31                                                                    # vorher 34: „Ziele“ und „Bestwerte“ statt Jahresziel, Ziele, Jahresziel in Gefahr, Rekorde, Top-Touren
+        assert len(names) == 30                                                                    # 3.115.0: „Frühere Touren“ statt Heute vor X Jahren und Wiederentdecken (30 statt 31); vorher 34: „Ziele“ und „Bestwerte“ statt Jahresziel, Ziele, Jahresziel in Gefahr, Rekorde, Top-Touren
         pg.fill("#slq", "Ziele")
         pg.wait_for_function("() => document.querySelectorAll('.slcard:not([hidden])').length >= 1", timeout=T)
         assert pg.evaluate("() => document.querySelector('.slcat').scrollWidth <= document.querySelector('.slcat').clientWidth + 1")

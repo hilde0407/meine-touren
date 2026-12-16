@@ -22,7 +22,7 @@ const slPvTiles = list => slPrev(slTiles(list));
 const slPvBars = v => slPrev(`<svg viewBox="0 0 120 40" class="slpvs" aria-hidden="true">${v.map((h, i) => `<rect x="${i * 14 + 4}" y="${38 - h}" width="10" height="${h}" rx="2"/>`).join("")}</svg>`);
 
 /* ---- 3.18.0 gemeinsame Hilfen für Grafiken: Maße als Attribute, Farben über Klassen und CSS-Variablen (style.css „Mehr Bausteine“) ---- */
-const SL_CATS = [["reise", "Reisen"], ["gebiet", "Gebiete"], ["foto", "Fotos"], ["karte", "Karte"], ["statistik", "Statistik"], ["zahlen", "Zahlen"], ["grafik", "Grafiken"], ["spass", "Spaß und Eigenes"], ["rueck", "Rückblick"], ["plan", "Planung"], ["quellen", "Touren holen"]];
+const SL_CATS = [["reise", "Reisen"], ["gebiet", "Gebiete"], ["foto", "Fotos"], ["karte", "Karte"], ["statistik", "Statistik"], ["zahlen", "Zahlen"], ["grafik", "Grafiken"], ["spass", "Spaß"], ["rueck", "Rückblick"], ["plan", "Planung"], ["quellen", "Touren holen"]];
 const slEnc = encodeURIComponent;
 /* Zeile aus Teilen, jedes Teil ein eigener Textknoten (die Übersetzung greift je Teil; der Punkt dazwischen kommt aus dem Stylesheet) */
 const slSegs = parts => parts.filter(Boolean).map(x => `<span>${x}</span>`).join("");
@@ -97,7 +97,7 @@ const BW_WERT = {
   tempo: ["Tempo", "Schnellstes Tempo", "Nach Tempo", v => fmtTempo(v)], monat: ["Stärkster Monat", "Stärkster Monat", "Stärkste Monate", v => fmtKm(v, {d: 0})],
 };
 const BW_DEF = ["km", "hm", "dauer", "tempo", "monat"];
-const BW_F = {km: t => t.km, hm: t => t.up_m || 0, dauer: t => t.h, tempo: t => (t.km >= 3 && t.h >= 0.5 ? t.km / t.h : 0)};
+const BW_F = {km: t => t.km, hm: t => t.up_m || 0, dauer: t => t.h, tempo: t => (t.km >= 3 && t.h >= 0.5 ? tempoKmh(t) || 0 : 0)};
 function bwTop(A, w, n) {
   if (w === "monat") {
     const m = {};
@@ -109,7 +109,7 @@ function bwTop(A, w, n) {
   const f = BW_F[w];
   return A.filter(t => f(t) > 0).sort((x, y) => f(y) - f(x) || (x.start_ts || 0) - (y.start_ts || 0) || x.date.localeCompare(y.date)).slice(0, n).map(t => ({t, v: f(t)}));
 }
-const SL_KZ = [["km", "Strecke"], ["up", "Aufstieg"], ["down", "Abstieg"], ["dur", "Dauer"], ["pace", "Tempo"], ["hr", "Puls (Durchschnitt)"], ["kcal", "Kalorien"]];
+const SL_KZ = [["km", "Strecke"], ["up", "Aufstieg"], ["down", "Abstieg"], ["dur", "Dauer"], ["pace", "Ø Tempo"], ["hr", "Puls (Durchschnitt)"], ["kcal", "Kalorien"]];
 Object.assign(window.SL_WT, {
   /* ---------------- Tourseite ---------------- */
   kennzahlen: {
@@ -122,7 +122,7 @@ Object.assign(window.SL_WT, {
       const want = (cfg.values && cfg.values.length ? cfg.values : ["km", "up", "dur", "pace"]).filter(v => SL_KZ.some(k => k[0] === v)),
         tiles = {
           km: [fmtKm(t.km), "Strecke"], up: [fmtHm(t.up_m), "Aufstieg"], down: [fmtHm(t.down_m), "Abstieg"],
-          dur: [fmtDauer(t.h * 3600), "Dauer"], pace: t.h ? [fmtTempo(t.km / t.h), "Tempo im Schnitt"] : null,
+          dur: [fmtDauer(t.h * 3600), "Dauer"], pace: tempoKmh(t) ? [fmtTempo(tempoKmh(t)), "Ø Tempo"] : null,
         };
       if (want.includes("hr")) {
         const h = await api(`/api/tours/${encodeURIComponent(t.id)}/hr`).catch(() => null);
@@ -153,16 +153,16 @@ Object.assign(window.SL_WT, {
     },
   },
   vergleich: {
-    fam: "tour", cat: "zahlen", icon: "cmp", name: "Platz auf dieser Strecke", title: () => "Platz auf dieser Strecke",
-    desc: "In einer Zeile: „Platz x von y“ unter allen Touren auf derselben Strecke, nach Tempo, mit Link zur Auswertung.",
-    preview: () => slPrev('<p class="slcmp">Platz 2 von 5 auf dieser Strecke</p>'),
+    fam: "tour", cat: "zahlen", icon: "cmp", name: "Rang auf dieser Strecke", title: () => "Rang auf dieser Strecke",
+    desc: "In einer Zeile: „Rang x von y“ unter allen Touren auf derselben Strecke, nach Tempo, mit Link zur Auswertung.",
+    preview: () => slPrev('<p class="slcmp">Rang 2 von 5 auf dieser Strecke</p>'),
     async render(c, b, cfg, {t}) {
       const d = t && (await api(`/api/tours/${encodeURIComponent(t.id)}/aehnliche`).catch(() => null)),
         L = d && d.status === "ok" ? d.touren.filter(r => r.tempo_kmh != null).sort((x, y) => y.tempo_kmh - x.tempo_kmh) : [],
         i = L.findIndex(r => r.aktuell);
       if (!d || d.status !== "ok" || i < 0 || L.length < 2) return slNote(b, "Auf dieser Strecke gibt es noch keine Vergleichstouren.");
-      b.innerHTML = `<p class="slcmp">Platz ${i + 1} von ${L.length} auf dieser Strecke</p><p class="mut slcmpn">nach Tempo (Strecke geteilt durch Dauer)</p><p><a href="#/tour/${encodeURIComponent(t.id)}/auswertung">Zur Auswertung ›</a></p>`;
-      slBadge(c, `Platz <b>${i + 1}</b> von ${L.length}`);
+      b.innerHTML = `<p class="slcmp">Rang ${i + 1} von ${L.length} auf dieser Strecke</p><p class="mut slcmpn">nach Tempo (Strecke durch Bewegungszeit)</p><p><a href="#/tour/${encodeURIComponent(t.id)}/auswertung">Zur Auswertung ›</a></p>`;
+      slBadge(c, `Rang <b>${i + 1}</b> von ${L.length}`);
     },
   },
   pulszonen: {
@@ -207,7 +207,7 @@ Object.assign(window.SL_WT, {
     },
   },
   notiz: {
-    fam: "tour", cat: "spass", icon: "note", name: "Notiz", title: () => "Notiz", multi: true, cfgOnAdd: true, defaults: {text: ""},
+    fam: "tour", cat: "eigene", icon: "note", name: "Notiz", title: () => "Notiz", multi: true, cfgOnAdd: true, defaults: {text: ""},
     desc: "Ein freier Text (bis 500 Zeichen), den du selbst schreibst, zum Beispiel eine Erinnerung an die Tour.",
     fields: [{k: "text", kind: "text", label: "Text der Notiz", max: 500}],
     preview: () => slPrev('<p class="slnote">Einkehr im Gasthof, Rückweg über den Grat …</p>'),
@@ -274,7 +274,7 @@ Object.assign(window.SL_WT, {
     },
   },
   letzte: {
-    fam: "uebersicht", cat: "rueck", icon: "map", name: "Neueste Touren", title: () => "Neueste Touren", filter: {range: null}, defaults: {n: 5},
+    fam: "uebersicht", cat: "rueck", icon: "map", name: "Letzte Touren", title: () => "Letzte Touren", filter: {range: null}, defaults: {n: 5},
     fields: [{k: "n", kind: "radio", num: true, def: 5, label: "Anzahl", options: [[3, "3"], [5, "5"], [8, "8"], [10, "10"]]}, {kind: "sports"}, {kind: "title"}],
     desc: "Die zuletzt gemachten Touren (3 bis 10, wählbar, auch nur einer Sportart) als Liste mit Link.",
     preview: () => slPrev('<ul class="sllist"><li><b>Gipfelrunde</b><span>12,4 km</span></li><li><b>Seeufer</b><span>8,1 km</span></li></ul>'),

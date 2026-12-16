@@ -18,7 +18,7 @@ Konfiguration (cfg), alle Felder streng geprüft, unbekannte Schlüssel sind ein
 Messgrößen: gehzeit = Bewegungszeit ohne Pausen (3.29.0, aus dem Zwischenspeicher cache/tempo/<id>.json von app/steigung.py: Touren ab 2 km mit Höhe und Zeit), puls = Durchschnittspuls einer Tour und
 pulsmax = Höchstpuls einer Tour (3.29.0, aus der Pulsdatei <id>.hr.json bzw. dem GPX, Zwischenspeicher in app/puls.py; nur Touren mit Pulsdaten; Summe ergibt hier keinen Sinn, deshalb nur
 avg/max/min/count/record). Die Gehzeit wird bei noch nicht berechneten Touren höchstens GEHZEIT_BUDGET_S Sekunden je Aufruf nachgerechnet, der Rest steht in der Antwort als „offen“.
-Messgrößen: tempo = Strecke ÷ Dauer je Tour (km/h), steigung = Aufstieg ÷ Strecke (%), hmkm = Aufstieg je km. Bei diesen „Verhältnissen“ ist avg gewichtet (Summe ÷ Summe),
+Messgrößen: tempo = Strecke ÷ Bewegungszeit je Tour (km/h; ab 3.115.1, Rückfall Dauer; die Mindestwerte 3 km und 30 Min. gelten für die Dauer), steigung = Aufstieg ÷ Strecke (%), hmkm = Aufstieg je km. Bei diesen „Verhältnissen“ ist avg gewichtet (Summe ÷ Summe),
 max/min/record zählen nur Touren mit sinnvoller Länge (Tempo: ab 3 km und 30 Min., sonst ab 1 km); Touren ohne die nötigen Angaben zählen nicht.
 Antwort: {wert, einheit: {z, n}, n (Touren im Zeitraum), offen (nur wenn > 0: Touren, deren Gehzeit noch nicht berechnet ist), von, bis, vorher: {wert, pct, von, bis}|None, reihe: {art, werte}, rekord: {id, name, datum, wert}|None, ziel: {ziel, pct, (soll, soll_pct, plan: voraus|im_plan|zurueck)}|None}.
 3.35.0: vorher enthält zusätzlich art, diff (absolute Differenz) und dir (auf | ab | gleich, unter ±0,5 % gleich); reihe.art ist woche (Zeitraum bis 98 Tage, höchstens 15 Werte), monat (bis 36 Monate) oder jahr (höchstens 12), bei spark = aus entfällt reihe.
@@ -33,7 +33,7 @@ from fastapi import APIRouter, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
 from . import bausteine_daten as bd
-from . import db, gpxtools, puls, steigung
+from . import bewegung, db, gpxtools, puls, steigung
 from .gpxtools import TZ
 
 router = APIRouter()
@@ -255,6 +255,8 @@ def _prep(cfg, rows):
             c = puls._hist(r["id"]) if r["id"] in ids else None
             if c and c[1] and c[3]:                                       # c = (Änderungszeit, Sekunden je Pulswert, Durchschnitt, Maximum)
                 r["_pa"], r["_pm"] = float(c[2]), float(c[3])
+    if "tempo" in used:
+        bewegung.fill(rows)
     if "gehzeit" in used:
         end = time.monotonic() + GEHZEIT_BUDGET_S
         for r in rows:
@@ -269,6 +271,7 @@ def _ratio(r, mess):
     """(Zähler, Nenner, Faktor) einer Tour für ein Verhältnis oder None."""
     km, h, up = (r["dist_m"] or 0) / 1000, (r["dur_s"] or 0) / 3600, r["up_m"]
     if mess == "tempo":
+        h = bewegung.stunden(r)                                              # 3.115.1: Strecke durch Bewegungszeit (Rückfall: Dauer)
         return (km, h, 1.0) if km > 0 and h > 0 else None
     if mess == "steigung":
         return (up, km, 0.1) if up is not None and km > 0 else None           # Aufstieg ÷ (km·1000) · 100 = (hm ÷ km) / 10

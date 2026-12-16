@@ -84,7 +84,7 @@ const GM_METRIC = {count: ["Touren", t => 1, v => fmtAnzahl(v, "Tour", "Touren")
 const gbNoArea = b => slNote(b, "Dieser Baustein gehört auf die Seite eines Gebiets.");
 Object.assign(window.SL_WT, {
   gbzahlen: {
-    fam: "gebiete", cat: "gebiet", icon: "met", name: "Gebiete-Kennzahlen", title: () => "Gebiete-Kennzahlen", multi: true, w: "halb", seiten: ["gebiete"], defaults: {values: GB_DEF},
+    fam: "gebiete", cat: "gebiet", icon: "met", name: "Kennzahlen", title: () => "Kennzahlen", multi: true, w: "halb", seiten: ["gebiete"], defaults: {values: GB_DEF},
     desc: "Alle Gebiete auf einen Blick: in wie vielen Gebieten und Ländern du Touren gemacht hast, wie viele Touren und wie viele Kilometer in einem Gebiet liegen und wie viele Touren in keinem bekannten Gebiet.",
     fields: [{k: "values", kind: "checks", label: "Angezeigte Werte", min: 1, def: GB_DEF, options: GB_VALUES}, {kind: "title"}],
     preview: () => slPvTiles([["14", "Gebiete"], ["5", "Länder"], ["1 480 km", "Strecke"]]),
@@ -258,7 +258,7 @@ async function gbAreaBase(id) {
     ? [gbFig(nf(ts.length, 0), "", ts.length === 1 ? "Tour" : "Touren"), gbFig(nf(st.days.size, 0), "", st.days.size === 1 ? "aktiver Tag" : "aktive Tage"), gbFig(fmtKm(st.km, {summe: true, einheit: false}), "km", "Strecke"),
       gbFig(nf(st.up, 0), "m", "Aufstieg"), `<div class="fig"><div class="v">${fmtDauerHtml(st.h * 3600, {summe: true})}</div><div class="l">Dauer</div></div>`, gbFig(`<small>${fmtDatumKurz(st.first)}</small>`, "", "Erstes Mal"), gbFig(`<small>${fmtDatumKurz(st.last)}</small>`, "", "Letztes Mal")].join("")
     : "";
-  $("#main").innerHTML = `<div data-gd="kopf"><div class="row"><a class="back" href="#/areas">‹ Zurück</a></div><div class="sec mt12"><h1 class="gbh1">${esc(g.name)}${eigen ? '<i class="gbeigen">eigen</i>' : ""}</h1></div>
+  $("#main").innerHTML = `<div data-gd="kopf"><div class="row"><a class="back" href="#/areas">‹ Alle Gebiete</a></div><div class="sec mt12"><h1 class="gbh1">${esc(g.name)}${eigen ? '<i class="gbeigen">eigen</i>' : ""}</h1></div>
    <div class="mut"><span>${esc(gbTypName(g.typ))}</span>${land ? ` · <span>${esc(land)}</span>` : ""}${par ? ` · <span>Teil von</span> <a class="gblink" href="#/area/${encodeURIComponent(par.id)}">${esc(par.name)}</a>` : ""}</div><div class="mut fs14 mt4">${quelle}</div>
    <div class="row g8 aic mt12 gbact">${ts.length ? `<a class="btn alt sm" id="gballe" href="#/tours?g=${encodeURIComponent(id)}">Alle Touren</a>` : ""}${eigen && !gbViewer() ? '<button type="button" class="btn alt sm" id="gbedit">✎ Gebiet bearbeiten</button><button type="button" class="btn alt sm" id="gbdel">Löschen</button>' : ""}</div></div>
    ${ts.length ? `<div class="figs" data-gd="kennzahlen">${tab}</div><div data-gd="karte"><div class="tmap" id="cm" role="img" aria-label="Karte der Touren in diesem Gebiet"></div></div>` : '<p class="mut gbleer" role="status">In diesem Gebiet gibt es noch keine Tour.</p>'}

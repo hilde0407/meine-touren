@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.113.0 (Text; neue Bilder für Ski, Tagesübersicht, Gerätecheck, die Kameras des 3D-Flugs und den Baustein „Letzter Skitag“, alle übrigen Bilder entstanden mit 3.106.0)**
+**Für Anwenderinnen und Anwender · Stand: Version 3.113.0 (Text und alle Bilder)**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -8,7 +8,7 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 * Dieses Handbuch gibt es auch als **PDF**: [Handbuch-Meine-Touren.pdf](Handbuch-Meine-Touren.pdf).
 * Alle Bilder zeigen **Beispieldaten** (Demo-Modus, erfundene Touren). Die Texte auf den Knöpfen sind so geschrieben, wie du sie in der App siehst.
 
-> **Hinweis zu den Bildern:** Alle Aufnahmen zeigen **erfundene Beispieldaten** (Touren im Schwarzwald, erfundene Wanderführer, Fotos, Wetterwerte, Uhr-Belastungen und Ausrüstung); es kommen keine echten Namen, Orte oder Fotos vor. Die **Kartenkacheln** sind künstlich erzeugt (grüne und braune Flächen mit Wegen und Gewässern, **keine** echte Karte von OpenStreetMap); in der App siehst du dort die echte Karte. Das **Gelände der 3D-Ansichten** (Gleitschirmflug) ist ebenfalls künstlich. Die Fotos der Beispieltouren sind einfache Farbverläufe mit Bergsilhouette. Die Aufnahmen entstanden mit Version 3.106.0 (die Bilder zu Ski, Tagesübersicht, Gerätecheck und den Kameras Kino und Vollbild mit 3.112.6, das Bild zum Baustein „Letzter Skitag“ mit 3.113.0), am Computer in Hell (einige Bilder auch in Dunkel), am Handy mit 390 Pixel Breite. Weil die Beispieldaten für die Bausteine zusätzlich ergänzt wurden, passen Zahlen wie die Tourenzahl nur innerhalb eines Bildes zusammen. Bei den Bildern zu **Ski**, **Tagesübersicht** und **Letzter Skitag** sind der Skitag, die Wanderung, das Gelände und alle **Pistennamen** erfunden (die Abfrage bei OpenStreetMap wurde nachgestellt); der **Gerätecheck** zeigt die Messwerte eines Rechners, nicht die eines Handys. Neu seit der letzten Fassung: Baustein „Letzter Skitag“ in der Übersicht, Ski, Tagesübersicht, Gerätecheck, Release-Signierung der Android-App und Größengrenzen (siehe die Versionstabelle in 18.5), davor Wanderführer-Beschreibung, eigener Wanderführer, Einkehr, Vorschläge, Soll-Ist-Vergleich, Gleitschirm-Flugseite und Datenpflege („nicht automatisch behebbar“).
+> **Hinweis zu den Bildern:** Alle Aufnahmen zeigen **erfundene Beispieldaten** (Touren im Schwarzwald, erfundene Wanderführer, Fotos, Wetterwerte, Uhr-Belastungen und Ausrüstung); es kommen keine echten Namen, Orte oder Fotos vor. Die **Kartenkacheln** sind künstlich erzeugt (grüne und braune Flächen mit Wegen und Gewässern, **keine** echte Karte von OpenStreetMap); in der App siehst du dort die echte Karte. Das **Gelände der 3D-Ansichten** (Gleitschirmflug) ist ebenfalls künstlich. Die Fotos der Beispieltouren sind einfache Farbverläufe mit Bergsilhouette. Alle Aufnahmen entstanden mit Version 3.113.0 (Bilder mit Tagesdatum, etwa Sicherung, Freigabe-Links und Gerätecheck, zeigen den Tag der Aufnahme), am Computer in Hell (einige Bilder auch in Dunkel), am Handy mit 390 Pixel Breite. Weil die Beispieldaten für die Bausteine zusätzlich ergänzt wurden, passen Zahlen wie die Tourenzahl nur innerhalb eines Bildes zusammen. Bei den Bildern zu **Ski**, **Tagesübersicht** und **Letzter Skitag** sind der Skitag, die Wanderung, das Gelände und alle **Pistennamen** erfunden (die Abfrage bei OpenStreetMap wurde nachgestellt); der **Gerätecheck** zeigt die Messwerte eines Rechners, nicht die eines Handys. Neu seit der letzten Fassung: Baustein „Letzter Skitag“ in der Übersicht, Ski, Tagesübersicht, Gerätecheck, Release-Signierung der Android-App und Größengrenzen (siehe die Versionstabelle in 18.5), davor Wanderführer-Beschreibung, eigener Wanderführer, Einkehr, Vorschläge, Soll-Ist-Vergleich, Gleitschirm-Flugseite und Datenpflege („nicht automatisch behebbar“).
 
 <a id="inhalt"></a>
 
@@ -59,7 +59,7 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 
 ![Übersicht mit Menüleiste, letzter Tour, „Dein Jahr“ und Erinnerungen](handbuch/bilder/01-uebersicht.png)
 
-*Abbildung 1: Die Übersicht. Oben die Menüleiste, darunter (hier über **Seite anpassen** eingeblendet) die Leiste „Zeitraum der Seite“, „Zuletzt unterwegs“, „Dein Jahr 2026“, der Bereich „Touren holen“, die letzten Touren und „Erinnerungen“.*
+*Abbildung 1: Die Übersicht. Oben die Menüleiste, darunter (hier über **Seite anpassen** eingeblendet) die Leiste „Zeitraum der Seite“, „Zuletzt unterwegs“, „Dein Jahr 2026“, der Bereich „Touren holen“, die letzten Touren, „Erinnerungen“ und daneben der Baustein „Letzter Skitag“ (ab 3.113.0).*
 
 **Tipp:** Wenn du erst einmal nur schauen willst, was die App kann: Der **Demo-Modus** (siehe [Kapitel 2](#k2)) legt Beispieltouren an, ohne deine echten Daten anzufassen.
 

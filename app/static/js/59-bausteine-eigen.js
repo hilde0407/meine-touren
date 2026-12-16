@@ -25,7 +25,7 @@ const KZ_TPL = [
   {name: "Touren pro Monat", desc: "Wie oft du im Schnitt pro Monat unterwegs bist.", cfg: {title: "Touren pro Monat", symbol: "📅", mess: "touren", agg: "monat", range: "12m", vgl: true, spark: "linie", touren: true}},
   {name: "Längste Wanderung", desc: "Deine längste Wanderung mit Name und Datum der Tour.", cfg: {title: "Längste Wanderung", symbol: "🥾", mess: "km", agg: "record", sports: ["hike"], range: "all", spark: "aus", touren: true}},
   {name: "Ziel: 1000 km im Jahr", desc: "Fortschrittsbalken für dein Jahresziel in Kilometern, mit Rest, Vorjahresvergleich und „Im Soll?“.", cfg: {title: "1000 km im Jahr", symbol: "🎯", mess: "km", agg: "sum", range: "year", ziel: 1000, plan: true, vgl: true, vglart: "jahr", spark: "linie", touren: true}},
-  {name: "Durchschnittstempo", desc: "Deine mittlere Geschwindigkeit der letzten 12 Monate.", cfg: {title: "Durchschnittstempo", symbol: "⚡", mess: "tempo", agg: "avg", range: "12m", vgl: true, spark: "linie", touren: true}},
+  {name: "Ø Tempo", desc: "Deine mittlere Geschwindigkeit der letzten 12 Monate.", cfg: {title: "Ø Tempo", symbol: "⚡", mess: "tempo", agg: "avg", range: "12m", vgl: true, spark: "linie", touren: true}},
   {name: "Größter Aufstieg", desc: "Die Tour mit dem größten Aufstieg.", cfg: {title: "Größter Aufstieg", symbol: "🏔️", mess: "hm", agg: "record", range: "all", spark: "aus", touren: true}},
 ];
 
@@ -386,7 +386,7 @@ function kzDialog(id, cfg0) {
   }, "slkz");
 }
 
-SL_CATS.push(["eigene", "Eigene Kennzahlen"]);
+SL_CATS.push(["eigene", "Eigenes"]);
 Object.assign(window.SL_WT, {
   [KZ_TYPE]: {
     fam: "uebersicht", cat: "eigene", icon: "met", name: "Eigene Kennzahl", title: cfg => (cfg && cfg.title) || "Eigene Kennzahl", multi: true, w: "drittel", seiten: ["uebersicht", "statistik"],
