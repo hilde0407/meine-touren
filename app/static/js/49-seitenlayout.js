@@ -51,6 +51,7 @@ const SL_REG = {
     {id: "tag", w: "halb", title: "An diesem Tag", page: "uebersicht", group: "cols", plain: true},
     {id: "erinn", w: "halb", title: "Erinnerungen", page: "uebersicht", group: "cols", plain: true, build: "erinn"},                // 3.32.0: einstellbarer Baustein (60-bausteine-erinnerungen.js), ohne Einstellung wie bisher
     {id: "vorjahr", w: "halb", title: "Vor einem Jahr in dieser Gegend", page: "uebersicht", build: "vorjahr", def: true, ckeys: ["tl_w_vorjahr"]},                // 3.68.0: Touren früherer Jahre im Gebiet der neuesten Tour, um diese Jahreszeit; leer = unsichtbar (60-bausteine-erinnerungen.js)
+    {id: "skitag", w: "halb", title: "Letzter Skitag", page: "uebersicht", build: "skitag", def: true, ckeys: ["tl_w_skitag"]},                // 3.113.0: Bilanz des letzten Skitags (Ski alpin, höchstens 12 Monate); keine Skitour = unsichtbar (79-bausteine-skitag.js)
   ],
   /* 3.22.0 Statistik: die Abschnitte der Seite #/stats in der bisherigen Reihenfolge (Kapselung in 56-statistik.js: jeder Abschnitt ist eine Karte im Format von tlCard).
      „bl“ und „tp“ (Belastung, Tempo) sind schon einklappbare Abschnitte mit eigenem Zustand (plain). Fehlen Daten (Tage, Fotos), gibt es den Abschnitt nicht. */

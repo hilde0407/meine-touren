@@ -110,6 +110,8 @@ GEBIET_TYPEN = frozenset(("gfotos", "gmonate"))
 # 3.68.0: „Vor einem Jahr in dieser Gegend“ (Typ vorjahr, static/js/60-bausteine-erinnerungen.js): Touren früherer Jahre im selben Gebiet um diese Jahreszeit; Standard-Abschnitt der Übersicht und der Gebietsseite, nur dort.
 # Konfiguration wie bei „Neueste Touren“ (n 1–10, title; die Oberfläche bietet 3, 5 und 8 an)
 VORJAHR_TYPE = "vorjahr"
+# 3.113.0: „Letzter Skitag“ (Typ skitag, static/js/79-bausteine-skitag.js): nur auf der Übersicht; keine Einstellung außer title
+SKITAG_TYPE = "skitag"
 SEITEN_TYPEN = {"reise": REISE_TYPEN, "serie": REISE_TYPEN, "reisen": REISEN_TYPEN, "gebiete": GEBIETE_TYPEN, "gebiet": GEBIET_TYPEN, "fotos": FOTO_TYPEN, "karte": KARTE_TYPEN}          # Seitenschlüssel -> Bausteine, die nur dort stehen dürfen
 ALLE_SEITEN_TYPEN = REISE_TYPEN | REISEN_TYPEN | FOTO_TYPEN | KARTE_TYPEN | GEBIETE_TYPEN | GEBIET_TYPEN
 HINWEIS_ARTEN = ("ziel", "meilenstein", "auffaellig", "pause", "rekord", "woche", "erholung", "sicherung")
@@ -144,7 +146,7 @@ GROUP_NEVER = frozenset(("sum", "kopf"))                      # Pflicht-Abschnit
 _TOUR_STD = ("map", "prof", "puls", "wp", "planist", "sum", "photos", "geraet", "wx", "ana", "steig", "aehn", "cmp")
 STD_IDS = {
     "tour-haupt": frozenset(_TOUR_STD), "tour-auswertung": frozenset(_TOUR_STD),
-    "uebersicht": frozenset(("aufmacher", "jahr", "zepp", "zuletzt", "tag", "erinn", "vorjahr")),                 # 3.68.0: vorjahr
+    "uebersicht": frozenset(("aufmacher", "jahr", "zepp", "zuletzt", "tag", "erinn", "vorjahr", "skitag")),                 # 3.68.0: vorjahr; 3.113.0: skitag
     "statistik": frozenset(("kpi", "ziele", "kmmonat", "kmverlauf", "sportarten", "bestwerte", "heat", "bl", "tp", "tag", "erinn")),
     "reise": frozenset(("kopf", "kennzahlen", "stat", "flug", "karte", "fotos", "touren")),
     "serie": frozenset(("kopf", "kennzahlen", "stat", "flug", "karte", "fotos", "touren")),             # 3.63.0: Mehrtagestour, gleiche Abschnitte wie die Reise
@@ -414,6 +416,10 @@ def _cfg(v, typ=None):
         return _bestwerte_cfg(v)
     if typ in ALLE_SEITEN_TYPEN:                          # 3.33.0 / 3.34.0: Bausteine der Reisen-, Fotos- und Karten-Seite (feste Auswahllisten)
         return _reise_cfg(typ, v)
+    if typ == SKITAG_TYPE:                                # 3.113.0: „Letzter Skitag“ kennt nur einen eigenen Titel
+        if not isinstance(v, dict) or set(v) - {"title"}:
+            raise HTTPException(400, "Der Baustein „Letzter Skitag“ hat nur die Einstellung „title“")
+        return {k: _known(k, x) for k, x in v.items()}
     if typ == kennzahl.TYPE:                              # 3.28.0: eigene Kennzahl – nur Auswahlen aus festen Listen, streng geprüft (app/kennzahl.py)
         return kennzahl.clean_cfg(v)
     if not isinstance(v, dict) or len(v) > 20:
@@ -571,6 +577,8 @@ def clean(doc, key=None, goals=None):
                 raise HTTPException(400, "Dieser Hinweis-Baustein gibt es nur auf der Übersicht")
             if x["type"] == VORJAHR_TYPE and key not in (None, "uebersicht", "gebiet"):
                 raise HTTPException(400, "Der Baustein „Vor einem Jahr in dieser Gegend“ gibt es nur auf der Übersicht und auf der Seite eines Gebiets")
+            if x["type"] == SKITAG_TYPE and key not in (None, "uebersicht"):
+                raise HTTPException(400, "Der Baustein „Letzter Skitag“ gibt es nur auf der Übersicht")
             if x["type"] == kennzahl.TYPE and key in ("tour-haupt", "tour-auswertung"):
                 raise HTTPException(400, "Eigene Kennzahlen gibt es nur auf der Übersicht und der Statistik")
             seen.add(x["id"])
