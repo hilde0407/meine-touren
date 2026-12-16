@@ -1,5 +1,5 @@
 """3.106.0 – Gleitschirm (Browser, Chromium; 390 px hell/dunkel, Deutsch, Englisch, Französisch, Spanisch):
-(b) auf der Einstiegskarte „Flug“ steht ein sichtbarer Knopf „3D-Strecke“ (ghost sm, mindestens 44 px), der zur allgemeinen 3D-Strecke führt; Wanderungen haben keinen,
+(b) (ab 3.115.0) die Einstiegskarte „Flug“ hat keinen Zweitknopf „3D-Strecke“; sie steht im Menü „Ansehen“ (dort auch „Flug“),
 (c) für Gleitschirmflüge ist „Höhe korrigieren“ aus dem Geländemodell gesperrt: Knopf und Menüpunkt weg, stattdessen der Hinweis; früher korrigierte Flüge bieten „Original
 wiederherstellen“; die Höhe aus der Uhr (Messwert) und andere Sportarten bleiben unverändert.
 (a) die Schnellwahl im Flug-Regler (nächstliegende Stufe markiert) prüft test_gleitschirm_31055_ui.py."""
@@ -55,27 +55,35 @@ def _tour_bereit(pg):
 # ---------------------------------------------------------------- (b) sichtbarer Knopf „3D-Strecke“
 @pytest.mark.kern
 @pytest.mark.parametrize("scheme", ["light", "dark"])
-def test_3d_strecke_knopf_in_der_einstiegskarte(pw, app, scheme):
+def test_3d_strecke_nur_im_menue_ansehen(pw, app, scheme):
+    """3.115.0: Die Karte „Flug“ hat keinen Zweitknopf „3D-Strecke“ mehr; sie steht (wie bei allen Touren) im Menü „Ansehen“, darin „Flug“ als oberste Zeile."""
     pg = _page(pw, app, "f1", "", width=390, scheme=scheme)
     try:
         pg.wait_for_selector("#gsein", timeout=T)
         quiet(pg, 800)                                                                                  # Seite fertig aufgebaut, bevor gemessen wird
-        k = pg.locator("#gsein #gs3dl")
-        expect(k).to_be_visible()
-        expect(k).to_have_text("3D-Strecke")
-        expect(k).to_have_attribute("href", "#/flight/f1")
-        assert "ghost" in k.get_attribute("class") and "sm" in k.get_attribute("class").split()
-        bb = k.bounding_box()
-        assert bb["height"] >= 44 and bb["width"] >= 44, bb
-        eb = pg.locator("#gsego").bounding_box()
-        assert eb["y"] + eb["height"] <= bb["y"] + 1 and bb["x"] >= 0 and bb["x"] + bb["width"] <= 390          # eigene Zeile unter „Flug ansehen ›“, nichts ragt hinaus
+        assert pg.locator("#gs3dl").count() == 0 and pg.locator("#gsein a").count() == 1
+        expect(pg.locator("#gsego")).to_have_text("Flug ansehen ›")
         assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
-        # Schriftgröße nur aus der Skala (.sm = 15 px wie die anderen kleinen Knöpfe der Seite)
-        assert pg.evaluate("() => getComputedStyle(document.querySelector('#gs3dl')).fontSize") == pg.evaluate("() => getComputedStyle(document.querySelector('#etag')).fontSize")
-        k.click()
+        pg.locator("button.tk[data-g=view]").click()
+        pg.wait_for_selector(".tactl [data-e=e3d]", timeout=T)
+        assert pg.locator(".tactl [data-e]").evaluate_all("els => els.map(e => e.dataset.e)")[:3] == ["gsego", "storybtn", "e3d"] or pg.locator(".tactl [data-e]").first.get_attribute("data-e") == "gsego"
+        pg.locator(".tactl [data-e=e3d]").click()
         pg.wait_for_function("() => location.hash === '#/flight/f1'", timeout=T)
         pg.wait_for_selector("#fb, #fm, canvas, .mapboxgl-map, .maplibregl-map", timeout=T)
         assert "Strecke" in pg.inner_text("#main") or "route" in pg.inner_text("#main").lower()
+        assert pg.errors == []
+    finally:
+        browser_zu(pg)
+
+
+def test_menue_ansehen_fuehrt_zur_flug_seite(pw, app):
+    pg = _page(pw, app, "f1", "", width=390)
+    try:
+        pg.wait_for_selector("#gsein", timeout=T)
+        quiet(pg, 800)
+        pg.locator("button.tk[data-g=view]").click()
+        pg.locator(".tactl [data-e=gsego]").click()
+        pg.wait_for_function("() => location.hash === '#/tour/f1/flug'", timeout=T)
         assert pg.errors == []
     finally:
         browser_zu(pg)
@@ -184,11 +192,13 @@ def test_sprachen(pw, app, lang, knopf, hinweis, wieder):
     pg = _page(pw, app, "f6", "", width=390, lang=lang)
     try:
         _tour_bereit(pg)
-        expect(pg.locator("#gs3dl")).to_have_text(knopf)
+        pg.locator("button.tk[data-g=view]").click()
+        expect(pg.locator(".tactl [data-e=e3d] b")).to_have_text(knopf)
+        assert pg.locator("#gs3dl").count() == 0
         expect(pg.locator("#egsperre")).to_contain_text(hinweis)
         expect(pg.locator("#egsperre")).to_contain_text(wieder)
         expect(pg.locator("#egsrest")).to_have_text(wieder)
-        txt = pg.inner_text("#egsperre") + pg.inner_text("#gs3dl")
+        txt = pg.inner_text("#egsperre") + pg.inner_text(".tactl [data-e=e3d] b")
         if lang != "de":
             for w in ("Gleitschirm", "Flughöhe", "Geländehöhe", "wiederherstellen", "Strecke"):
                 assert w not in txt, (lang, w, txt)

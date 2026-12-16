@@ -53,12 +53,12 @@ const SKI_ZEIT = [
 ];
 const SKI_MARK = {kreis: 8, ring: 7, stat: 4}; // Halbmesser der Marken im Bild (Bildpunkte)
 
-/* Einstiegskarte auf der Tourseite (nur bei Skitagen): kein Laden der Daten, nur der Weg zur Unterseite; daneben der Knopf „3D-Strecke“ (allgemeine Ansicht #/flight/<id>) wie bei den Gleitschirmflügen */
+/* Einstiegskarte auf der Tourseite (nur bei Skitagen): kein Laden der Daten, nur der Weg zur Unterseite; die 3D-Strecke liegt (wie bei allen Touren) nur im Menü „Ansehen“ */
 function skiEintragHtml(t) {
   if (!skiIstSki(t)) return "";
   const id = encodeURIComponent(String(t.id));
   return `<section class="gsein skiein" id="skiein" aria-labelledby="skieh"><span class="gseic">${symHtml("sp:skialpin", 26)}</span><div class="gseb"><h2 class="gseh" id="skieh">Ski</h2>
-    <p class="gset">Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags</p></div><a class="btn alt gsego" id="skigo" href="#/tour/${id}/ski">Abfahrten ansehen ›</a><a class="btn ghost sm gs3dl" id="ski3dl" href="#/flight/${id}" title="Die Strecke im 3D-Gelände ansehen">3D-Strecke</a></section>`;
+    <p class="gset">Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags</p></div><a class="btn alt gsego" id="skigo" href="#/tour/${id}/ski">Ski ansehen ›</a></section>`;
 }
 
 let SKI = null; // Zustand der geöffneten Ski-Seite: {A, t, modus, sel, spur, start, ...}

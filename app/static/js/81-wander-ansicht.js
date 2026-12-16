@@ -32,13 +32,13 @@ const WA_LOOKS = [
 const WA_HINT = "Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Etappe antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück.";
 const WA_MARK = {kreis: 8, ring: 7, gipfel: 7};
 
-/* Einstiegskarte auf der Tourseite: kein Laden der Daten, nur der Weg zur Unterseite; daneben der Knopf „3D-Strecke“ (allgemeine Ansicht #/flight/<id>) wie bei den Skitagen */
+/* Einstiegskarte auf der Tourseite: kein Laden der Daten, nur der Weg zur Unterseite (ab 3.115.0 ohne Zweitknopf; die 3D-Strecke liegt nur im Menü „Ansehen“, dort steht auch dieser Eintrag) */
 function waEintragHtml(t) {
   if (!waIstTour(t)) return "";
   const id = encodeURIComponent(String(t.id)),
     sym = (typeof symSvg === "function" && symSvg("sp:" + sNorm(String(t.sport || "").split(/[,;|+]/)[0].trim()), 26, "ic ics")) || symHtml("sp:hike", 26);
   return `<section class="gsein waein" id="waein" aria-labelledby="waeh"><span class="gseic">${sym}</span><div class="gseb"><h2 class="gseh" id="waeh">Tagesübersicht</h2>
-    <p class="gset">Etappen, Pausen, Geschwindigkeit, Steigung und Gelände in 3D dieser Tour</p></div><a class="btn alt gsego" id="wago" href="#/tour/${id}/uebersicht">Tagesübersicht ansehen ›</a><a class="btn ghost sm gs3dl" id="wa3dl" href="#/flight/${id}" title="Die Strecke im 3D-Gelände ansehen">3D-Strecke</a></section>`;
+    <p class="gset">Etappen, Pausen, Geschwindigkeit, Steigung und Gelände in 3D dieser Tour</p></div><a class="btn alt gsego" id="wago" href="#/tour/${id}/uebersicht">Tagesübersicht ansehen ›</a></section>`;
 }
 
 let WA = null; // Zustand der geöffneten Seite: {A, t, modus, sel, spur, start, marken, ...}

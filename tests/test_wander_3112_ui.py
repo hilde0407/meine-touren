@@ -141,7 +141,7 @@ def test_karte_bei_wanderung_nicht_bei_ski_und_flug(pw, app):
         expect(pg.locator("#wago")).to_have_text("Tagesübersicht ansehen ›")
         expect(pg.locator("#waein h2")).to_have_text("Tagesübersicht")
         h = pg.locator("#waein").bounding_box()["height"]
-        assert pg.locator("#wago").bounding_box()["height"] >= 44 and pg.locator("#wa3dl").bounding_box()["height"] >= 44 and h < 200
+        assert pg.locator("#wago").bounding_box()["height"] >= 44 and pg.locator("#wa3dl").count() == 0 and h < 200
         assert pg.locator("#skiein, #gsein").count() == 0
         for tid in ("s1", "s5", "f1", "n1"):
             pg.goto(app["url"] + f"/#/tour/{tid}")

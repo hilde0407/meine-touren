@@ -55,12 +55,12 @@ const GS_KEINE = {
   keine: "Für diese Tour liegt keine Strecke vor.",
 };
 
-/* Einstiegskarte auf der Tourseite (nur bei Gleitschirmflügen): kein Laden der Flugdaten, nur der Weg zur Unterseite; 3.106.0: daneben der sichtbare Knopf „3D-Strecke“ (allgemeine Ansicht #/flight/<id>, sonst nur im Menü „Ansehen“) */
+/* Einstiegskarte auf der Tourseite (nur bei Gleitschirmflügen): kein Laden der Flugdaten, nur der Weg zur Unterseite; ab 3.115.0 ohne Zweitknopf: die 3D-Strecke liegt wie bei allen Touren nur im Menü „Ansehen“, dort steht auch dieser Eintrag */
 function gsEintragHtml(t) {
   if (!gsIstFlug(t)) return "";
   const id = encodeURIComponent(String(t.id));
   return `<section class="gsein" id="gsein" aria-labelledby="gseh"><span class="gseic">${symHtml("sp:paraglide", 26)}</span><div class="gseb"><h2 class="gseh" id="gseh">Flug</h2>
-    <p class="gset">Flugdaten, Höhenprofil, Thermiken und 3D-Flug dieses Gleitschirmflugs</p></div><a class="btn alt gsego" id="gsego" href="#/tour/${id}/flug">Flug ansehen ›</a><a class="btn ghost sm gs3dl" id="gs3dl" href="#/flight/${id}" title="Die Strecke im 3D-Gelände ansehen">3D-Strecke</a></section>`;
+    <p class="gset">Flugdaten, Höhenprofil, Thermiken und 3D-Flug dieses Gleitschirmflugs</p></div><a class="btn alt gsego" id="gsego" href="#/tour/${id}/flug">Flug ansehen ›</a></section>`;
 }
 
 const gsIcon = d => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
