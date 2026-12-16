@@ -1175,6 +1175,26 @@ def _(pw, env, out):
         s.close()
 
 
+@bild("skitag-baustein")
+def _(pw, env, out):
+    """3.113.0: Baustein „Letzter Skitag“ auf der Übersicht (erfundener Skitag aus seed_daten.py, Datum Februar 2026; kein 3D, kein Netz)."""
+    s = sitz(pw, env, webgl=False, hoehe=900)
+    try:
+        s.gehe("", 2000)
+        s.pg.wait_for_selector("#tlw-skitag", state="attached", timeout=30000)
+        s.pg.locator("#tlw-skitag").scroll_into_view_if_needed()
+        s.pg.wait_for_selector("#tlw-skitag .sktfigs", timeout=60000); s.ruhe(800)
+        s.pg.evaluate(ANONYM_JS)
+        bb = s.pg.locator("#tlw-skitag").bounding_box(); y0 = s.pg.evaluate("window.scrollY")
+        s.pg.evaluate("window.scrollTo(0,0)")
+        s.pg.screenshot(path=str(OUT / "skitag-baustein.png"), full_page=True, clip={"x": max(0, bb["x"] - 12), "y": max(0, bb["y"] + y0 - 12), "width": bb["width"] + 24, "height": bb["height"] + 24})
+        print("Bild skitag-baustein", flush=True)
+        assert not s.fehler, s.fehler
+        assert not s.fremd, s.fremd
+    finally:
+        s.close()
+
+
 @bild("wandern-bilder")
 def _(pw, env, out):
     tid = _tour_id(env, "Wanderung zum Musterjoch")

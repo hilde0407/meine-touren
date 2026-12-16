@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.112.6 (Text; neue Bilder für Ski, Tagesübersicht, Gerätecheck und die Kameras des 3D-Flugs, alle übrigen Bilder entstanden mit 3.106.0)**
+**Für Anwenderinnen und Anwender · Stand: Version 3.113.0 (Text; neue Bilder für Ski, Tagesübersicht, Gerätecheck, die Kameras des 3D-Flugs und den Baustein „Letzter Skitag“, alle übrigen Bilder entstanden mit 3.106.0)**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -8,7 +8,7 @@ Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbei
 * Dieses Handbuch gibt es auch als **PDF**: [Handbuch-Meine-Touren.pdf](Handbuch-Meine-Touren.pdf).
 * Alle Bilder zeigen **Beispieldaten** (Demo-Modus, erfundene Touren). Die Texte auf den Knöpfen sind so geschrieben, wie du sie in der App siehst.
 
-> **Hinweis zu den Bildern:** Alle Aufnahmen zeigen **erfundene Beispieldaten** (Touren im Schwarzwald, erfundene Wanderführer, Fotos, Wetterwerte, Uhr-Belastungen und Ausrüstung); es kommen keine echten Namen, Orte oder Fotos vor. Die **Kartenkacheln** sind künstlich erzeugt (grüne und braune Flächen mit Wegen und Gewässern, **keine** echte Karte von OpenStreetMap); in der App siehst du dort die echte Karte. Das **Gelände der 3D-Ansichten** (Gleitschirmflug) ist ebenfalls künstlich. Die Fotos der Beispieltouren sind einfache Farbverläufe mit Bergsilhouette. Die Aufnahmen entstanden mit Version 3.106.0 (die Bilder zu Ski, Tagesübersicht, Gerätecheck und den Kameras Kino und Vollbild mit 3.112.6), am Computer in Hell (einige Bilder auch in Dunkel), am Handy mit 390 Pixel Breite. Weil die Beispieldaten für die Bausteine zusätzlich ergänzt wurden, passen Zahlen wie die Tourenzahl nur innerhalb eines Bildes zusammen. Bei den Bildern zu **Ski** und **Tagesübersicht** sind der Skitag, die Wanderung, das Gelände und alle **Pistennamen** erfunden (die Abfrage bei OpenStreetMap wurde nachgestellt); der **Gerätecheck** zeigt die Messwerte eines Rechners, nicht die eines Handys. Neu seit der letzten Fassung: Ski, Tagesübersicht, Gerätecheck, Release-Signierung der Android-App und Größengrenzen (siehe die Versionstabelle in 18.5), davor Wanderführer-Beschreibung, eigener Wanderführer, Einkehr, Vorschläge, Soll-Ist-Vergleich, Gleitschirm-Flugseite und Datenpflege („nicht automatisch behebbar“).
+> **Hinweis zu den Bildern:** Alle Aufnahmen zeigen **erfundene Beispieldaten** (Touren im Schwarzwald, erfundene Wanderführer, Fotos, Wetterwerte, Uhr-Belastungen und Ausrüstung); es kommen keine echten Namen, Orte oder Fotos vor. Die **Kartenkacheln** sind künstlich erzeugt (grüne und braune Flächen mit Wegen und Gewässern, **keine** echte Karte von OpenStreetMap); in der App siehst du dort die echte Karte. Das **Gelände der 3D-Ansichten** (Gleitschirmflug) ist ebenfalls künstlich. Die Fotos der Beispieltouren sind einfache Farbverläufe mit Bergsilhouette. Die Aufnahmen entstanden mit Version 3.106.0 (die Bilder zu Ski, Tagesübersicht, Gerätecheck und den Kameras Kino und Vollbild mit 3.112.6, das Bild zum Baustein „Letzter Skitag“ mit 3.113.0), am Computer in Hell (einige Bilder auch in Dunkel), am Handy mit 390 Pixel Breite. Weil die Beispieldaten für die Bausteine zusätzlich ergänzt wurden, passen Zahlen wie die Tourenzahl nur innerhalb eines Bildes zusammen. Bei den Bildern zu **Ski**, **Tagesübersicht** und **Letzter Skitag** sind der Skitag, die Wanderung, das Gelände und alle **Pistennamen** erfunden (die Abfrage bei OpenStreetMap wurde nachgestellt); der **Gerätecheck** zeigt die Messwerte eines Rechners, nicht die eines Handys. Neu seit der letzten Fassung: Baustein „Letzter Skitag“ in der Übersicht, Ski, Tagesübersicht, Gerätecheck, Release-Signierung der Android-App und Größengrenzen (siehe die Versionstabelle in 18.5), davor Wanderführer-Beschreibung, eigener Wanderführer, Einkehr, Vorschläge, Soll-Ist-Vergleich, Gleitschirm-Flugseite und Datenpflege („nicht automatisch behebbar“).
 
 <a id="inhalt"></a>
 
@@ -409,6 +409,12 @@ Von oben nach unten (in der Standardeinstellung):
 5. **Erinnerungen:** eine Auswahl deiner Fotos mit dem Knopf **Zufalls-Diashow** (ab 3.79.0 immer da, auch wenn der Baustein „Beste“ oder „An diesem Tag“ zeigt).
 
 Über **Seite anpassen** und **Ansichten** gestaltest du die Übersicht selbst ([Kapitel 13](#k13)).
+
+**Letzter Skitag (ab 3.113.0):** Der Baustein **Letzter Skitag** (Katalog „Rückblick“) steht in der Standardübersicht und zeigt **Titel und Datum** deiner jüngsten Tour mit der Sportart **Ski alpin** (auch wenn sie in einer Liste liegt), **höchstens 12 Monate alt**. Darunter stehen vier Kennzahlen, **Abfahrten**, **Abstieg**, **Höchste Geschwindigkeit** und **Dauer**, und eine schmale Leiste der **Zeitverteilung** mit **Auf der Piste**, **Im Lift**, **Warten am Lift** und **Übrige Zeit**; die Werte stehen auch als Text in der Legende. **Übrige Zeit** ist die Summe aus **Pausen**, **Aufstieg zu Fuß** und **Übrigem**; die Seite **Ski** ([Abschnitt 7.5b](#k7)) nennt sie einzeln. **Antippen** öffnet die Seite **Ski** dieser Tour. Gibt es keine Skitour oder keine in den letzten 12 Monaten, ist der Baustein **unsichtbar** (im Bearbeitungsmodus steht ein Platzhalter), wie „Vor einem Jahr in dieser Gegend“. Du kannst ihn wie jeden Baustein **entfernen** und über **Baustein hinzufügen** (**Wieder hinzufügen**) zurückholen ([Kapitel 13](#k13)). Er rechnet mit der Rechnung der Ski-Seite erst, wenn er sichtbar ist, zeigt **kein 3D** und keine Pistennamen und braucht **kein Netz**.
+
+<img src="handbuch/bilder/skitag-baustein.png" alt="Baustein Letzter Skitag mit Kennzahlen und Zeitverteilungs-Leiste">
+
+*Abbildung 10a: Der Baustein **Letzter Skitag** auf der Übersicht (erfundener Skitag, Zahlen frei erfunden).*
 
 **Ab 3.54.0** behält der Browser die Bilder der Übersicht (Kopfbereich, „Zuletzt unterwegs“, „An diesem Tag“, Erinnerungen, „Zuletzt aufgenommene Fotos“, „Wiederentdecken“): Beim nächsten Öffnen oder Neuladen erscheinen sie sofort, ohne erneut beim Server nachzufragen. Die **zufälligen** Erinnerungen und die Tour bei **Wiederentdecken** bleiben deshalb in diesem Browser-Tab bis zum nächsten Tag dieselben; neue Fotos holst du mit **Neu mischen** (falls in den Einstellungen des Bausteins eingeschaltet) bzw. **Andere Tour**.
 
@@ -1781,6 +1787,7 @@ Die Tabelle nennt, was für die Bedienung wichtig ist. Ausführliche Beschreibun
 | **3.112.4** | Pistennamen: leichtere Abfrage, zwei weitere Server, bei „keine JSON-Antwort“ steht der Anfang der Antwort in der Ursache. |
 | **3.112.5** | Sicherheit: **Größengrenzen** für Uploads und Anfragen („Datei zu groß (höchstens N MB)“, siehe 4.1), Wanderführer-GPX nur noch mit `defusedxml` gelesen (neue Abhängigkeit; Installation und Update nehmen sie aus `requirements.txt`). |
 | **3.112.6** | Ski: Das Video der Tagesübersicht wird auch auf langsamen Geräten nicht mehr leer. |
+| **3.113.0** | Übersicht: neuer Baustein **Letzter Skitag** (Kennzahlen und Zeitverteilungs-Leiste der jüngsten Skitour, höchstens 12 Monate alt; antippen öffnet die Ski-Seite). Siehe Kapitel 5. |
 
 [↑ Inhaltsverzeichnis](#inhalt)
 
