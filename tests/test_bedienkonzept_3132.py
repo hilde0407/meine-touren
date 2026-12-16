@@ -79,6 +79,11 @@ def test_mehr_blatt_hat_schliessen():
     assert 'id="mx">Schließen</button>' in t and 'm2.querySelector("#mx").onclick = () => m2.remove();' in t
 
 
+def test_ski_seite_nennt_bewegungszeit():
+    s = _js("77-ski-ansicht.js")
+    assert 'row("Bewegungszeit"' in s and "Aktive Zeit" not in s
+
+
 def test_zustand_nennt_die_pruefung_wie_die_datenpflege():
     h = (ROOT / "app" / "health.py").read_text(encoding="utf-8")
     assert 'add("Touren ohne gespeicherte Strecke"' in h and 'add("Touren ohne Strecke"' not in h

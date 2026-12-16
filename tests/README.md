@@ -51,6 +51,7 @@ Eine Stichprobe soll schnell sein (eine vorhandene Datei mit ohnehin gestartetem
 * Browsertests starten ihren Server als Unterprozess auf einem freien Port (`port 0`) mit eigenem `DATA_DIR` unter `tmp_path_factory`; nie feste Ports oder feste Pfade verwenden.
 
 * `test_begriffe_361.py` – Begriffe und Bedienlogik nach [docs/LEITFADEN-BEGRIFFE.md](../docs/LEITFADEN-BEGRIFFE.md): die entfallenen Wörter dürfen in sichtbaren Texten und im Handbuch nicht wieder auftauchen. Neue Ausnahmen nur mit Grund in `AUSNAHMEN`.
+* `test_bedienkonzept_3132.py` – Bedienkonzept-Politur 3.113.2 (Leitfaden Regeln 45 bis 49) am Quelltext: Rücksprünge nennen das Ziel, „exportieren“/„importieren“, Tippflächen und `aria-label` der Symbolknöpfe, „Schließen“ im Blatt „Mehr“, Name der Zustandszeile, Übersetzungen der neuen Texte. In `tests/testkarte.json` eingetragen.
 
 ## Hilfen (`tests/helpers_ui.py`)
 

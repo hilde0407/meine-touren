@@ -20,7 +20,7 @@ Interne Bezeichner (Dateinamen, Funktionen, Einstellungsschlüssel, API-Pfade, E
 | Messwert Länge | Strecke | Distanz, Länge |
 | Messwert Höhe nach oben | Aufstieg | Höhenmeter, Anstieg, hm |
 | Messwert Zeit gesamt | Dauer | Zeit, Gesamtzeit, Zeit unterwegs, Stunden unterwegs |
-| Messwert Zeit ohne Pausen | Bewegungszeit | Zeit in Bewegung |
+| Messwert Zeit ohne Pausen | Bewegungszeit (auch auf der Ski-Seite; Zusatz „Dauer ohne Pausen“) | Zeit in Bewegung, Aktive Zeit |
 | Geschätzte Zeit einer geplanten Tour | Gehzeit (zu Fuß) bzw. Fahrzeit | – |
 | Tage mit mindestens einer Tour | aktive Tage | Tage mit Tour |
 | Bild aus der Kamera | Foto | Bild (außer „Titelbild“, „Bild teilen“ für erzeugte Grafiken) |
@@ -126,7 +126,7 @@ Interne Bezeichner (Dateinamen, Funktionen, Einstellungsschlüssel, API-Pfade, E
 45. **Rücksprung nennt das Ziel (ab 3.113.2):** Jede Seite hat oben links einen Rücksprung „‹ Ziel“, der das Ziel beim Namen nennt: „‹ Alle Touren“ (Tourenliste, Planung, Wanderführer), „‹ Alle Gebiete“, „‹ Übersicht“ (Jahresrückblick), „‹ Zurück zur Tour“ (jede Unterseite einer Tour: Erzählung, Tourblatt, Flug, Ski, Tagesübersicht), „‹ Zurück zur Reise“ bzw. „‹ Zurück zum Album“. Nie „‹ Zur Tour“ (kürzere Zweitform) und nie „‹ Zurück“ ohne Ziel, wo das Ziel feststeht; „Zurück“ allein nur, wo das Ziel wechselt (Einstieg aus mehreren Seiten, 3D-Strecke).
 46. **Datei erzeugen heißt überall „exportieren“ (ab 3.113.2):** „Als GPX exportieren“, „Als PDF exportieren“ – auch am Tourblatt, am Reiseblatt und in der Planung (dort stand „herunterladen“); Tooltip „PDF-Datei erzeugen und speichern“. „Herunterladen“ bleibt nur für „Sicherung jetzt herunterladen“ (eine fertige Datei des Servers). Daten aus einer Datei heißen „importieren“ (nie „laden“: „…oder importiere eine GPX-Datei“). Fehler beim Teilen: „Teilen nicht möglich: <Grund>“ (Regel 5, nicht „Teilen ist nicht möglich“).
 47. **Tippflächen und Schriftgrößen (ab 3.113.2):** Jedes Bedienelement am Handy ist mindestens 44 px hoch und breit (auch Auswahlreihen wie die Lawinenwarnstufe, Sterne, Kontrollkästchen in Zeilen); Schriftgrößen nur aus der Skala 12 · 13 · 14 · 15 · 16 · 18 · 20 · 22 · 24 · 26 · 30 · 34 px, nie die Browservorgabe (13,3 px bei einem ungestalteten Knopf). Symbolknöpfe ohne Text tragen `aria-label` und `title` mit demselben Wort (Regel 10).
-48. **Ein Blatt, ein „Schließen“ (ab 3.113.2):** Jedes Blatt ohne eigene Hauptaktion (Menü „Mehr“, die Menüs der Tourseite) endet mit dem Knopf „Schließen“ (umrandet, rechts); Blätter mit Hauptaktion haben „Abbrechen“ und die Hauptaktion (Regel 1).
+48. **Ein Blatt, ein „Schließen“ (ab 3.113.2):** Jedes Blatt ohne eigene Hauptaktion (Menü „Mehr“, die Menüs der Tourseite) endet mit dem Knopf „Schließen“ (umrandet, über die ganze Breite); Blätter mit Hauptaktion haben „Abbrechen“ und die Hauptaktion (Regel 1).
 49. **Eine Zahl, ein Name (ab 3.113.2, ergänzt Regel 24):** Was Verwaltung → Allgemein → „Zustand“ aus der Datenpflege zeigt, trägt denselben Namen („Touren ohne gespeicherte Strecke“); neue Zeilen im Zustand, die eine Prüfung der Datenpflege wiederholen, gibt es nicht.
 
 ## 3. Regeln für künftige Änderungen

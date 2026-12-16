@@ -250,7 +250,7 @@ function skiBauen(t, A, quelle) {
   const daten =
     `<dl class="gsdl" id="skidaten">` +
     row("Dauer", fmtDauer(S.zeit.gesamt), `${gsUhr(t0)} <span>bis</span> ${gsUhr(t1)}`) +
-    row("Aktive Zeit", fmtDauer(S.zeit.gesamt - S.zeit.pause), "<span>Dauer ohne Pausen</span>") +
+    row("Bewegungszeit", fmtDauer(S.zeit.gesamt - S.zeit.pause), "<span>Dauer ohne Pausen</span>") +
     SKI_ZEIT.filter(z => z[0] !== "aufstieg" || S.zeit.aufstieg > 0)
       .map(z => row(z[1], fmtDauer(S.zeit[z[0]]), `<span>${z[2]}</span>`))
       .join("") +
