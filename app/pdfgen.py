@@ -11,7 +11,7 @@ import requests
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
-from . import config, db, extras, photos, routes, stats, tracks
+from . import bewegung, config, db, extras, photos, routes, stats, tracks
 from .gpxtools import TZ
 
 router = APIRouter()
@@ -493,6 +493,7 @@ def _hero_photo(ids):
 
 
 def _activity_rows(ts):
+    bewegung.fill(ts)                                       # 3.115.1: Ø km/h = Strecke durch Bewegungszeit (Rückfall: Dauer)
     g = {}
     for t in ts:
         g.setdefault(t["sport"] or "other", []).append(t)
@@ -501,10 +502,12 @@ def _activity_rows(ts):
         a = g[k]
         km = sum((t["dist_m"] or 0) for t in a) / 1000
         h = sum((t["dur_s"] or 0) for t in a) / 3600
-        rows.append([_sport(k), len(a), _nf(km, 1), _nf(sum(t["up_m"] or 0 for t in a)), _nf(sum(t["down_m"] or 0 for t in a)), _nf(h, 1), _nf(km / h, 1) if h else "-", _nf(max((t["dist_m"] or 0) for t in a) / 1000, 1)])
+        hb = sum(bewegung.stunden(t) for t in a)
+        rows.append([_sport(k), len(a), _nf(km, 1), _nf(sum(t["up_m"] or 0 for t in a)), _nf(sum(t["down_m"] or 0 for t in a)), _nf(h, 1), _nf(km / hb, 1) if hb else "-", _nf(max((t["dist_m"] or 0) for t in a) / 1000, 1)])
     km = sum((t["dist_m"] or 0) for t in ts) / 1000
     h = sum((t["dur_s"] or 0) for t in ts) / 3600
-    foot = ["Gesamt", len(ts), _nf(km, 1), _nf(sum(t["up_m"] or 0 for t in ts)), _nf(sum(t["down_m"] or 0 for t in ts)), _nf(h, 1), _nf(km / h, 1) if h else "-", _nf(max((t["dist_m"] or 0) for t in ts) / 1000, 1)] if len(rows) > 1 else None
+    hb = sum(bewegung.stunden(t) for t in ts)
+    foot = ["Gesamt", len(ts), _nf(km, 1), _nf(sum(t["up_m"] or 0 for t in ts)), _nf(sum(t["down_m"] or 0 for t in ts)), _nf(h, 1), _nf(km / hb, 1) if hb else "-", _nf(max((t["dist_m"] or 0) for t in ts) / 1000, 1)] if len(rows) > 1 else None
     return rows, foot
 
 
@@ -565,13 +568,15 @@ def api_tour_pdf(tour_id: str, photos_on: int = 1, n: int = 6):
     S = _styles()
     pts = _pts(tour_id)
     km, h = (t["dist_m"] or 0) / 1000, (t["dur_s"] or 0) / 3600
+    bewegung.fill([t])
+    hb = bewegung.stunden(t)                               # 3.115.1: Ø Tempo = Strecke durch Bewegungszeit (Rückfall: Dauer)
     where = ", ".join(x for x in (t["g_place"], t["g_state"], t["g_country"]) if x)
     st = datetime.fromtimestamp(t["start_ts"], tz=TZ)
     ids = _best_photos([tour_id], max(n, 1), per=max(n, 1)) if photos_on else []
     stars = db.one("SELECT stars FROM tour_rating WHERE id=?", (tour_id,))
     note = db.one("SELECT note FROM tour_notes WHERE id=?", (tour_id,))
     prof, hl = _profile(pts, W)
-    cards = [(_nf(km, 1), "km", "Strecke"), (_nf(t["up_m"]), "m", "Aufstieg"), (_nf(t["down_m"]), "m", "Abstieg"), (_hm(h).replace(" Std.", ""), "Std.", "Dauer"), ((_nf(km / h, 1) if h else "-"), "km/h", "Tempo")]
+    cards = [(_nf(km, 1), "km", "Strecke"), (_nf(t["up_m"]), "m", "Aufstieg"), (_nf(t["down_m"]), "m", "Abstieg"), (_hm(h).replace(" Std.", ""), "Std.", "Dauer"), ((_nf(km / hb, 1) if hb else "-"), "km/h", "Ø Tempo")]
     story = [Cards(cards, W), Spacer(1, 12)]
     if pts:
         story += [Framed(_img_reader(map_image([([(p[0], p[1]) for p in pts], "#e11d74")], 1500, 800)), W, W * 800 / 1500), Spacer(1, 4)]
@@ -579,7 +584,7 @@ def api_tour_pdf(tour_id: str, photos_on: int = 1, n: int = 6):
         story += [Section("Höhenprofil", W), prof, Paragraph_small(f"Höchster Punkt {_nf(hl[1])}\u00a0m  ·  tiefster Punkt {_nf(hl[0])}\u00a0m  ·  Start {st.strftime('%H:%M')} Uhr", S)]
     # --- Kennzahlen im Detail
     det = [["Datum und Start", f"{st.strftime('%d.%m.%Y, %H:%M')} Uhr"], ["Ende", datetime.fromtimestamp(t["end_ts"], tz=TZ).strftime("%H:%M Uhr") if t["end_ts"] else "-"],
-           ["Strecke", f"{_nf(km, 2)}\u00a0km"], ["Dauer", _hm(h)], ["Ø Tempo", f"{_nf(km / h, 1)}\u00a0km/h" if h else "-"],
+           ["Strecke", f"{_nf(km, 2)}\u00a0km"], ["Dauer", _hm(h)], ["Ø Tempo", f"{_nf(km / hb, 1)}\u00a0km/h (Strecke durch Bewegungszeit)" if hb else "-"],
            ["Aufstieg / Abstieg", f"{_nf(t['up_m'])}\u00a0m / {_nf(t['down_m'])}\u00a0m"], ["Aufstieg je km", f"{_nf((t['up_m'] or 0) / km, 0)}\u00a0m" if km else "-"]]
     if prof:
         det.append(["Höchster / tiefster Punkt", f"{_nf(hl[1])}\u00a0m / {_nf(hl[0])}\u00a0m"])

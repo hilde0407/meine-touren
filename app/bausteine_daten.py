@@ -42,7 +42,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, HTTPException
 
-from . import config, db, gear, gpxtools, steigung, trackfix
+from . import bewegung, config, db, gear, gpxtools, steigung, trackfix
 from .gpxtools import TZ
 
 router = APIRouter()
@@ -537,7 +537,7 @@ def api_jahr(sport: str = "", zeitraum: str = "year", jahr: int = 0, vergleich: 
 # ------------------------------------------------------------------------------------------------ 3.22.0 Statistik-Bausteine
 LAENGEN = (5, 10, 15, 20, 30, 50)                    # Obergrenzen der Klassen in km; die letzte Klasse ist offen („über 50 km“)
 WERTE = {"km": lambda r: (r["dist_m"] or 0) / 1000, "hm": lambda r: r["up_m"] or 0, "dauer": lambda r: (r["dur_s"] or 0) / 3600,
-         "tempo": lambda r: ((r["dist_m"] or 0) / 1000) / ((r["dur_s"] or 0) / 3600) if (r["dur_s"] or 0) > 0 else 0.0}
+         "tempo": lambda r: bewegung.tempo_kmh(r) or 0.0}      # 3.115.1: Strecke durch Bewegungszeit (Rückfall Dauer), mv_s setzt bewegung.fill
 
 
 def _monate(von, bis):
@@ -578,6 +578,8 @@ def statistik_auswertung(sport="", zeitraum_="all", jahr=0, von_="", bis_="", we
     out["laengen"] = {"grenzen": list(LAENGEN), "anzahl": laengen}
     f = WERTE[wert]
     # Tempo nur für Touren mit sinnvoller Länge und Dauer (wie „Bestwerte“ der Oberfläche: mindestens 3 km und 30 Minuten)
+    if wert == "tempo":
+        bewegung.fill(rows)
     pool = [r for r in rows if wert != "tempo" or ((r["dist_m"] or 0) >= 3000 and (r["dur_s"] or 0) >= 1800)]
     pool.sort(key=lambda r: (-f(r), r["start_ts"], r["id"]))
     out["wert"] = wert

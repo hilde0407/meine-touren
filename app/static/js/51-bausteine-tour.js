@@ -93,7 +93,7 @@ Object.assign(window.SL_WT, {
       const basis = cfg.basis === "all" || cfg.basis === "year" ? cfg.basis : "sport",
         others = TOURS.filter(o => o.id !== t.id && o.km > 0 && (basis === "all" || (basis === "year" ? o.y === t.y : o.sport === t.sport)));
       if (others.length < 3) return slNote(b, basis === "sport" ? "Für diesen Vergleich braucht es mindestens drei andere Touren derselben Sportart." : basis === "year" ? "Für diesen Vergleich braucht es mindestens drei andere Touren dieses Jahres." : "Für diesen Vergleich braucht es mindestens drei andere Touren.");
-      const pace = o => (o.h > 0.2 ? o.km / o.h : null),
+      const pace = o => (o.h > 0.2 ? tempoKmh(o) : null),
         M = {
           km: ["Strecke", t.km, others.map(o => o.km), slKm], up: ["Aufstieg", t.up_m, others.map(o => o.up_m).filter(v => v != null), slHm],
           pace: ["Ø Tempo", pace(t), others.map(pace).filter(v => v != null), v => fmtTempo(v)], dur: ["Dauer", t.h > 0 ? t.h * 3600 : null, others.filter(o => o.h > 0).map(o => o.h * 3600), s => fmtDauer(s, {summe: true})],

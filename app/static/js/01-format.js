@@ -104,6 +104,7 @@ const fmtGroesse = n => {
 };
 /* Tempo (km/h) und Pace (min/km; nur dort, wo ausdrücklich „Pace“ steht) */
 const fmtTempo = (kmh, o = {}) => fmtZahl(kmh, o.d != null ? o.d : 1) + "\u00a0km/h";
+const tempoKmh = t => (t && t.hv > 0 && t.km > 0 ? t.km / t.hv : null);   // 3.115.1: Ø Tempo einer Tour aus der Liste = Strecke durch Bewegungszeit (t.hv, 01-grundlagen.js)
 const fmtPace = minProKm => {
   const t = Math.max(0, Math.round((+minProKm || 0) * 60));
   return `${Math.floor(t / 60)}:${fmtPad2(t % 60)}\u00a0min/km`;

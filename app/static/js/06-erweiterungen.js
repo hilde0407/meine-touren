@@ -248,7 +248,7 @@ VIEWS.records = async (_, q) => {
           u = best(a, t => t.up_m || 0),
           f = best(
             a.filter(t => t.km >= 3 && t.h > 0),
-            t => t.km / t.h
+            t => tempoKmh(t)
           );
         return `<div class="r" style="display:block"><div><i class="sw" style="background:${sCol(s)}"></i><b style="font:600 20px var(--d)"${isSg(s) ? ` title="${esc(sgTitle(s))}"` : ""}>${isSg(s) ? esc(sName(s)) : sName(s)}</b> <span class="mut">· ${fmtAnzahl(a.length, "Tour", "Touren")}, ${nf(
           sum(a, t => t.km),
@@ -257,7 +257,7 @@ VIEWS.records = async (_, q) => {
           sum(a, t => t.up_m || 0),
           0
         )}\u00a0m</span></div>
-       <small>Längste: <a href="#/tour/${l.id}">${fmtKm(l.km)}</a> · Größter Aufstieg: <a href="#/tour/${u.id}">${fmtHm(u.up_m)}</a>${f ? ` · Schnellste: <a href="#/tour/${f.id}">${fmtTempo(f.km / f.h)}</a>` : ""}</small></div>`;
+       <small>Längste: <a href="#/tour/${l.id}">${fmtKm(l.km)}</a> · Größter Aufstieg: <a href="#/tour/${u.id}">${fmtHm(u.up_m)}</a>${f ? ` · Schnellste: <a href="#/tour/${f.id}">${fmtTempo(tempoKmh(f))}</a>` : ""}</small></div>`;
       })
       .join("")}</div></div></div>`;
 };

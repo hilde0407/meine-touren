@@ -208,12 +208,8 @@ function skiBauen(t, A, quelle) {
   const t0 = fixes[A.startIdx].t,
     t1 = fixes[A.endeIdx].t;
   const fig = (v, u, l) => `<div class="fig"><div class="v">${v}${u ? `<span class="u">${u}</span>` : ""}</div><div class="l">${l}</div></div>`;
-  const dauer = fmtDauerTeile(t1 - t0 > 0 ? (t1 - t0) / 1000 : 0);
-  const figs = `<div class="figs sm gsfigs skifigs" id="skifigs">${fig(fmtZahl(S.abfahrtAnzahl, 0), "", "Abfahrten")}${fig(fmtZahl(S.abstiegM, 0), "m", "Abstieg")}${fig(fmtKm(S.pistenM / 1000, {einheit: false}), "km", "Strecke Abfahrten")}${fig(
-    fmtZahl(S.vMaxKmh, 0),
-    "km/h",
-    "Höchste Geschwindigkeit"
-  )}${fig(fmtZahl(S.hoechstM, 0), "m", "Höchster Punkt")}${fig(dauer.v, dauer.u, "Dauer")}</div>`;
+  /* 3.115.1: Kopf wie im Tourentagebuch: Abfahrten, Abstieg, Höchste Geschwindigkeit; Dauer, Strecke Abfahrten und Höchster Punkt stehen in der Tagesbilanz (Rest auf der Tourseite) */
+  const figs = `<div class="figs sm gsfigs skifigs" id="skifigs">${fig(fmtZahl(S.abfahrtAnzahl, 0), "", "Abfahrten")}${fig(fmtZahl(S.abstiegM, 0), "m", "Abstieg")}${fig(fmtZahl(S.vMaxKmh, 0), "km/h", "Höchste Geschwindigkeit")}</div>`;
   const row = (l, v, k = "") => `<div class="gsr"><dt>${l}</dt><dd>${v}${k ? `<small>${k}</small>` : ""}</dd></div>`;
 
   /* --- Tagesübersicht (Bühne, Färbung, Legende, Wertekarte) --- */

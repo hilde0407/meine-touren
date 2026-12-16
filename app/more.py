@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
-from . import config, db, elev, extras, gpxtools, jobs, memo, routes
+from . import bewegung, config, db, elev, extras, gpxtools, jobs, memo, routes
 
 router = APIRouter()
 DEFAULT_NAME = re.compile(r"\d{2}\.\d{2}\.\d{4}")
@@ -64,10 +64,11 @@ SPORT_OK = set(gpxtools.LABEL)                       # 3.59.0: alle Aktivitäten
 def implausible(tours, diag=True):
     """Fehlaufzeichnungen (fast keine Strecke/Dauer) und Tempo, das nicht zur Sportart passt (z. B. „Wandern“ mit 20 km/h)."""
     out = []
+    bewegung.fill(tours)                                                # 3.115.1: Tempo = Strecke durch Bewegungszeit (Rückfall: Dauer)
     for t in tours:
         t = dict(t, sport=gpxtools.norm(t["sport"])[0])                 # 3.60.0: entfernte Aktivitäten wie ihre Rückfall-Aktivität (Gassigehen = Spazieren)
         d, s = t["dist_m"] or 0, t["dur_s"] or 0
-        v = d / s * 3.6 if s else 0
+        v = (bewegung.tempo_kmh(t) or 0) if s else 0
         why, sug = None, None
         if d < 300 or (s and s < 180):
             why = f"Fehlaufzeichnung? nur {d:.0f}\u00a0m" + (f" in {s // 60:.0f} min" if s else "")

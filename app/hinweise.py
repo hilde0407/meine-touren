@@ -41,7 +41,7 @@ from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, HTTPException
 
-from . import belastung, ctx, db, devquality, extras, gpxtools
+from . import belastung, bewegung, ctx, db, devquality, extras, gpxtools
 from .gpxtools import TZ
 
 router = APIRouter()
@@ -105,7 +105,7 @@ def _touren(sport):
         if sport and sp not in {gpxtools.norm(x)[0] for x in sport}:
             continue
         out.append({"id": r["id"], "name": r["name"] or "", "sport": sp, "d": datetime.fromtimestamp(r["start_ts"], tz=TZ).date(), "start_ts": r["start_ts"],
-                    "km": (r["dist_m"] or 0) / 1000.0, "hm": r["up_m"] or 0.0, "s": r["dur_s"] or 0.0})
+                    "km": (r["dist_m"] or 0) / 1000.0, "hm": r["up_m"] or 0.0, "s": r["dur_s"] or 0.0, "_r": r})
     return out
 
 
@@ -205,9 +205,11 @@ def _pause(p, heute, rows):
 def _rekord(p, heute, rows):
     if len(rows) < MIN_REKORD:
         return None
+    bewegung.fill([r["_r"] for r in rows])
     best = {}
     for typ, f, ok in (("km", lambda r: r["km"], lambda r: r["km"] > 0), ("hm", lambda r: r["hm"], lambda r: r["hm"] > 0),
-                       ("tempo", lambda r: r["km"] / (r["s"] / 3600.0), lambda r: r["km"] * 1000 >= TEMPO_MIN_M and r["s"] >= TEMPO_MIN_S)):
+                       ("tempo", lambda r: r["km"] / bewegung.stunden(r["_r"]),      # 3.115.1: Strecke durch Bewegungszeit; Mindestwerte (3 km, 30 Min.) gelten für die Dauer
+                         lambda r: r["km"] * 1000 >= TEMPO_MIN_M and r["s"] >= TEMPO_MIN_S)):
         top = None
         for r in rows:                                          # älteste zuerst: bei Gleichstand bleibt die frühere
             if ok(r) and (top is None or f(r) > f(top)):

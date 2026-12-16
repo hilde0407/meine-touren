@@ -33,7 +33,7 @@ from fastapi import APIRouter, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
 
 from . import bausteine_daten as bd
-from . import db, gpxtools, puls, steigung
+from . import bewegung, db, gpxtools, puls, steigung
 from .gpxtools import TZ
 
 router = APIRouter()
@@ -255,6 +255,8 @@ def _prep(cfg, rows):
             c = puls._hist(r["id"]) if r["id"] in ids else None
             if c and c[1] and c[3]:                                       # c = (Änderungszeit, Sekunden je Pulswert, Durchschnitt, Maximum)
                 r["_pa"], r["_pm"] = float(c[2]), float(c[3])
+    if "tempo" in used:
+        bewegung.fill(rows)
     if "gehzeit" in used:
         end = time.monotonic() + GEHZEIT_BUDGET_S
         for r in rows:
@@ -269,6 +271,7 @@ def _ratio(r, mess):
     """(Zähler, Nenner, Faktor) einer Tour für ein Verhältnis oder None."""
     km, h, up = (r["dist_m"] or 0) / 1000, (r["dur_s"] or 0) / 3600, r["up_m"]
     if mess == "tempo":
+        h = bewegung.stunden(r)                                              # 3.115.1: Strecke durch Bewegungszeit (Rückfall: Dauer)
         return (km, h, 1.0) if km > 0 and h > 0 else None
     if mess == "steigung":
         return (up, km, 0.1) if up is not None and km > 0 else None           # Aufstieg ÷ (km·1000) · 100 = (hm ÷ km) / 10

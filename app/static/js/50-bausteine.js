@@ -97,7 +97,7 @@ const BW_WERT = {
   tempo: ["Tempo", "Schnellstes Tempo", "Nach Tempo", v => fmtTempo(v)], monat: ["Stärkster Monat", "Stärkster Monat", "Stärkste Monate", v => fmtKm(v, {d: 0})],
 };
 const BW_DEF = ["km", "hm", "dauer", "tempo", "monat"];
-const BW_F = {km: t => t.km, hm: t => t.up_m || 0, dauer: t => t.h, tempo: t => (t.km >= 3 && t.h >= 0.5 ? t.km / t.h : 0)};
+const BW_F = {km: t => t.km, hm: t => t.up_m || 0, dauer: t => t.h, tempo: t => (t.km >= 3 && t.h >= 0.5 ? tempoKmh(t) || 0 : 0)};
 function bwTop(A, w, n) {
   if (w === "monat") {
     const m = {};
@@ -122,7 +122,7 @@ Object.assign(window.SL_WT, {
       const want = (cfg.values && cfg.values.length ? cfg.values : ["km", "up", "dur", "pace"]).filter(v => SL_KZ.some(k => k[0] === v)),
         tiles = {
           km: [fmtKm(t.km), "Strecke"], up: [fmtHm(t.up_m), "Aufstieg"], down: [fmtHm(t.down_m), "Abstieg"],
-          dur: [fmtDauer(t.h * 3600), "Dauer"], pace: t.h ? [fmtTempo(t.km / t.h), "Ø Tempo"] : null,
+          dur: [fmtDauer(t.h * 3600), "Dauer"], pace: tempoKmh(t) ? [fmtTempo(tempoKmh(t)), "Ø Tempo"] : null,
         };
       if (want.includes("hr")) {
         const h = await api(`/api/tours/${encodeURIComponent(t.id)}/hr`).catch(() => null);
@@ -161,7 +161,7 @@ Object.assign(window.SL_WT, {
         L = d && d.status === "ok" ? d.touren.filter(r => r.tempo_kmh != null).sort((x, y) => y.tempo_kmh - x.tempo_kmh) : [],
         i = L.findIndex(r => r.aktuell);
       if (!d || d.status !== "ok" || i < 0 || L.length < 2) return slNote(b, "Auf dieser Strecke gibt es noch keine Vergleichstouren.");
-      b.innerHTML = `<p class="slcmp">Rang ${i + 1} von ${L.length} auf dieser Strecke</p><p class="mut slcmpn">nach Tempo (Strecke geteilt durch Dauer)</p><p><a href="#/tour/${encodeURIComponent(t.id)}/auswertung">Zur Auswertung ›</a></p>`;
+      b.innerHTML = `<p class="slcmp">Rang ${i + 1} von ${L.length} auf dieser Strecke</p><p class="mut slcmpn">nach Tempo (Strecke durch Bewegungszeit)</p><p><a href="#/tour/${encodeURIComponent(t.id)}/auswertung">Zur Auswertung ›</a></p>`;
       slBadge(c, `Rang <b>${i + 1}</b> von ${L.length}`);
     },
   },

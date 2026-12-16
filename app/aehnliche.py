@@ -11,7 +11,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 
-from . import db, mydevices, wiederholungen
+from . import bewegung, db, mydevices, wiederholungen
 from .gpxtools import TZ
 
 router = APIRouter()
@@ -34,7 +34,8 @@ def _row(t, dev):
     ts = int(t["start_ts"])
     return {"id": t["id"], "name": t.get("name") or "", "start_ts": ts, "datum": datetime.fromtimestamp(ts, tz=TZ).strftime("%Y-%m-%d"),
             "dauer_s": round(dur) if dur and dur >= MIN_DUR_S else None, "strecke_m": round(dist) if dist else None, "auf_m": round(up) if up is not None else None,
-            "tempo_kmh": round(dist / dur * 3.6, 2) if ok else None, "geraet": dev.get("name") if dev else None}
+            "tempo_kmh": round(bewegung.tempo_kmh(t), 2) if ok else None,      # 3.115.1: Strecke durch Bewegungszeit (Rückfall: Dauer)
+            "geraet": dev.get("name") if dev else None}
 
 
 def _diff(r, cur):
@@ -79,6 +80,7 @@ def compare(tour_id):
     except Exception:  # noqa
         asg = {}
     dev = lambda i: (asg.get(i) or (None, False))[0]  # noqa: E731
+    bewegung.fill([t, *found.values()])
     cur = _row(t, dev(t["id"]))
     others = [_row(r, dev(r["id"])) for r in found.values()]
     for o in others:

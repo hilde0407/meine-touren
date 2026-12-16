@@ -53,7 +53,7 @@ Object.assign(window.SL_WT, {
         const k = key(t), e = g.get(k) || {n: 0, km: 0, h: 0};
         e.n++;
         e.km += t.km;
-        e.h += t.h;
+        e.h += t.hv;      // 3.115.1: Bewegungszeit (Ø Tempo = Strecke durch Bewegungszeit)
         g.set(k, e);
       });
       const un = pace ? "km/h" : "km", k0 = Math.min(...g.keys()),

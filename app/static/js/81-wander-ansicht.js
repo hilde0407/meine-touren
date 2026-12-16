@@ -1,7 +1,7 @@
 /* =====================  3.112.0 Touren: Seite „Tagesübersicht“ (#/tour/<id>/uebersicht) für Wandern, Rad und andere Touren  =====================
    Gilt für alle Touren mit Strecke außer Skitagen (eigene Ansicht „Ski“) und Gleitschirmflügen (eigene Ansicht „Flug“) und nur mit Zeit und Höhe in der Strecke. Die Tourseite (#/tour/<id>) bekommt bei solchen Touren die
    Einstiegskarte „Tagesübersicht“ (waEintragHtml, aufgerufen in 03-tour.js); die Unterseite lädt die Strecke in voller Auflösung (GET /api/tours/<id>/flug-gpx, app/flug.py, ohne Prüfung der Sportart) und rechnet im Browser
-   (js/80-wander-rechnung.js). Aufbau von oben nach unten: Kennzahlen (Strecke, Aufstieg, Abstieg, Dauer, Bewegungszeit, Höchster Punkt, Ø Tempo, Höchste Geschwindigkeit) · Tagesübersicht (3D-Gelände im Sommer-
+   (js/80-wander-rechnung.js). Aufbau von oben nach unten: Kennzahlen (ab 3.115.1 nur Etappen, Pausen, Höchste Geschwindigkeit; der Rest steht in der Tourbilanz) · Tagesübersicht (3D-Gelände im Sommer-
    oder Winterlook, die Spur als Linie mit Schatten, Färben nach Tempo, Steigung, Höhe oder Tageszeit mit Legende, Etappen als Nummernmarken, Gipfel, Pausen; darunter die Wertekarte der gewählten Etappe mit Höhenprofil) ·
    Etappen (Liste in der Reihenfolge der Tour, bei Mehrtagestouren je Tag, mit Balken; Antippen hebt hervor und die Kamera fliegt hin) · Höhenprofil · Tourbilanz. Die Bühne (3D, Zoom, Vollbild) nutzt dieselben Bausteine wie die
    Seiten „Flug“ und „Ski“ (GsTerrain3D / GsView3D, AnsichtVollbild); ohne WebGL gilt die einfache Ansicht. Leitfaden Regel 42. Alles Ausgewertete ist eine Schätzung aus den GPS-Daten. */
@@ -199,13 +199,8 @@ function waBauen(t, A, quelle) {
   const t0 = A.t[A.startIdx],
     t1 = A.t[A.endeIdx];
   const fig = (v, u, l) => `<div class="fig"><div class="v">${v}${u ? `<span class="u">${u}</span>` : ""}</div><div class="l">${l}</div></div>`;
-  const dauer = fmtDauerTeile(S.dauerS),
-    bew = fmtDauerTeile(S.bewegS);
-  const figs = `<div class="figs sm gsfigs wafigs" id="wafigs">${fig(fmtKm(S.streckeM / 1000, {einheit: false}), "km", "Strecke")}${fig(fmtZahl(S.aufM, 0), "m", "Aufstieg")}${fig(fmtZahl(S.abM, 0), "m", "Abstieg")}${fig(dauer.v, dauer.u, "Dauer")}${fig(bew.v, bew.u, "Bewegungszeit")}${fig(
-    fmtZahl(S.hoechstM, 0),
-    "m",
-    "Höchster Punkt"
-  )}${fig(fmtZahl(S.vAvgKmh, 1), "km/h", "Ø Tempo")}${fig(fmtZahl(S.vMaxKmh, 1), "km/h", "Höchste Geschwindigkeit")}</div>`;
+  /* 3.115.1: Kopf wie im Tourentagebuch: Etappen, Pausen, Höchste Geschwindigkeit; Strecke, Aufstieg, Abstieg, Dauer, Bewegungszeit, Höchster Punkt und Ø Tempo stehen in der Tourbilanz (und auf der Tourseite) */
+  const figs = `<div class="figs sm gsfigs wafigs" id="wafigs">${fig(fmtZahl(S.etappenAnzahl, 0), "", "Etappen")}${fig(fmtZahl(S.pausenAnzahl, 0), "", "Pausen")}${fig(fmtZahl(S.vMaxKmh, 1), "km/h", "Höchste Geschwindigkeit")}</div>`;
   const row = (l, v, k = "") => `<div class="gsr"><dt>${l}</dt><dd>${v}${k ? `<small>${k}</small>` : ""}</dd></div>`;
 
   /* --- Tagesübersicht (Bühne, Färbung, Legende, Wertekarte) --- */
@@ -262,7 +257,7 @@ function waBauen(t, A, quelle) {
     row("Abstieg", fmtHm(S.abM)) +
     row("Höchster Punkt", fmtHm(S.hoechstM)) +
     row("Tiefster Punkt", fmtHm(S.tiefstM)) +
-    row("Ø Tempo", fmtTempo(S.vAvgKmh), "<span>in Bewegung</span>") +
+    row("Ø Tempo", fmtTempo(S.vAvgKmh), "<span>Strecke durch Bewegungszeit</span>") +
     row("Höchste Geschwindigkeit", fmtTempo(S.vMaxKmh)) +
     row("Aufzeichnung", `${fmtZahl(fixes.length, 0)} <span>Messpunkte</span>`, `${quelle === "original" ? "<span>Originaldatei</span>" : "<span>gespeicherte Strecke</span>"}${S.mitGeschwindigkeit ? " · <span>mit Geschwindigkeit der Uhr</span>" : ""}`) +
     `</dl>`;

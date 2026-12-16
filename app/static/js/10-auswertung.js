@@ -230,8 +230,9 @@ function collStats(ts) {
   const row = (name, col, a) => {
     const sm = f => a.reduce((c, t) => c + (f(t) || 0), 0),
       km = sm(t => t.km),
-      h = sm(t => t.h);
-    return `<tr><td>${col ? `<i class="dot" style="background:${col}"></i>` : ""}${esc(name)}</td><td>${a.length}</td><td>${fmtKm(km, {summe: true, einheit: false})}</td><td>${nf(sm(t => t.up_m), 0)}</td><td>${nf(sm(t => t.down_m), 0)}</td><td>${fmtDauer(h * 3600, {summe: true})}</td><td>${h > 0 ? nf(km / h, 1) : "–"}</td><td>${fmtKm(Math.max(...a.map(t => t.km || 0)), {einheit: false})}</td></tr>`;
+      h = sm(t => t.h),
+      hv = sm(t => t.hv);
+    return `<tr><td>${col ? `<i class="dot" style="background:${col}"></i>` : ""}${esc(name)}</td><td>${a.length}</td><td>${fmtKm(km, {summe: true, einheit: false})}</td><td>${nf(sm(t => t.up_m), 0)}</td><td>${nf(sm(t => t.down_m), 0)}</td><td>${fmtDauer(h * 3600, {summe: true})}</td><td>${hv > 0 ? nf(km / hv, 1) : "–"}</td><td>${fmtKm(Math.max(...a.map(t => t.km || 0)), {einheit: false})}</td></tr>`;
   };
   return `<div class="sec"><h2>Statistik nach Sportart</h2></div><div class="tblw"><table class="cstat"><thead><tr><th>Sportart</th><th>Touren</th><th>Strecke (km)</th><th>Aufstieg (m)</th><th>Abstieg (m)</th><th>Dauer</th><th>Ø km/h</th><th>Längste (km)</th></tr></thead><tbody>${keys.map(k => row(sName(k), typeof sCol === "function" ? sCol(k) : "", g[k])).join("")}</tbody>${keys.length > 1 ? `<tfoot>${row("Gesamt", "", ts).replace(/<td>/g, "<td><b>").replace(/<\/td>/g, "</b></td>")}</tfoot>` : ""}</table></div>`;
 }
@@ -406,7 +407,7 @@ async function lstDraw() {
   main.insertAdjacentHTML(
     "beforeend",
     `<div id="lstj" data-sec="leistung"><div class="sec"><h2>Leistung über die Jahre</h2><span class="sub">nur Jahre mit mindestens 2 Touren der Sportart</span></div><div class="grid g2"><div class="panel"><h2>Tempo</h2>${yearChart(
-      perf(a => sm(a, t => t.km) / sm(a, t => t.h)),
+      perf(a => sm(a, t => t.km) / sm(a, t => t.hv)),
       ys,
       "km/h im Schnitt"
     )}</div><div class="panel"><h2>Aufstieg pro Stunde</h2>${yearChart(

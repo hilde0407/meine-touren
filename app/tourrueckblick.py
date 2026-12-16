@@ -13,7 +13,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 
-from . import aehnliche, db, planhilfe, wiederholungen
+from . import aehnliche, bewegung, db, planhilfe, wiederholungen
 from .gpxtools import TZ
 
 router = APIRouter()
@@ -30,7 +30,7 @@ def _werte(r):
     dist, dur, up = aehnliche._num(r.get("dist_m")), aehnliche._num(r.get("dur_s")), aehnliche._num(r.get("up_m"))
     ok = bool(dist and dur and dist >= MIN_DIST_M and dur >= MIN_DUR_S)
     return {"dauer": dur / 3600.0 if dur and dur >= MIN_DUR_S else None, "strecke": dist / 1000.0 if dist and dist > 0 else None, "auf": up if up is not None and up >= 0 else None,
-            "tempo": dist / dur * 3.6 if ok else None}
+            "tempo": bewegung.tempo_kmh(r) if ok else None}      # 3.115.1: Strecke durch Bewegungszeit (Rückfall: Dauer)
 
 
 def einordnen(cur, rows):
@@ -65,6 +65,7 @@ def rueckblick(tour_id, now=None):
     grp = planhilfe._grp(t["sport"])
     eigene = [r for r in db.query("SELECT id,sport,start_ts,dist_m,dur_s,up_m FROM tours WHERE start_ts>=? AND start_ts<? AND id<>?", (lo, t["start_ts"], t["id"]))
               if ((planhilfe._grp(r["sport"]) == grp) if grp else r["sport"] == t["sport"])]
+    bewegung.fill([t, *eigene])
     cur = _werte(t)
     out = {"status": "zu_wenig", "min_n": MIN_N, "monate": MONATE, "sport_n": len(eigene), "eigene": None, "aehnliche": None, "besuch": None}
     out["eigene"] = _block(cur, eigene)
@@ -73,6 +74,7 @@ def rueckblick(tour_id, now=None):
         ids = [w["id"] for w in entry["with"]]
         sim = db.query("SELECT id,start_ts,dist_m,dur_s,up_m FROM tours WHERE id IN (%s) AND start_ts IS NOT NULL" % ",".join("?" * len(ids)), ids)
         # n-ter Besuch: Anzahl der Läufe dieser Strecke bis einschließlich dieser Tour (nur Besuche mit Zeitstempel, sonst ließe sich die Reihenfolge nicht angeben)
+        bewegung.fill(sim)
         out["besuch"] = {"nr": 1 + sum(1 for r in sim if r["start_ts"] < t["start_ts"]), "von": 1 + len(sim)}
         out["aehnliche"] = _block(cur, sim)
     if out["eigene"] or out["aehnliche"]:

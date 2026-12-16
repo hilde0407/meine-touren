@@ -918,6 +918,7 @@ async function loadToursNow() {
     t.m = +t.date.slice(5, 7);
     t.km = t.dist_m / 1000;
     t.h = (t.dur_s || 0) / 3600;
+    t.hv = t.mv_s > 0 ? t.mv_s / 3600 : t.h;     // 3.115.1: Stunden für das Ø Tempo = Bewegungszeit (mv_s vom Server); fehlt sie, die Dauer (app/bewegung.py)
     BY[t.id] = t;
   });
   loadCovers();                              // 3.52.0: Titelfotos der Tourenliste, nicht abwarten (die Liste zeichnet Platzhalter fester Größe)
