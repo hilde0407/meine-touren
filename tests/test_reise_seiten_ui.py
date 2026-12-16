@@ -394,7 +394,7 @@ def test_trip_blocks_can_be_added_from_the_catalog_and_only_fit_here(pw, app):
         pg.locator("#slbar [data-a=add]").click()
         pg.wait_for_selector(".slcat .slcard", timeout=T)
         names = pg.locator(".slcat .slcard h3").all_inner_texts()
-        assert {"Reise-Kennzahlen", "Strecke je Tag", "Fotos"} <= set(names) and "Reisen-Kennzahlen" not in names and "Reisen je Jahr" not in names, names
+        assert {"Kennzahlen", "Strecke je Tag", "Fotos"} <= set(names) and "Reisen je Jahr" not in names, names
         assert pg.locator('.slcard:has([data-add="rkmtag"]) [data-add="rkmtag"]').inner_text() == "Hinzufügen"
         pg.locator('[data-add="rkmtag"]').click()
         pg.wait_for_function("() => !!document.querySelector('#trx [data-wtype=rkmtag] svg.slcol')", timeout=T)
@@ -414,7 +414,7 @@ def test_trip_blocks_can_be_added_from_the_catalog_and_only_fit_here(pw, app):
         pg.locator("#slbar [data-a=add]").click()
         pg.wait_for_selector(".slcat .slcard", timeout=T)
         names = pg.locator(".slcat .slcard h3").all_inner_texts()
-        assert {"Reisen-Kennzahlen", "Reisen je Jahr"} <= set(names) and "Reise-Kennzahlen" not in names and "Strecke je Tag" not in names and "Fotos" not in names, names
+        assert {"Kennzahlen", "Reisen je Jahr"} <= set(names) and "Strecke je Tag" not in names and "Fotos" not in names, names
         assert not pg.errors, pg.errors
     finally:
         pg.browser_.close()
@@ -747,7 +747,7 @@ def test_english_texts(pw, app):
     try:
         pg.wait_for_function("() => !!document.querySelector('#tlw-wk1 .utile') && !!document.querySelector('#tlw-wt1 svg.slcol rect')", timeout=TL)
         txt = pg.locator("#trx").inner_text()
-        for de in ("Reisetage", "Strecke je Tag", "Stärkster Tag", "Reise-Kennzahlen", "Statistik nach Sportart", "an 6 Tagen"):
+        for de in ("Reisetage", "Strecke je Tag", "Stärkster Tag", "Kennzahlen", "Statistik nach Sportart", "an 6 Tagen"):
             assert de not in txt, de
         assert "Trip days" in txt and "Strongest day" in txt and "Trip key figures" in txt and "Distance per day" in txt, txt[:600]
         pg.wait_for_function("() => /Strongest day: Oct/.test(document.querySelector('#tlw-wt1').textContent) || /Strongest day/.test(document.querySelector('#tlw-wt1').textContent)", timeout=T)

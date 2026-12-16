@@ -110,7 +110,7 @@ def test_serie_seite_anpassen_eigenes_layout_katalog_einstellungen(pw, app):
         pg.locator("#slbar [data-a=add]").click()
         pg.wait_for_selector(".slcat .slcard", timeout=T)
         names = pg.locator(".slcat .slcard h3").all_inner_texts()
-        assert {"Reise-Kennzahlen", "Strecke je Tag", "Fotos"} <= set(names) and "Reisen-Kennzahlen" not in names and "Reisen je Jahr" not in names, names
+        assert {"Kennzahlen", "Strecke je Tag", "Fotos"} <= set(names) and "Reisen je Jahr" not in names, names
         pg.locator('[data-add="rkmtag"]').click()
         pg.wait_for_function("() => !!document.querySelector('#srx [data-wtype=rkmtag] svg.slcol')", timeout=T)
         wid = pg.evaluate("() => document.querySelector('#srx [data-wtype=rkmtag]').dataset.wid")

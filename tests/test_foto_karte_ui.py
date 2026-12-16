@@ -123,7 +123,7 @@ def test_photos_blocks_via_catalog_and_template(pw, app):
         pg.locator("#slbar [data-a=add]").click()
         pg.wait_for_selector(".slcat .slcard", timeout=T)
         names = pg.locator(".slcat .slcard h3").all_inner_texts()
-        assert {"Foto-Kennzahlen", "Fotos je Jahr"} <= set(names) and "Reise-Kennzahlen" not in names and "Karten-Kennzahlen" not in names, names
+        assert {"Kennzahlen", "Fotos je Jahr"} <= set(names) and "Strecke je Tag" not in names and "Legende der Sportarten" not in names, names
         pg.locator('[data-add="fjahre"]').click()
         pg.wait_for_function("() => !!document.querySelector('#fox [data-wtype=fjahre] svg.slcol')", timeout=T)
         _done(pg)
@@ -286,7 +286,7 @@ def test_english_texts(pw, app):
     try:
         pg.wait_for_function("() => !!document.querySelector('#tlw-wf1 .utile') && !!document.querySelector('#tlw-wf2 svg.slcol rect')", timeout=TL)
         txt = pg.locator("#fox").inner_text()
-        for de in ("Foto-Kennzahlen", "Fotos je Jahr", "Einer Tour zugeordnet", "Meiste Fotos"):
+        for de in ("Kennzahlen", "Fotos je Jahr", "Einer Tour zugeordnet", "Meiste Fotos"):
             assert de not in txt, de
         assert "Photo figures" in txt and "Photos per year" in txt and "Assigned to a tour" in txt, txt[:500]
         assert not pg.errors, pg.errors

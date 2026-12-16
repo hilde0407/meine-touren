@@ -58,7 +58,7 @@ function skiEintragHtml(t) {
   if (!skiIstSki(t)) return "";
   const id = encodeURIComponent(String(t.id));
   return `<section class="gsein skiein" id="skiein" aria-labelledby="skieh"><span class="gseic">${symHtml("sp:skialpin", 26)}</span><div class="gseb"><h2 class="gseh" id="skieh">Ski</h2>
-    <p class="gset">Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags</p></div><a class="btn alt gsego" id="skigo" href="#/tour/${id}/ski">Ski ansehen ›</a></section>`;
+    <p class="gset">Abfahrten, Lifte, Geschwindigkeit, Gefälle und Tagesübersicht in 3D dieses Skitags</p></div><a class="btn alt gsego" id="skigo" href="#/tour/${id}/ski">Ski: Abfahrten ansehen ›</a></section>`;
 }
 
 let SKI = null; // Zustand der geöffneten Ski-Seite: {A, t, modus, sel, spur, start, ...}
