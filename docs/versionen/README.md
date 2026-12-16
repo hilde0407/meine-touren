@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.116.1](3.116.1.md) – Android: Leistenfarbe oben folgt der Kopfzeile.
 - [3.116.0](3.116.0.md) – Android-Zielniveau 36 (Rand-zu-Rand, Zurück-Geste, neue Bauwerkzeuge).
 - [3.115.1](3.115.1.md) – Ø Tempo = Strecke durch Bewegungszeit überall; Kopf der Ski-Seite und der Tagesübersicht gekürzt.
 - [3.115.0](3.115.0.md) – Ø Tempo und Höchster Punkt überall, Rückfrage beim Leeren, Menü „Ansehen“, Bausteine zusammengelegt.

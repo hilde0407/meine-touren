@@ -128,6 +128,8 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView v, String url) {
                 if (waechter.fertig(url, server())) v.reload();
                 zurueckRegeln();
+                String sv = server();
+                if (url != null && !sv.isEmpty() && url.startsWith(sv)) raender.farbeAusSeite(v);      // Leistenfarbe = Kopfzeile der eigenen Seite
             }
 
             @Override
@@ -216,6 +218,12 @@ public class MainActivity extends Activity {
         String h = u.split("[/:]")[0];
         boolean local = h.matches("\\d{1,3}(\\.\\d{1,3}){3}") || h.endsWith(".local") || h.equals("localhost") || !h.contains(".");
         return (local ? "http://" : "https://") + u;
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration nc) {
+        super.onConfigurationChanged(nc);
+        web.postDelayed(() -> raender.farbeAusSeite(web), 400);      // Hell/Dunkel gewechselt: Leistenfarbe der Kopfzeile nachführen
     }
 
     private String server() {

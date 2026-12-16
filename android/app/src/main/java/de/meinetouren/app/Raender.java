@@ -49,6 +49,18 @@ final class Raender {
 
     View wurzel() { return wurzel; }
 
+    /** Leistenfarbe = Farbe der Kopfzeile der Seite (hell/dunkel), damit oben kein schwarzer Streifen über der Kopfzeile steht. */
+    void farbeAusSeite(android.webkit.WebView web) {
+        web.evaluateJavascript("(function(){var e=document.querySelector('header.top');return e?getComputedStyle(e).backgroundColor:''})()", r -> {
+            if (r == null) return;
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)").matcher(r);
+            if (!m.find()) return;
+            int c = Color.rgb(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
+            oben.setBackgroundColor(c);
+            wurzel.setBackgroundColor(c);
+        });
+    }
+
     /** Vollbild der App (Leisten ausgeblendet): der Display-Ausschnitt zählt dann nicht als Rand. */
     void vollbild(boolean an) {
         vollbild = an;

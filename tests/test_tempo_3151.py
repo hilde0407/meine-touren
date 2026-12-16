@@ -178,7 +178,7 @@ def test_waechter_erklaerung_und_alte_woerter():
 
 def test_version_3151():
     from app import config
-    assert config.VERSION.startswith("3.116.0 · Meine Touren")
-    assert 'SL_APPV = "3.116.0"' in (ROOT / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v264"' in (ROOT / "app/static/sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.116.1 · Meine Touren")
+    assert 'SL_APPV = "3.116.1"' in (ROOT / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v265"' in (ROOT / "app/static/sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs/versionen/3.115.1.md").exists()

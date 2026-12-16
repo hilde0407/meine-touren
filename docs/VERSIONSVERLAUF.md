@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.116.1 – Leistenfarbe oben
+
+- Android-App: Statusleiste und unterer Rand übernehmen die Farbe der Kopfzeile (hell/dunkel). Einzelheiten: docs/versionen/3.116.1.md.
+
 ## Version 3.116.0 – Android-Zielniveau 36
 
 - Android-App: compileSdk/targetSdk 36, Rand-zu-Rand-Rahmen, Zurück-Rückruf, neue Bauwerkzeuge. Einzelheiten: docs/versionen/3.116.0.md.
