@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, wf_meine, wf_vorschlag, flug, pisten, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung
+from . import grenzen, speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, wf_meine, wf_vorschlag, flug, pisten, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -169,6 +169,9 @@ async def auth_mw(request: Request, call_next):
     elif path.startswith(PROTECTED) and not _open_api(path) and not public:
         return JSONResponse({"detail": "Bitte anmelden"}, status_code=401)
     return await call_next(request)
+
+
+app.add_middleware(grenzen.GrenzenMiddleware)     # 3.112.5 (MT-11): Größengrenzen für Anfragekörper, ganz außen (nach allen übrigen Schichten angefügt)
 
 
 def startup():
@@ -557,14 +560,14 @@ def api_jobs():
     return jobs.snapshot()
 
 
-IMPORT_FILE_MAX = 100 * 1024 * 1024
-IMPORT_TOTAL_MAX = 300 * 1024 * 1024
+IMPORT_FILE_MAX = grenzen.IMPORT_FILE_MAX
+IMPORT_TOTAL_MAX = grenzen.IMPORT_TOTAL_MAX
 
 
 @app.post("/api/import-files")
 async def api_import_files(files: list[UploadFile] = File(...), dry_run: bool = False, portals_: str = Query("", alias="portals")):
     items, total = [], 0
-    for f in files:                                        # 3.112.1 (MT-11): Größengrenze je Datei und insgesamt, gelesen in Stücken
+    for f in files:                                        # 3.112.1/3.112.5 (MT-11): Größengrenze je Datei und insgesamt, gelesen in Stücken (die ganze Anfrage prüft zuvor grenzen.GrenzenMiddleware)
         buf = bytearray()
         while True:
             chunk = await f.read(1 << 20)
@@ -572,8 +575,10 @@ async def api_import_files(files: list[UploadFile] = File(...), dry_run: bool = 
                 break
             buf += chunk
             total += len(chunk)
-            if len(buf) > IMPORT_FILE_MAX or total > IMPORT_TOTAL_MAX:
-                raise HTTPException(413, "Datei zu groß")
+            if len(buf) > IMPORT_FILE_MAX:
+                raise HTTPException(413, grenzen.zu_gross_text("Datei-Import", IMPORT_FILE_MAX, zusatz=" je Datei"))
+            if total > IMPORT_TOTAL_MAX:
+                raise HTTPException(413, grenzen.zu_gross_text("Datei-Import", IMPORT_TOTAL_MAX))
         items.append((f.filename, bytes(buf).decode("utf-8", "replace"), f.filename))
     ps = tuple(p for p in portals_.split(",") if p in portals.PORTALS)
     if not jobs.start("Datei-Import", lambda: sync.import_items(items, ps, dry_run)):
@@ -909,7 +914,7 @@ async def photo_upload(file: UploadFile = File(...), rel: str = Form(...), taken
         taken = datetime.fromtimestamp(ts, zone).strftime("%Y:%m:%d %H:%M:%S")
     if not tour and not force and photos.only_tracked() and not photos.in_track(ts, photos.track_windows()):
         return {"ok": True, "skipped": True}     # keine GPS-Strecke zu diesem Foto
-    raw = await file.read()
+    raw = await grenzen.lies_begrenzt(file, grenzen.FOTO_MAX, "Foto-Upload", lambda t: HTTPException(413, t))     # 3.112.5 (MT-11)
     if raw_mode:                      # Original (HEIC, großes JPEG …): der Server verkleinert
         try:
             raw = photos.to_jpeg_bytes(raw)
@@ -942,7 +947,7 @@ async def photo_upload(file: UploadFile = File(...), rel: str = Form(...), taken
 async def photo_meta(file: UploadFile = File(...)):
     """Aufnahmezeit, Zeitzonen-Zusatz und Aufnahmeort aus einem Bild lesen (für HEIC, die der Browser nicht selbst lesen kann)."""
     import io
-    raw, offs, la, lo = photos.exif_fields(io.BytesIO(await file.read()))
+    raw, offs, la, lo = photos.exif_fields(io.BytesIO(await grenzen.lies_begrenzt(file, grenzen.FOTO_MAX, "Foto-Auslesen", lambda t: HTTPException(413, t))))     # 3.112.5 (MT-11)
     if raw is None and la is None:
         return {"ok": False}
     t = str(raw).strip()[:19] if raw else ""

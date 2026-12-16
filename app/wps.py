@@ -1,11 +1,10 @@
 """Wegpunkte mit Notiz (in der Android-App unterwegs gesetzt) und die Erzählung zu einer Tour."""
 import re
-import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Request
 
-from . import db
+from . import db, xmlsafe      # 3.112.5 (MT-16): XML nur über xmlsafe (defusedxml)
 
 router = APIRouter()
 
@@ -28,8 +27,8 @@ def from_gpx(gpx):
     if "<wpt" not in gpx:
         return out
     try:
-        root = ET.fromstring(gpx.encode("utf-8") if isinstance(gpx, str) else gpx)
-    except ET.ParseError:
+        root = xmlsafe.fromstring(gpx.encode("utf-8") if isinstance(gpx, str) else gpx)
+    except xmlsafe.ParseError:
         return out
     for w in root.iter():
         if not w.tag.endswith("wpt"):

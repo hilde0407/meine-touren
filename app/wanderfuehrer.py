@@ -11,12 +11,11 @@ import re
 import json
 import time
 import zipfile
-from xml.etree import ElementTree as ET
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 
-from . import config, db, gpxtools, wf_beschreibung, wf_meine
+from . import config, db, gpxtools, wf_beschreibung, wf_meine, xmlsafe      # 3.112.5 (MT-16): XML nur über xmlsafe (defusedxml)
 
 router = APIRouter()
 
@@ -51,7 +50,7 @@ def jahre_zaehlen(tours, tz=None):
 
 
 def _guide_parse(text, fallback):
-    root = ET.fromstring(text)
+    root = xmlsafe.fromstring(text)
     loc = lambda el: el.tag.split("}")[-1]
     pts, names = [], []
     for el in root.iter():
@@ -80,7 +79,7 @@ def guide_stats(text, pts):
     up = None
     try:
         els = []
-        for el in ET.fromstring(text).iter():
+        for el in xmlsafe.fromstring(text).iter():
             if el.tag.split("}")[-1] in ("trkpt", "rtept"):
                 for ch in el:
                     if ch.tag.split("}")[-1] == "ele" and ch.text:

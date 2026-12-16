@@ -12,11 +12,12 @@ from urllib.parse import quote
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
-from . import ctx
+from . import ctx, grenzen
 
 router = APIRouter()
-MAX_BYTES = 300 * 1024 * 1024
-MAX_TOTAL = 400 * 1024 * 1024
+MAX_BYTES = grenzen.DL_MAX                  # 3.112.5 (MT-11): Grenzen stehen gesammelt in app/grenzen.py
+MAX_TOTAL = grenzen.DL_TOTAL_MAX
+MAX_USER = grenzen.DL_USER_MAX              # je Benutzer (auch Betrachter dürfen /api/dl benutzen): sie verdrängen höchstens ihre eigenen Dateien
 TTL = 600
 MIMES = {"application/json", "application/gpx+xml", "video/mp4", "video/webm", "text/plain", "application/zip", "text/csv"}
 _S = {}
@@ -28,23 +29,30 @@ def _name(n):
     return n or "datei"
 
 
-def _aufraeumen(neu=0):
+_KEINER = object()          # „kein Benutzer angegeben“ (ohne Konten ist die Benutzerkennung selbst None und zählt als ein Benutzer)
+
+
+def _aufraeumen(neu=0, uid=_KEINER):
     now = time.time()
     for k in [k for k, v in _S.items() if now - v[0] > TTL]:
         _S.pop(k, None)
+    while uid is not _KEINER and any(v[1] == uid for v in _S.values()) and sum(len(v[4]) for v in _S.values() if v[1] == uid) + neu > MAX_USER:
+        _S.pop(min((k for k, v in _S.items() if v[1] == uid), key=lambda k: _S[k][0]), None)
     while _S and sum(len(v[4]) for v in _S.values()) + neu > MAX_TOTAL:
         _S.pop(min(_S, key=lambda k: _S[k][0]), None)
 
 
 @router.post("/api/dl")
 async def api_dl_put(request: Request, name: str = "datei", mime: str = "application/octet-stream"):
-    if int(request.headers.get("content-length") or 0) > MAX_BYTES:
-        raise HTTPException(413, "Die Datei ist zu groß (höchstens %d MB)" % (MAX_BYTES // 1048576))
+    zu_gross = HTTPException(413, grenzen.zu_gross_text("Speichern", MAX_BYTES))
+    cl = request.headers.get("content-length") or ""
+    if cl.isdigit() and int(cl) > MAX_BYTES:
+        raise zu_gross
     buf = bytearray()
     async for chunk in request.stream():
         buf += chunk
         if len(buf) > MAX_BYTES:
-            raise HTTPException(413, "Die Datei ist zu groß (höchstens %d MB)" % (MAX_BYTES // 1048576))
+            raise zu_gross
     if not buf:
         raise HTTPException(400, "Die Datei ist leer")
     mime = mime.split(";")[0].strip().lower()
@@ -52,7 +60,7 @@ async def api_dl_put(request: Request, name: str = "datei", mime: str = "applica
     n = _name(name)
     tok = secrets.token_urlsafe(24)
     with _L:
-        _aufraeumen(len(buf))
+        _aufraeumen(len(buf), ctx._uid.get())
         _S[tok] = (time.time(), ctx._uid.get(), n, mime, bytes(buf))
     return {"url": "/api/dl/" + tok, "name": n}
 

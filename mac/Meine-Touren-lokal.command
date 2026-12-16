@@ -18,7 +18,7 @@ done
 [ -n "$PY" ] || { echo "Python 3.10 oder neuer fehlt. Installation: brew install python   (oder https://www.python.org/downloads/)"; read -p "Enter zum Beenden"; exit 1; }
 
 einrichten() {
-  if [ ! -x "$VENV/bin/uvicorn" ] || [ "$APP/requirements.txt" -nt "$VENV/.fertig" ]; then
+  if [ ! -x "$VENV/bin/uvicorn" ] || [ "$APP/requirements.txt" -nt "$VENV/.fertig" ] || ! "$VENV/bin/python" -c "import defusedxml" 2>/dev/null; then      # 3.112.5: defusedxml ist Pflicht (app/xmlsafe.py)
     echo "Einrichtung (einmalig, 1–2 Minuten) …"
     "$PY" -m venv "$VENV"
     "$VENV/bin/pip" install -q --upgrade pip

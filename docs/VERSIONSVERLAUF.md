@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.112.5 – Sicherheit: Größengrenzen, XML ohne Entitäten
+
+- Größengrenzen für Datei-Import, Foto-Upload, Foto-Auslesen, JSON-Anfragen und `/api/dl` (413 mit „<Vorgang> nicht möglich: Datei zu groß (höchstens N MB)“); Prüfung vor dem Einlesen.
+- Wanderführer-GPX und Wegpunkte werden mit `defusedxml` gelesen (neue Abhängigkeit); Entitäten-Bomben und externe Entitäten werden abgelehnt.
+
 ## Version 3.112.4 – Pistennamen: Abfrage leichter
 
 - Overpass-Abfrage mit 25 s Rechenzeit, zwei weitere Spiegel, drei Runden; bei „keine JSON-Antwort“ steht der Antwortanfang in der Ursache.
