@@ -39,6 +39,7 @@ import java.util.UUID;
 public class MainActivity extends Activity {
     private static final int REQ_PERM = 11, REQ_FILE = 12, REQ_PHOTO = 13;
     private WebView web;
+    private Raender raender;
     private Bridge bridge;
     private final BrueckenWaechter waechter = new BrueckenWaechter();      // 3.113.1: Brücken nur für eigene Seiten (Härtung zu MT-06)
     private CastBridge cast;
@@ -55,7 +56,8 @@ public class MainActivity extends Activity {
         Navi.initLang(this);
         AppLog.log("App gestartet, Server: " + prefs.getString("server", "-"));
         web = new WebView(this);
-        setContentView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        raender = new Raender(this, web);      // 3.114.0: Rand-zu-Rand ab Android 15 (targetSdk 35/36): Leisten als Rand um die Seite, Optik wie vorher
+        setContentView(raender.wurzel(), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -125,6 +127,12 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 if (waechter.fertig(url, server())) v.reload();
+                zurueckRegeln();
+            }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView v, String url, boolean isReload) {      // 3.114.0: Verlauf geändert (auch Seitenwechsel innerhalb der App) – Zurück-Rückruf nachführen
+                zurueckRegeln();
             }
 
             @Override
@@ -163,6 +171,7 @@ public class MainActivity extends Activity {
                 ((ViewGroup) getWindow().getDecorView()).addView(v, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
                 web.setVisibility(View.GONE);
                 immersive(true);
+                zurueckRegeln();
             }
 
             @Override
@@ -174,6 +183,7 @@ public class MainActivity extends Activity {
                 immersive(false);
                 if (customCb != null) customCb.onCustomViewHidden();
                 customCb = null;
+                zurueckRegeln();
             }
         });
         web.setDownloadListener((url, ua, cd, mime, len) -> {
@@ -268,6 +278,7 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         web.evaluateJavascript("window.dispatchEvent(new Event('mtresume'))", null);
+        zurueckRegeln();
     }
 
     @Override
@@ -306,11 +317,34 @@ public class MainActivity extends Activity {
         } catch (Exception e) { /* Vollbild ist nur Komfort */ }
     }
 
+    /** Bis Android 12 (und ohne Rückruf) die Zurück-Taste; ab Android 13 ruft der Rückruf unten diese Methode auf. */
     @Override
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
         if (web.canGoBack()) web.goBack();
         else super.onBackPressed();
+    }
+
+    /* 3.114.0: Zurück-Rückruf (Vorhersage-Zurück). Ab targetSdk 36 ruft Android onBackPressed() nicht mehr auf. Der Rückruf ist nur eingetragen,
+       solange die App selbst zurückgehen muss (Vollbild-Ansicht oder Seitenverlauf); sonst gilt die Systemgeste mit Vorschau (Zurück zum Startbildschirm). */
+    private android.window.OnBackInvokedCallback zurueckRueckruf;
+    private boolean zurueckAktiv;
+
+    private void zurueckRegeln() {
+        if (Build.VERSION.SDK_INT < 33 || web == null) return;
+        try {
+            boolean noetig = RandRegeln.rueckrufNoetig(customView != null, web.canGoBack());
+            if (noetig == zurueckAktiv) return;
+            android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+            if (noetig) {
+                if (zurueckRueckruf == null) zurueckRueckruf = () -> onBackPressed();
+                d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, zurueckRueckruf);
+            } else if (zurueckRueckruf != null) {
+                d.unregisterOnBackInvokedCallback(zurueckRueckruf);
+            }
+            zurueckAktiv = noetig;
+        } catch (Exception e) { AppLog.log("Zurück-Rückruf: " + e); }
     }
 
     @Override

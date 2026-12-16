@@ -8,12 +8,12 @@ def mtCode = mtVer[1].toInteger() * 10000 + mtVer[2].toInteger() * 100 + mtVer[3
 
 android {
     namespace 'de.meinetouren.app'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'de.meinetouren.app'
         minSdk 26
-        targetSdk 34
+        targetSdk 36        // 3.114.0: Google-Play-Vorgabe ab 31.08.2026; Verhaltensänderungen siehe docs/versionen/3.114.0.md
         versionCode mtCode
         versionName "${mtVer[1]}.${mtVer[2]}.${mtVer[3]}"
     }

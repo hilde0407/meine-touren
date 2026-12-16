@@ -35,9 +35,17 @@ jobs:
           printf '\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n' > "$SDK/licenses/android-sdk-license"
           printf '\n84831b9409646a918e30573bab4c9c91346d8abd\n' > "$SDK/licenses/android-sdk-preview-license"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+      - name: Android-Plattform 36 und Build-Tools 35 sicherstellen (3.114.0/2.59.0: compileSdk 36)
+        run: |
+          SM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SM" ]; then
+            "$SM" --install "platforms;android-36" "build-tools;35.0.0" >/dev/null || echo "::warning::sdkmanager konnte Plattform 36 nicht installieren – das Android-Gradle-Plugin versucht es beim Bau selbst"
+          else
+            echo "sdkmanager nicht gefunden – das Android-Gradle-Plugin lädt fehlende SDK-Teile beim Bau selbst"
+          fi
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.7"
+          gradle-version: "8.11.1"
       - name: Java-Prüfung der Aufzeichnungslogik
         run: |
           mkdir -p /tmp/jc
@@ -54,6 +62,8 @@ jobs:
           java -cp /tmp/jc de.meinetouren.app.UrlScopeCheck
           javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/UrlScope.java android/app/src/main/java/de/meinetouren/app/BrueckenWaechter.java tests/android/BrueckenWaechterCheck.java
           java -cp /tmp/jc de.meinetouren.app.BrueckenWaechterCheck
+          javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/RandRegeln.java tests/android/RandRegelnCheck.java
+          java -cp /tmp/jc de.meinetouren.app.RandRegelnCheck
       - name: Signierschlüssel bereitstellen (falls als Secret hinterlegt)
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

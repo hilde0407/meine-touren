@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.114.0](3.114.0.md) – Android-App: Zielniveau Android 16 (API 36): Rand-zu-Rand, Vorhersage-Zurück, Gradle-Plugin 8.10.1.
 - [3.113.1](3.113.1.md) – Sicherheit: JavaScript-Brücke der Android-App nur für eigene Seiten; keine Frames.
 - [3.113.0](3.113.0.md) – Neuer Baustein „Letzter Skitag“ in der Übersicht (Bilanz und Zeitverteilung des jüngsten Skitags).
 - [3.112.6](3.112.6.md) – Video-Export: nie eine leere Aufnahme.
