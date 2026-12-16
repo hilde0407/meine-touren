@@ -50,14 +50,14 @@ Object.assign(window.SL_WT, {
         months = (+last.slice(0, 4) - +first.slice(0, 4)) * 12 + +last.slice(5, 7) - +first.slice(5, 7) + 1, yearly = months > 36,
         key = t => (yearly ? t.y : t.y * 12 + t.m - 1), g = new Map();
       A.forEach(t => {
-        const k = key(t), e = g.get(k) || {n: 0, km: 0, h: 0};
+        const k = key(t), e = g.get(k) || {n: 0, km: 0, hv: 0};
         e.n++;
         e.km += t.km;
-        e.h += t.hv;      // 3.115.1: Bewegungszeit (Ø Tempo = Strecke durch Bewegungszeit)
+        e.hv += t.hv;      // 3.115.1: Bewegungszeit (Ø Tempo = Strecke durch Bewegungszeit)
         g.set(k, e);
       });
       const un = pace ? "km/h" : "km", k0 = Math.min(...g.keys()),
-        pts = [...g.entries()].sort((x, y) => x[0] - y[0]).map(([k, e]) => ({x: k - k0, v: pace ? (e.h ? e.km / e.h : 0) : e.km / e.n,
+        pts = [...g.entries()].sort((x, y) => x[0] - y[0]).map(([k, e]) => ({x: k - k0, v: pace ? (e.hv ? e.km / e.hv : 0) : e.km / e.n,
           l: yearly ? String(k) : `${MON[k % 12]} ${Math.floor(k / 12)}`})).filter(p => p.v > 0);
       pts.forEach(p => (p.t = `${nf(p.v, 1)} ${un}`));
       if (pts.length < 3) return slNote(b, "Für eine Entwicklung braucht es mindestens drei " + (yearly ? "Jahre" : "Monate") + " mit Touren.");

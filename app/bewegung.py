@@ -3,7 +3,7 @@
 Ø Tempo heißt in Meine Touren überall Strecke geteilt durch die BEWEGUNGSZEIT (wie im Tourentagebuch), nie durch die Gesamtdauer.
 Die Bewegungszeit einer Tour ist die Zeit der Aufzeichnung ohne ihre Pausen; eine Pause ist ein Halt von mindestens 3 Minuten innerhalb von 25 m
 (dieselbe Regel wie die Karte „Analyse“ der Tourseite, `analyse()` in js/08-analyse.js; die Zahlen beider sind gleich). Die Bewegungszeit ist nie länger
-als die gespeicherte Dauer.
+als die gespeicherte Dauer; ist die Zeit der Strecke kürzer als die halbe gespeicherte Dauer (Zeitstempel passen nicht zur Tour), gibt es keine und es gilt die Dauer.
 
 Gerechnet wird aus der Strecke (Punkte [lat, lng, Höhe, Zeit in ms]; lokale GPX in voller Auflösung, sonst der Routen-Zwischenspeicher). Das Ergebnis liegt je Tour
 als Zwischenspeicher in cache/bewegung/<id>.json und gilt nur, solange die Quelldatei gleich bleibt (Änderungszeit + Größe). Gespeichert wird nichts in der Datenbank:
@@ -21,6 +21,7 @@ from . import config, routes, tracks, trackfix
 ALGO = 1                       # Version der Rechenvorschrift: bei Änderung werden alle Zwischenwerte ungültig
 PAUSE_S = 180                  # ein Halt ab 3 Minuten ist eine Pause
 PAUSE_RADIUS_M = 25            # … innerhalb dieses Umkreises um den Haltepunkt
+MIN_ANTEIL = 0.5               # die Zeit der Strecke muss mindestens so viel der gespeicherten Dauer ausmachen, sonst gilt die Dauer
 BUDGET_S = 6.0                 # so lange rechnet ein Aufruf höchstens an noch nicht berechneten Touren
 _MEM = {}                      # (Zwischenspeicher-Ordner, Tour) -> (Signatur, Ergebnis): spart das Lesen der Dateien
 
@@ -119,6 +120,8 @@ def moving_s(tid, dur_s=None, allow_compute=True):
         return None
     m = r["total_s"] - r["pause_s"]
     if dur_s is not None and dur_s > 0:
+        if r["total_s"] < MIN_ANTEIL * float(dur_s):
+            return None                                   # Zeitstempel passen nicht zur gespeicherten Dauer (z. B. nachträglich gestreckt): keine verlässliche Bewegungszeit
         m = min(m, float(dur_s))
     return round(m) if m > 0 else None
 

@@ -99,7 +99,7 @@ async function anaRun(id) {
     ${
       A.total
         ? `<div class="r"><span>Bewegungszeit<small>${A.pauses.length} Pause${A.pauses.length === 1 ? "" : "n"} (ab 3 Min.) mit zusammen ${fmtDauer(A.pausedS)}</small></span><b>${fmtDauer(bewS(t, A))}</b></div>
-    <div class="r"><span>Ø Tempo<small>Strecke durch Bewegungszeit</small></span><b>${fmtTempo(t.km / Math.max(0.01, bewS(t, A) / 3600))}</b></div>`
+    <div class="r"><span>Ø Tempo<small>Strecke durch Bewegungszeit</small></span><b>${tempoKmh(t) != null ? fmtTempo(tempoKmh(t)) : "–"}</b></div>`
         : ""
     }</div>
    <h3 class="m16-0-8 fs18">Steigung (Anteil der Strecke)</h3><div class="stack">${GR.map((b, k) => `<div style="width:${(A.band[k] / tot) * 100}%;background:${b[2]}" title="${b[3]}"></div>`).join("")}</div>

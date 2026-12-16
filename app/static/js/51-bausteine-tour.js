@@ -347,7 +347,7 @@ function rbPaint(c, b, d) {
   if (d.eigene) parts.push(rbBlock(d.eigene, d.eigene.n === 1 ? "Gegenüber deiner Tour dieser Sportart in den 12 Monaten davor" : `Gegenüber deinen ${fmtAnzahl(d.eigene.n, "Tour", "Touren")} dieser Sportart in den 12 Monaten davor`));
   if (d.aehnliche) parts.push(rbBlock(d.aehnliche, `Gegenüber ${d.aehnliche.n} ähnlichen Touren auf dieser Strecke`));
   const bs = d.besuch ? `<p class="rbv"><b>Dein ${d.besuch.nr}. Besuch dieser Strecke</b> <span class="mut">(${d.besuch.von} Läufe insgesamt)</span></p>` : "";
-  b.innerHTML = `<div role="group" aria-label="Wie ist es gelaufen?">${bs}${parts.join("")}<p class="mut slcap">Üblich = Median der Vergleichstouren. Unter 80 % davon gilt als kürzer, weniger oder langsamer, über 125 % als länger, mehr oder schneller. Tempo = Strecke geteilt durch die gesamte Dauer.</p></div>`;
+  b.innerHTML = `<div role="group" aria-label="Wie ist es gelaufen?">${bs}${parts.join("")}<p class="mut slcap">Üblich = Median der Vergleichstouren. Unter 80 % davon gilt als kürzer, weniger oder langsamer, über 125 % als länger, mehr oder schneller. Ø Tempo = Strecke durch Bewegungszeit.</p></div>`;
   const first = RB_ROWS.map(([k]) => [k, (d.eigene && d.eigene.kennzahlen[k]) || (d.aehnliche && d.aehnliche.kennzahlen[k])]).find(([, m]) => m);
   slBadge(c, d.besuch ? `${d.besuch.nr}. Besuch` : first ? RB_WORD[first[0]][first[1].einordnung] : "");
 }

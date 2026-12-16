@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.115.1 – Ø Tempo durch Bewegungszeit, kürzerer Kopf von Ski und Tagesübersicht
+
+- „Ø Tempo“ ist überall Strecke durch **Bewegungszeit** (wie im Tourentagebuch), nicht mehr durch die Dauer: Tourseite, Tourblatt, PDF, Bausteine, Statistik, Ähnliche Touren, Rückblick, Bestwerte, Rekorde, eigene Kennzahl, Datenpflege. Neu `app/bewegung.py` (Zwischenspeicher je Tour, nichts in der Datenbank). Test `test_tempo_3151.py`.
+- Kopf der Ski-Seite: Abfahrten, Abstieg, Höchste Geschwindigkeit; Kopf der Tagesübersicht: Etappen, Pausen, Höchste Geschwindigkeit (Rest in Tagesbilanz bzw. Tourbilanz).
+
 ## Version 3.115.0 – Ein Wort je Sache, Rückfrage beim Leeren, Bausteine zusammengelegt
 
 - „Ø Tempo“ und „Höchster Punkt“ überall in vier Sprachen; Planung „Leeren“ fragt nach; Menü „Ansehen“ mit Flug, Ski, Tagesübersicht, 3D-Strecke (nur dort).

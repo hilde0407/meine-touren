@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.115.1](3.115.1.md) – Ø Tempo = Strecke durch Bewegungszeit überall; Kopf der Ski-Seite und der Tagesübersicht gekürzt.
 - [3.115.0](3.115.0.md) – Ø Tempo und Höchster Punkt überall, Rückfrage beim Leeren, Menü „Ansehen“, Bausteine zusammengelegt.
 - [3.113.2](3.113.2.md) – Bedienkonzept-Prüfung: Rücksprünge, „exportieren“, Tippflächen, Übersetzungen.
 - [3.113.1](3.113.1.md) – Sicherheit: JavaScript-Brücke der Android-App nur für eigene Seiten; keine Frames.
