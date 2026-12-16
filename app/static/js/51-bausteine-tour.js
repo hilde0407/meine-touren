@@ -279,7 +279,7 @@ Object.assign(window.SL_WT, {
   delete W.miniprofil;
   const jahrRender = J.render, jahrPrev = J.preview;
   Object.assign(J, {
-    name: "Rang", title: cfg => (cfg && cfg.bezug === "strecke" ? "Rang auf dieser Strecke" : "Rang im Jahr"), defaults: {bezug: "jahr", metric: "km", scope: "all"},
+    name: "Rang", titelNachAuswahl: true, title: cfg => (cfg && cfg.bezug === "strecke" ? "Rang auf dieser Strecke" : "Rang im Jahr"), defaults: {bezug: "jahr", metric: "km", scope: "all"},
     desc: "Die wievielte Tour das ist: im Jahr (nach Strecke, Aufstieg oder Dauer, mit allen Touren des Jahres als Säulen) oder auf derselben Strecke (nach Tempo, mit Link zur Auswertung).",
     fields: [
       {k: "bezug", kind: "radio", def: "jahr", label: "Rang", options: [["jahr", "Im Jahr"], ["strecke", "Auf dieser Strecke"]]},
@@ -289,11 +289,11 @@ Object.assign(window.SL_WT, {
     render: (c, b, cfg, ctx) => (cfg && cfg.bezug === "strecke" ? V.render(c, b, cfg, ctx) : jahrRender(c, b, cfg, ctx)),
   });
   W.steigtempo = {
-    fam: "tour", cat: "grafik", icon: "trend", name: "Steigung und Tempo", multi: true, cfgOnAdd: true, defaults: {ansicht: "tempo"},
+    fam: "tour", cat: "grafik", icon: "trend", name: "Steigung und Tempo", multi: true, titelNachAuswahl: true, defaults: {ansicht: "tempo"},
     title: cfg => (SV[(cfg && cfg.ansicht) || "tempo"] || SV.tempo).title(cfg),
     desc: "Alles zur Steigung der Strecke: dein Tempo bergauf, eben und bergab als drei Kacheln, die Verteilung der Steigung auf sieben Klassen oder das Höhenprofil nach Steigung eingefärbt.",
     fields: [{k: "ansicht", kind: "radio", def: "tempo", label: "Ansicht", options: [["tempo", "Tempo bergauf, eben, bergab"], ["verteilung", "Steigungs-Verteilung"], ["profil", "Höhenprofil nach Steigung"]]}],
-    preview: () => SV.verteilung.preview(),
+    preview: () => SV.tempo.preview(),
     render: (c, b, cfg, ctx) => (SV[(cfg && cfg.ansicht) || "tempo"] || SV.tempo).render(c, b, cfg || {}, ctx),
   };
 }
