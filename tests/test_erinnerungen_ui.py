@@ -2,7 +2,7 @@
 Breiten, Einzelbild-Show (Automatik, Pause, „weniger Bewegung“), weitere Kacheln, Standard wiederherstellen, Link zur Diashow, 390 px hell und dunkel ohne Überlauf, Englisch.
 Wettlauf-Regel: nach jeder Aktion auf den Zustand warten (wait_for_function mit Pfeilfunktion / expect, 15 s), nie nur schlafen. Mit TS_SHOTS=<Ordner> entstehen Screenshots."""
 import json
-from tests.helpers_ui import ms  # noqa: E402,F401
+from tests.helpers_ui import ms, heute  # noqa: E402,F401
 import os
 import re
 import socket
@@ -28,7 +28,7 @@ from datetime import date, datetime
 from app import db
 from app.gpxtools import TZ
 db.init()
-today = date.today()
+today = date.fromisoformat(os.environ.get("MT_TEST_TODAY") or date.today().isoformat())          # Tag des Laufstarts (tests/helpers_ui.heute), auch im Unterprozess
 def back(y):
     try:
         return today.replace(year=today.year - y)
@@ -458,7 +458,7 @@ def test_slideshow_understands_the_link_parameters(pw, app):
     b = pw.chromium.launch()
     for q, want in (("day=%s&before=%d&sport=hike", ["day=", "before=", "sport=hike"]), ("best=60", ["best=true", "limit=60"]), ("recent=1&from=2020-01-01&to=2030-01-01", ["recent=true", "date_from=2020-01-01", "date_to=2030-01-01"])):
         from datetime import date
-        q = q % (date.today().strftime("%m-%d"), date.today().year, ) if "%" in q else q
+        q = q % (heute().strftime("%m-%d"), heute().year, ) if "%" in q else q
         pg = b.new_page()
         reqs = []
         pg.on("request", lambda r: reqs.append(r.url))

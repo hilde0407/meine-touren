@@ -7,7 +7,7 @@ import pytest
 
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import T  # noqa: E402
+from tests.helpers_ui import T, heute  # noqa: E402
 from tests.test_wanderfuehrer_353_ui import B1, B2, B3, B4, app, pw, _card, _ctx, _open, _page, _shots  # noqa: E402,F401
 
 GEO_ZAEHLER = "window.__geo = 0; if (navigator.geolocation) { const o = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation); navigator.geolocation.getCurrentPosition = (...a) => { window.__geo++; return o(...a); }; }"
@@ -19,7 +19,7 @@ def _progress(app):
 
 
 def test_dieses_jahr_im_buchkopf_und_jahresuebersicht(pw, app):
-    jahr = str(datetime.now().year)
+    jahr = str(heute().year)
     gp = {b["book"]: b for b in _progress(app)}
     ctx = _ctx(pw)
     pg = _page(ctx)

@@ -11,14 +11,14 @@ from datetime import date
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
-from tests.helpers_ui import press_until_gone, quiet, settled  # noqa: E402
+from tests.helpers_ui import press_until_gone, quiet, settled, heute  # noqa: E402
 from tests.test_seitenlayout_ui import T, _api, _browser, _edit, pw  # noqa: E402,F401
 from tests.test_statistik_ui import TL, app  # noqa: E402,F401
 from tests.test_tourseite_ui import _shot  # noqa: E402
 
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik")
-YEAR = date.today().year
-DOY = (date.today() - date(YEAR, 1, 1)).days + 1
+YEAR = heute().year
+DOY = (heute() - date(YEAR, 1, 1)).days + 1
 ALT = [
     {"id": "w1", "type": "jahresziel", "cfg": {"metric": "km", "goal": 1200}},
     {"id": "w2", "type": "jahresziele", "cfg": {}},

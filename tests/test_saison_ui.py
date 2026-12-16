@@ -13,11 +13,11 @@ from tests.test_seitenlayout_ui import T, _api, _browser, _edit, pw  # noqa: F40
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_tourseite_ui import _shot
 from tests.test_bausteine_konfig_ui import open_gear, save_dialog
-from tests.helpers_ui import quiet, ms  # noqa: E402
+from tests.helpers_ui import quiet, ms, heute  # noqa: E402
 
 TL = ms(30000)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik", "reise", "reisen", "fotos", "karte")
-TODAY = datetime.date.today()
+TODAY = heute()
 MON = TODAY - datetime.timedelta(days=TODAY.weekday())
 ELAPSED = TODAY.weekday() + 1
 

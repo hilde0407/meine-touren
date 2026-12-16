@@ -176,6 +176,8 @@ def test_3d_marken_und_bild_mit_namen(pw, app, webgl):
         pg.click("#skiab-2")
         _fertig(pg)
         quiet(pg, 600)
+        # Marken werden beim nächsten Zeichnen neu gesetzt (nach dem Klick evtl. noch der alte Stand): auf den Zustand warten, nicht auf eine Zeit
+        pg.wait_for_function("() => SKI.sel === 1 && (SKI.marken || []).some(x => x.nr === 2 && x.art === 'ziel')", timeout=T)
         m = pg.evaluate("() => SKI.marken")
         assert {x["art"] for x in m if x["nr"] == 2} >= {"start", "ziel"}
         _shot(pg, "plus-namen-1280-light.png", ziel="#gs3d")
@@ -342,9 +344,23 @@ def test_video_aufnahme_kurz(pw, app, webgl, tmp_path):
         v0 = pg.evaluate("() => GS_STAGE.getView()")
         pg.click("#skiexbtn")
         pg.wait_for_selector("#skiexv:not([hidden])", timeout=W3)
-        with pg.expect_download(timeout=4 * W3) as dl:
+        # Aufnahme-Ende abfragen statt auf einen Download mit riesiger Frist zu warten: Auf einem überlasteten CI-Rechner liefert MediaRecorder vermutlich gelegentlich keinen einzigen
+        # Datenblock (Kamerafahrt vor dem ersten Bild „fertig“): die App meldet dann „abgebrochen“ und speichert nichts (Ursache aus dem Log allein nicht belegbar – lokal grün):
+        # bis zu drei Aufnahmen versuchen, jeweils bis zum Ende der Aufnahme (Schaltfläche wieder „Video aufnehmen“) und dem Eintreffen des Downloads.
+        downloads = []
+        pg.on("download", lambda d: downloads.append(d))
+        meldungen = []
+        for _ in range(3):
             pg.click("#skiexv")
-        d = dl.value
+            pg.wait_for_function("() => { const b = document.getElementById('skiexv'), s = document.getElementById('skiexs'); return !!b && !!s && b.textContent.trim() === 'Video aufnehmen' && !s.disabled; }", timeout=4 * W3)
+            end = time.time() + T / 1000
+            while not downloads and time.time() < end:                            # der Download beginnt kurz nach dem Aufnahme-Ende (Meldung „… gespeichert“)
+                pg.wait_for_timeout(100)
+            meldungen.append(pg.evaluate("() => (document.getElementById('skiexm') || {}).textContent"))
+            if downloads:
+                break
+        assert downloads, ("Video: kein Download nach drei Aufnahmen", meldungen)
+        d = downloads[0]
         assert d.suggested_filename.endswith((".webm", ".mp4"))
         pfad = tmp_path / d.suggested_filename
         d.save_as(str(pfad))

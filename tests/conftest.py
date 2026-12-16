@@ -28,7 +28,15 @@ os.environ.setdefault("MT_NO_WARM", "1")
 # zufälligen Fehlschläge test_layout_cfg_validation, FileNotFoundError im selben Prozess u. a.; je länger der Worker lief, desto mehr Threads). Die Browser-Tests setzen es für ihre Server schon lange selbst.
 os.environ.setdefault("MT_NO_SCHEDULER", "1")
 
-from tests.helpers_ui import FAKTOR, QUIET_INIT_JS, gpu_ruhe, ms  # noqa: E402
+# Eine Zeitzone für alles (siehe helpers_ui „Zeit“): vor dem Import der App (config.TZ_NAME liest TZ) und vor dem Start von Unterprozessen (Server, Seeds) und Chromium setzen.
+# MT_TEST_TZ erlaubt, zur Prüfung eine andere Zone zu erzwingen. Unter Windows kennt die C-Laufzeit Namen wie Europe/Berlin nicht: dort nur die Browser-Zeitzone (und die Vorgabe der App).
+if os.name != "nt":
+    os.environ["TZ"] = os.environ.get("MT_TEST_TZ") or "Europe/Berlin"
+    time.tzset()
+
+from tests.helpers_ui import FAKTOR, QUIET_INIT_JS, browser_uhr, gpu_ruhe, heute, ms  # noqa: E402
+
+heute()          # „heute“ des Laufs jetzt festhalten (MT_TEST_TODAY); xdist-Worker erben es
 
 
 # Stresstest für Wettläufe: MT_CPU_THROTTLE=4 bremst die CPU jeder Seite im Browser um den Faktor 4 (Chromium-DevTools-Protokoll) – Flakes zeigen sich dann auch auf einem schnellen Rechner.
@@ -53,7 +61,9 @@ class _Handle:
 
     def new_context(self, **kw):
         buendel = kw.pop("mt_buendel", False)                      # 3.77.0: „Wiederholungen bündeln“ ist in Tests aus (die Listen-Tests erwarten Einzelzeilen); tests/test_buendel_3770_ui.py schaltet es mit mt_buendel=True ein
+        kw.setdefault("timezone_id", os.environ.get("MT_TEST_TZ") or "Europe/Berlin")          # dieselbe Zone wie Server und Testprozess (siehe oben)
         c = self._real.new_context(**kw)
+        browser_uhr(c)                                              # nur wenn der Lauf über Mitternacht ging: Tag des Laufstarts
         if FAKTOR != 1:                                             # zentrale Wartezeit-Skalierung (helpers_ui.FAKTOR): Standardgrenzen von Playwright (30 s) mitziehen
             c.set_default_timeout(ms(30000))
             c.set_default_navigation_timeout(ms(30000))

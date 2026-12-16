@@ -8,8 +8,9 @@ from datetime import date, timedelta
 import pytest
 
 from tests.test_core import fresh  # noqa: F401
+from tests.helpers_ui import heute  # noqa: E402
 
-HEUTE = date.today()
+HEUTE = heute()
 
 
 def _tour(vor_tagen, dauer_s=3600, up_m=None, hist=None):

@@ -18,7 +18,7 @@ from pathlib import Path
 from tests.test_bausteine_ui import EXTRA, T, TEXTCONTRAST, _api, _edit, _reset, _shot, _tour  # noqa: F401
 from tests.test_bausteine_ui import pw  # noqa: F401  (Fixture)
 from tests.test_tourseite_ui import LAUNCH, SEED, _wait
-from tests.helpers_ui import entferne, quiet  # noqa: E402
+from tests.helpers_ui import entferne, quiet, heute  # noqa: E402
 
 # Zusätzliche Touren im laufenden Jahr, damit der Aktivitätsfilter die Zahlen wirklich verändert (Tage vor heute, Sportart, Strecke in m)
 MORE = """
@@ -56,7 +56,7 @@ GEAR = '.slit[data-sl="jahr"] [data-a="cfg"]'
 NUMS = "(sel) => [...document.querySelectorAll(sel + ' .hyn b')].map(e => e.textContent.trim())"
 SAVED = "() => { const s = document.getElementById('slsaved'); return !!s && s.textContent.trim() === 'Ansicht gespeichert'; }"
 DOC = "() => JSON.stringify([document.getElementById('slsaved') && document.getElementById('slsaved').textContent, SL.docs.uebersicht])"
-YEAR = datetime.now().year
+YEAR = heute().year
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -136,7 +136,7 @@ def test_dein_jahr_default_block_is_the_old_block(pw, app):
         assert pg.locator("#hyear .hyn span").all_inner_texts() == ["Touren", "Strecke", "Aufstieg", "Dauer"]
         wait_nums(pg, "#hyear", calc(rows, frm=f"{YEAR}-01-01"))
         assert pg.locator("#hyear .hym > div").count() == 12 and pg.locator("#hyear .hym .cur").count() == 1
-        assert pg.locator("#hyear .hym .cur span").inner_text() == "JFMAMJJASOND"[date.today().month - 1]  # laufender Monat hervorgehoben (Anfangsbuchstabe; nicht fest „N“: der Test scheiterte am 1.12.)
+        assert pg.locator("#hyear .hym .cur span").inner_text() == "JFMAMJJASOND"[heute().month - 1]  # laufender Monat hervorgehoben (Anfangsbuchstabe; nicht fest „N“: der Test scheiterte am 1.12.)
         assert pg.locator("#hyear .hcmp").count() == 1 and "gegenüber" in pg.locator("#hyear .hcmp").inner_text()
         assert _api(app, "uebersicht")["layout"] is None                                                       # nichts gespeichert
         assert not pg.errors, pg.errors
@@ -230,7 +230,7 @@ def test_gear_opens_dialog_filter_by_activity_changes_values_and_survives_reload
 def test_add_second_instance_via_catalog_configure_and_reload(pw, app):
     _reset(app)
     rows = tours(app)
-    today = date.today()
+    today = heute()
     m = today.year * 12 + today.month - 12
     start12 = date(m // 12, m % 12 + 1, 1).isoformat()
     pg = browser(pw, app)
@@ -286,7 +286,7 @@ def test_two_and_three_instances_values_ranges_titles(pw, app):
     _reset(app)
     _api(app, "uebersicht", "PUT", SEEDED)
     rows = tours(app)
-    today = date.today()
+    today = heute()
     m = today.year * 12 + today.month - 12
     start12 = date(m // 12, m % 12 + 1, 1).isoformat()
     pg = browser(pw, app, dpr=2)
@@ -323,7 +323,7 @@ def test_all_time_and_90_days_ranges_and_empty_filter(pw, app):
         pg.wait_for_function("() => document.querySelectorAll('main.home section.hyear').length === 4", timeout=T)
         wait_nums(pg, "#tlw-wa", calc(rows, ["hike"]))
         assert pg.locator("#tlw-wa h2").inner_text() == "Deine Touren insgesamt" and pg.locator("#tlw-wa .hym > div").count() <= 12
-        frm = (date.today() - timedelta(days=89)).isoformat()
+        frm = (heute() - timedelta(days=89)).isoformat()
         wait_nums(pg, "#tlw-wb", calc(rows, frm=frm))
         assert pg.locator("#tlw-wb h2").inner_text() == "Deine letzten 90 Tage" and pg.locator("#tlw-wb .hym > div").count() == 13
         wait_nums(pg, "#tlw-wc", [0, 0, 0, 0])
@@ -342,7 +342,7 @@ def test_other_widgets_honour_activity_range_and_count(pw, app):
     _reset(app)
     rows = tours(app)
     jog = [t for t in rows if t["sport"] == "jogging"][:3]
-    frm = (date.today() - timedelta(days=89)).isoformat()
+    frm = (heute() - timedelta(days=89)).isoformat()
     hike90 = [t for t in rows if t["sport"] == "hike" and t["date"][:10] >= frm]
     _api(app, "uebersicht", "PUT", {"widgets": [
         {"id": "wl", "type": "letzte", "cfg": {"n": 3, "sports": ["jogging"]}},

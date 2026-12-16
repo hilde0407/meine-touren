@@ -12,9 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from tests.test_core import fresh  # noqa: F401,E402
 from app import baustein_umzug as umzug, db, hinweise  # noqa: E402
 from app.gpxtools import TZ  # noqa: E402
+from tests.helpers_ui import heute  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-YEAR = date.today().year
+YEAR = heute().year
 ALT = [
     {"id": "w1", "type": "jahresziel", "cfg": {"metric": "km", "goal": 1200, "sports": ["hike"], "title": "Mein Ring"}},
     {"id": "w2", "type": "jahresziele", "cfg": {"year": "last"}},

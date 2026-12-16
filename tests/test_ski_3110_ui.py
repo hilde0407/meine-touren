@@ -135,6 +135,8 @@ def test_marken_start_ziel_lifte_einfache_ansicht(pw, app):
         assert starts == [1, 2, 3]
         assert any(x["art"] == "lift" for x in m) and any(x["art"] == "tal" for x in m)
         pg.click("#skiab-2")
+        # Marken werden beim nächsten Zeichnen neu gesetzt (nach dem Klick evtl. noch der alte Stand): auf den Zustand warten, nicht auf eine Zeit
+        pg.wait_for_function("() => SKI.sel === 1 && (SKI.marken || []).some(x => x.nr === 2 && x.art === 'ziel')", timeout=T)
         m = pg.evaluate("() => SKI.marken")
         assert {x["art"] for x in m if x["nr"] == 2} >= {"start", "ziel"}    # die gewählte Abfahrt zeigt immer Start und Ziel
         assert pg.errors == []

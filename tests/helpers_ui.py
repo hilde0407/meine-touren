@@ -3,6 +3,7 @@
 Grundsatz: nie auf eine feste Zeit warten, sondern auf einen Zustand. Wer nur „die Seite soll fertig aufgebaut sein“ meint, nimmt `quiet`/`settled`;
 wer einen bestimmten Zustand erwartet, wartet darauf (`expect(...)`, `wait_for_function`, `wait_route`, `open_details`).
 """
+import datetime
 import os
 import socket
 import time
@@ -23,6 +24,40 @@ def _faktor():
 
 
 FAKTOR = _faktor()
+
+# --- Zeit: eine Zeitzone und ein „heute“ für den ganzen Lauf -------------------------------------------------------------------------------------------------
+# Ursache mehrerer Fehlschläge um Mitternacht: Server und Seed-Skripte rechnen in Europe/Berlin (config.TZ_NAME, Vorgabe der App), der Testprozess und der Browser dagegen in der Zeitzone
+# des Rechners (CI: UTC) – zwischen 23 und 24 Uhr UTC sahen sie verschiedene Tage. Zweitens: Konstanten wie `TODAY` entstehen beim Import, Tests laufen bis zu 40 Minuten später;
+# lief der Lauf über Mitternacht, sah der Browser einen anderen Tag als die Konstante (Beispiel „2 Ruhetage“ statt „1 Ruhetag“, Seeds vom Vortag).
+# Deshalb (conftest.py): TZ=Europe/Berlin für Prozess, Server, Seeds und Browser (Kontext-timezone_id), und `heute()` = der Berlin-Tag beim Start des Laufs (MT_TEST_TODAY, wird an
+# Worker und Unterprozesse vererbt). Liegt die echte Zeit später auf einem anderen Tag, stellt conftest die Uhr jedes Browser-Kontexts auf diesen Tag zurück (`browser_uhr`).
+TEST_TZ = "Europe/Berlin"
+
+
+def _zone():
+    from zoneinfo import ZoneInfo
+    return ZoneInfo(os.environ.get("TZ") or TEST_TZ)
+
+
+def jetzt():
+    """Aktuelle Zeit in der Zeitzone des Laufs (zeitzonenbewusst)."""
+    return datetime.datetime.now(_zone())
+
+
+def heute():
+    """Der Kalendertag des Laufs: der Tag beim Start (MT_TEST_TODAY, JJJJ-MM-TT), nicht die Uhr zum Zeitpunkt des Aufrufs. Statt `date.today()` in Tests verwenden."""
+    v = os.environ.get("MT_TEST_TODAY")
+    if not v:
+        v = os.environ["MT_TEST_TODAY"] = jetzt().date().isoformat()
+    return datetime.date.fromisoformat(v)
+
+
+def browser_uhr(ctx):
+    """Liegt die echte Zeit auf einem anderen Tag als `heute()` (Lauf über Mitternacht), geht die Uhr des Browser-Kontexts auf denselben Tageszeitpunkt von `heute()` (sie läuft normal weiter).
+    Im Normalfall (gleicher Tag) bleibt der Kontext unverändert."""
+    n = jetzt()
+    if n.date() != heute():
+        ctx.clock.set_system_time(datetime.datetime.combine(heute(), n.timetz()))
 
 
 def ms(n):

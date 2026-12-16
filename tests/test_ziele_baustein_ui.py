@@ -7,11 +7,11 @@ from datetime import date
 import pytest
 
 from tests.test_statistik_ui import _api, _browser, _shot, app, clean, pw, T  # noqa: F401
-from tests.helpers_ui import toggle_details, ms
+from tests.helpers_ui import toggle_details, ms, heute
 from tests.test_tourseite_ui import CONTRAST, _settled
 
 expect = pytest.importorskip("playwright.sync_api").expect
-YEAR = date.today().year
+YEAR = heute().year
 
 
 def _goal(url, **g):

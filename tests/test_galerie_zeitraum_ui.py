@@ -2,7 +2,7 @@
 Galerie: Vorschau mit echten Zahlen (lazy, nicht bedienbar), Rückfall bei Fehlern ohne den Dialog zu blockieren, Kategorien, Suche, Hinweis „Bereits auf dieser Seite“, 390 px hell und dunkel.
 Zeitraum: Leiste auf der Übersicht (nur mit zeitbezogenen Bausteinen), Chips, Adresse, Speichern je Benutzer, Zurücksetzen, eigener Zeitraum je Baustein, Statistik-Filter unverändert (neu: Vorjahr)."""
 import datetime
-from tests.helpers_ui import ms  # noqa: E402,F401
+from tests.helpers_ui import ms, heute  # noqa: E402,F401
 
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
@@ -13,7 +13,7 @@ from tests.test_tourseite_ui import _shot
 
 TL = ms(30000)
 KEYS = ("tour-haupt", "tour-auswertung", "uebersicht", "statistik", "reise", "reisen", "fotos", "karte")
-CY = datetime.date.today().year
+CY = heute().year
 
 
 @pytest.fixture(autouse=True)

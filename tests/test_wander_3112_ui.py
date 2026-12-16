@@ -298,6 +298,8 @@ def test_marken_start_ziel_gipfel_pausen(pw, app):
         assert sorted(x["nr"] for x in m if x["art"] == "pause") == [1, 2]
         assert [x["nr"] for x in m if x["art"] == "ziel"] == [3]                      # nur das Ende des Tages; Enden vor Pausen haben keine eigene Marke
         pg.click("#waet-2")
+        # Marken werden beim nächsten Zeichnen neu gesetzt (nach dem Klick evtl. noch der alte Stand): auf den Zustand warten, nicht auf eine Zeit
+        pg.wait_for_function("() => (WA.marken || []).some(x => x.nr === 2 && x.art === 'ziel')", timeout=T)
         m = pg.evaluate("() => WA.marken")
         assert {x["art"] for x in m if x["nr"] == 2} >= {"start", "ziel"}            # die gewählte Etappe zeigt immer Start und Ende
         assert pg.errors == []

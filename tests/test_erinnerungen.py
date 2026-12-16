@@ -9,6 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from tests.test_core import fresh  # noqa: F401
+from tests.helpers_ui import heute  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -25,7 +26,7 @@ def _ts(d, h=10):
 
 
 def _years_back(n):
-    t = date.today()
+    t = heute()
     try:
         return t.replace(year=t.year - n)
     except ValueError:                              # 29. Februar
@@ -36,8 +37,8 @@ def _seed():
     """Fünf Touren (zwei an einem Kalendertag wie heute in früheren Jahren) mit 13 Fotos; Bewertung und Schärfe stehen schon, damit nichts nachgerechnet werden muss."""
     from app import db
     db.init()
-    tours = [("h0", "Heute vor einem Jahr", "hike", _years_back(1)), ("h1", "Heute vor zwei Jahren", "mtb", _years_back(2)), ("a0", "Rad am See", "mtb", date.today() - timedelta(days=9)),
-             ("a1", "Wanderung alt", "hike", date.today() - timedelta(days=200)), ("a2", "Joggen", "jogging", date.today() - timedelta(days=30))]
+    tours = [("h0", "Heute vor einem Jahr", "hike", _years_back(1)), ("h1", "Heute vor zwei Jahren", "mtb", _years_back(2)), ("a0", "Rad am See", "mtb", heute() - timedelta(days=9)),
+             ("a1", "Wanderung alt", "hike", heute() - timedelta(days=200)), ("a2", "Joggen", "jogging", heute() - timedelta(days=30))]
     for tid, name, sp, d in tours:
         ts = _ts(d, 9)
         db.execute("INSERT INTO tours(id,name,sport,start_ts,end_ts,dist_m,dur_s,up_m,down_m,status,source) VALUES(?,?,?,?,?,5000,3600,100,100,'t','komoot')", (tid, name, sp, ts, ts + 3600))
@@ -49,7 +50,7 @@ def _seed():
             n += 1
             db.execute("INSERT INTO photos(path,mtime,size,taken_ts,tour_id,dated,rating,sharp,manual) VALUES(?,?,?,?,?,1,?,?,0)",
                        (f"/nirgends/geheim/p{n}.jpg", 1.0, 1000, base + 600 * (i + 1), tid, 5 if n in (1, 4, 6) else 0, 10.0))
-    db.execute("INSERT INTO photos(path,mtime,size,taken_ts,tour_id,dated,rating,sharp,manual) VALUES('/nirgends/geheim/abgelehnt.jpg',1.0,1000,?, 'a0',1,5,10.0,2)", (_ts(date.today() - timedelta(days=9), 12),))
+    db.execute("INSERT INTO photos(path,mtime,size,taken_ts,tour_id,dated,rating,sharp,manual) VALUES('/nirgends/geheim/abgelehnt.jpg',1.0,1000,?, 'a0',1,5,10.0,2)", (_ts(heute() - timedelta(days=9), 12),))
     return n
 
 
@@ -82,26 +83,26 @@ def test_filter_by_activity():
 def test_filter_by_period():
     _seed()
     with _client() as c:
-        a = (date.today() - timedelta(days=40)).isoformat()
+        a = (heute() - timedelta(days=40)).isoformat()
         got = _get(c, date_from=a, limit=100).json()
         assert {p["tour_id"] for p in got} == {"a0", "a2"}
-        got = _get(c, date_from=a, date_to=(date.today() - timedelta(days=20)).isoformat(), limit=100).json()
+        got = _get(c, date_from=a, date_to=(heute() - timedelta(days=20)).isoformat(), limit=100).json()
         assert {p["tour_id"] for p in got} == {"a2"}
-        assert {p["tour_id"] for p in _get(c, date_from=date.today().isoformat(), date_to=date.today().isoformat(), limit=100).json()} == set()
-        assert len(_get(c, date_to=date.today().isoformat(), limit=100).json()) == 14
+        assert {p["tour_id"] for p in _get(c, date_from=heute().isoformat(), date_to=heute().isoformat(), limit=100).json()} == set()
+        assert len(_get(c, date_to=heute().isoformat(), limit=100).json()) == 14
 
 
 def test_same_calendar_day_in_earlier_years():
     _seed()
-    md = date.today().strftime("%m-%d")
+    md = heute().strftime("%m-%d")
     with _client() as c:
-        got = _get(c, day=md, before=date.today().year, limit=100).json()
+        got = _get(c, day=md, before=heute().year, limit=100).json()
         assert {p["tour_id"] for p in got} == {"h0", "h1"} and len(got) == 5
-        assert {p["tour_id"] for p in _get(c, day=md, before=date.today().year - 1, limit=100).json()} == {"h1"}          # nur Jahre vor „before“
-        assert {p["tour_id"] for p in _get(c, day=md, sport="hike", before=date.today().year, limit=100).json()} == {"h0"}
+        assert {p["tour_id"] for p in _get(c, day=md, before=heute().year - 1, limit=100).json()} == {"h1"}          # nur Jahre vor „before“
+        assert {p["tour_id"] for p in _get(c, day=md, sport="hike", before=heute().year, limit=100).json()} == {"h0"}
         assert {p["tour_id"] for p in _get(c, day=md, limit=100).json()} == {"h0", "h1"}
-        other = (date.today() + timedelta(days=100)).strftime("%m-%d")
-        assert _get(c, day=other, before=date.today().year, limit=100).json() == []
+        other = (heute() + timedelta(days=100)).strftime("%m-%d")
+        assert _get(c, day=other, before=heute().year, limit=100).json() == []
 
 
 def test_best_photos_prefer_rated_ones_and_never_the_rejected():
@@ -113,7 +114,7 @@ def test_best_photos_prefer_rated_ones_and_never_the_rejected():
         everyone = _get(c, best="true", limit=100).json()
         assert all(p["manual"] != 2 for p in everyone) and len(everyone) == 13               # das abgelehnte Foto fehlt
         assert {p["tour_id"] for p in _get(c, best="true", sport="jogging", limit=5).json()} == {"a2"}
-        assert _get(c, best="true", day=(date.today() + timedelta(days=100)).strftime("%m-%d"), before=date.today().year).json() == []
+        assert _get(c, best="true", day=(heute() + timedelta(days=100)).strftime("%m-%d"), before=heute().year).json() == []
 
 
 def test_parameters_are_validated():

@@ -3,7 +3,7 @@ import os, socket, subprocess, sys, time, urllib.request
 from pathlib import Path
 import pytest
 
-from tests.helpers_ui import open_details, quiet, settled, tours_bereit, waehle, ms
+from tests.helpers_ui import open_details, quiet, settled, tours_bereit, waehle, ms, heute
 ROOT = Path(__file__).parent.parent
 VIEWS = ["dash", "map", "tours", "records", "records?s=hike", "recap/2024", "trips", "places", "photos", "check", "admin", "account",
          "search?q=Runde", "tour/g1717225200", "compare"]
@@ -344,7 +344,7 @@ def test_goal_forecast_text(page):
     base = page.url.split("#")[0]
     page.goto(base + "#/dash"); page.wait_for_timeout(300)
     page.evaluate("""async () => { const y = new Date().getFullYear(); window.__g = []; for (const t of [1, 99999]) { await api('/api/goals', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({year: y, metric: 'km', sport: '', target: t})}); } }""")
-    page.goto(base + "#/dash?y=" + str(__import__("datetime").date.today().year)); quiet(page, 1500)
+    page.goto(base + "#/dash?y=" + str(heute().year)); quiet(page, 1500)
     txt = page.inner_text("#goals")
     assert "Ziel erreicht" in txt or "Prognose" in txt, txt
     assert "verfehlt" in txt or "voraussichtlich" in txt or "Ziel erreicht" in txt, txt
