@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.119.1 – Nähte im 3D-Gelände
+
+- Tagesübersicht/3D-Karte: Sprünge im Gelände (Wand, Knick der Karte) an den Grenzen der Höhenkacheln und am Rand des feinen Netzes werden ausgeglichen; eine fehlende Höhenkachel bricht das Gelände nicht mehr ab. Nur mit künstlichen Kacheln geprüft, nicht mit echten. Einzelheiten: docs/versionen/3.119.1.md.
+
 ## Version 3.119.0 – Wanderführer: Nach Region ordnen, Titelbild bleibt
 
 - „Nach Region ordnen …“ (Vorschau, Ordnen, Rückgängig, Zurücknehmen) mit den Regeln des Tourentagebuchs; das Titelbild eines Buchs wird nur ersetzt, nie entfernt (kein „Titelbild entfernen“ mehr). Einzelheiten: docs/versionen/3.119.0.md.
