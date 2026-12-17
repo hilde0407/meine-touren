@@ -1,6 +1,6 @@
 """3.53.0 – Wanderführer übersichtlich (Browser, Chromium): 5 Bücher × 80 Touren (synthetisch), Fantasie-Titelbilder (Pillow, keine Verlagscover).
 Eingeklappte Karten mit Ring (Werte), Titelbild oder Platzhalter, Liste erst beim Aufklappen und in Blöcken zu 60, Zustand je Buch gemerkt, Filter
-Alle/Offen/Gewandert (Adresse), Suche über Bücher und Touren, Reihenfolge, Titelbild wählen/entfernen, Karte der Buchtouren (3.85.0: gewandert/offen) nur auf Wunsch,
+Alle/Offen/Gewandert (Adresse), Suche über Bücher und Touren, Reihenfolge, Titelbild wählen/ersetzen, Karte der Buchtouren (3.85.0: gewandert/offen) nur auf Wunsch,
 390 px hell/dunkel, Desktop, Englisch/Französisch/Spanisch. Screenshots mit MT_SHOTS=<Ordner>."""
 import os
 import re
@@ -272,7 +272,7 @@ def test_suche_ueber_buecher_und_touren(pw, app):
     ctx.browser_.close()
 
 
-def test_titelbild_waehlen_und_entfernen(pw, app):
+def test_titelbild_waehlen_und_ersetzen(pw, app):
     from PIL import Image
     f = app["tmp"] / "fantasie.png"
     im = Image.new("RGB", (1200, 1700), (120, 60, 160))
@@ -297,10 +297,9 @@ def test_titelbild_waehlen_und_entfernen(pw, app):
     src = c5.locator(".gfc img").get_attribute("src")
     assert re.search(r"&v=[0-9a-f]{12}$", src)
     pg.wait_for_function("() => { const i = document.querySelector('#gfl details.gfb[open] .gfc img'); return i && i.complete && i.naturalWidth > 0 && i.naturalWidth <= 480 && i.naturalHeight > i.naturalWidth; }", timeout=T)
-    c5.locator(".gfcovx").click()
-    pg.locator(".uidlg .uibox button", has_text="Entfernen").click()
-    expect(c5.locator(".gfc svg.gfico")).to_have_count(1, timeout=T)
+    expect(c5.locator(".gfcov")).to_have_text("Titelbild ändern …")                                              # 3.119.0: ersetzen statt entfernen
     expect(c5.locator(".gfcovx")).to_have_count(0)
+    assert pg.locator("text=Titelbild entfernen").count() == 0
     assert not pg.errors, pg.errors
     ctx.browser_.close()
 

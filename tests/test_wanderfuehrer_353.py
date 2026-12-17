@@ -1,4 +1,4 @@
-"""3.53.0 – Wanderführer übersichtlich (Server): Titelbild je Buch (hochladen, ausliefern mit Version und privatem Cache, entfernen,
+"""3.53.0 – Wanderführer übersichtlich (Server): Titelbild je Buch (hochladen, ausliefern mit Version und privatem Cache, (seit 3.119.0 nur ersetzen, nie entfernen),
 nur Bilder, Größenlimit, kein Pfad), Rechte (Besitzer ändert, Betrachter liest, fremde Benutzer und ohne Anmeldung nicht),
 Titelbild verschwindet mit dem Buch und ist Teil der Sicherung; Fortschritt mit Länge, Aufstieg, Startpunkt und Bildversion; Antwortgröße bei 5 × 80 Touren."""
 import io
@@ -65,9 +65,10 @@ def test_titelbild_hoch_runter_version_und_cache():
         assert c.get("/api/guides/cover", params={"book": b}, headers={"If-None-Match": img.headers["etag"]}).status_code == 304
         r2 = c.post("/api/guides/cover", params={"book": b}, files={"file": ("y.png", _png(color=(160, 40, 40)), "image/png")})
         assert r2.json()["v"] != v                                                              # neues Bild = neue Adresse
-        assert c.delete("/api/guides/cover", params={"book": b}).json()["ok"]
-        assert c.get("/api/guides/cover", params={"book": b}).status_code == 404
-        assert c.get("/api/guides/progress").json()[0]["cover"] is None
+        d = c.delete("/api/guides/cover", params={"book": b})                                   # 3.119.0: das Titelbild bleibt, es wird nur ersetzt
+        assert d.status_code == 409 and "bleibt" in d.json()["detail"]
+        assert c.get("/api/guides/cover", params={"book": b}).status_code == 200
+        assert c.get("/api/guides/progress").json()[0]["cover"] == r2.json()["v"]
 
 
 def test_nur_bilder_groessenlimit_und_unbekanntes_buch():
