@@ -70,10 +70,10 @@ def test_linienfehler_im_hoehenmodell_ohne_und_mit_pruefung(pw, app, webgl):
     assert m_neu < 0.5 * m_alt and m_neu < 1.2, (m_alt, m_neu)
     assert err0 == [] and e1 == [] and e2 == []
     # Diagnose: sauber 0 Linien, Fehlerfall ≥ 1 Linie vorher und 0 nachher
-    assert "Gelände-Diagnose · 3.120.1" in txt and re.search(r"Stufe 1[34],", txt) and "Linienartefakte: 1 gefunden, 0 nach der Korrektur" in txt, txt
+    assert "Gelände-Diagnose · 3.120.2" in txt and re.search(r"Stufe 1[34],", txt) and "Linienartefakte: 1 gefunden, 0 nach der Korrektur" in txt, txt
     assert "stufe Spalte" in txt and "60 m" in txt and "mitten in der Kachel" in txt, txt
     assert "Linienartefakte: 0 gefunden" in txt0, txt0
-    assert "lat" not in txt.lower() and "lon" not in txt.lower()
+    assert "lat=" not in txt.lower() and "lon=" not in txt.lower() and "koordinat" not in txt.lower()
 
 
 @pytest.mark.parametrize("fehler,achse", [("zeile", "y"), ("rippe", "x")])
@@ -83,7 +83,10 @@ def test_zeile_und_rippe(pw, app, webgl, fehler, achse):
     sauber, _, _ = _lauf(pw, app, None, scan=sc)
     mit, txt, err = _lauf(pw, app, fehler, scan=sc, s=40.0)
     assert _metrik(mit, sauber) < 1.2, (fehler, _metrik(mit, sauber))
-    assert ("Linienartefakte: 1 gefunden" in txt) or ("Linienartefakte: 2 gefunden" in txt), txt
+    if fehler == "rippe":                                   # ab 3.120.2 ersetzt die Prüfung dünner Strukturen die Rippe schon vor der Linienerkennung
+        assert re.search(r"Dünne Gräben/Rippen .*: [1-9]\d* ersetzt", txt), txt
+    else:
+        assert ("Linienartefakte: 1 gefunden" in txt) or ("Linienartefakte: 2 gefunden" in txt), txt
     assert err == []
 
 

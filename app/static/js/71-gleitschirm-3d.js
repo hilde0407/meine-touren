@@ -563,11 +563,36 @@
      (Abweichung vom Verlauf der Hänge beiderseits, über benachbarte Zeilen gemedient) auf 12 Pixel beiderseits verteilen · sample: bilinear mit Pixelmitten (Pixel p deckt p..p+1 der Kachelkoordinate ab) ·
      randAngleich: grobes Umgebungsnetz an das feine Innennetz angleichen (gleiche Höhe am Rand, nach außen auslaufend), sonst steht am Rand des Innennetzes eine Stufe. */
   const DemNaht = {
-    hoehen(px, W, H) {
+    /** RGBA → Meter. 3.120.2: Pixel mit Alpha < 255 sind ungültig (NaN): das Canvas speichert sie vormultipliziert, getImageData liefert daraus um bis zu hunderte Meter falsche Höhen
+        (belegt: Alpha 128 gab 443 m statt 700 m); sie werden wie Nodata aus den Nachbarn aufgefüllt. Ist über die Hälfte aller Pixel teiltransparent (Quelle insgesamt so kodiert), gilt Alpha nicht.
+        stat (optional) bekommt {teil: Anzahl Pixel mit 0 < Alpha < 255, leer: Alpha 0, spalten/zeilen: Verteilung (Index → Anzahl), kante: Pixel an Kachelrändern, ignoriert: true wenn Alpha nicht gilt}. */
+    hoehen(px, W, H, stat) {
       const h = new Float32Array(W * H);
+      let teil = 0;
+      for (let o = 3; o < px.length; o += 4) if (px[o] !== 255 && px[o] !== 0) teil++;
+      const streng = teil * 2 <= h.length;
+      if (stat) {
+        stat.teil = teil;
+        stat.ignoriert = !streng;
+        stat.leer = 0;
+        stat.kante = 0;
+        stat.spalten = {};
+        stat.zeilen = {};
+      }
       for (let i = 0, o = 0; i < h.length; i++, o += 4) {
-        const v = px[o] * 256 + px[o + 1] + px[o + 2] / 256 - 32768;
-        h[i] = px[o + 3] === 0 || v < -12000 || v > 9500 ? NaN : v;
+        const a = px[o + 3],
+          v = px[o] * 256 + px[o + 1] + px[o + 2] / 256 - 32768;
+        h[i] = a === 0 || (streng && a !== 255) || v < -12000 || v > 9500 ? NaN : v;
+        if (stat && a !== 255) {
+          if (a === 0) stat.leer++;
+          else {
+            const x = i % W,
+              y = (i / W) | 0;
+            stat.spalten[x] = (stat.spalten[x] || 0) + 1;
+            stat.zeilen[y] = (stat.zeilen[y] || 0) + 1;
+            if (x % 256 === 0 || x % 256 === 255 || y % 256 === 0 || y % 256 === 255) stat.kante++;
+          }
+        }
       }
       return h;
     },
@@ -790,6 +815,8 @@
     };
     let trk = trkBauen(),
       trkCls = trkKlassen(trk);
+    let gitterAn = false,
+      saum = []; // Übergangssaum (vier Streifen) um das feine Netz
     let ready = false,
       W = 0,
       H = 0,
@@ -906,7 +933,8 @@
       if (fehlt && (fehlt === tw * th || fehlt * 4 > tw * th)) throw new Error("Höhenkacheln fehlen");
       const W = dem.width,
         H = dem.height,
-        eh = DemNaht.hoehen(dc.getImageData(0, 0, W, H).data, W, H);
+        alphaStat = {},
+        eh = DemNaht.hoehen(dc.getImageData(0, 0, W, H).data, W, H, alphaStat);
       DemNaht.fuell(eh, W, H); // fehlende Kacheln und Nodata aus den Nachbarwerten
       // 3.120.1: gerade Linien im Höhenmodell (Stufe oder Spitze über mindestens 128 Pixel, auch mitten in einer Kachel) erkennen und beseitigen; Messwerte für die Gelände-Diagnose
       const DG = root.GsDemDiag;
@@ -915,9 +943,11 @@
         if (DG) {
           const spruenge = DG.sprung(eh, W, H, 3),
             kst = DG.kachelstufen(eh, W, H, 256),
+            komp = DG.komponenten(eh, W, H, 15, 4),
+            duenn = DG.duenne(eh, W, H, {}), // schmale Gräben und Rippen (bis 3 Pixel breit) ersetzen
             vorher = DG.linien(eh, W, H, {T: 256});
           // das Feld bleibt für die Diagnose erhalten (nachher wird erst auf Wunsch gerechnet: Kontrolle, dass nach der Korrektur keine Linie mehr steht)
-          diag = {zd, kachelnW: tw, kachelnH: th, fehlend: fehlt, vorher, nachher: null, spruenge, kachelstufen: kst, feld: {eh, W, H}};
+          diag = {zd, kachelnW: tw, kachelnH: th, fehlend: fehlt, vorher, nachher: null, spruenge, kachelstufen: kst, komponenten: komp, duenn, alpha: DG.alphaBericht(alphaStat), feld: {eh, W, H}};
         }
       } catch (e) {
         console.warn("Gelände-Prüfung:", e && e.message); // Prüfung ist Zugabe: ohne sie bleibt das Gelände wie bisher
@@ -936,6 +966,14 @@
         for (let i = 0; i < gnx; i++) {
           hgt[j * gnx + i] = DemNaht.sample(eh, W, H, i / (gnx - 1), j / (gny - 1));
         }
+      let gSprung = null; // größter Nachbarsprung im Gitter nach dem Abtasten (zeigt, ob eine Linie erst beim Abtasten entsteht)
+      for (let j = 0; j < gny; j++)
+        for (let i = 0; i < gnx; i++) {
+          const o = j * gnx + i;
+          if (i > 0 && (!gSprung || Math.abs(hgt[o] - hgt[o - 1]) > gSprung.d)) gSprung = {d: Math.abs(hgt[o] - hgt[o - 1]), i, j, ri: "x"};
+          if (j > 0 && Math.abs(hgt[o] - hgt[o - gnx]) > gSprung.d) gSprung = {d: Math.abs(hgt[o] - hgt[o - gnx]), i, j, ri: "y"};
+        }
+      if (diag && gSprung) diag.gitterSprung = {d: Math.round(gSprung.d * 10) / 10, i: gSprung.i, j: gSprung.j, ri: gSprung.ri};
       if (anpassen) anpassen(hgt, xs, ys, gnx, gny);
       for (let q = 0; q < hgt.length; q++) {
         if (hgt[q] < mn) mn = hgt[q];
@@ -980,7 +1018,7 @@
           inter[o + 6] = nn[1];
           inter[o + 7] = nn[2];
         }
-      return {zd, tx0, ty0, tw, th, gnx, gny, hgt, inter, x0: xs[0], x1: xs[gnx - 1], y0: ys[0], y1: ys[gny - 1], mn, mx: mxz, tex: null, texOk: false, hole: null, diag: diag && Object.assign(diag, {gnx, gny})};
+      return {zd, tx0, ty0, tw, th, gnx, gny, hgt, xs, ys, inter, x0: xs[0], x1: xs[gnx - 1], y0: ys[0], y1: ys[gny - 1], mn, mx: mxz, tex: null, texOk: false, hole: null, diag: diag && Object.assign(diag, {gnx, gny})};
     }
     function gpuMesh(M) {
       const {gnx, gny} = M,
@@ -1022,6 +1060,8 @@
       gl.uniform1f(U.hasTex, M.texOk ? 1 : 0);
       const h = M.hole;
       gl.uniform4f(U.hole, h ? h[0] : 0, h ? h[1] : 0, h ? h[2] : 0, h ? h[3] : 0);
+      const gt = gitterAn && M.tint ? M.tint : [0, 0, 0, 0]; // „Gitter zeigen“: Innennetz bläulich, Außennetz rötlich
+      gl.uniform4f(U.gt, gt[0], gt[1], gt[2], gt[3]);
       gl.drawElements(gl.TRIANGLES, M.nIdx, M.type, 0);
     }
     // Textur eines Netzes: Karte bzw. Satellitenbild feiner als das Höhenmodell, begrenzt auf side Kacheln je Seite und total insgesamt
@@ -1039,18 +1079,21 @@
       const tcx = tc.getContext("2d");
       tcx.fillStyle = "#7a8f6a";
       tcx.fillRect(0, 0, tc.width, tc.height);
-      let texOk = true;
+      let texOk = true,
+        geladen = 0;
       try {
         await Promise.all(
           [...Array(ttw * tth)].map(async (_, k) => {
             const x = tx0 * f + (k % ttw),
               y = ty0 * f + Math.floor(k / ttw);
             tcx.drawImage(await loadImg(TEX[st].url(zt, x, y)), (x - tx0 * f) * 256, (y - ty0 * f) * 256);
+            geladen++;
           })
         );
       } catch (e) {
         texOk = false;
       }
+      M.tinfo = {zt, ttw, tth, geladen, gesamt: ttw * tth, w: tc.width, h: tc.height, quelle: st}; // (Diagnose) Textur: Stufe, Kacheln geladen/gesamt, Größe vor der Anpassung
       if (texOk) {
         // auf Zweierpotenz skalieren, damit Mipmaps (scharf aus der Ferne, ohne Flimmern) möglich sind
         const pot = v => Math.min(maxTex, 2 ** Math.ceil(Math.log2(v))),
@@ -1234,7 +1277,7 @@
         prog,
         sh(
           gl.FRAGMENT_SHADER,
-          (bd ? "#extension GL_OES_standard_derivatives : enable\n" : "") + "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vt;varying vec3 vn;varying float vh;varying vec2 vw;varying float vd;uniform sampler2D s;uniform sampler2D d1;uniform sampler2D d2;uniform float hasTex;uniform float zf0;uniform float zf1;uniform float a1;uniform float a2;uniform float fog;uniform vec4 r1;uniform vec4 r2;uniform vec4 hole;uniform vec3 sky;uniform float wi;uniform float nacht;uniform float rel;" +
+          (bd ? "#extension GL_OES_standard_derivatives : enable\n" : "") + "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 vt;varying vec3 vn;varying float vh;varying vec2 vw;varying float vd;uniform sampler2D s;uniform sampler2D d1;uniform sampler2D d2;uniform float hasTex;uniform float zf0;uniform float zf1;uniform float a1;uniform float a2;uniform float fog;uniform vec4 r1;uniform vec4 r2;uniform vec4 hole;uniform vec3 sky;uniform float wi;uniform float nacht;uniform float rel;uniform vec4 gt;" +
             "float edge(vec2 u){vec2 q=min(u,1.0-u);return smoothstep(0.0,0.12,min(q.x,q.y));}" +
             "float hsh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float vnz(vec2 p){vec2 i=floor(p);vec2 f=fract(p);vec2 u=f*f*(3.0-2.0*f);return mix(mix(hsh(i),hsh(i+vec2(1.0,0.0)),u.x),mix(hsh(i+vec2(0.0,1.0)),hsh(i+vec2(1.0,1.0)),u.x),u.y);}" +
             "void main(){if(hole.z>hole.x&&vw.x>hole.x&&vw.x<hole.z&&vw.y>hole.y&&vw.y<hole.w)discard;" +
@@ -1257,14 +1300,14 @@
             "float h5=vh/100.0;float fw5=fwidth(h5);float d5=abs(fract(h5-0.5)-0.5);float l5=(1.0-smoothstep(0.0,max(fw5*1.6,0.0002),d5))*(1.0-smoothstep(0.3,0.7,fw5));" +
             "col=mix(col,mix(vec3(0.36,0.45,0.62),vec3(0.38,0.30,0.18),sm),max(ln*0.16,l5*0.34)*(1.0-rk*0.6));\n" +
             "#endif\n" +
-            "col*=mix(vec3(1.0),vec3(0.4,0.48,0.66),nacht);gl_FragColor=vec4(mix(col,sky,1.0-exp(-vd*fog)),1.0);return;}" +
-            "vec3 base=mix(mix(vec3(0.35,0.5,0.3),vec3(0.62,0.58,0.5),clamp((vh-zf0)/(zf1-zf0),0.0,1.0)),tx,hasTex);gl_FragColor=vec4(mix(base*l,sky,1.0-exp(-vd*fog)),1.0);}"
+            "col*=mix(vec3(1.0),vec3(0.4,0.48,0.66),nacht);vec3 oc=mix(col,sky,1.0-exp(-vd*fog));gl_FragColor=vec4(mix(oc,gt.rgb,gt.a),1.0);return;}" +
+            "vec3 base=mix(mix(vec3(0.35,0.5,0.3),vec3(0.62,0.58,0.5),clamp((vh-zf0)/(zf1-zf0),0.0,1.0)),tx,hasTex);vec3 oc=mix(base*l,sky,1.0-exp(-vd*fog));gl_FragColor=vec4(mix(oc,gt.rgb,gt.a),1.0);}"
         )
       );
       gl.linkProgram(prog);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("Shader");
       gl.useProgram(prog);
-      for (const k of ["m", "ze", "z0", "hasTex", "zf0", "zf1", "a1", "a2", "fog", "r1", "r2", "hole", "sky", "s", "d1", "d2", "wi", "nacht", "rel"]) U[k] = gl.getUniformLocation(prog, k);
+      for (const k of ["m", "ze", "z0", "hasTex", "zf0", "zf1", "a1", "a2", "fog", "r1", "r2", "hole", "sky", "s", "d1", "d2", "wi", "nacht", "rel", "gt"]) U[k] = gl.getUniformLocation(prog, k);
       for (const k of ["p", "t", "n"]) {
         U[k] = gl.getAttribLocation(prog, k);
         gl.enableVertexAttribArray(U[k]);
@@ -1299,6 +1342,7 @@
       M.texOk = upload(M.tex, t0.tc, t0.texOk);
       self.texOk = M.texOk;
       inner = M;
+      M.tint = [0.2, 0.4, 1, 0.38];
       if (bd) bodenSpur();
       if (hooks.aufGelaende) {
         // Darstellung: die Spur um die mittlere Abweichung (Median) zum Geländemodell verschieben, damit der Läufer auf dem Boden steht; die Messwerte bleiben unverändert
@@ -1436,11 +1480,13 @@
         if (base.isDead()) return;
         gpuMesh(M);
         M.texOk = upload(M.tex, t.tc, t.texOk);
-        // im Fluggebiet zeichnet nur das feine Netz; ein schmaler Rand überlappt, damit keine Lücke entsteht
-        const cw = (Math.abs(M.x1 - M.x0) / (M.gnx - 1)) * 1.5,
-          ch = (Math.abs(M.y0 - M.y1) / (M.gny - 1)) * 1.5;
-        M.hole = [Math.min(inner.x0, inner.x1) + cw, Math.min(inner.y0, inner.y1) + ch, Math.max(inner.x0, inner.x1) - cw, Math.max(inner.y0, inner.y1) - ch];
+        // 3.120.2: im Fluggebiet und im Saum zeichnet nicht das Umgebungsnetz. Vorher war das Loch 1,5 Zellen KLEINER als das feine Netz: im Überlappungsstreifen lag das grobe Netz teils über dem feinen
+        // (gemessen mit Attrappe: bis 40 m, an einem Viertel der Punkte), und an der Lochkante lief eine gerade Linie mit unscharfer Karte auf der einen Seite. Jetzt: Loch = feines Netz plus Saum,
+        // der Saum (Höhe vom Rand des feinen Netzes auslaufend in die exakte Höhe des Umgebungsnetzes) schließt ohne Überlappung und ohne Stufe an beide an.
         outer = M;
+        M.tint = [1, 0.25, 0.2, 0.38];
+        saumBauen();
+        M.tint = [1, 0.25, 0.2, 0.38];
         self.hasSurround = true;
         self.redraw();
       } catch (e) {
@@ -1729,6 +1775,10 @@
         gl.polygonOffset(2, 8);
         drawMesh(outer);
         gl.disable(gl.POLYGON_OFFSET_FILL);
+        for (const R of saum) {
+          R.texOk = outer.texOk;
+          drawMesh(R); // Übergangssaum zwischen feinem Netz und Umgebung (3.120.2)
+        }
       }
       drawMesh(inner);
       // Scharfes Bodenbild nachladen (nur bei ruhiger Wiedergabe, sonst wäre es veraltet, bevor es ankommt)
@@ -2058,6 +2108,7 @@
       o.clearRect(0, 0, W, H);
       o.lineCap = "round";
       o.lineJoin = "round";
+      if (gitterAn) gitterZeichnen(o, tz);
       const eyeR = K0.eye,
         drin = p => p && p[0] > -30 && p[0] < W + 30 && p[1] > -30 && p[1] < H + 30,
         sicht = q => {
@@ -2419,6 +2470,236 @@
     self.getDet = () => DET.map(L => ({z: L.z, on: L.on, key: L.key, bad: L.bad, st: L.st})); // (Test) scharfe Bodenbilder
     const meshInfo = M => (M ? {zd: M.zd, gnx: M.gnx, gny: M.gny, w: Math.abs(M.x1 - M.x0), h: Math.abs(M.y1 - M.y0)} : null);
     self.getMesh = () => ({inner: meshInfo(inner), outer: meshInfo(outer)}); // (Test) Größe der Netze in Metern
+
+    /* ---- 3.120.2 Gelände-Prüfung: Naht zwischen Innen- und Umgebungsnetz, Gitteransicht ---- */
+
+    /** Höhe des Saums an (x, y): vom feinen Netz (nächster Randpunkt) glatt in die Höhe des Umgebungsnetzes überführt. */
+    const saumRand = () => ({x0: Math.min(inner.x0, inner.x1), x1: Math.max(inner.x0, inner.x1), y0: Math.min(inner.y0, inner.y1), y1: Math.max(inner.y0, inner.y1)});
+    /** Höhe des feinen Netzes an (x, y) exakt über die Gitterlinien (die y-Linien liegen nicht gleichmäßig), am Rand festgehalten; an den Gitterpunkten gleich der Höhe dort */
+    function innerH(x, y) {
+      const M = inner,
+        fx = Math.max(0, Math.min(M.gnx - 1, ((x - M.xs[0]) / (M.xs[M.gnx - 1] - M.xs[0])) * (M.gnx - 1)));
+      let lo = 0,
+        hi = M.gny - 1;
+      const dir = M.ys[hi] > M.ys[0] ? 1 : -1;
+      while (hi - lo > 1) {
+        const m = (lo + hi) >> 1;
+        if ((M.ys[m] - y) * dir <= 0) lo = m;
+        else hi = m;
+      }
+      const j = lo,
+        v = Math.max(0, Math.min(1, (y - M.ys[j]) / (M.ys[j + 1] - M.ys[j]))),
+        i = Math.min(M.gnx - 2, Math.floor(fx)),
+        u = fx - i,
+        o = j * M.gnx + i,
+        h = M.hgt;
+      return (h[o] * (1 - u) + h[o + 1] * u) * (1 - v) + (h[o + M.gnx] * (1 - u) + h[o + M.gnx + 1] * u) * v;
+    }
+    function saumH(R, Wr, x, y) {
+      const qx = Math.max(R.x0, Math.min(R.x1, x)),
+        qy = Math.max(R.y0, Math.min(R.y1, y)),
+        t = Math.min(1, Math.hypot(x - qx, y - qy) / Wr),
+        w = t * t * (3 - 2 * t),
+        hi = innerH(qx, qy),
+        ho = triH(outer, x, y);
+      return ho === null ? hi : (1 - w) * hi + w * ho;
+    }
+    function saumBauen() {
+      for (const R of saum) {
+        gl.deleteBuffer(R.buf);
+        gl.deleteBuffer(R.idxBuf);
+      }
+      saum = [];
+      if (!inner || !outer || !inner.xs) return;
+      const R = saumRand(),
+        cx = Math.abs(outer.x1 - outer.x0) / (outer.gnx - 1),
+        cy = Math.abs(outer.y0 - outer.y1) / (outer.gny - 1),
+        Wr = 2 * Math.max(cx, cy),
+        NR = 6,
+        zelle = Math.abs(inner.x1 - inner.x0) / (inner.gnx - 1),
+        ext = Math.max(2, Math.round(Wr / (zelle * 3))), // Linien im Eckbereich (gröber als am Rand)
+        lin = (a, b, n) => [...Array(n + 1)].map((_, k) => a + ((b - a) * k) / n),
+        ixs = Array.from(inner.xs),
+        iys = Array.from(inner.ys).sort((p, q) => p - q);
+      const xsN = [...lin(R.x0 - Wr, R.x0, ext).slice(0, -1), ...ixs, ...lin(R.x1, R.x1 + Wr, ext).slice(1)];
+      const streifen = [
+        [xsN, lin(R.y1, R.y1 + Wr, NR)], // Nord
+        [xsN, lin(R.y0, R.y0 - Wr, NR)], // Süd
+        [lin(R.x0, R.x0 - Wr, NR), iys], // West
+        [lin(R.x1, R.x1 + Wr, NR), iys], // Ost
+      ];
+      const d = Math.max(zelle, 8);
+      for (const [gx, gy] of streifen) {
+        const nx = gx.length,
+          ny = gy.length,
+          inter = new Float32Array(nx * ny * 8),
+          hr = (x, y) => saumH(R, Wr, x, y);
+        for (let j = 0; j < ny; j++)
+          for (let i = 0; i < nx; i++) {
+            const x = gx[i],
+              y = gy[j],
+              hx = (hr(x + d, y) - hr(x - d, y)) / (2 * d),
+              hy = (hr(x, y + d) - hr(x, y - d)) / (2 * d),
+              nn = norm([-hx * (bd ? 1 : zex), -hy * (bd ? 1 : zex), 1]),
+              o = (j * nx + i) * 8;
+            inter[o] = x;
+            inter[o + 1] = y;
+            inter[o + 2] = hr(x, y);
+            inter[o + 3] = mx(lon0 + x / kx, outer.zd) - outer.tx0;
+            inter[o + 3] /= outer.tw;
+            inter[o + 4] = (my(lat0 + y / ky, outer.zd) - outer.ty0) / outer.th;
+            inter[o + 5] = nn[0];
+            inter[o + 6] = nn[1];
+            inter[o + 7] = nn[2];
+          }
+        // Dreiecke so, dass die Vorderseite nach oben zeigt, auch bei fallenden Koordinaten
+        const M = {gnx: nx, gny: ny, inter, x0: gx[0], x1: gx[nx - 1], y0: gy[0], y1: gy[ny - 1], hole: null, texOk: false, tint: [0.7, 0.3, 0.9, 0.38]};
+        gpuMesh(M, (gx[nx - 1] - gx[0]) * (gy[ny - 1] - gy[0]) < 0);
+        gl.deleteTexture(M.tex);
+        M.tex = outer.tex;
+        saum.push(M);
+      }
+      outer.hole = [R.x0 - Wr, R.y0 - Wr, R.x1 + Wr, R.y1 + Wr];
+      outer.saumBreite = Wr;
+    }
+    /** Höhe des gezeichneten Netzes M an (x, y) so, wie die Dreiecke sie ergeben (Diagonale p1–p2), nicht bilinear; null außerhalb. */
+    function triH(M, x, y) {
+      const fx = ((x - M.x0) / (M.x1 - M.x0)) * (M.gnx - 1),
+        fy = ((y - M.y0) / (M.y1 - M.y0)) * (M.gny - 1);
+      if (fx < 0 || fy < 0 || fx > M.gnx - 1 || fy > M.gny - 1) return null;
+      const i = Math.min(M.gnx - 2, Math.floor(fx)),
+        j = Math.min(M.gny - 2, Math.floor(fy)),
+        u = fx - i,
+        v = fy - j,
+        o = j * M.gnx + i,
+        h = M.hgt,
+        h0 = h[o],
+        h1 = h[o + 1],
+        h2 = h[o + M.gnx],
+        h3 = h[o + M.gnx + 1];
+      return u + v <= 1 ? h0 + u * (h1 - h0) + v * (h2 - h0) : h3 + (1 - u) * (h2 - h3) + (1 - v) * (h1 - h3);
+    }
+    /** Naht zwischen feinem Netz, Saum und Umgebungsnetz (Meter): versatz = Höhenunterschied Umgebungsnetz – feines Netz entlang des Innenrands (so groß wäre die Stufe ohne Saum; ueber = Anteil der Punkte, an denen
+        die Umgebung höher liegt), aussen = größte Abweichung des Saums vom gezeichneten Umgebungsnetz entlang der Lochkante (sollte unter 1–2 m liegen). */
+    function nahtMasse() {
+      if (!inner || !outer || !outer.hole || !inner.xs) return null;
+      const R = saumRand(),
+        hl = outer.hole,
+        Wr = outer.saumBreite || 0,
+        v = {n: 0, summe: 0, max: 0, ueber: 0};
+      let aussen = 0;
+      const rand = (x0, y0, x1, y1, f) => {
+        const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 7));
+        for (let k = 0; k <= n; k++) f(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n);
+      };
+      const umrunden = (r, f) => {
+        rand(r[0], r[1], r[2], r[1], f);
+        rand(r[0], r[3], r[2], r[3], f);
+        rand(r[0], r[1], r[0], r[3], f);
+        rand(r[2], r[1], r[2], r[3], f);
+      };
+      umrunden([R.x0, R.y0, R.x1, R.y1], (x, y) => {
+        const a = triH(outer, x, y);
+        if (a === null) return;
+        const d = a - innerH(x, y);
+        v.n++;
+        v.summe += Math.abs(d);
+        v.max = Math.max(v.max, Math.abs(d));
+        if (d > 1) v.ueber++;
+      });
+      if (Wr) umrunden(hl, (x, y) => {
+        const a = triH(outer, x, y);
+        if (a !== null) aussen = Math.max(aussen, Math.abs(saumH(R, Wr, x, y) - a));
+      });
+      const r1 = q => Math.round(q * 10) / 10;
+      return {versatz: {max: r1(v.max), mittel: v.n ? r1(v.summe / v.n) : 0, ueber: v.n ? Math.round((100 * v.ueber) / v.n) : 0}, aussen: r1(aussen), saum: Math.round(Wr), saumStreifen: saum.length};
+    }
+    /** kleinster Abstand der Spur zum Rand des feinen Netzes (m; negativ: Spur liegt außerhalb) */
+    function spurRand() {
+      if (!inner) return null;
+      const ix0 = Math.min(inner.x0, inner.x1),
+        ix1 = Math.max(inner.x0, inner.x1),
+        iy0 = Math.min(inner.y0, inner.y1),
+        iy1 = Math.max(inner.y0, inner.y1);
+      let m = 1e9;
+      for (let i = sum.takeoffIdx; i <= sum.landingIdx; i++) m = Math.min(m, pts[i][0] - ix0, ix1 - pts[i][0], pts[i][1] - iy0, iy1 - pts[i][1]);
+      return Math.round(m);
+    }
+    /** Gitteransicht: Linien im Bild (Innennetz, Lochkante, Kachelgrenzen der Höhen und des Kartenbildes), Innennetz bläulich, Außennetz rötlich getönt. */
+    function gitterZeichnen(o, tz) {
+      const lin = (xa, ya, xb, yb, farbe, breite, strich) => {
+        const n = Math.max(2, Math.min(120, Math.round(Math.hypot(xb - xa, yb - ya) / 40)));
+        o.strokeStyle = farbe;
+        o.lineWidth = breite;
+        o.setLineDash(strich || []);
+        o.beginPath();
+        let an = false;
+        for (let k = 0; k <= n; k++) {
+          const x = xa + ((xb - xa) * k) / n,
+            y = ya + ((yb - ya) * k) / n,
+            p = toScreen(x, y, tz(groundAt(x, y) + 1));
+          if (!p) {
+            an = false;
+            continue;
+          }
+          if (an) o.lineTo(p[0], p[1]);
+          else o.moveTo(p[0], p[1]);
+          an = true;
+        }
+        o.stroke();
+      };
+      const netz = (M, farbeD, farbeT) => {
+        if (!M) return;
+        const x0 = M.x0,
+          x1 = M.x1,
+          y0 = M.y0,
+          y1 = M.y1;
+        for (let k = 0; k <= M.tw; k++) {
+          const x = (lonOf(M.tx0 + k, M.zd) - lon0) * kx;
+          lin(x, y0, x, y1, farbeD, 1, [6, 4]); // Kachelgrenzen der Höhen
+        }
+        for (let k = 0; k <= M.th; k++) {
+          const y = (latOf(M.ty0 + k, M.zd) - lat0) * ky;
+          lin(x0, y, x1, y, farbeD, 1, [6, 4]);
+        }
+        const t = M.tinfo;
+        if (t && t.zt) {
+          const f = 2 ** (t.zt - M.zd);
+          for (let k = 0; k <= t.ttw; k++) {
+            const x = (lonOf(M.tx0 * f + k, t.zt) - lon0) * kx;
+            lin(x, y0, x, y1, farbeT, 0.6, [1, 5]); // Kachelgrenzen des Kartenbildes
+          }
+          for (let k = 0; k <= t.tth; k++) {
+            const y = (latOf(M.ty0 * f + k, t.zt) - lat0) * ky;
+            lin(x0, y, x1, y, farbeT, 0.6, [1, 5]);
+          }
+        }
+      };
+      netz(outer, "rgba(255,70,50,0.9)", "rgba(255,160,120,0.8)");
+      netz(inner, "rgba(40,110,255,0.95)", "rgba(150,200,255,0.9)");
+      if (inner) {
+        const x0 = Math.min(inner.x0, inner.x1),
+          x1 = Math.max(inner.x0, inner.x1),
+          y0 = Math.min(inner.y0, inner.y1),
+          y1 = Math.max(inner.y0, inner.y1);
+        for (const [a, b, c, d] of [[x0, y0, x1, y0], [x0, y1, x1, y1], [x0, y0, x0, y1], [x1, y0, x1, y1]]) lin(a, b, c, d, "rgba(0,60,255,1)", 2.5);
+      }
+      if (outer && outer.hole) {
+        const h = outer.hole;
+        for (const [a, b, c, d] of [[h[0], h[1], h[2], h[1]], [h[0], h[3], h[2], h[3]], [h[0], h[1], h[0], h[3]], [h[2], h[1], h[2], h[3]]]) lin(a, b, c, d, "rgba(255,0,0,1)", 2.5);
+      }
+      o.setLineDash([]);
+    }
+    self.setGitter = an => {
+      gitterAn = !!an;
+      self.redraw();
+    };
+    self.getGitter = () => gitterAn;
+    self.getFeld = n => {
+      const M = n === "aussen" ? outer : inner;
+      return M && M.diag && M.diag.feld ? M.diag.feld : null; // (Test) Höhenfeld nach der Aufbereitung
+    };
+    self.getNaht = () => nahtMasse(); // (Test, Diagnose)
     /** 3.120.1: Text der Gelände-Diagnose (Zwischenablage); nur Gittergrößen, Stufen und relative Positionen, keine Orte oder Koordinaten */
     self.diagnose = () => {
       let gpu = "";
@@ -2432,8 +2713,25 @@
         .map(q => {
           const dg = q[1].diag;
           if (!dg.nachher && dg.feld && root.GsDemDiag) dg.nachher = root.GsDemDiag.linien(dg.feld.eh, dg.feld.W, dg.feld.H, {T: 256, korrigieren: false});
-          return Object.assign({name: q[0]}, dg, {feld: null});
+          const M = q[1],
+            z = [],
+            t = M.tinfo,
+            zelle = Math.abs(M.x1 - M.x0) / (M.gnx - 1);
+          z.push(`Ausdehnung ${M.gnx - 1}×${M.gny - 1} Gitterzellen, ${Math.round(Math.abs(M.x1 - M.x0))}×${Math.round(Math.abs(M.y0 - M.y1))} m, Zelle ${Math.round(zelle * 10) / 10} m`);
+          if (t) z.push(`Karte Stufe ${t.zt}: ${t.geladen}/${t.gesamt} Kacheln geladen (${t.ttw}×${t.tth}), Bild ${t.w}×${t.h} px, Textur ${M.texOk ? "ok" : "fehlt"}, MAX_TEXTURE_SIZE ${maxTex} (Anzeige begrenzt auf 4096)`);
+          if (q[0] === "innen") z.push(`Spur: kleinster Abstand zum Rand des feinen Netzes ${spurRand()} m`);
+          return Object.assign({name: q[0]}, dg, {feld: null, zeilen: z});
         });
+      const nm = nahtMasse();
+      if (nm) {
+        netze.push({
+          name: "Naht innen/Saum/außen",
+          zeilen: [
+            `Saum ${nm.saum} m breit (${nm.saumStreifen} Streifen); Umgebung liegt am Innenrand um bis zu ${nm.versatz.max} m (mittel ${nm.versatz.mittel} m) anders als das feine Netz, höher an ${nm.versatz.ueber} % der Punkte; der Saum baut das ab`,
+            `Abweichung des Saums vom Umgebungsnetz an der Außenkante: höchstens ${nm.aussen} m`,
+          ],
+        });
+      }
       return root.GsDemDiag
         ? root.GsDemDiag.bericht({version: typeof SL_APPV !== "undefined" ? SL_APPV : "?", gpu: gpu + " · " + ua.replace(/^Mozilla\/5\.0 /, "").slice(0, 90), netze})
         : "";

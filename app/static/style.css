@@ -3297,3 +3297,5 @@ html.mob .mtt{bottom:calc(112px + env(safe-area-inset-bottom))}
 .pkn{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}.pkname{overflow-wrap:anywhere}
 .pkmeta{display:flex;flex-wrap:wrap;gap:0 14px}.pkakt{flex:0 0 auto}.pkakt .btn{white-space:nowrap}
 html.mob .pkakt{width:100%}html.mob .pkakt .btn{flex:1 1 auto;min-height:44px}
+/* 3.120.2 „Gitter zeigen“ (Tagesübersicht): gedrückt gelb wie die anderen Umschalter */
+.gshint .btn[aria-pressed=true]{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}

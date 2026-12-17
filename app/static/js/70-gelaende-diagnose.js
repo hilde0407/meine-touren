@@ -157,6 +157,132 @@
       liste.sort((a, b) => Math.abs(b.s) * (b.bis - b.von) - Math.abs(a.s) * (a.bis - a.von));
       return {liste: liste.slice(0, MAXLISTE), anzahl: k, korrigiert: korr ? k : 0};
     },
+    /** 3.120.2 Dünne Gräben und Rippen (bis 3 Pixel breit, in Zeilen- oder Spaltenrichtung, beliebig lang, auch an Kachelkanten): ein Lauf von w Pixeln, der beiderseits der Läufe-Enden (Pixel davor und danach)
+        um mehr als die Schwelle von der Verbindungsgeraden zwischen diesen beiden Pixeln abweicht (alle mit demselben Vorzeichen), wird durch diese Gerade ersetzt. Stufen (Pixel davor und danach verschieden hoch)
+        und breitere Wände/Schluchten (ab 4 Pixel) bleiben. Schwelle: mindestens 15 m und das Achtfache der robusten Streuung der zweiten Differenzen. Gibt {n, breite: {1, 2, 3}, schwelle} zurück. */
+    duenne(h, W, H, opt) {
+      opt = opt || {};
+      const korr = opt.korrigieren !== false;
+      const sd = [];
+      for (let y = 1; y < H - 1; y += 3) for (let x = 1; x < W - 1; x += 3) sd.push(Math.abs(h[y * W + x - 1] - 2 * h[y * W + x] + h[y * W + x + 1]));
+      const schwelle = Math.max(opt.schwelle || 15, 8 * 1.4826 * (median(sd) || 0)),
+        aus = {n: 0, breite: {1: 0, 2: 0, 3: 0}, schwelle: Math.round(schwelle * 10) / 10, beispiele: []};
+      const durch = (vert) => {
+        const A = vert ? 1 : W, // Schritt quer zur Linie
+          nA = vert ? W : H,
+          B = vert ? W : 1, // Schritt entlang der Linie
+          nB = vert ? H : W;
+        for (let t = 0; t < nB; t++)
+          for (let p = 1; p < nA - 1; p++) {
+            const o = t * B + p * A;
+            for (let w = 1; w <= 3; w++) {
+              if (p + w >= nA) break;
+              const ha = h[o - A],
+                hb = h[o + w * A];
+              let ok = true,
+                vz = 0,
+                emin = 1e9;
+              for (let k = 0; k < w && ok; k++) {
+                const e = h[o + k * A] - (ha + ((hb - ha) * (k + 1)) / (w + 1));
+                if (!(Math.abs(e) > schwelle) || (vz && Math.sign(e) !== vz)) ok = false;
+                vz = Math.sign(e);
+                emin = Math.min(emin, Math.abs(e));
+              }
+              if (ok && !(Math.abs(hb - ha) < 0.5 * emin)) ok = false; // die beiden Randpixel müssen zueinander passen (sonst ist es eine Stufe oder der Rand einer breiteren Struktur)
+              if (!ok) continue;
+              aus.n++;
+              aus.breite[w]++;
+              if (aus.beispiele.length < 3) {
+                const px = vert ? p : t,
+                  py = vert ? t : p;
+                aus.beispiele.push({achse: vert ? "Spalte" : "Zeile", x: px, y: py, w, abw: Math.round(h[o] - (ha + (hb - ha) / (w + 1))), rand: Math.round(hb - ha)});
+              }
+              if (korr) for (let k = 0; k < w; k++) h[o + k * A] = ha + ((hb - ha) * (k + 1)) / (w + 1);
+              p += w; // hinter dem Lauf weitersuchen
+              break;
+            }
+          }
+      };
+      durch(true);
+      durch(false);
+      return aus;
+    },
+    /** Zusammenhängende Gebiete von Pixeln mit einem Sprung zum Nachbarn über der Schwelle (8er-Nachbarschaft): die größten n mit Pixelzahl, Ausdehnung, Richtung, Sprungbeträgen und einem Querschnitt von 21 Werten
+        (relativ zum Median, quer zur Längsrichtung der größten Gruppe). Keine absoluten Höhen und Orte. */
+    komponenten(h, W, H, schwelle, n) {
+      schwelle = schwelle || 15;
+      n = n || 4;
+      const sp = new Float32Array(h.length);
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x;
+          let m = 0;
+          if (x > 0) m = Math.max(m, Math.abs(h[i] - h[i - 1]));
+          if (y > 0) m = Math.max(m, Math.abs(h[i] - h[i - W]));
+          sp[i] = m;
+        }
+      const lab = new Int32Array(h.length),
+        gruppen = [];
+      for (let i0 = 0; i0 < h.length; i0++) {
+        if (!(sp[i0] > schwelle) || lab[i0]) continue;
+        const id = gruppen.length + 1,
+          st = [i0],
+          g = {pixel: 0, x0: 1e9, x1: -1, y0: 1e9, y1: -1, werte: []};
+        lab[i0] = id;
+        while (st.length) {
+          const i = st.pop(),
+            x = i % W,
+            y = (i / W) | 0;
+          g.pixel++;
+          g.x0 = Math.min(g.x0, x);
+          g.x1 = Math.max(g.x1, x);
+          g.y0 = Math.min(g.y0, y);
+          g.y1 = Math.max(g.y1, y);
+          g.werte.push(sp[i]);
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = x + dx,
+                yy = y + dy;
+              if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+              const j = yy * W + xx;
+              if (sp[j] > schwelle && !lab[j]) {
+                lab[j] = id;
+                st.push(j);
+              }
+            }
+        }
+        gruppen.push(g);
+      }
+      gruppen.sort((a, b) => b.pixel - a.pixel);
+      const aus = gruppen.slice(0, n).map((g, k) => {
+        const bw = g.x1 - g.x0 + 1,
+          bh = g.y1 - g.y0 + 1,
+          w = g.werte.sort((a, b) => a - b),
+          r = {pixel: g.pixel, breite: bw, hoehe: bh, x0: g.x0, y0: g.y0, richtung: bw >= 4 * bh ? "Zeile" : bh >= 4 * bw ? "Spalte" : g.pixel > 0.6 * bw * bh ? "Fleck" : "schräg", min: Math.round(w[0]), med: Math.round(w[w.length >> 1]), max: Math.round(w[w.length - 1])};
+        if (k === 0) {
+          // Querschnitt: 21 Werte quer zur Längsrichtung durch die Mitte der Gruppe, relativ zum Median
+          const quer = r.richtung === "Zeile" || (r.richtung !== "Spalte" && bw >= bh), // Zeile: quer = senkrecht (y)
+            cx = (g.x0 + g.x1) >> 1,
+            cy = (g.y0 + g.y1) >> 1,
+            v = [];
+          for (let d = -10; d <= 10; d++) {
+            const x = quer ? cx : cx + d,
+              y = quer ? cy + d : cy;
+            v.push(x >= 0 && y >= 0 && x < W && y < H ? h[y * W + x] : NaN);
+          }
+          const med = median(v.filter(q => q === q));
+          r.querschnitt = v.map(q => (q === q ? Math.round(q - med) : null));
+          r.querRichtung = quer ? "senkrecht zur Zeile (nach unten)" : "quer zur Spalte (nach rechts)";
+        }
+        return r;
+      });
+      return {anzahl: gruppen.length, liste: aus, schwelle};
+    },
+    alphaBericht(st) {
+      if (!st) return null;
+      const top = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(e => `${e[0]}:${e[1]}`).join(" ");
+      return {teil: st.teil || 0, leer: st.leer || 0, kante: st.kante || 0, ignoriert: !!st.ignoriert, spalten: top(st.spalten), zeilen: top(st.zeilen)};
+    },
     sprung(h, W, H, n) {
       n = n || 3;
       const top = [];
@@ -204,10 +330,29 @@
         z = [];
       z.push(`Gelände-Diagnose · ${f(info.version)} · ${f(info.gpu)}`);
       for (const m of info.netze || []) {
+        if (m.zd == null) {
+          z.push(`[${m.name}]`);
+          for (const t of m.zeilen || []) z.push("  " + t);
+          continue;
+        }
         z.push(`[${m.name}] Stufe ${f(m.zd)}, ${f(m.kachelnW)}×${f(m.kachelnH)} Kacheln, Gitter ${f(m.gnx)}×${f(m.gny)} (${f(m.index)}-Indizes), fehlende Kacheln ${f(m.fehlend)}`);
+        for (const t of m.zeilen || []) z.push("  " + t);
         const li = m.vorher ? m.vorher.liste : [];
         z.push(`  Linienartefakte: ${m.vorher ? m.vorher.anzahl : "?"} gefunden, ${m.nachher ? m.nachher.anzahl : "?"} nach der Korrektur`);
         for (const l of li.slice(0, 8)) z.push(`   ${l.art} ${l.a === "x" ? "Spalte" : "Zeile"} ${l.p} (Kachel ${Math.floor(l.p / 256)}, ${l.kachelgrenze ? "an der Kachelgrenze" : "mitten in der Kachel"}): ${l.s} m, Pixel ${l.von}–${l.bis}, Länge ${l.bis - l.von}`);
+        if (m.alpha) z.push(`  Pixel mit Alpha unter 255: ${m.alpha.teil}${m.alpha.ignoriert ? " (über die Hälfte: Alpha wird nicht beachtet)" : ""}, Alpha 0: ${m.alpha.leer}, an Kachelkanten: ${m.alpha.kante}${m.alpha.teil ? `; Spalten (Pixel:Anzahl) ${m.alpha.spalten}; Zeilen ${m.alpha.zeilen}` : ""}`);
+        if (m.duenn) {
+          z.push(`  Dünne Gräben/Rippen (bis 3 Pixel breit, über ${m.duenn.schwelle} m): ${m.duenn.n} ersetzt (1 Pixel ${m.duenn.breite[1]}, 2 Pixel ${m.duenn.breite[2]}, 3 Pixel ${m.duenn.breite[3]})`);
+          for (const b of m.duenn.beispiele || []) z.push(`   Beispiel: ${b.achse === "Spalte" ? "Spalte" : "Zeile"}, Pixel ${b.x}/${b.y}, ${b.w} breit, Abweichung ${b.abw} m, Höhenunterschied der Ränder ${b.rand} m`);
+        }
+        if (m.gitterSprung) z.push(`  Größter Sprung im Gitter nach dem Abtasten: ${m.gitterSprung.d} m bei Gitterpunkt ${m.gitterSprung.i}/${m.gitterSprung.j} (${m.gitterSprung.ri === "x" ? "Zeilenrichtung" : "Spaltenrichtung"})`);
+        if (m.komponenten) {
+          z.push(`  Gebiete mit Sprung über ${m.komponenten.schwelle} m (vor der Korrektur): ${m.komponenten.anzahl}`);
+          for (const k of m.komponenten.liste) {
+            z.push(`   ${k.pixel} Pixel, ${k.breite}×${k.hoehe} (${k.richtung}), Sprung ${k.min}/${k.med}/${k.max} m (kleinster/mittlerer/größter), ab Pixel ${k.x0}/${k.y0}`);
+            if (k.querschnitt) z.push(`   Querschnitt ${k.querRichtung}, relativ zum Median: ${k.querschnitt.join(" ")}`);
+          }
+        }
         for (const s of m.spruenge || []) z.push(`   Sprung ${s.d} m bei Pixel x=${s.x}, y=${s.y} (Kachel ${Math.floor(s.x / 256)}/${Math.floor(s.y / 256)} im Netz)`);
         for (const s of (m.kachelstufen || []).filter(q => Math.abs(q.s) >= 0.5 || q.blockmax >= 1)) z.push(`   Kachelgrenze ${s.a === "x" ? "Spalte" : "Zeile"} ${s.p}: Stufe ${s.s} m (größter Wert je Kachelreihe ${s.blockmax} m)`);
       }
