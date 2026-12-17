@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import grenzen, speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, wf_region, wf_meine, wf_vorschlag, flug, pisten, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, bewegung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung
+from . import grenzen, speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, wf_region, wf_meine, wf_vorschlag, flug, pisten, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, bewegung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung, papierkorb
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -206,6 +206,8 @@ def _user_tick(tick, now, last_day):
         extras.backup_on_update()
     if tick % 10 == 1:                     # fehlt eine Sicherung der letzten 23 Stunden, selbst eine anlegen
         extras.auto_backup()
+    if tick % 60 == 40 or tick == 3:       # 3.120.0: Papierkorb: was länger als 30 Tage drin liegt, endgültig löschen
+        papierkorb.aufraeumen()
     if tick % 60 == 20:                    # stündlich: Warnungen per Webhook melden (nur wenn eingerichtet)
         more2.notify_check()
     if db.get("auto_sync") == "1" and now.hour == db.get_int("auto_sync_hour", 3) and last_day != now.date():
@@ -1066,6 +1068,7 @@ app.include_router(fitness.router)
 app.include_router(kennzahl.router)
 app.include_router(hinweise.router)
 app.include_router(steigung.router)
+app.include_router(papierkorb.router)              # 3.120.0: Papierkorb („Zuletzt gelöscht“)
 app.include_router(more.router)
 app.include_router(sport_umzug.router)
 app.include_router(more2.router)

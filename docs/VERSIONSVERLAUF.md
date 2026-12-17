@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.120.0 – Papierkorb „Zuletzt gelöscht“
+
+- Löschen einer Tour (Tourseite, Daten & Pflege) legt sie 30 Tage in einen Papierkorb: samt Strecke, Notiz, Bewertung, Schlagwörtern und allen Verknüpfungen; „Wiederherstellen“ bringt sie mit derselben Kennung zurück. Meldung „Tour gelöscht · Rückgängig“. Liste unter Verwaltung → Sicherung & Zugang → „Zuletzt gelöscht“ mit „Endgültig löschen …“ und „Papierkorb leeren …“. Der Knopf „Sicherung prüfen …“ heißt „Vorschau und Zurückspielen …“. Einzelheiten: docs/versionen/3.120.0.md.
+
 ## Version 3.119.1 – Nähte im 3D-Gelände
 
 - Tagesübersicht/3D-Karte: Sprünge im Gelände (Wand, Knick der Karte) an den Grenzen der Höhenkacheln und am Rand des feinen Netzes werden ausgeglichen; eine fehlende Höhenkachel bricht das Gelände nicht mehr ab. Nur mit künstlichen Kacheln geprüft, nicht mit echten. Einzelheiten: docs/versionen/3.119.1.md.

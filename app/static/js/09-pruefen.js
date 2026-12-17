@@ -13,7 +13,7 @@ const pflMehr = r => (r.mehr ? `<p class="mut fs13">${fmtZahl(r.mehr, 0)} weiter
 
 /* Tour löschen: ein Dialog für alle Stellen der Seite (Rückfrage, bei Komoot-Touren die Wahl „auch bei Komoot“ mit zweiter Rückfrage) */
 function pflLoeschen(t, done) {
-  const m = uiModal(`<h3>Tour löschen?</h3><p>„${esc(t.name)}“ (${fmtKm(+t.km)}) wird in Meine Touren gelöscht – mit Strecke, Notizen und Schlagwörtern. Zugeordnete Fotos bleiben erhalten. Zurückholen lässt sich die Tour nur aus einer Sicherung.</p>
+  const m = uiModal(`<h3>Tour löschen?</h3><p>„${esc(t.name)}“ (${fmtKm(+t.km)}) wird nach „Zuletzt gelöscht“ verschoben – mit Strecke, Notizen und Schlagwörtern. Dort bleibt sie 30 Tage und lässt sich wiederherstellen, danach ist sie endgültig weg. Zugeordnete Fotos bleiben erhalten.</p>
     ${t.on_komoot ? `<label class="chk"><input type="checkbox" id="dk"> <b>auch bei Komoot endgültig löschen</b> <span class="mut">(lässt sich nicht rückgängig machen)</span></label>` : ""}
     ${!t.local && t.on_komoot ? `<p class="mut fs13">Ohne Häkchen bleibt die Tour bei Komoot und wird beim nächsten Abgleich nicht wieder übernommen.</p>` : ""}
     <div id="dm" class="mut"></div><div class="uifoot"><button class="btn ghost" id="dx">Abbrechen</button><button class="btn alt uidanger" data-danger id="dok">Löschen</button></div>`);
@@ -28,6 +28,7 @@ function pflLoeschen(t, done) {
       m.remove();
       if (r.komoot) uiAlert("Gelöscht – " + r.komoot + ".");
       await done();
+      if (r.papierkorb) tourGeloescht([t.id]);
     } catch (x) {
       m.querySelector("#dm").innerHTML = `<span class="bad">${esc(x.message)}</span>`;
       e.target.disabled = false;

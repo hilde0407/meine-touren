@@ -3284,3 +3284,16 @@ html.mob .row>label.chk{display:inline-flex;align-items:center;min-height:44px} 
 /* =====================  3.117.0 Bedienkonzept (Vorschläge Priorität 2 und 3)  ===================== */
 .pmode small{font-size:13px}                                                            /* Hilfeblock Planung: 13 px statt Browservorgabe 10,8 px (Skala ab 12 px) */
 .swok{margin-left:10px}                                                                  /* Rückmeldung „Gespeichert“ neben einem Schalter der Verwaltung */
+
+/* 3.120.0 Papierkorb „Zuletzt gelöscht“: Meldung „Tour gelöscht · Rückgängig“ (Leitfaden Regel 71) und Liste in der Verwaltung */
+.mtt{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;max-width:min(560px,calc(100vw - 24px));bottom:calc(20px + env(safe-area-inset-bottom));z-index:1200;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:2px 8px;padding:6px 8px 6px 18px;background:var(--forest,#10292a);color:#fff;border:1px solid #ffffff33;border-radius:10px;box-shadow:0 8px 24px #0006;font:500 16px/1.35 var(--b)}
+.mtt[hidden]{display:none}
+html.mob .mtt{bottom:calc(112px + env(safe-area-inset-bottom))}
+.mtt-t{padding:8px 0;overflow-wrap:anywhere;min-width:0}.mtt-s{opacity:.7;flex:0 0 auto}
+.mtt-b{flex:0 0 auto;white-space:nowrap;min-height:44px;min-width:44px;padding:0 14px;background:transparent;color:var(--yellow);border:0;border-radius:6px;font:700 16px var(--d);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.mtt-b:disabled{opacity:.6}.mtt-b:focus-visible{outline:3px solid var(--yellow);outline-offset:0}
+.dpful.pkl{max-height:none;overflow:visible}
+.pkz{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:10px 12px!important}
+.pkn{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 220px}.pkname{overflow-wrap:anywhere}
+.pkmeta{display:flex;flex-wrap:wrap;gap:0 14px}.pkakt{flex:0 0 auto}.pkakt .btn{white-space:nowrap}
+html.mob .pkakt{width:100%}html.mob .pkakt .btn{flex:1 1 auto;min-height:44px}
