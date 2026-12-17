@@ -58,11 +58,11 @@ if (recApp() && /^(#\/?)?$/.test(location.hash)) {
   } catch (e) {}
 }
 const recStartChoice = () =>
-  `<div class="recseg" role="group" aria-label="Startseite der App">${[
+  `<div class="chips chwrap recseg" role="group" aria-label="Startseite der App">${[
     ["record", "Aufzeichnen"],
     ["dash", "Übersicht"],
   ]
-    .map(([k, l]) => `<button type="button" class="btn ${recStartPref() === k ? "" : "alt"} sm" data-as="${k}" aria-pressed="${recStartPref() === k}">${l}</button>`)
+    .map(([k, l]) => choiceChip("as", k, l, recStartPref() === k))
     .join("")}</div>`;
 const recStartWire = (root, again) =>
   root.querySelectorAll("[data-as]").forEach(b => (b.onclick = () => (recLs("mt_app_start", b.dataset.as), again())));

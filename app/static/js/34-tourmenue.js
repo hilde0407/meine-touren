@@ -38,7 +38,7 @@ const TACT = [
       ["-", "Senden und Links"],
       ["esnd", "Link senden …", "Du wählst, was der Link zeigt – und sendest ihn an WhatsApp, Signal, E-Mail …"],
       ["eshow", "Diashow senden …", "Fotos als Diashow – ohne Benutzerkonto ansehbar"],
-      ["shr", "Diashow-Link", "Link zur Foto-Diashow dieser Tour"],
+      ["shr", "Diashow-Link kopieren", "Für dich selbst, öffnet sich nur mit Anmeldung – zum Verschicken „Diashow senden …“"],
       ["eshr", "Links verwalten …", "Erzeugte Links ansehen, kopieren, widerrufen"],
       ["-", "Exportieren"],
       ["egpx", "Als GPX exportieren", "Strecke als GPX-Datei exportieren"],

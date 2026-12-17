@@ -1,6 +1,8 @@
 /* Meine Touren – Einzelseiten-App ohne Build-Schritt */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+/* 3.118.0 Auswahl aus mehreren Möglichkeiten (Darstellung, Startseite der App, Filter der Freigaben) ist eine Chip-Reihe, nie eine Reihe gelber Knöpfe (Leitfaden Regel 61): Chip `.chip.on` mit `aria-pressed`, der gewählte trägt zusätzlich einen Haken (nicht nur die Farbe). attr = Name des data-Attributs. Die Reihe steht in `<div class="chips chwrap" role="group" aria-label="…">`. */
+const choiceChip = (attr, k, label, on) => `<button type="button" class="chip chpick${on ? " on" : ""}" data-${attr}="${esc(k)}" aria-pressed="${on ? "true" : "false"}">${esc(label)}</button>`;
 /* 3.31.0: Suche ohne Akzente/Sonderbuchstaben/Apostrophe (Réunion = Reunion, Lucía = Lucia, d'Azur = dazur). Gegenstück: app/suche.py – gleiche Regeln.
    Jeder Text hat bis zu vier Formen (ä→a oder ä→ae; Apostroph = nichts oder Leerzeichen); es genügt, wenn eine Form der Eingabe in einer Form der Daten steckt. */
 const _SPEZ = {"ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "đ": "d", "ł": "l", "ı": "i"},

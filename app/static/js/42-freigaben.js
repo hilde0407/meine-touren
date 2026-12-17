@@ -23,9 +23,9 @@ VIEWS.links = async () => {
     if (!el) return;
     const shows = all.filter(x => kind(x) === "show").length, rbs = all.filter(x => kind(x) === "rb").length, exp = all.filter(dead).length;
     const list = all.filter(x => flt === "all" || (flt === "show" && kind(x) === "show") || (flt === "tour" && kind(x) === "tour") || (flt === "rb" && kind(x) === "rb") || (flt === "dead" && dead(x)));
-    const chip = (k, l, n) => `<button class="btn sm ${flt === k ? "" : "alt"}" data-f="${k}">${l} (${n})</button>`;
+    const chip = (k, l, n) => choiceChip("f", k, `${l} (${n})`, flt === k);
     el.className = "";
-    el.innerHTML = `<div class="row wrap mb12">${chip("all", "Alle", all.length)}${chip("show", "Diashows", shows)}${chip("tour", "Tourlinks", all.length - shows - rbs)}${chip("rb", "Jahresrückblicke", rbs)}${chip("dead", "Abgelaufen", exp)}
+    el.innerHTML = `<div class="chips chwrap mb12" role="group" aria-label="Links filtern">${chip("all", "Alle", all.length)}${chip("show", "Diashows", shows)}${chip("tour", "Tourlinks", all.length - shows - rbs)}${chip("rb", "Jahresrückblicke", rbs)}${chip("dead", "Abgelaufen", exp)}
       ${exp ? `<button class="btn alt sm" id="lkpurge" title="Alle abgelaufenen Links endgültig entfernen">Abgelaufene entfernen</button>` : ""}</div>
       ${
         list.length

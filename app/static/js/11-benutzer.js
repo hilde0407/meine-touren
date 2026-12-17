@@ -143,6 +143,15 @@ const MORE = [
   ["admin", "Verwaltung"],
 ];
 // Einträge, die unter „Konto & Verwaltung“ stehen (alles andere ist ein Hauptpunkt oben im Menü). 3.96.0: „Prüfen“ entfällt – die Prüfungen stehen in Verwaltung → Daten & Pflege.
+/* 3.118.0 „Darstellung“ (Automatisch / Handy / Computer) steht an zwei Orten und kommt aus einer Quelle: im Blatt „Mehr“ (Betrachter und Konten ohne Anmeldung erreichen die Seite „Konto & Freigaben“ nicht, ein Gerät in der falschen Darstellung bliebe sonst gefangen) und auf der Seite „Konto & Freigaben“ (am Computer der einzige Weg zurück). */
+const viewModeRow = () =>
+  `<div class="chips chwrap" role="group" aria-label="Darstellung">${[
+    ["auto", "Automatisch"],
+    ["mobile", "Handy"],
+    ["desktop", "Computer"],
+  ]
+    .map(([k, l]) => choiceChip("vm", k, l, viewPref() === k))
+    .join("")}</div>`;
 const MORE_SET = ["account", "admin", "apptest"];
 const isViewer = () => !!(ME.user && ME.user.role === "viewer");
 function applyView() {
@@ -178,13 +187,7 @@ function applyView() {
     const m2 = uiModal(`<h3>Mehr</h3><div class="moregrid">${main.map(lnk).join("")}</div>
       ${typeof slPgSheet === "function" ? slPgSheet() : ""}
       ${sett.length ? `<h4 class="m16-0-6">Konto &amp; Verwaltung</h4><div class="moregrid sm">${sett.map(lnk).join("")}</div>` : ""}
-      <h4 class="m16-0-6">Darstellung</h4><div class="row">${[
-        ["auto", "Automatisch"],
-        ["mobile", "Handy"],
-        ["desktop", "Computer"],
-      ]
-        .map(([k, l]) => `<button class="btn ${viewPref() === k ? "" : "alt"} sm" data-vm="${k}">${l}</button>`)
-        .join("")}</div>${tlFotosChk()}
+      <h4 class="m16-0-6">Darstellung</h4>${viewModeRow()}${tlFotosChk()}
       <div class="row mt16"><button class="btn alt sm" id="mab">ℹ️ Info: Version &amp; Ersteller</button></div>
       ${ME.user ? `<div class="row mt16"><button class="btn alt" id="mlo">Abmelden (${esc(ME.user.name)})</button></div>` : ""}
       <div class="uifoot"><button class="btn ghost" id="mx">Schließen</button></div>`);                            // 3.113.2: wie bei den Menüs der Tourseite
@@ -285,13 +288,7 @@ VIEWS.account = async () => {
     `<div class="sec mt0"><h2>Konto &amp; Freigaben</h2><span class="sub">${esc(me.name)} · ${adm ? "Administrator" : "Benutzer"}</span></div>
    <div class="grid g2"><div class="panel"><h2>Passwort ändern</h2><div class="field"><label>Altes Passwort</label><input id="pw0" type="password" autocomplete="current-password"></div><div class="field"><label>Neues Passwort (mind. 8 Zeichen)</label><input id="pw1" type="password" autocomplete="new-password"></div>
      <div class="row"><button class="btn" id="pwb">Ändern</button><span id="pwm" class="mut"></span></div></div>
-    <div class="panel"><h2>Darstellung</h2><p class="mut">Gilt nur auf diesem Gerät.</p><div class="row">${[
-      ["auto", "Automatisch"],
-      ["mobile", "Handy"],
-      ["desktop", "Computer"],
-    ]
-      .map(([k, l]) => `<button class="btn ${viewPref() === k ? "" : "alt"} sm" data-vm="${k}">${l}</button>`)
-      .join("")}</div>${tlFotosChk()}</div></div>
+    <div class="panel"><h2>Darstellung</h2><p class="mut">Gilt nur auf diesem Gerät.</p>${viewModeRow()}${tlFotosChk()}</div></div>
    <div class="sec"><h2>Fotos freigeben</h2><span class="sub">Andere Benutzer können freigegebene Fotos ansehen und in ihre Bibliothek übernehmen. Deine Originale bleiben bei dir.</span></div>
    <div class="grid g2"><div class="panel"><h2>Neue Freigabe</h2>
      <div class="field"><label>Für</label><select id="gg"><option value="*">Alle Benutzer</option>${others.map(u => `<option value="${esc(u.uid)}">${esc(u.name)}</option>`).join("")}</select></div>

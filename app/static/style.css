@@ -55,7 +55,7 @@ clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%
 .years button{background:none;border:0;padding:6px 0 8px;margin-bottom:-1px;font:600 30px var(--d);color:var(--mut);cursor:pointer;border-bottom:4px solid transparent;letter-spacing:.2px}
 .years button:hover{color:var(--ink)}.years button.on{color:var(--ink);border-bottom-color:var(--yellow)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:3px 13px;border-radius:99px;cursor:pointer;font:500 15px var(--b);display:inline-flex;align-items:center}
-.chip.on{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}.chip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
+.chip.on{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}.chip.chpick[aria-pressed=true]::before{content:"✓";margin-right:6px;font-weight:700}.chip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px}
 /* Kennzahlen */
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:22px 0 0}
 .fig{padding:4px 22px 4px 0;margin-right:22px;border-right:1px solid var(--rule)}.fig:last-child{border:0}
@@ -2242,7 +2242,7 @@ html .rec .btn,html .rec .btn.sm{min-height:48px;display:inline-flex;align-items
 .recsetb{padding:2px 0 8px}.recf{margin:0 0 18px}.recf>small{display:block;margin-top:6px;font-size:14px}
 .rectog{display:flex;align-items:center;min-height:48px;margin:0}.rectog small{display:block;font-size:14px}
 .recpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rec .recpair .btn{min-height:48px}
-.recseg{display:flex;gap:8px;flex-wrap:wrap}.rec .recseg .btn{min-height:48px;padding:6px 18px;font-size:16px}
+.recseg{display:flex;gap:8px;flex-wrap:wrap}.rec .recseg .chip{min-height:48px;padding:6px 18px;font-size:16px}
 .recdev{display:grid;gap:2px}.recdev b{font:600 18px var(--d)}.recdev a{font-weight:600}
 .recbks{margin-top:8px}.recbk{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--rule)}.rec .recbk .btn{min-height:48px}
 .recrowb{display:flex;gap:8px;flex-wrap:wrap}.rec .recrowb .btn{min-height:48px}
