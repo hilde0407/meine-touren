@@ -527,7 +527,11 @@ def api_tour_upload(tour_id: str, body: dict):
 @router.delete("/api/tours/{tour_id}")
 def api_tour_delete(tour_id: str):
     try:
-        tracks.delete_local(tour_id)
+        t = db.one("SELECT source FROM tours WHERE id=?", (tour_id,))
+        if not t or t["source"] != "local":
+            raise ValueError("Nur lokale Touren können hier gelöscht werden")
+        from . import papierkorb
+        papierkorb.ablegen(tour_id)                       # 3.120.0: in den Papierkorb „Zuletzt gelöscht“
     except ValueError as e:
         raise HTTPException(400, str(e))
-    return {"ok": True}
+    return {"ok": True, "papierkorb": True, "id": tour_id}

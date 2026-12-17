@@ -235,7 +235,7 @@ def export_zepp(limit=None):
     if db.get("zepp_auto_adopt") == "1":          # auch früher exportierte, noch nicht übernommene Trainings
         for r in db.query("SELECT trackid FROM workouts WHERE status='new' AND gpx_path IS NOT NULL"):
             try:
-                adopt_workout(r["trackid"]); n_ad += 1
+                adopt_workout(r["trackid"], auto=True); n_ad += 1
             except Exception as e:  # noqa
                 log(f"  {r['trackid']}: lokale Übernahme fehlgeschlagen: {e}")
         photos.assign_all()
@@ -317,8 +317,9 @@ def zepp_text(r, text):
     return re.sub(r"<type>[^<]*</type>", f"<type>{raw}</type>", text, count=1)
 
 
-def adopt_workout(trackid):
-    """Zepp-Training als lokale Tour übernehmen (kein Upload). Gibt die Tour-ID zurück."""
+def adopt_workout(trackid, auto=False):
+    """Zepp-Training als lokale Tour übernehmen (kein Upload). Gibt die Tour-ID zurück.
+    auto (3.120.0): automatische Übernahme – eine Tour im Papierkorb gilt dabei als vorhanden; wer ein Training ausdrücklich übernimmt (auto=False), bekommt es neu (ein Eintrag gleicher Kennung im Papierkorb entfällt)."""
     r = db.one("SELECT * FROM workouts WHERE trackid=?", (int(trackid),))
     if not r or not r["gpx_path"] or not Path(r["gpx_path"]).exists():
         raise RuntimeError("Keine GPX-Datei für dieses Training")
@@ -327,7 +328,11 @@ def adopt_workout(trackid):
     if not db.one("SELECT 1 x FROM tours WHERE id=?", (tid,)):
         try:                                             # dieselbe Sportart schon vorhanden (z. B. doppelt von der Uhr gemeldet)?
             c = gpxtools.convert(zepp_text(r, p.read_text(encoding="utf-8")), p.name, db.get("default_sport") or "hike")
-            dup = is_duplicate(c["start_ts"], c["dist_m"], c["end_ts"] - c["start_ts"], db.query("SELECT id,start_ts,dist_m,dur_s FROM tours"), db.get_int("dup_tolerance_s", 300))
+            cand = db.query("SELECT id,start_ts,dist_m,dur_s FROM tours")
+            if auto:
+                from . import papierkorb
+                cand += papierkorb.kandidaten()
+            dup = is_duplicate(c["start_ts"], c["dist_m"], c["end_ts"] - c["start_ts"], cand, db.get_int("dup_tolerance_s", 300))
         except Exception:  # noqa
             dup = None
         if dup:
@@ -342,12 +347,15 @@ def adopt_workout(trackid):
     return tid
 
 
-def import_items(items, portals_=(), dry_run=False, k=None):
+def import_items(items, portals_=(), dry_run=False, k=None, ausdruecklich=False):
     """items: Liste (label, gpx_oder_tcx_text, dateiname). Jede neue Tour wird zuerst lokal gespeichert,
     danach – nur auf ausdrücklichen Wunsch – zu den gewählten Portalen gesendet. Gibt [(label, status, tour_id)] zurück."""
     if "komoot" in portals_:
         refresh_tours(k or _komoot())          # aktueller Stand bei Komoot für die Doppelten-Prüfung
     tours = db.query("SELECT id,start_ts,dist_m,dur_s,source FROM tours")
+    from . import papierkorb
+    if not ausdruecklich:                         # 3.120.0: eine Tour im Papierkorb wird nicht als neue wieder angelegt (zählt als „schon vorhanden“); ausdrücklich gewählte Zepp-Trainings schon
+        tours += papierkorb.kandidaten()
     tol = db.get_int("dup_tolerance_s", 300)
     pause = float(db.get("upload_pause_s") or 2)
     results = []
@@ -360,7 +368,10 @@ def import_items(items, portals_=(), dry_run=False, k=None):
         dup = is_duplicate(c["start_ts"], c["dist_m"], c["end_ts"] - c["start_ts"], tours, tol)
         if dup:
             tid, state = dup["id"], "skipped_dup"
-            log(f"  {c['name']}: schon vorhanden (Tour {tid})")
+            im_pk = bool(dup.get("papierkorb"))
+            log(f"  {c['name']}: schon vorhanden (Tour {tid})" + (" – liegt im Papierkorb „Zuletzt gelöscht“" if im_pk else ""))
+            if im_pk:
+                results.append((label, state, tid)); continue
             if not dry_run:
                 try:                                           # Messwerte der neuen Datei nachtragen, falls die vorhandene Tour keine hat
                     o = metrics.load(tid)
@@ -409,7 +420,7 @@ def upload_selected(trackids, dry_run=False, portals_=("komoot",), local_only=Fa
             p = Path(r["gpx_path"])
             items.append((r["trackid"], zepp_text(r, p.read_text(encoding="utf-8")), p.name)); ids.append(int(t))
     log(f"Import: {len(items)} ausgewählte Dateien → lokal" + ("" if local_only else " + " + ", ".join(portals.PORTALS.get(p, p) for p in portals_)))
-    res = import_items(items, () if local_only else tuple(portals_), dry_run)
+    res = import_items(items, () if local_only else tuple(portals_), dry_run, ausdruecklich=True)
     if not dry_run:
         for tid, st, tour in res:
             src = (db.one("SELECT source FROM tours WHERE id=?", (tour,)) or {}).get("source") if tour else None

@@ -199,9 +199,10 @@ def api_hide(tour_id: str, body: dict):
 
 
 def delete_tour(tid, on_komoot=False):
-    """Tour löschen. on_komoot: auch die zugehörige Komoot-Tour endgültig löschen (die Tour selbst bzw. die hochgeladene Kopie).
-    Eine Komoot-Tour, die nur hier gelöscht wird, wird gemerkt, damit sie beim nächsten Abgleich nicht wiederkommt."""
-    from . import photos, portals, sync, tracks
+    """Tour löschen (3.120.0: in den Papierkorb „Zuletzt gelöscht“, 30 Tage, jederzeit wiederherstellbar; app/papierkorb.py).
+    on_komoot: auch die zugehörige Komoot-Tour endgültig löschen. Eine Komoot-Tour, die bei Komoot gelöscht wird, lässt sich nicht zurückholen und kommt deshalb nicht in den
+    Papierkorb (endgültig, wie bisher). Eine Komoot-Tour, die nur hier gelöscht wird, wird gemerkt, damit sie beim nächsten Abgleich nicht wieder kommt."""
+    from . import papierkorb, photos, portals, sync, tracks
     t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
     if not t:
         raise HTTPException(404, "Tour nicht gefunden")
@@ -209,24 +210,29 @@ def delete_tour(tid, on_komoot=False):
     up = portals.status_of(tid).get("komoot") or {}
     kid = (up.get("remote_id") if local else tid) or ""
     msg = ""
+    gone = False
     if on_komoot and kid:
         gone = sync._komoot().delete(kid)
         msg = "bei Komoot gelöscht" if gone else "bei Komoot nicht (mehr) vorhanden"
-    if local:
-        tracks.delete_local(tid)
-    else:
-        if not (on_komoot and kid):           # nur hier gelöscht: beim nächsten Abgleich nicht wieder anlegen
-            db.execute("INSERT OR REPLACE INTO tour_hidden(id,js,ts) VALUES(?,?,?)", (tid, json.dumps({**t, "deleted": 1}), int(time.time())))
-        for tb in ("tours", "tour_tags", "tour_notes", "tour_geo", "tour_peak", "tour_names", "elev_fix", "weather", "tour_sport", "tour_rating", "tour_safety", "tour_pisten"):
-            db.execute(f"DELETE FROM {tb} WHERE id=?", (tid,))
-        db.execute("DELETE FROM tour_gear WHERE tour_id=?", (tid,))
-        db.execute("DELETE FROM quality_ack WHERE tour_id=?", (tid,))
-        db.execute("DELETE FROM tour_uploads WHERE tour_id=?", (tid,))
-        db.execute("UPDATE photos SET tour_id=NULL WHERE tour_id=? AND COALESCE(manual,0)=0", (tid,))
-        for p in (routes.path_full(tid), routes.path_small(tid)):
-            p.unlink(missing_ok=True)
-    photos.assign_all()
-    return {"ok": True, "komoot": msg}
+    if not local and on_komoot and kid:
+        endgueltig_loeschen(tid, t)
+        photos.assign_all()
+        return {"ok": True, "komoot": msg, "papierkorb": False, "id": tid}
+    papierkorb.ablegen(tid, ohne_komoot_zeile=bool(on_komoot and kid))
+    return {"ok": True, "komoot": msg, "papierkorb": True, "id": tid}
+
+
+def endgueltig_loeschen(tid, t):
+    """Wie das Löschen bis 3.119: nichts wird aufgehoben (nur für Komoot-Touren, die auch bei Komoot gelöscht wurden)."""
+    from . import photos
+    for tb in ("tours", "tour_tags", "tour_notes", "tour_geo", "tour_peak", "tour_names", "elev_fix", "weather", "tour_sport", "tour_rating", "tour_safety", "tour_pisten"):
+        db.execute(f"DELETE FROM {tb} WHERE id=?", (tid,))
+    db.execute("DELETE FROM tour_gear WHERE tour_id=?", (tid,))
+    db.execute("DELETE FROM quality_ack WHERE tour_id=?", (tid,))
+    db.execute("DELETE FROM tour_uploads WHERE tour_id=?", (tid,))
+    db.execute("UPDATE photos SET tour_id=NULL WHERE tour_id=? AND COALESCE(manual,0)=0", (tid,))
+    for p in (routes.path_full(tid), routes.path_small(tid)):
+        p.unlink(missing_ok=True)
 
 
 @router.post("/api/tours/{tour_id}/delete")

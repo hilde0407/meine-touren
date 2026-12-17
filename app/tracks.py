@@ -111,6 +111,8 @@ def adopt(text, filename="", prefix="g", ident=None, name=None, sport=None, tour
     c = gpxtools.convert(text, filename, db.get("default_sport") or "hike")
     c["gpx"] = elev.clean_gpx(c["gpx"])[0]
     tid = str(ident or f"{prefix}{c['start_ts']}")
+    from . import papierkorb
+    papierkorb.verdraengen(tid)                     # 3.120.0: bewusst neu angelegt (Datei, Zepp, Aufzeichnung): der alte Papierkorb-Eintrag gleicher Kennung entfällt
     items = points_from_gpx(c["gpx"])
     alts = [p[2] for p in items if p[2] is not None]
     up = down = 0.0
