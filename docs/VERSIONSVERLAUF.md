@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.118.0 – Bedienkonzept: offene Punkte
+
+- „Darstellung“, Startseite der App und Filter der Freigegebenen Links sind Chip-Reihen (gewählt: gelb mit Haken) statt gelber Knöpfe.
+- Die Versionsnummer steht in der Verwaltung nur noch in der Karte „Updates“; 3D-Leiste bei Flug 44 px wie bei Ski und Tagesübersicht; „Diashow-Link“ heißt „Diashow-Link kopieren“. Einzelheiten: docs/versionen/3.118.0.md.
+
 ## Version 3.117.0 – Bedienkonzept: Schalter speichern sofort
 
 - Schalter der Verwaltung speichern sofort (nur sich selbst, Meldung „Einstellung gespeichert“); „Einstellungen speichern“ bleibt für Textfelder.
