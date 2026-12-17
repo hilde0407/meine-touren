@@ -239,3 +239,20 @@ def test_quelltext_knopf_und_texte():
         assert z in neu
     assert "Sicherung prüfen … ||" not in neu
     assert "Zuletzt gelöscht" in (ROOT / "docs/LEITFADEN-BEGRIFFE.md").read_text(encoding="utf-8")
+
+
+def test_betrachter_loescht_nie_und_sieht_den_papierkorb_nicht(fresh):
+    from fastapi.testclient import TestClient
+    from app import main
+    tracks.adopt(GPX, "g.gpx", name="Gipfeltour", ident="g1")
+    with TestClient(main.app) as c:
+        c.post("/api/setup", json={"name": "Max", "email": "max@example.com", "password": "geheim1234"})
+        assert c.post("/api/users", json={"name": "Oma", "email": "oma@example.com", "password": "omas-pass12", "role": "viewer"}).status_code == 200
+        v = TestClient(main.app)
+        assert v.post("/api/login", json={"name": "oma", "password": "omas-pass12"}).status_code == 200
+        assert v.delete("/api/tours/g1").status_code == 403 and v.post("/api/tours/g1/delete", json={}).status_code == 403
+        assert v.get("/api/papierkorb").status_code == 403
+        for u in ("/api/papierkorb/ablegen", "/api/papierkorb/wiederherstellen", "/api/papierkorb/g1/wiederherstellen", "/api/papierkorb/g1/loeschen", "/api/papierkorb/leeren"):
+            assert v.post(u, json={"ids": ["g1"]}).status_code == 403, u
+        assert any(t["id"] == "g1" for t in c.get("/api/tours").json())     # Besitzer: Tour noch da
+        assert c.post("/api/tours/g1/delete", json={}).json()["papierkorb"] is True and c.get("/api/papierkorb").json()["n"] == 1      # Besitzer darf, wie bisher

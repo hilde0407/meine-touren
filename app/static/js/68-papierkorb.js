@@ -129,7 +129,7 @@ async function pkPanel(box) {
   VIEWS.admin = async (...a) => {
     await v0(...a);
     if (isViewer() || $("#pkp")) return;
-    const g = $("#bkchk") && $("#bkchk").closest(".grid");
+    const g = $("#bkchk") && $("#bkchk").closest(".panel");          // die Karte „Sicherung“ (die Reiter-Umordnung hat die Karten schon einzeln in den Reiter gelegt)
     if (!g) return;
     g.insertAdjacentHTML("afterend", `<div class="panel" id="pkp"><h2>Zuletzt gelöscht</h2><div id="pkbox"><span class="mut">Lade …</span></div></div>`);
     pkPanel($("#pkbox"));
