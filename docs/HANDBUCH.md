@@ -474,7 +474,7 @@ In den Einstellungen eines Bausteins steht unter **Zeitraum der Seite verwenden*
    Vorn steht ein **Foto der Tour** (Touren ohne Fotos zeigen weiter die Streckenform in der Farbe der Sportart). Gewählt wird ein Foto mit deinen Sternen, sonst eines aus der Mitte der Tour, das nicht als unscharf oder abgelehnt bekannt ist; dieselbe Tour zeigt immer dasselbe Foto, bis sich ihre Fotos ändern. Die Bilder bleiben im Browser: beim nächsten Öffnen der Liste wird nichts nachgeladen. Abschalten lässt sich das je Gerät unter **Konto & Freigaben → Darstellung** oder am Handy unter **Mehr → Darstellung** („Fotos in der Tourenliste“).
    **Die Liste hat eine Filterzeile** (am Handy und am Computer gleich): Suchfeld, **Sportart**, **Sortierung** und der Knopf **Filter**. Der Knopf zeigt in einem Zähler, wie viele Zusatzfilter wirken („Filter 2“), und öffnet **Zeitraum**, **Jahreszeit**, **Bewertung**, **Region**, **Gebiet** und **Schlagwort** (am Computer als kleines Fenster unter dem Knopf, am Handy unter der Zeile). **Escape** oder ein Klick daneben schließt es. Jeder wirksame Zusatzfilter steht darunter als Chip („Region: Schwarzwald ×“); ein Klick auf den Chip hebt ihn auf, **Alle zurücksetzen** alle Zusatzfilter. Adressen, gespeicherte Filter und Links (`?g=`, `?r=` …) funktionieren wie bisher.
    **Dein Filter steht in der Adresse.** Name, Sortierung und die übrigen Filter erscheinen als Teil der Adresse, zum Beispiel `#/tours?q=Heim&so=km&g=alpen` (Kürzel: `q` Name, `so` Sortierung, `g` Gebiet, `y` Jahr, `s` Sportart, `r` Region, `z` Jahreszeit, `b` Bewertung, `t` Schlagwort; nur abweichende Werte stehen darin). So bleibt der Filter nach dem Neuladen erhalten, die **Zurück-Taste** des Browsers bringt dich nach dem Öffnen einer Tour zur gefilterten Liste, und du kannst die Adresse als Link weitergeben. Beim Tippen legt die App keine neuen Einträge im Verlauf an, ein Druck auf Zurück springt also nicht Buchstabe für Buchstabe zurück. Bisherige Adressen wie `?g=` bleiben gültig. Die Fotos-Seite behält ihre Adressen (`?y=`, `?g=`); Reisen und Gebiete haben kein Textfeld in der Liste.
-   **Die Liste bündelt Wiederholungen.** Eine Strecke, die du mehrfach gegangen bist (dieselbe Auswertung wie das Wiederholungs-Zeichen aus zwei Pfeilen mit „4×“), erscheint als **eine Zeile**: Name, Titelbild und Werte (Strecke, Aufstieg, Dauer) der **neuesten** Tour, dazu das Zeichen mit „4×“ und „zuletzt 22.08.2026“. Die Zeile steht an der Stelle ihrer ersten sichtbaren Tour in der gewählten Sortierung. Ein Klick (oder Eingabe-/Leertaste) klappt die einzelnen Touren darunter auf, neueste zuerst; ein Klick auf eine davon öffnet sie wie bisher. Die Kopfzeile („15 Touren, 282 km“) zählt weiter Touren, „Mehr anzeigen“ zählt Zeilen. Es zählen nur Touren, die der aktuelle Filter zeigt: trifft er nur 2 von 4, steht „2×“ in der Zeile, bei nur einer sichtbaren Tour bleibt es die normale Zeile. Der Schalter **Wiederholungen bündeln** über der Liste (Standard: an, gilt je Gerät; er erscheint, sobald die Auswertung der Wiederholungen da ist) zeigt wieder jede Tour einzeln. Die Liste hat keine Mehrfachauswahl; was du aufklappst, bleibt für die Sitzung erhalten (zum Beispiel beim Zurückgehen aus einer Tour).
+   **Die Liste bündelt Wiederholungen.** Eine Strecke, die du mehrfach gegangen bist (dieselbe Auswertung wie das Wiederholungs-Zeichen aus zwei Pfeilen mit „4×“), erscheint als **eine Zeile**: Name, Titelbild und Werte (Strecke, Aufstieg, Dauer) der **neuesten** Tour, dazu das Zeichen mit „4×“ und „zuletzt 22.08.2026“. Die Zeile steht an der Stelle ihrer ersten sichtbaren Tour in der gewählten Sortierung. Ein Klick (oder Eingabe-/Leertaste) klappt die einzelnen Touren darunter auf, neueste zuerst; ein Klick auf eine davon öffnet sie wie bisher. Die Kopfzeile („26 Touren, 483 km“) zählt weiter Touren, „Mehr anzeigen“ zählt Zeilen. Es zählen nur Touren, die der aktuelle Filter zeigt: trifft er nur 2 von 4, steht „2×“ in der Zeile, bei nur einer sichtbaren Tour bleibt es die normale Zeile. Der Schalter **Wiederholungen bündeln** über der Liste (Standard: an, gilt je Gerät; er erscheint, sobald die Auswertung der Wiederholungen da ist) zeigt wieder jede Tour einzeln. Die Liste hat keine Mehrfachauswahl; was du aufklappst, bleibt für die Sitzung erhalten (zum Beispiel beim Zurückgehen aus einer Tour).
 
 <img src="handbuch/bilder/69-tourenliste-buendel.png" alt="Tourenliste mit gebündelter Zeile Titisee Rundweg 4× und aufgeklappten Einzeltouren">
 
@@ -522,7 +522,7 @@ In den Einstellungen eines Bausteins steht unter **Zeitraum der Seite verwenden*
 
 ![Filter der Touren-Liste hervorgehoben](handbuch/bilder/03-touren-filter.png)
 
-*Abbildung 12: Die Filter (rot umrandet) – hier ist „Wandern“ gewählt, daher steht oben „15 Touren, 282 km“.*
+*Abbildung 12: Die Filter (rot umrandet) – hier ist „Wandern“ gewählt, daher steht oben „26 Touren, 483 km“.*
 
 ### Die Suche
 
@@ -861,7 +861,7 @@ Auch die Karte ist eine anpassbare Seite (**Seite anpassen**, [Kapitel 13](#k13)
 
 ![Karte im Bearbeitungsmodus mit den Bedienfeldern als Bausteine](handbuch/bilder/18b-karte-anpassen.png)
 
-*Abbildung 28: Die Karte im Bearbeitungsmodus: Die Karte bleibt immer sichtbar, darunter stehen die Bedienfelder als eigene Bausteine (Kartenkacheln fehlen in der Aufnahme).*
+*Abbildung 28: Die Karte im Bearbeitungsmodus: Die Karte bleibt immer sichtbar, darunter stehen die Bedienfelder als eigene Bausteine (Kartenbild künstlich erzeugt).*
 
 **Hinweis:** Karten und Tourdetails arbeiten mit den **lokal gespeicherten Strecken**; nur die Kartenkacheln kommen aus dem Internet. Für unterwegs ohne Netz kannst du Touren und Kacheln **offline vorbereiten** ([Kapitel 15](#k15)).
 
@@ -896,7 +896,7 @@ Menü **Reisen**. Die Seite besteht aus den Bausteinen **Mehrtagestouren**, **Re
 
 ![Reisen-Übersicht](handbuch/bilder/29-reisen.png)
 
-*Abbildung 29: Die Reisen-Übersicht mit der Mehrtagestour „Dolomiten“, der Reise „Dolomiten-Hüttenweg“ und den Schlagwörtern im Baustein „Schlagwörter & Alben“.*
+*Abbildung 29: Die Reisen-Übersicht mit der Mehrtagestour „Dolomiten“, der Reise „Dolomiten“ und dem Baustein „Schlagwörter & Alben“ (hier noch ohne vergebene Schlagwörter).*
 
 ### 9.3 Die Reise-Seite
 
@@ -909,11 +909,11 @@ Ein Klick auf die Reise öffnet die Seite mit:
 * **Fotos** der Reise,
 * **Touren** (Liste der Etappen).
 
-Liegt die Reise in mehreren Ländern, weit auseinander oder in mehr als zwei Gebieten, steht darüber ein ruhiger Hinweis „Wirklich eine Reise?“ mit dem Link **Reise bearbeiten** (er sperrt nichts). Oben stehen **Reisebericht (PDF)**, **Senden**, **Reise bearbeiten** (Name und Zeitraum ändern; bei einer eigenen Reise auch die Touren) und **Keine Reise** (aus der Liste entfernen; die Touren bleiben; wiederherstellen kannst du sie in der Reisenliste, siehe unten). Eine eigene Reise hat statt „Keine Reise“ den Knopf **Löschen** (mit Rückfrage; die Touren bleiben). **Der Name einer Reise bleibt nie leer:** Leerst du ihn und klickst **Speichern**, setzt die App den automatischen Namen ein und die Reise bleibt in der Liste. Eine Reise unter vier Tagen, die nur durch ihren eigenen Namen in der Liste steht, verschwindet auch beim „Standard wiederherstellen“ nicht. Die automatisch erkannte Region heißt zunächst „Reise“ oder wie das Bundesland; mit „Reise bearbeiten“ gibst du ihr einen eigenen Namen wie hier „Dolomiten-Hüttenweg“.
+Liegt die Reise in mehreren Ländern, weit auseinander oder in mehr als zwei Gebieten, steht darüber ein ruhiger Hinweis „Wirklich eine Reise?“ mit dem Link **Reise bearbeiten** (er sperrt nichts). Oben stehen **Reisebericht (PDF)**, **Senden**, **Reise bearbeiten** (Name und Zeitraum ändern; bei einer eigenen Reise auch die Touren) und **Keine Reise** (aus der Liste entfernen; die Touren bleiben; wiederherstellen kannst du sie in der Reisenliste, siehe unten). Eine eigene Reise hat statt „Keine Reise“ den Knopf **Löschen** (mit Rückfrage; die Touren bleiben). **Der Name einer Reise bleibt nie leer:** Leerst du ihn und klickst **Speichern**, setzt die App den automatischen Namen ein und die Reise bleibt in der Liste. Eine Reise unter vier Tagen, die nur durch ihren eigenen Namen in der Liste steht, verschwindet auch beim „Standard wiederherstellen“ nicht. Die automatisch erkannte Region heißt zunächst „Reise“ oder wie das Bundesland; mit „Reise bearbeiten“ gibst du ihr einen eigenen Namen wie „Dolomiten-Hüttenweg“.
 
 ![Reise-Seite](handbuch/bilder/30-reise-seite.png)
 
-*Abbildung 30: Die Reise-Seite „Dolomiten-Hüttenweg“ (fünf Tage, 80 km).*
+*Abbildung 30: Die Reise-Seite „Dolomiten, Italien“ (vier Tage, 85 km).*
 
 **Entfernte Reisen wiederherstellen:** Hast du Reisen mit **Keine Reise** entfernt, steht in der Reisenliste neben **＋ Reise erstellen …** der Hinweis „n entfernte Reisen – wiederherstellen …“. Er öffnet eine Liste mit **Wiederherstellen** je Reise (dieselben Reisen stehen im zugeklappten Baustein „Entfernte Reisen“).
 
@@ -1137,7 +1137,7 @@ Der Reiter **Orte** zeigt, wo du unterwegs warst, vom Wichtigsten zum Speziellen
 
 ![Statistik, Orte](handbuch/bilder/24-statistik-auswertung.png)
 
-*Abbildung 39: Orte. In dieser Demo wurden Regionen, Gipfel und Wetter noch nicht bestimmt; die Abschnitte bieten deshalb die entsprechenden Knöpfe an.*
+*Abbildung 39: Orte. In dieser Demo sind Regionen und Wetter bestimmt; für die Gipfel steht noch der Knopf „Gipfel bestimmen“ bereit.*
 
 ### 11.3 Leistung
 
@@ -1228,7 +1228,7 @@ Oben: **‹ Übersicht**, „Fotos im PDF“ (mit Anzahl), **Als PDF exportieren
 ### 13.1 Den Bearbeitungsmodus einschalten
 
 1. **Seite anpassen** wählen. „Seite anpassen“ und „Ansichten“ stehen nicht als Knöpfe über dem Inhalt: Am Computer öffnet das Symbol mit den Schiebereglern rechts in der Kopfzeile (neben dem Zahnrad, Tooltip „Seite anpassen“) ein kleines Menü mit beiden Einträgen; am Handy stehen sie unter **Mehr** im Abschnitt **Diese Seite**. Das Symbol bzw. der Abschnitt erscheint nur auf Seiten, die sich anpassen lassen. Esc schließt das Menü.
-2. Jeder Baustein bekommt einen gestrichelten Rahmen und eine Kopfzeile mit Steuerelementen. Unten erscheint eine Leiste mit **Rückgängig** und **Wiederholen**, dem Umschalter **Anordnung für: Desktop | Handy** sowie **Ansichten**, **Baustein hinzufügen**, **Standard wiederherstellen**, **Als neue Ansicht speichern …**, **Verwerfen** und **Fertig**.
+2. Jeder Baustein bekommt einen gestrichelten Rahmen und eine Kopfzeile mit Steuerelementen. Unten erscheint eine Leiste mit **Rückgängig** und **Wiederholen**, dem Umschalter **Computer | Handy** sowie **Ansichten**, **Baustein hinzufügen**, **Standard wiederherstellen**, **Als neue Ansicht speichern …**, **Verwerfen** und **Fertig**.
 3. **Fertig** übernimmt alles. **Verwerfen** lässt alles wie vorher.
 
 In der Kopfzeile jedes Bausteins:
@@ -1238,11 +1238,11 @@ In der Kopfzeile jedes Bausteins:
 * **↑ ↓** zum Verschieben, **Entfernen** (mit Rückfrage „Baustein entfernen?“; für alle Bausteine auf allen Seiten gleich – nur Pflicht-Bausteine wie der Kopf der Reise-Seite haben ihn nicht, sie stehen mit „bleibt immer sichtbar“ da; einen mitgelieferten Baustein holst du über **Baustein hinzufügen → Wieder hinzufügen** zurück, siehe 13.2),
 * **Einstellungen** (Zahnrad), falls der Baustein einstellbar ist,
 * **Standardmäßig offen:** ob der Baustein beim Öffnen der Seite aufgeklappt ist,
-* **Duplizieren** (bei Bausteinen, die mehrfach vorkommen dürfen) und **In Gruppe …** (bei schmalen Bausteinen im Menü „⋯“).
+* **Duplizieren** (bei Bausteinen, die mehrfach vorkommen dürfen) und **In Bausteingruppe …** (bei schmalen Bausteinen im Menü „⋯“).
 
 ![Bearbeitungsmodus der Statistikseite](handbuch/bilder/32-seite-anpassen.png)
 
-*Abbildung 44: Statistik im Bearbeitungsmodus. Die untere Leiste (rot) enthält Rückgängig und Wiederholen, den Umschalter „Desktop | Handy“ und die Hauptfunktionen.*
+*Abbildung 44: Statistik im Bearbeitungsmodus. Die untere Leiste (rot) enthält Rückgängig und Wiederholen, den Umschalter „Computer | Handy“ und die Hauptfunktionen.*
 
 **Schalter über der Leiste (nur Übersicht):** Zwei Schalter schweben über der Leiste: **Schnell-Knopf zum Touren holen in der Kopfzeile** und **Zeitraum der Seite anzeigen** (blendet die Leiste „Zeitraum der Seite“ ein oder aus). Hinter **Was ist das?** steht eine kurze Erklärung ([Zeitraum der Seite](#k5)): ein gemeinsamer Zeitraum für alle Bausteine mit Zeitbezug; Bausteine, die „Zeitraum der Seite verwenden“ abgeschaltet haben, behalten ihren eigenen; Bausteine ohne Zeitbezug (zum Beispiel „Frühere Touren“ mit der Quelle „An diesem Datum“, Erinnerungen) sind nicht betroffen; die Adresse mit `?z=…` ist teilbar, „Ansicht speichern“ legt die Wahl in der Ansicht ab. Der Schalter gehört zur Ansicht (er steht im Layout, auch in Export, Layoutcode und Vorlagen) und ist Teil von Rückgängig und Wiederholen.
 
@@ -1297,19 +1297,19 @@ Es zählen nur Touren, die die jeweilige Angabe haben (z. B. Puls); fehlende Ang
 
 ![Eigene Kennzahl aus der Vorlage „Aufstieg je km“](handbuch/bilder/35-eigene-kennzahl-vorlage.png)
 
-*Abbildung 48: Die Vorlage „Aufstieg je km“: Vorschau (36,7 m/km, Vergleich zum Vorjahr), Name, Messgröße, Formel.*
+*Abbildung 48: Die Vorlage „Aufstieg je km“: Vorschau (Wert und Vergleich zum Vorjahr), Name, Messgröße, Formel.*
 
 ![Eigene Kennzahl, untere Hälfte des Dialogs](handbuch/bilder/35b-eigene-kennzahl-unten.png)
 
-*Abbildung 49: Der untere Teil des Dialogs: Filter, Zeitraum, Anzeige, Ziel, „Hinzufügen“.*
+*Abbildung 49: Der untere Teil des Dialogs: Anzeige mit Ziel („Im Soll?“), Vergleich, Verlauf und Antippen, darunter „Hinzufügen“.*
 
 ![Dialog Eigene Kennzahl bearbeiten mit Vorschau](handbuch/bilder/35c-eigene-kennzahl-bearbeiten.png)
 
-*Abbildung 50: Eine bestehende Kennzahl bearbeiten („Jahresziel Kilometer“): Die Vorschau oben zeigt Wert, Trendpfeil, Sparkline, Zielbalken und „Im Plan?“ sofort.*
+*Abbildung 50: Eine bestehende Kennzahl bearbeiten („Jahresziel“): Die Vorschau oben zeigt Wert, Trendpfeil, Sparkline, Zielbalken und „Im Soll?“ sofort.*
 
 ![Bereich Anzeige mit den Gruppen Ziel, Vergleich, Verlauf und Antippen](handbuch/bilder/35d-eigene-kennzahl-anzeige.png)
 
-*Abbildung 51: Der Bereich „Anzeige“ mit den vier Gruppen Ziel (mit „Im Plan?“), Vergleich, Verlauf und Antippen.*
+*Abbildung 51: Der Bereich „Anzeige“ mit den vier Gruppen Ziel (mit „Im Soll?“), Vergleich, Verlauf und Antippen.*
 
 ![Übersicht mit drei eigenen Kennzahlen: Jahresziel, Wanderkilometer, Längste Wanderung](handbuch/bilder/34b-eigene-kennzahl-karten.png)
 
@@ -1368,7 +1368,7 @@ Die Wirkung ist sofort sichtbar; das Ergebnis steht im Dialog bzw. im Bereich de
 
 Eine **Gruppe** bündelt mehrere Bausteine unter einer einklappbaren Überschrift mit eigenem Titel, z. B. „Rückblick“ oder „Training“.
 
-1. Im Bearbeitungsmodus im Menü eines Bausteins **In Gruppe …** wählen, dann **In eine neue Gruppe** oder eine bestehende Gruppe. Oder den Baustein am Griff **über eine Gruppe ziehen** (die Gruppe zeigt, dass er hineinkommt); aus der Gruppe heraus ziehst du ihn auf dieselbe Weise.
+1. Im Bearbeitungsmodus im Menü eines Bausteins **In Bausteingruppe …** wählen, dann **In eine neue Gruppe** oder eine bestehende Gruppe. Oder den Baustein am Griff **über eine Gruppe ziehen** (die Gruppe zeigt, dass er hineinkommt); aus der Gruppe heraus ziehst du ihn auf dieselbe Weise.
 2. In der Kopfzeile der Gruppe: **Umbenennen** (Titel bis 60 Zeichen; ohne Titel heißt sie „Gruppe 1“ usw.), **Standardmäßig offen**, **↑ ↓** (die Gruppe wandert als ein Block) und **Gruppe lösen** (die Bausteine bleiben auf der Seite).
 3. **Aus Gruppe lösen** im Menü eines Bausteins nimmt ihn heraus. Mit den Pfeiltasten am Griff verlässt ein Baustein am Rand die Gruppe.
 
@@ -1382,21 +1382,21 @@ Außerhalb des Bearbeitungsmodus klappst du eine Gruppe mit einem Klick auf ihre
 
 Auf schmalen Bildschirmen (Ansicht „Handy“, bis 760 Pixel Breite) willst du vielleicht eine andere Reihenfolge oder weniger Bausteine als am Computer.
 
-1. Im Bearbeitungsmodus in der Leiste **Anordnung für: Handy** wählen. Die Seite erscheint in einem schmalen Rahmen, einspaltig, so wie sie auf dem Handy aussieht.
-2. Jetzt verschiebst und blendest du aus wie gewohnt – das gilt nur für das Handy. Die erste Änderung legt die Handy-Anordnung an; der Hinweis in der Leiste sagt, ob es schon eine gibt.
-3. **Desktop** schaltet zurück; **Handy-Anordnung zurücksetzen** entfernt sie, dann gilt wieder die Desktop-Reihenfolge.
+1. Im Bearbeitungsmodus in der Leiste **Handy** wählen (Umschalter **Computer | Handy**). Die Seite erscheint in einem schmalen Rahmen, einspaltig, so wie sie auf dem Handy aussieht.
+2. Jetzt verschiebst und entfernst du Bausteine wie gewohnt – das gilt nur für das Handy. Die erste Änderung legt die Handy-Anordnung an; der Hinweis in der Leiste sagt, ob es schon eine gibt.
+3. **Computer** schaltet zurück; **Handy-Anordnung zurücksetzen** entfernt sie, dann gilt wieder die Reihenfolge des Computers.
 
-Ohne eigene Handy-Anordnung gilt überall die Desktop-Reihenfolge. Auf einem Handy startet der Umschalter bei „Handy“. Breite, Einstellungen und Gruppen sind für beide gleich; die Karte hat keine eigene Handy-Anordnung.
+Ohne eigene Handy-Anordnung gilt überall die Reihenfolge des Computers. Auf einem Handy startet der Umschalter bei „Handy“. Breite, Einstellungen und Gruppen sind für beide gleich; die Karte hat keine eigene Handy-Anordnung.
 
 ![Bearbeitungsmodus mit Anordnung für Handy im schmalen Rahmen](handbuch/bilder/32c-handy-anordnung.png)
 
 *Abbildung 56: „Anordnung für: Handy“: Die Seite steht einspaltig in einem schmalen Rahmen; der Hinweis rechts in der Leiste sagt, dass noch keine eigene Handy-Anordnung besteht.*
 
 <p align="center">
-<img src="handbuch/bilder/63-handy-bearbeiten.png" width="260" alt="Bearbeitungsmodus auf dem Handy mit Rückgängig, Wiederholen und Desktop/Handy">
+<img src="handbuch/bilder/63-handy-bearbeiten.png" width="260" alt="Bearbeitungsmodus auf dem Handy mit Rückgängig, Wiederholen und Computer/Handy">
 </p>
 
-*Abbildung 57: Der Bearbeitungsmodus auf dem Handy (390 px): Die Leiste unten bietet Rückgängig, Wiederholen, den Umschalter „Desktop | Handy“, „Ansichten“, „+ Baustein“ und „Fertig“.*
+*Abbildung 57: Der Bearbeitungsmodus auf dem Handy (390 px): Die Leiste unten bietet Rückgängig, Wiederholen, den Umschalter „Computer | Handy“, „Ansichten“, „+ Baustein“ und „Fertig“.*
 
 ### 13.11 Ansichten teilen: Layoutcode und Link
 
@@ -1417,7 +1417,7 @@ Eine Ansicht lässt sich auch als kurzer Text weitergeben, zum Beispiel in einer
 Drei Bausteine der Übersicht (und der Statistik) helfen beim Blick auf Rhythmus und Verschleiß. Alle lesen nur Daten, die schon in deiner Installation liegen; beim Anzeigen wird nichts aus dem Internet geholt. Betrachter sehen sie wie die anderen Bausteine.
 
 * **Belastung und Erholung – Wochenansicht:** Im Einstellungsdialog des Bausteins wählst du bei **Ansicht** die **Wochenansicht mit Ruhetagen** (8 oder 12 Wochen). Je Woche siehst du die Belastung laut Uhr als Balken, die Zahl der Touren und Kilometer und die **Ruhetage** (Tage ohne Tour) als sieben Punkte von Montag bis Sonntag: gefüllt = Tour, leer = Ruhetag, gestrichelt = Tag der laufenden Woche, der noch kommt. Hat eine Woche Touren, aber keinen Uhr-Wert, steht dort **„Belastung ohne Angabe“** und es gibt keinen Balken; „ohne Angabe“ zählt nie als 0. Eine Woche ohne Tour heißt **„Ruhewoche“**.
-* **Jahreszeiten und Wetter:** Zeigt, wann du unterwegs bist: die vier Jahreszeiten (Frühling März bis Mai, Sommer Juni bis August, Herbst September bis November, Winter Dezember bis Februar, nach der nördlichen Halbkugel) mit Touren oder Kilometern, dazu zwölf Säulen für die Monate (alle Jahre des gewählten Zeitraums zusammen). Sportart und Zeitraum stellst du wie bei den anderen Bausteinen ein. Liegen zu deinen Touren Wetterdaten vor (sie werden beim Öffnen einer Tour oder in der Verwaltung mit **Wetter laden** gespeichert), kommen die durchschnittliche Temperatur je Monat und Jahreszeit und die Verteilung der Touren nach Temperatur (unter 0 °C, 0 bis 10, 10 bis 20, ab 20 °C) dazu. Ohne Wetterdaten steht ein ehrlicher Hinweis statt der Temperaturen; Touren ohne Wetterdaten zählen bei den Temperaturen nie als 0 °C.
+* **Jahreszeiten und Wetter:** Zeigt, wann du unterwegs bist: die vier Jahreszeiten (Frühling März bis Mai, Sommer Juni bis August, Herbst September bis November, Winter Dezember bis Februar, nach der nördlichen Halbkugel) mit Touren oder Kilometern, dazu zwölf Säulen für die Monate (alle Jahre des gewählten Zeitraums zusammen). Sportart und Zeitraum stellst du wie bei den anderen Bausteinen ein. Liegen zu deinen Touren Wetterdaten vor (sie werden beim Öffnen einer Tour oder in der Verwaltung mit **Wetter für alle Touren holen** gespeichert), kommen die durchschnittliche Temperatur je Monat und Jahreszeit und die Verteilung der Touren nach Temperatur (unter 0 °C, 0 bis 10, 10 bis 20, ab 20 °C) dazu. Ohne Wetterdaten steht ein ehrlicher Hinweis statt der Temperaturen; Touren ohne Wetterdaten zählen bei den Temperaturen nie als 0 °C.
 * **Ausrüstung:** Der Baustein zeigt zusätzlich den Anteil am Limit in Prozent (zum Beispiel „412 von 600 km (69 %)“). Ab 90 % des Limits steht **„Bald fällig“** mit einem Ausrufezeichen-Symbol, ab 100 % **„Limit erreicht“** beziehungsweise „Limit überschritten um …“ mit einem Kreuz-Symbol; Farbe allein trägt die Aussage nie. Ausrüstung mit Warnung steht ganz oben.
 
 <img src="handbuch/bilder/58-saison-wetter.png" alt="Baustein Jahreszeiten und Wetter">
@@ -1692,7 +1692,7 @@ Auch im Handy-Browser passt sich die Oberfläche an: unten die Leiste mit **Übe
 <img src="handbuch/bilder/49-handy-tour.png" width="230" alt="Handy: Tourdetail">
 </p>
 
-*Abbildung 69: Handy-Ansicht (390 px breit): Übersicht (hier mit eingeblendeter Leiste „Zeitraum der Seite“, über Seite anpassen), Touren-Liste, Tourdetail.*
+*Abbildung 69: Handy-Ansicht (390 px breit): Übersicht, Touren-Liste, Tourdetail.*
 
 <p align="center">
 <img src="handbuch/bilder/50-handy-hoehenprofil.png" width="230" alt="Handy: Höhenprofil und Herzfrequenz">
@@ -1705,7 +1705,7 @@ Auch im Handy-Browser passt sich die Oberfläche an: unten die Leiste mit **Übe
 <img src="handbuch/bilder/62-handy-kennzahl-ausruestung.png" width="230" alt="Handy: Eigene Kennzahl und Ausrüstung">
 </p>
 
-*Abbildung 71: Eigene Kennzahl und Ausrüstung am Handy (die untere Leiste ist für die Aufnahme ausgeblendet).*
+*Abbildung 71: Eigene Kennzahl und Ausrüstung am Handy.*
 
 **Tour am Handy:** Statt vieler einzelner Knöpfe gibt es drei große: **Ansehen**, **Teilen & Export**, **Bearbeiten**. Ihre Menüs und das Blatt **Mehr** enden mit **Schließen**. **Bedienflächen** (Knöpfe, Sterne, Kontrollkästchen, Lawinenwarnstufe, Punkte im Diagramm „Durchschnittspuls je Tour“, die Knöpfe der 3D-Bedienleiste) sind am Handy mindestens 44 Pixel groß, Hilfetexte mindestens 13 Pixel hoch. **Kennzahlen** stehen am Handy in **drei Spalten** (Tourseite, Ski-Seite, Flug-Seite, Tagesübersicht, Baustein „Letzter Skitag").
 
