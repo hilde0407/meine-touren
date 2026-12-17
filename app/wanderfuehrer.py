@@ -343,7 +343,7 @@ async def api_guides_zip(book: str = "", file: UploadFile = File(...)):
                 if info.file_size > COVER_MAX_BYTES * 5:
                     raise ValueError("Bild zu groß")
                 data = _cover_jpeg(z.read(info))
-                db.execute("INSERT OR REPLACE INTO guide_cover(book, img, v, ts) VALUES(?,?,?,?)", (book, data, hashlib.sha1(data).hexdigest()[:12], int(time.time())))
+                db.execute("INSERT OR IGNORE INTO guide_cover(book, img, v, ts) VALUES(?,?,?,?)", (book, data, hashlib.sha1(data).hexdigest()[:12], int(time.time())))     # 3.119.0: nie ein vorhandenes Titelbild überschreiben
                 cover = True
             except Exception:  # noqa
                 cover = False
@@ -428,9 +428,9 @@ async def api_guide_cover_put(book: str = "", file: UploadFile = File(...)):
 
 @router.delete("/api/guides/cover")
 def api_guide_cover_del(book: str = ""):
-    book = _book_or_404(book)
-    db.execute("DELETE FROM guide_cover WHERE book=?", (book,))
-    return {"ok": True}
+    """3.119.0: Das erste Titelbild bleibt immer – es gibt kein Entfernen, nur Ersetzen (POST mit einem neuen Bild). Mit dem ganzen Buch geht auch sein Titelbild."""
+    _book_or_404(book)
+    raise HTTPException(409, "Das Titelbild bleibt erhalten. Wähle ein neues Bild, um es zu ersetzen.")
 
 
 # ---------- 3.56.0: Wanderführer für „Mein Tourentagebuch“ ----------
@@ -639,7 +639,8 @@ def _tidy():
 @router.get("/api/guides/folders")
 def api_guide_folders():
     from . import plan
-    return {"folders": folder_list(), "plan": plan.enabled()}          # 3.76.0: „plan“ = Tourplanung eingeschaltet (sonst keine Planen-Knöpfe)
+    from . import wf_region
+    return {"folders": folder_list(), "plan": plan.enabled(), "regionZurueck": wf_region.auto_zahl()}          # 3.76.0: „plan“ = Tourplanung eingeschaltet (sonst keine Planen-Knöpfe)
 
 
 @router.post("/api/guides/folders")
@@ -740,7 +741,10 @@ def api_guide_tour_edit(gid: int, body: dict):
         for r in db.query("SELECT title,km FROM guide_tours WHERE COALESCE(book,'')=? AND id<>?", (book, gid)):
             if _key(r["title"]) == _key(title) and (r["km"] is None or g["km"] is None or abs(r["km"] - g["km"]) < 0.05):
                 _fehler(409, f"„{title}“ gibt es in „{book or '(ohne Buch)'}“ schon")
+    alt = g["book"] or ""
     db.execute("UPDATE guide_tours SET title=?, book=? WHERE id=?", (title, book, gid))
+    if book != alt and not db.one("SELECT 1 FROM guide_tours WHERE COALESCE(book,'')=? LIMIT 1", (alt,)):
+        db.execute("UPDATE OR IGNORE guide_cover SET book=? WHERE book=? AND NOT EXISTS (SELECT 1 FROM guide_cover WHERE book=?)", (book, alt, book))     # 3.119.0: die letzte Buchtour wandert in ein Buch ohne Titelbild: das Titelbild des leeren Buchs geht mit (kein Verlust; ein vorhandenes Titelbild bleibt)
     _tidy()
     return {"ok": True, "book": book, "title": title}
 
@@ -978,7 +982,7 @@ async def api_guides_import(request: Request):
                 neu.append((c.lastrowid, t["bilder"]))
         now = int(time.time())
         for book, img in covers:
-            c.execute("INSERT OR REPLACE INTO guide_cover(book,img,v,ts) VALUES(?,?,?,?)", (book, img, hashlib.sha1(img).hexdigest()[:12], now))
+            c.execute("INSERT OR IGNORE INTO guide_cover(book,img,v,ts) VALUES(?,?,?,?)", (book, img, hashlib.sha1(img).hexdigest()[:12], now))
         for n in pl["ordnerNamen"]:                          # 3.100.2: auch Ordner ohne Buch; gleicher Schlüssel = vorhandener Name bleibt
             c.execute("INSERT OR IGNORE INTO guide_folders(k,name) VALUES(?,?)", (_key(n), n))
         for book, fname in pl["ordner"].items():

@@ -720,6 +720,7 @@ VIEWS.wanderfuehrer = async (...a) => {
   }, 2000);
   const [gp, gfo] = await gfLoad().finally(() => clearTimeout(slow));
   GF.plan = gfo.plan !== false;
+  GF.rz = gfo.regionZurueck || 0;
   GF.fz = {};
   GF.dopen = new Set();
   const box = $("#plb");
@@ -749,7 +750,7 @@ function gfMount(host, gp, q, folders) {
   const ic = (k, n) => symHtml(k, n || 17),
     ek = gp.length ? `<button type="button" class="btn alt" id="gfvs" aria-haspopup="dialog">${ic("ic:wuerfel")} Vorschläge …</button><button type="button" class="btn alt" id="gfek" aria-haspopup="dialog">${ic("ic:einkehr")} Einkehr …</button>` : "";               // 3.103.0: Liste aller Einkehr-Abschnitte (auch für Betrachter)
   host.innerHTML = `<p class="gfmsg" id="gfmsg" role="status" aria-live="polite"></p>
-    ${GF.ro ? (ek ? `<div class="row gftool">${ek}</div>` : "") : `<div class="row gftool"><button type="button" class="btn" id="gfadd" aria-haspopup="dialog">${ic("ic:plus")} Buch anlegen …</button><button type="button" class="btn alt" id="gffold" aria-haspopup="dialog">${ic("ic:folder")} Neuer Ordner …</button><button type="button" class="btn alt" id="gfeig" aria-haspopup="dialog">${ic("ic:stern")} Eigenen Wanderführer anlegen …</button>${
+    ${GF.ro ? (ek ? `<div class="row gftool">${ek}</div>` : "") : `<div class="row gftool"><button type="button" class="btn" id="gfadd" aria-haspopup="dialog">${ic("ic:plus")} Buch anlegen …</button><button type="button" class="btn alt" id="gffold" aria-haspopup="dialog">${ic("ic:folder")} Neuer Ordner …</button>${gp.length && (folders.length || gp.length >= 3) ? `<button type="button" class="btn alt" id="gfreg" aria-haspopup="dialog">${ic("ic:folder")} Nach Region ordnen …</button>` : ""}${GF.rz ? `<button type="button" class="btn alt" id="gfregz" aria-haspopup="dialog">${ic("✕")} Ordnung nach Region zurücknehmen …</button>` : ""}<button type="button" class="btn alt" id="gfeig" aria-haspopup="dialog">${ic("ic:stern")} Eigenen Wanderführer anlegen …</button>${
       gp.length ? `<button type="button" class="btn alt" id="gfnames" aria-haspopup="dialog">${ic("✎")} Tournamen angleichen …</button>` : ""
     }${ek}</div>`}
     ${
@@ -766,6 +767,8 @@ function gfMount(host, gp, q, folders) {
   const on = (id, fn) => $(id) && ($(id).onclick = fn);
   on("#gfadd", () => gfBookAdd(null));
   on("#gffold", () => gfFolderNew());
+  on("#gfreg", () => gfRegionBlatt());
+  on("#gfregz", () => gfRegionZurueck());
   on("#gfeig", () => gfeAnlegen());
   on("#gfnames", () => gfNamesOpen());
   on("#gfek", () => gfEinkehr());
@@ -949,7 +952,7 @@ function gfBody(d) {
   d.dataset.r = "1";
   const empty = GF.f === "offen" ? "Alle Buchtouren dieses Buchs sind gewandert." : GF.f === "geplant" ? "Aus diesem Buch ist noch keine Buchtour geplant." : GF.f === "gewandert" ? "Aus diesem Buch ist noch keine Buchtour gewandert." : "Keine Buchtouren.";
   body.innerHTML = `<div class="row gfacts">${nTours ? `<button type="button" class="btn alt sm gfmapb" aria-expanded="false">Buchtouren auf der Karte</button>` : ""}${
-    ro ? "" : `${GF.plan && b.tours.some(x => !x.tour && !x.plan) ? '<button type="button" class="btn alt sm gfplm">Mehrere planen …</button>' : ""}${b.eigen ? '<button type="button" class="btn alt sm gfeneu" aria-haspopup="dialog">Neue Touren hinzufügen …</button>' : ""}<button type="button" class="btn ghost sm gfcov">Titelbild wählen</button>${b.cover ? '<button type="button" class="btn ghost sm gfcovx">Titelbild entfernen</button>' : ""}<button type="button" class="btn ghost sm gfact" aria-haspopup="dialog">Aktionen …</button>`
+    ro ? "" : `${GF.plan && b.tours.some(x => !x.tour && !x.plan) ? '<button type="button" class="btn alt sm gfplm">Mehrere planen …</button>' : ""}${b.eigen ? '<button type="button" class="btn alt sm gfeneu" aria-haspopup="dialog">Neue Touren hinzufügen …</button>' : ""}<button type="button" class="btn ghost sm gfcov">${b.cover ? "Titelbild ändern …" : "Titelbild wählen"}</button><button type="button" class="btn ghost sm gfact" aria-haspopup="dialog">Aktionen …</button>`
   }</div>${b.eigen ? gfeAuswahlZeile(b.eigen) : ""}${b.info ? '<details class="gfbi2"><summary>Beschreibung des Buchs</summary><div class="gfbib" translate="no"></div></details>' : ""}${gfMapBox()}
    ${ls.length ? `<div class="rows gfrows">${ls.slice(0, lim).map(x => gfRow(x, b)).join("")}</div>` : `<p class="mut">${empty}</p>`}
    ${ls.length > lim ? `<div class="row jcc gfmore"><button type="button" class="btn ghost sm gfmoreb">Mehr anzeigen</button><span class="mut fs13">${lim} von ${ls.length}</span></div>` : ""}`;
@@ -998,19 +1001,6 @@ function gfBody(d) {
     cb.onclick = () => {
       GF.pick = b;
       $("#gffile").click();
-    };
-  const cx = body.querySelector(".gfcovx");
-  if (cx)
-    cx.onclick = async () => {
-      if (!(await uiConfirm({text: `Titelbild von „${b.book}“ entfernen?`, ok: "Entfernen", danger: true}))) return;
-      try {
-        await api(`/api/guides/cover?book=${encodeURIComponent(b.key)}`, {method: "DELETE"});
-        b.cover = null;
-        delete GF.covers[b.key];
-        gfRefresh(d);
-      } catch (e) {
-        uiAlert({title: "Titelbild", text: e.message});
-      }
     };
   const mp = body.querySelector(".gfmapb");
   if (mp) mp.onclick = () => gfMap(d, b, mp);

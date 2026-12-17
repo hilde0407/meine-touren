@@ -2736,6 +2736,7 @@ html.mob .gfoc{padding-left:6px}
 .gfplc{display:inline-flex;align-items:center;min-height:32px;padding:2px 12px;font-size:14px;text-decoration:none;border-radius:999px;background:var(--soft);color:var(--ink);box-shadow:0 0 0 1px var(--rule)}
 .gfmlnk{margin-left:6px;font-weight:600}
 .gfundo{margin-left:6px;vertical-align:middle}
+.gfrg{margin:8px 0;padding-left:20px}.gfrg li{margin:0 0 8px}
 html.mob .gfpl,html.mob .gfplc,html.mob .gfundo{min-height:44px}
 html.mob .gfmlnk{display:inline-block;min-height:44px;line-height:44px}
 /* 3.76.1 Auswahlblatt (selSheetOpen, 01-grundlagen.js): Zeilen wie im Gebiet-Blatt, normale Listenschrift, mindestens 48 px */

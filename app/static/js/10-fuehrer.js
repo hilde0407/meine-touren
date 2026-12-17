@@ -20,6 +20,7 @@ async function gfReload(msg, extra) {
   const [gp, gfo] = await gfLoad();               // nur Bücher und Ordner neu lesen und nur diesen Teil zeichnen (kein Neuaufbau der Seite)
   if (!$("#gfx")) return;
   GF.plan = gfo.plan !== false;
+  GF.rz = gfo.regionZurueck || 0;
   const sub = $("#gfsub");
   if (sub) sub.innerHTML = gp.length ? gfSum(gp) : "";
   gfMount($("#gfx"), gp, new URLSearchParams((location.hash.split("?")[1] || "")), gfo.folders || []);
@@ -1006,4 +1007,51 @@ async function gfBookInfoEdit(b) {
       err(`Speichern nicht möglich: ${e.message}`);
     }
   };
+}
+
+/* ---------- 3.119.0: Nach Region ordnen (Rechnung auf dem Server: wf_region.py, gleiche Regeln wie im Tagebuch 2.63.0) ---------- */
+/* Blatt mit Vorschau „Das wird angelegt: …“; links „Abbrechen“, rechts „Ordnen“; erst „Ordnen“ schreibt. Danach Meldung mit „Rückgängig“. Nichts wird gelöscht,
+   Bücher, die schon in einem Ordner liegen, werden nie angefasst. Texte aus Daten (Buch- und Ordnernamen) immer mit esc(). */
+async function gfRegionBlatt() {
+  let p;
+  try {
+    p = await api("/api/guides/region/plan?lang=" + encodeURIComponent(window.LANG || "de"));
+  } catch (e) {
+    return gfFail("Ordnen", e);
+  }
+  const namen = (l, n) => esc(l.slice(0, n).map(b => b.name).join(", ")) + (l.length > n ? " …" : "");
+  const zeilen = p.gruppen.map(g => `<li><b translate="no">${esc(g.ordner)}</b> · ${g.neu ? "neu" : "Ordner ist schon da"} · ${fmtAnzahl(g.buecher.length, "Buch", "Bücher")}<br><span class="mut fs14" translate="no">${namen(g.buecher, 6)}</span></li>`).join("");
+  const teile = [];
+  if (p.gruppen.length) teile.push(`<p>Das wird angelegt:</p><ul class="gfrg">${zeilen}</ul>`);
+  else teile.push(`<p id="gfrg-leer">Es gibt nichts zu ordnen.${p.geordnet ? " Alle erkannten Bücher liegen schon in Ordnern." : " Zu keinem Buch ist eine Region erkennbar."}</p>`);
+  if (p.einzeln.length) teile.push(`<p class="mut fs14">Bleibt ohne Ordner (zu wenige Bücher in dieser Region): <span translate="no">${namen(p.einzeln, 8)}</span></p>`);
+  if (p.unbekannt.length) teile.push(`<p class="mut fs14">Region nicht erkennbar, bleibt ohne Ordner: <span translate="no">${namen(p.unbekannt, 8)}</span></p>`);
+  teile.push(`<p class="mut fs14">Die Region kommt aus dem Namen des Buchs oder aus der Lage seiner Buchtouren; es wird nichts aus dem Netz geladen. Bücher in Ordnern werden nie verschoben, kein Buch wird gelöscht. Gleich danach lässt sich alles mit „Rückgängig“ zurücknehmen.</p>`);
+  if (!p.gruppen.length) return void (await uiAlert({title: "Nach Region ordnen", html: teile.join(""), ok: "Schließen"}));
+  if (!(await uiConfirm({title: "Nach Region ordnen", html: teile.join(""), ok: "Ordnen"}))) return;
+  let r;
+  try {
+    r = await gfJson("/api/guides/region/apply", {lang: window.LANG || "de"});
+  } catch (e) {
+    return gfFail("Ordnen", e);
+  }
+  const b = r.nBuecher === 1 ? "1 Buch einsortiert" : `${r.nBuecher} Bücher einsortiert`,
+    o = r.nOrdner === 1 ? "1 Ordner gespeichert" : `${r.nOrdner} Ordner gespeichert`;
+  await gfReload(r.nOrdner ? `${o} · ${b}` : b, [{t: "Rückgängig", fn: async () => {
+    try {
+      await gfJson("/api/guides/region/undo", {});
+      await gfReload("Ordnung zurückgenommen");
+    } catch (e) {
+      gfFail("Rückgängig", e);
+    }
+  }}]);
+}
+async function gfRegionZurueck() {
+  if (!(await uiConfirm({title: "Ordnung nach Region zurücknehmen?", text: "Die Bücher, die zuletzt einsortiert wurden, kommen zurück nach „Ohne Ordner“, soweit du sie nicht inzwischen selbst verschoben hast. Dabei angelegte leere Ordner verschwinden. Bücher werden nie gelöscht.", ok: "Zurücknehmen"}))) return;
+  try {
+    const r = await gfJson("/api/guides/region/undo", {});
+    await gfReload(r.n === 1 ? "1 Buch zurückgelegt" : `${r.n} Bücher zurückgelegt`);
+  } catch (e) {
+    gfFail("Zurücknehmen", e);
+  }
 }

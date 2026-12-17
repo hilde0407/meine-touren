@@ -5059,4 +5059,28 @@ Strecke durch Bewegungszeit || Distance divided by moving time || Distance divis
 Diashow-Link kopieren || Copy slideshow link || Copier le lien du diaporama || Copiar enlace de la presentación
 Für dich selbst, öffnet sich nur mit Anmeldung – zum Verschicken „Diashow senden …“ || For yourself, opens only when signed in – to send it use “Send slideshow …” || Pour toi, s’ouvre seulement après connexion – pour l’envoyer : « Envoyer le diaporama … » || Para ti, solo se abre con sesión iniciada – para enviarla: «Enviar presentación …»
 Kartenbild || Map image || Image de carte || Imagen de mapa
+Nach Region ordnen … || Sort by region … || Classer par région … || Ordenar por región …
+Nach Region ordnen || Sort by region || Classer par région || Ordenar por región
+Ordnung nach Region zurücknehmen … || Undo sorting by region … || Annuler le classement par région … || Deshacer la ordenación por región …
+Ordnung nach Region zurücknehmen? || Undo sorting by region? || Annuler le classement par région ? || ¿Deshacer la ordenación por región?
+Die Bücher, die zuletzt einsortiert wurden, kommen zurück nach „Ohne Ordner“, soweit du sie nicht inzwischen selbst verschoben hast. Dabei angelegte leere Ordner verschwinden. Bücher werden nie gelöscht. || The books that were sorted in last go back to “No folder”, unless you have moved them yourself since. Empty folders created by it disappear. Books are never deleted. || Les livres classés en dernier retournent dans « Sans dossier », sauf si tu les as déplacés toi-même depuis. Les dossiers vides créés disparaissent. Aucun livre n’est jamais supprimé. || Los libros ordenados en último lugar vuelven a «Sin carpeta», salvo que los hayas movido tú mismo desde entonces. Las carpetas vacías creadas desaparecen. Los libros nunca se borran.
+Ordnen || Sort || Classer || Ordenar
+Das wird angelegt: || This will be created: || Voici ce qui sera créé : || Esto se creará:
+Ordner ist schon da || folder already exists || le dossier existe déjà || la carpeta ya existe
+Es gibt nichts zu ordnen. Alle erkannten Bücher liegen schon in Ordnern. || There is nothing to sort. All recognised books are already in folders. || Il n’y a rien à classer. Tous les livres reconnus sont déjà dans des dossiers. || No hay nada que ordenar. Todos los libros reconocidos ya están en carpetas.
+Es gibt nichts zu ordnen. Zu keinem Buch ist eine Region erkennbar. || There is nothing to sort. No region can be recognised for any book. || Il n’y a rien à classer. Aucune région n’est reconnaissable pour aucun livre. || No hay nada que ordenar. No se reconoce ninguna región en ningún libro.
+Bleibt ohne Ordner (zu wenige Bücher in dieser Region): || Stays without a folder (too few books in this region): || Reste sans dossier (trop peu de livres dans cette région) : || Se queda sin carpeta (muy pocos libros en esta región):
+Region nicht erkennbar, bleibt ohne Ordner: || Region not recognisable, stays without a folder: || Région non reconnaissable, reste sans dossier : || Región no reconocible, se queda sin carpeta:
+Die Region kommt aus dem Namen des Buchs oder aus der Lage seiner Buchtouren; es wird nichts aus dem Netz geladen. Bücher in Ordnern werden nie verschoben, kein Buch wird gelöscht. Gleich danach lässt sich alles mit „Rückgängig“ zurücknehmen. || The region comes from the book’s name or from where its book tours are; nothing is loaded from the internet. Books in folders are never moved, no book is deleted. Right afterwards everything can be undone with “Undo”. || La région vient du nom du livre ou de l’emplacement de ses parcours ; rien n’est chargé depuis Internet. Les livres déjà dans des dossiers ne sont jamais déplacés, aucun livre n’est supprimé. Juste après, tout peut être annulé avec « Annuler ». || La región procede del nombre del libro o de la ubicación de sus rutas; no se descarga nada de internet. Los libros que ya están en carpetas nunca se mueven y ningún libro se borra. Justo después se puede deshacer todo con «Deshacer».
+1 Ordner gespeichert · 1 Buch einsortiert || 1 folder saved · 1 book sorted in || 1 dossier enregistré · 1 livre classé || 1 carpeta guardada · 1 libro ordenado
+1 Ordner gespeichert · {} Bücher einsortiert || 1 folder saved · {} books sorted in || 1 dossier enregistré · {} livres classés || 1 carpeta guardada · {} libros ordenados
+{} Ordner gespeichert · 1 Buch einsortiert || {} folders saved · 1 book sorted in || {} dossiers enregistrés · 1 livre classé || {} carpetas guardadas · 1 libro ordenado
+{} Ordner gespeichert · {} Bücher einsortiert || {} folders saved · {} books sorted in || {} dossiers enregistrés · {} livres classés || {} carpetas guardadas · {} libros ordenados
+1 Buch einsortiert || 1 book sorted in || 1 livre classé || 1 libro ordenado
+{} Bücher einsortiert || {} books sorted in || {} livres classés || {} libros ordenados
+1 Buch zurückgelegt || 1 book put back || 1 livre remis || 1 libro devuelto
+{} Bücher zurückgelegt || {} books put back || {} livres remis || {} libros devueltos
+Ordnung zurückgenommen || Sorting undone || Classement annulé || Ordenación deshecha
+Titelbild ändern … || Change cover … || Changer la couverture … || Cambiar la portada …
+Das Titelbild bleibt erhalten. Wähle ein neues Bild, um es zu ersetzen. || The cover stays. Choose a new image to replace it. || La couverture est conservée. Choisis une nouvelle image pour la remplacer. || La portada se conserva. Elige una imagen nueva para reemplazarla.
 `;

@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import grenzen, speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, wf_meine, wf_vorschlag, flug, pisten, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, bewegung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung
+from . import grenzen, speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, wf_region, wf_meine, wf_vorschlag, flug, pisten, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, bewegung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -1039,6 +1039,7 @@ app.include_router(wiederherstellung.router)
 app.include_router(gebiete.router)
 app.include_router(wf_meine.router)                 # 3.103.0: eigene Bewertung/Notiz, Einkehr-Liste (feste Pfade vor /api/guides/{gid})
 app.include_router(wf_vorschlag.router)             # 3.104.0: Vorschläge (reine Berechnung)
+app.include_router(wf_region.router)                # 3.119.0: Nach Region ordnen (feste Pfade vor /api/guides/{gid})
 app.include_router(wf_eigen.router)                 # 3.102.0: Eigener Wanderführer (feste Pfade vor /api/guides/{gid})
 app.include_router(wf_beschreibung.router)          # 3.101.0: vor wanderfuehrer (feste Pfade vor /api/guides/{gid})
 app.include_router(wanderfuehrer.router)

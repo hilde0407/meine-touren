@@ -116,6 +116,7 @@ def migrate(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS guide_cover (book TEXT PRIMARY KEY, img BLOB, v TEXT, ts INTEGER)")   # 3.53.0: Titelbild je Wanderführer (kleines JPEG, vom Benutzer gewählt; Teil der Datenbank und damit der Sicherung)
     conn.execute("CREATE TABLE IF NOT EXISTS guide_folders (k TEXT PRIMARY KEY, name TEXT)")           # 3.74.0: Ordner für Wanderführer-Bücher (k = Name ohne Groß-/Kleinschreibung und doppelte Leerzeichen; auch leere Ordner bleiben)
     conn.execute("CREATE TABLE IF NOT EXISTS guide_book_folder (book TEXT PRIMARY KEY, fk TEXT)")      # 3.74.0: in welchem Ordner ein Buch liegt (fehlt = „Ohne Ordner“); Teil der Datenbank und damit der Sicherung
+    conn.execute("CREATE TABLE IF NOT EXISTS guide_region_auto (k TEXT PRIMARY KEY, v TEXT, ts INTEGER)")   # 3.119.0: Merkliste der letzten „Nach Region ordnen“ (Bücher und angelegte Ordner) zum Zurücknehmen; nur diese eine Zeile
     conn.execute("CREATE TABLE IF NOT EXISTS guide_rename_log (id INTEGER PRIMARY KEY AUTOINCREMENT, batch TEXT, ts INTEGER, tour_id TEXT, old TEXT, new TEXT, komoot INTEGER DEFAULT 0, undone INTEGER DEFAULT 0)")   # 3.74.0: Protokoll der Tournamen, die an die Buchtouren angeglichen wurden (alter und neuer Name; Grundlage für „Rückgängig“)
     conn.execute("CREATE INDEX IF NOT EXISTS guide_rename_log_b ON guide_rename_log(batch)")
     if "ts" not in {r["name"] for r in conn.execute("PRAGMA table_info(tour_notes)")}:
