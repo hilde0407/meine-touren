@@ -28,7 +28,7 @@ VIEWS.admin = async (_, q) => {
   const f = (k, l, t = "text", ph = "") =>
     `<div class="field"><label>${l}</label><input data-k="${k}" type="${t}" value="${esc(s[k])}" placeholder="${ph}"></div>`;
   $("#main").innerHTML = `
-  <div class="sec admin mt0"><h2>Verwaltung</h2><span class="sub" id="st"></span><span class="sp"></span><span class="mut fs13" id="ver"></span></div>
+  <div class="sec admin mt0"><h2>Verwaltung</h2><span class="sub" id="st"></span></div>
   <p class="updk"><button class="btn alt sm" id="updk" type="button">Neue Version prüfen</button> <span class="fs13" id="updkmsg" aria-live="polite"></span></p>
   <div id="upd"></div><div class="panel mb16" id="hlt"><h2>Zustand</h2><p class="mut">wird geprüft …</p></div>
   <div class="grid g2">

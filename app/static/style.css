@@ -3037,6 +3037,9 @@ html.mob .gsstage{aspect-ratio:3/4}
 .gsol{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 120px;max-width:200px}.gsol[hidden]{display:none}.gsol span{font-size:13px;color:var(--mut)}.gsol select{min-height:44px;width:100%}
 .gshint{margin:8px 0 0;font-size:14px}
 .gstools{flex-wrap:wrap-reverse;align-content:flex-start;max-height:calc(100% - 84px)}
+/* 3.118.0: die senkrechte Leiste der Flug-Ansicht (Werteanzeige oben links) hat dieselbe Knopfgröße und denselben Abstand wie die waagerechte Leiste von Ski und Tagesübersicht; 6 × 44 px passen auch auf kleinen Handys in eine Spalte */
+.gs3d:not(.skibuehne):not(.wabuehne):not(.gsfull) .gstools{gap:4px;max-height:calc(100% - 110px)}
+.gs3d:not(.skibuehne):not(.wabuehne):not(.gsfull) .gstools .sbtn{width:44px;height:44px;min-width:44px;min-height:44px}
 .gstools.off,.gsctl.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 .gstools,.gsctl{transition:opacity .25s}
 .gstools .sbtn:disabled{opacity:.4;cursor:default}

@@ -172,8 +172,8 @@ def test_knopf_im_kopf(pw, app, breite):
     try:
         k = pg.locator("#updk")
         expect(k).to_be_visible(timeout=TL); expect(k).to_have_text("Neue Version prüfen")
-        # liegt unter der Überschrift „Verwaltung“ mit „Version: …“, oberhalb der Reiter
-        y = pg.evaluate("() => [document.querySelector('#ver').getBoundingClientRect().bottom, document.querySelector('#updk').getBoundingClientRect().top, document.querySelector('#atabs').getBoundingClientRect().top]")
+        # liegt unter der Überschrift „Verwaltung“, oberhalb der Reiter (die Versionsnummer steht nur noch in der Karte „Updates“, 3.118.0)
+        y = pg.evaluate("() => [document.querySelector('.sec.admin').getBoundingClientRect().bottom, document.querySelector('#updk').getBoundingClientRect().top, document.querySelector('#atabs').getBoundingClientRect().top]")
         assert y[0] <= y[1] + 2 and y[1] < y[2], y
         expect(pg.locator("#updkmsg")).to_contain_text("9.9.9", timeout=TL)
         # anderer Reiter: Ergebnis steht trotzdem im Kopf; „zur Karte“ führt in den Reiter Allgemein

@@ -541,7 +541,7 @@ async function updRun(force) {
       ? `<span class="bad">Die Prüfung ist gerade nicht möglich${u.error ? " (" + esc(u.error) + ")" : ""}</span>`
       : u.newer
         ? `<span class="bad">Version ${esc(u.latest)} ist verfügbar</span> · <a href="#" id="updgo">zur Karte „Updates“</a>`
-        : `<span class="ok">✓ aktuell</span> (${esc(u.current)})`;
+        : `<span class="ok">✓ aktuell</span>`;
   const go = $("#updgo");
   if (go)
     go.onclick = e => {
@@ -572,7 +572,6 @@ VIEWS.admin = async (...a) => {
   const st = await api("/api/status").catch(() => ({})),
     sv = $("#save");
   if (!sv) return;
-  if ($("#ver")) $("#ver").textContent = "Version: " + (st.version || "alt");
   api("/api/zustand")
     .then(h => {
       const b = $("#hlt");
