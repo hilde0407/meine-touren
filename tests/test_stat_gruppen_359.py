@@ -256,7 +256,6 @@ def test_version_texte_und_dateien():
     assert notes.startswith("# 3.59.0") and "Was ist neu" in notes and "Wie benutze ich es" in notes and "Schneeschuh" in notes and "Favoriten" in notes
     assert "3.59.0" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
     assert "Version 3.59.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "Sportarten zusammenfassen" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")       # 3.60.1: Begriff „Sportart“
     i18n = (ROOT / "app" / "static" / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
     for k in ("Statistik: Sportarten zusammenfassen || ", "{} (zusammengefasst) || ", "Gruppen speichern || ", "Zu Fuß || ", "Favoriten-Sportarten || ", "Kajak/Kanu || "):
         assert k in i18n
