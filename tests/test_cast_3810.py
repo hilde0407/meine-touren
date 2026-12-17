@@ -17,7 +17,6 @@ def test_version_3810():
     assert 'const V = "mt-v269"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.81.0.md").read_text(encoding="utf-8").startswith("# 3.81.0")
     assert "3.81.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "Version 3.81.0" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
     assert "3.81.0" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
 
 

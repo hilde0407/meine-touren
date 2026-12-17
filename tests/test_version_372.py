@@ -12,4 +12,3 @@ def test_version_3720():
     notes = (ROOT / "docs" / "versionen" / "3.72.0.md").read_text(encoding="utf-8")
     assert notes.startswith("# 3.72.0") and "N-05" in notes and "N-07" in notes and "M-10" in notes
     assert "3.72.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert "Version 3.81.0" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")

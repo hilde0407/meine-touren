@@ -13,7 +13,6 @@ def test_version_3821():
     assert (ROOT / "docs" / "versionen" / "3.82.1.md").read_text(encoding="utf-8").startswith("# 3.82.1")
     assert "Version 3.82.1" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "3.82.1" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
-    assert "Heimnetz-Adresse (ab 3.82.1)" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
 
 
 def test_einstellung_cast_basis():

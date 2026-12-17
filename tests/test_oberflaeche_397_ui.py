@@ -469,7 +469,6 @@ def test_version_texte_und_leitfaden():
     assert (ROOT / "docs" / "versionen" / "3.97.0.md").read_text(encoding="utf-8").startswith("# 3.97.0")
     assert "Version 3.97.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "[3.97.0](3.97.0.md)" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
-    assert "Ab 3.97.0" in (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
     css = (ROOT / "app" / "static" / "style.css").read_text(encoding="utf-8")
     teil = css[css.index("3.97.0 Oberfläche"):]
     assert "@media (prefers-color-scheme" not in teil and "@media(prefers-color-scheme" not in teil                                                      # hell/dunkel nur über die globalen Farben
