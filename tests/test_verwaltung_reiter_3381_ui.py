@@ -25,7 +25,7 @@ ERWARTET = {
     "fotos": ["Fotos", "Foto-Eingang", "#castbox"],                                 # 3.99.0: Fernseher (Diashow) gehört zu den Fotos
     "handy": ["#livebox", "#rescue", "#handy"],
     "pflege": ["#dpfp", "#dpfwp", "#dpfhp"],                                       # 3.90.1: Reiter „Daten & Pflege“; 3.96.0: Karten „Datenpflege“, „Werkzeuge“, „Letzte Läufe“
-    "sicher": ["Sicherung", "#uipw", "#offprep"],
+    "sicher": ["Sicherung", "#uipw", "#pkp", "#offprep"],       # 3.120.0: Karte „Zuletzt gelöscht“
 }
 # Deutscher Originaltitel -> Überschrift in der Sprache (nur Stichproben für die Übersetzung selbst)
 TITEL = {

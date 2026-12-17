@@ -290,7 +290,7 @@ def test_m05_loeschen_text_sagt_geloescht_und_sicherung():
     from pathlib import Path
     for f in ("03-tour.js", "09-pruefen.js"):
         t = (ROOT / "app" / "static" / "js" / f).read_text(encoding="utf-8")
-        assert "wird in Meine Touren gelöscht" in t and "nur aus einer Sicherung" in t and "aus Meine Touren entfernt" not in t, f
+        assert "wird nach „Zuletzt gelöscht“ verschoben" in t and "30 Tage" in t and "endgültig weg" in t and "aus Meine Touren entfernt" not in t, f      # 3.120.0: Papierkorb statt „nur aus einer Sicherung“
 
 
 def test_m06_technische_fehler_werden_lesbar():
