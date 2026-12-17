@@ -557,6 +557,159 @@
     self.redraw();
   }
 
+  /* =======================  3.119.1 Höhenmodell: Nähte an den Kachelgrenzen vermeiden (reine Rechnung, ohne Browser testbar: tests/test_gelaende_naht_3119_1.py)  =======================
+     Die Terrarium-Kacheln stammen je Kachel aus eigenen Quellen und Abtastungen; an Kachelgrenzen springt die Höhe deshalb oft um einige bis einige Dutzend Meter (Wand/Falte im Gelände, die Karte knickt dort).
+     hoehen: RGBA → Meter (ungültig = NaN: Alpha 0 = fehlende Kachel, Nodata, unmögliche Werte) · fuell: Lücken aus den nächsten gültigen Werten in Zeile und Spalte · naht: Sprung an den Kachelgrenzen
+     (Abweichung vom Verlauf der Hänge beiderseits, über benachbarte Zeilen gemedient) auf 12 Pixel beiderseits verteilen · sample: bilinear mit Pixelmitten (Pixel p deckt p..p+1 der Kachelkoordinate ab) ·
+     randAngleich: grobes Umgebungsnetz an das feine Innennetz angleichen (gleiche Höhe am Rand, nach außen auslaufend), sonst steht am Rand des Innennetzes eine Stufe. */
+  const DemNaht = {
+    hoehen(px, W, H) {
+      const h = new Float32Array(W * H);
+      for (let i = 0, o = 0; i < h.length; i++, o += 4) {
+        const v = px[o] * 256 + px[o + 1] + px[o + 2] / 256 - 32768;
+        h[i] = px[o + 3] === 0 || v < -12000 || v > 9500 ? NaN : v;
+      }
+      return h;
+    },
+    fuell(h, W, H) {
+      let fehl = 0;
+      for (let i = 0; i < h.length; i++) if (h[i] !== h[i]) fehl++;
+      if (!fehl) return 0;
+      if (fehl === h.length) {
+        h.fill(0);
+        return fehl;
+      }
+      // je Pixel der nächste gültige Pixel (inkl. selbst) nach links, oben, rechts, unten (-1: keiner in der Zeile bzw. Spalte)
+      const li = new Int32Array(h.length).fill(-1),
+        un = new Int32Array(h.length).fill(-1);
+      for (let y = 0; y < H; y++) {
+        let last = -1;
+        for (let x = 0; x < W; x++) {
+          if (h[y * W + x] === h[y * W + x]) last = x;
+          li[y * W + x] = last;
+        }
+      }
+      for (let x = 0; x < W; x++) {
+        let last = -1;
+        for (let y = 0; y < H; y++) {
+          if (h[y * W + x] === h[y * W + x]) last = y;
+          un[y * W + x] = last;
+        }
+      }
+      const re = new Int32Array(h.length).fill(-1),
+        ob = new Int32Array(h.length).fill(-1);
+      for (let y = 0; y < H; y++) {
+        let last = -1;
+        for (let x = W - 1; x >= 0; x--) {
+          if (h[y * W + x] === h[y * W + x]) last = x;
+          re[y * W + x] = last;
+        }
+      }
+      for (let x = 0; x < W; x++) {
+        let last = -1;
+        for (let y = H - 1; y >= 0; y--) {
+          if (h[y * W + x] === h[y * W + x]) last = y;
+          ob[y * W + x] = last;
+        }
+      }
+      const neu = [];
+      for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x;
+          if (h[i] === h[i]) continue;
+          let s = 0,
+            g = 0;
+          const add = (v, d) => {
+            s += v / d;
+            g += 1 / d;
+          };
+          if (li[i] >= 0) add(h[y * W + li[i]], x - li[i]);
+          if (re[i] >= 0) add(h[y * W + re[i]], re[i] - x);
+          if (un[i] >= 0) add(h[un[i] * W + x], y - un[i]);
+          if (ob[i] >= 0) add(h[ob[i] * W + x], ob[i] - y);
+          neu.push(i, g ? s / g : 0);
+        }
+      for (let k = 0; k < neu.length; k += 2) h[neu[k]] = neu[k + 1];
+      return fehl;
+    },
+    /** Sprünge an den inneren Kachelgrenzen glätten; gibt die größte gefundene Korrektur (m) zurück. T = Kachelkante in Pixeln. */
+    naht(h, W, H, tw, th, T) {
+      T = T || 256;
+      const R = 12,
+        MED = 10, // Halbbreite des Medianfensters (Zeilen)
+        SCHWELLE = 0.75;
+      let groesste = 0;
+      const linie = (xb, across, along, len) => {
+        const r = new Float32Array(len),
+          c = new Float32Array(len);
+        for (let t = 0; t < len; t++) {
+          const o = xb * across + t * along,
+            a = h[o - across],
+            b = h[o],
+            gl = a - h[o - 2 * across],
+            gr = h[o + across] - b;
+          r[t] = b - a - (gl + gr) / 2;
+        }
+        for (let t = 0; t < len; t++) {
+          const w = Array.from(r.subarray(Math.max(0, t - MED), Math.min(len, t + MED + 1))).sort((p, q) => p - q);
+          c[t] = w[w.length >> 1];
+        }
+        for (let t = 0; t < len; t++) {
+          const cc = c[t];
+          if (Math.abs(cc) < SCHWELLE) continue;
+          groesste = Math.max(groesste, Math.abs(cc));
+          const o = xb * across + t * along;
+          for (let d = 0; d < R; d++) {
+            const wgt = (1 - d / R) * (cc / 2);
+            h[o - (d + 1) * across] += wgt;
+            h[o + d * across] -= wgt;
+          }
+        }
+      };
+      for (let k = 1; k < tw; k++) linie(k * T, 1, W, H);
+      for (let k = 1; k < th; k++) linie(k * T, W, 1, W);
+      return groesste;
+    },
+    /** Höhe bei (u, v) in 0..1 über das ganze Feld; Pixelmitten, am Rand festgehalten */
+    sample(h, W, H, u, v) {
+      const fx = Math.max(0, Math.min(W - 1, u * W - 0.5)),
+        fy = Math.max(0, Math.min(H - 1, v * H - 0.5)),
+        x0 = Math.floor(fx),
+        y0 = Math.floor(fy),
+        x1 = Math.min(W - 1, x0 + 1),
+        y1 = Math.min(H - 1, y0 + 1),
+        tx = fx - x0,
+        ty = fy - y0;
+      return (h[y0 * W + x0] * (1 - tx) + h[y0 * W + x1] * tx) * (1 - ty) + (h[y1 * W + x0] * (1 - tx) + h[y1 * W + x1] * tx) * ty;
+    },
+    /** Umgebungsnetz (hgt, Gitter xs × ys) an das Innennetz angleichen: im Rechteck rc = {x0, y0, x1, y1} gleich dem Innennetz (hi(x, y)), nach außen über band Meter auslaufend. */
+    randAngleich(hgt, xs, ys, gnx, gny, rc, hi, band) {
+      const alt = Float32Array.from(hgt),
+        ho = (x, y) => {
+          const fx = Math.max(0, Math.min(gnx - 1, ((x - xs[0]) / (xs[gnx - 1] - xs[0])) * (gnx - 1))),
+            fy = Math.max(0, Math.min(gny - 1, ((y - ys[0]) / (ys[gny - 1] - ys[0])) * (gny - 1))),
+            i = Math.min(gnx - 2, Math.floor(fx)),
+            j = Math.min(gny - 2, Math.floor(fy)),
+            u = fx - i,
+            v = fy - j,
+            o = j * gnx + i;
+          return (alt[o] * (1 - u) + alt[o + 1] * u) * (1 - v) + (alt[o + gnx] * (1 - u) + alt[o + gnx + 1] * u) * v;
+        };
+      let n = 0;
+      for (let j = 0; j < gny; j++)
+        for (let i = 0; i < gnx; i++) {
+          const qx = Math.max(rc.x0, Math.min(rc.x1, xs[i])),
+            qy = Math.max(rc.y0, Math.min(rc.y1, ys[j])),
+            d = Math.hypot(xs[i] - qx, ys[j] - qy);
+          if (d >= band) continue;
+          hgt[j * gnx + i] = alt[j * gnx + i] + (1 - d / band) * (hi(qx, qy) - ho(qx, qy));
+          n++;
+        }
+      return n;
+    }
+  };
+  root.GsDemNaht = DemNaht;
+
   /* =======================  Geländeansicht (WebGL)  ======================= */
   function GsTerrain3D(canvas, overlay, fixes, vario, sum, hooks) {
     hooks = hooks || {};
@@ -719,7 +872,7 @@
     };
 
     /** Höhenmodell für ein Gebiet laden und als Gitter aufbereiten. B = {a: Süd, b: Nord, c: West, d: Ost}. */
-    async function makeMesh(B, maxTiles, maxG, zTop) {
+    async function makeMesh(B, maxTiles, maxG, zTop, anpassen) {
       let zd = zTop;
       const cnt = z => (Math.floor(mx(B.d, z)) - Math.floor(mx(B.c, z)) + 1) * (Math.floor(my(B.a, z)) - Math.floor(my(B.b, z)) + 1);
       while (zd > 5 && cnt(zd) > maxTiles) zd--;
@@ -733,46 +886,47 @@
       dem.width = tw * 256;
       dem.height = th * 256;
       const dc = dem.getContext("2d", {willReadFrequently: true});
+      // 3.119.1: eine Kachel, die auch nach drei Versuchen fehlt, bricht das Gelände nicht mehr ab (höchstens ein Viertel der Kacheln): ihre Pixel bleiben leer und werden aus den Nachbarn aufgefüllt, nie als 0 m
+      let fehlt = 0;
       await Promise.all(
         [...Array(tw * th)].map(async (_, k) => {
           const x = tx0 + (k % tw),
             y = ty0 + Math.floor(k / tw);
-          dc.drawImage(await loadImg(DEM(zd, x, y)), (x - tx0) * 256, (y - ty0) * 256);
+          for (let versuch = 0; versuch < 3; versuch++) {
+            try {
+              dc.drawImage(await loadImg(DEM(zd, x, y)), (x - tx0) * 256, (y - ty0) * 256);
+              return;
+            } catch (e) {
+              if (versuch < 2) await new Promise(r => setTimeout(r, 300 * (versuch + 1)));
+            }
+          }
+          fehlt++;
         })
       );
-      const px = dc.getImageData(0, 0, dem.width, dem.height).data,
-        gnx = Math.min(maxG, tw * 256),
+      if (fehlt && (fehlt === tw * th || fehlt * 4 > tw * th)) throw new Error("Höhenkacheln fehlen");
+      const W = dem.width,
+        H = dem.height,
+        eh = DemNaht.hoehen(dc.getImageData(0, 0, W, H).data, W, H);
+      DemNaht.fuell(eh, W, H); // fehlende Kacheln und Nodata aus den Nachbarwerten
+      DemNaht.naht(eh, W, H, tw, th, 256); // Sprünge an den Kachelgrenzen glätten
+      const gnx = Math.min(maxG, tw * 256),
         gny = Math.min(maxG, th * 256),
         hgt = new Float32Array(gnx * gny),
         xs = new Float32Array(gnx),
-        ys = new Float32Array(gny),
-        e = (x, y) => {
-          const i = (y * dem.width + x) * 4;
-          return px[i] * 256 + px[i + 1] + px[i + 2] / 256 - 32768;
-        },
-        sample = (u, v) => {
-          // u, v in 0..1 über das Kachelfeld
-          const fx = u * (dem.width - 1),
-            fy = v * (dem.height - 1),
-            x0 = Math.floor(fx),
-            y0 = Math.floor(fy),
-            x1 = Math.min(dem.width - 1, x0 + 1),
-            y1 = Math.min(dem.height - 1, y0 + 1),
-            tx = fx - x0,
-            ty = fy - y0;
-          return (e(x0, y0) * (1 - tx) + e(x1, y0) * tx) * (1 - ty) + (e(x0, y1) * (1 - tx) + e(x1, y1) * tx) * ty;
-        };
+        ys = new Float32Array(gny);
       for (let i = 0; i < gnx; i++) xs[i] = (lonOf(tx0 + (i / (gnx - 1)) * tw, zd) - lon0) * kx;
       for (let j = 0; j < gny; j++) ys[j] = (latOf(ty0 + (j / (gny - 1)) * th, zd) - lat0) * ky;
       let mn = 1e9,
         mxz = -1e9;
       for (let j = 0; j < gny; j++)
         for (let i = 0; i < gnx; i++) {
-          const h = sample(i / (gnx - 1), j / (gny - 1));
-          hgt[j * gnx + i] = h;
-          if (h < mn) mn = h;
-          if (h > mxz) mxz = h;
+          hgt[j * gnx + i] = DemNaht.sample(eh, W, H, i / (gnx - 1), j / (gny - 1));
         }
+      if (anpassen) anpassen(hgt, xs, ys, gnx, gny);
+      for (let q = 0; q < hgt.length; q++) {
+        if (hgt[q] < mn) mn = hgt[q];
+        if (hgt[q] > mxz) mxz = hgt[q];
+      }
       // Ecken: Position, Texturkoordinate, Normale (für die Schattierung); am Boden aus leicht geglätteten Höhen (zwei Durchgänge [1 2 1]), damit Stufen und Zacken des Höhenmodells keine Streifen in die Schattierung zeichnen
       let hn = hgt;
       if (bd) {
@@ -1257,7 +1411,11 @@
       try {
         const ph = Math.max(b - a, 0.05),
           pw = Math.max(d - c, 0.075),
-          M = await makeMesh({a: a - ph, b: b + ph, c: c - pw, d: d + pw}, 16, 180, Math.max(6, inner.zd - 1));
+          M = await makeMesh({a: a - ph, b: b + ph, c: c - pw, d: d + pw}, 16, 180, Math.max(6, inner.zd - 1), (hgt, xs, ys, gnx, gny) => {
+            // 3.119.1: am Rand des feinen Netzes gleiche Höhe wie dieses (sonst steht dort eine Stufe), nach außen über 10 Zellen auslaufend
+            const rc = {x0: Math.min(inner.x0, inner.x1), x1: Math.max(inner.x0, inner.x1), y0: Math.min(inner.y0, inner.y1), y1: Math.max(inner.y0, inner.y1)};
+            DemNaht.randAngleich(hgt, xs, ys, gnx, gny, rc, (x, y) => gAt(inner, x, y, true), (10 * Math.abs(xs[gnx - 1] - xs[0])) / (gnx - 1));
+          });
         if (base.isDead()) return;
         const t = await meshTex(M, style, 8, 64);
         if (base.isDead()) return;
