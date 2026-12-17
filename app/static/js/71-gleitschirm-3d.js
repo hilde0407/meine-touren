@@ -908,7 +908,21 @@
         H = dem.height,
         eh = DemNaht.hoehen(dc.getImageData(0, 0, W, H).data, W, H);
       DemNaht.fuell(eh, W, H); // fehlende Kacheln und Nodata aus den Nachbarwerten
-      DemNaht.naht(eh, W, H, tw, th, 256); // Sprünge an den Kachelgrenzen glätten
+      // 3.120.1: gerade Linien im Höhenmodell (Stufe oder Spitze über mindestens 128 Pixel, auch mitten in einer Kachel) erkennen und beseitigen; Messwerte für die Gelände-Diagnose
+      const DG = root.GsDemDiag;
+      let diag = null;
+      try {
+        if (DG) {
+          const spruenge = DG.sprung(eh, W, H, 3),
+            kst = DG.kachelstufen(eh, W, H, 256),
+            vorher = DG.linien(eh, W, H, {T: 256});
+          // das Feld bleibt für die Diagnose erhalten (nachher wird erst auf Wunsch gerechnet: Kontrolle, dass nach der Korrektur keine Linie mehr steht)
+          diag = {zd, kachelnW: tw, kachelnH: th, fehlend: fehlt, vorher, nachher: null, spruenge, kachelstufen: kst, feld: {eh, W, H}};
+        }
+      } catch (e) {
+        console.warn("Gelände-Prüfung:", e && e.message); // Prüfung ist Zugabe: ohne sie bleibt das Gelände wie bisher
+      }
+      DemNaht.naht(eh, W, H, tw, th, 256); // Sprünge an den Kachelgrenzen glätten (kleine Reste; große Stufen hat die Linienprüfung schon abgebaut)
       const gnx = Math.min(maxG, tw * 256),
         gny = Math.min(maxG, th * 256),
         hgt = new Float32Array(gnx * gny),
@@ -966,7 +980,7 @@
           inter[o + 6] = nn[1];
           inter[o + 7] = nn[2];
         }
-      return {zd, tx0, ty0, tw, th, gnx, gny, hgt, inter, x0: xs[0], x1: xs[gnx - 1], y0: ys[0], y1: ys[gny - 1], mn, mx: mxz, tex: null, texOk: false, hole: null};
+      return {zd, tx0, ty0, tw, th, gnx, gny, hgt, inter, x0: xs[0], x1: xs[gnx - 1], y0: ys[0], y1: ys[gny - 1], mn, mx: mxz, tex: null, texOk: false, hole: null, diag: diag && Object.assign(diag, {gnx, gny})};
     }
     function gpuMesh(M) {
       const {gnx, gny} = M,
@@ -995,6 +1009,7 @@
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       M.nIdx = idx.length;
       M.type = big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+      if (M.diag) M.diag.index = big ? "32-Bit" : "16-Bit";
       M.tex = gl.createTexture();
     }
     function drawMesh(M) {
@@ -2404,6 +2419,25 @@
     self.getDet = () => DET.map(L => ({z: L.z, on: L.on, key: L.key, bad: L.bad, st: L.st})); // (Test) scharfe Bodenbilder
     const meshInfo = M => (M ? {zd: M.zd, gnx: M.gnx, gny: M.gny, w: Math.abs(M.x1 - M.x0), h: Math.abs(M.y1 - M.y0)} : null);
     self.getMesh = () => ({inner: meshInfo(inner), outer: meshInfo(outer)}); // (Test) Größe der Netze in Metern
+    /** 3.120.1: Text der Gelände-Diagnose (Zwischenablage); nur Gittergrößen, Stufen und relative Positionen, keine Orte oder Koordinaten */
+    self.diagnose = () => {
+      let gpu = "";
+      try {
+        const e = gl && gl.getExtension("WEBGL_debug_renderer_info");
+        gpu = (e && gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) || (gl && gl.getParameter(gl.RENDERER)) || "";
+      } catch (e) {}
+      const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+      const netze = [["innen", inner], ["außen", outer]]
+        .filter(q => q[1] && q[1].diag)
+        .map(q => {
+          const dg = q[1].diag;
+          if (!dg.nachher && dg.feld && root.GsDemDiag) dg.nachher = root.GsDemDiag.linien(dg.feld.eh, dg.feld.W, dg.feld.H, {T: 256, korrigieren: false});
+          return Object.assign({name: q[0]}, dg, {feld: null});
+        });
+      return root.GsDemDiag
+        ? root.GsDemDiag.bericht({version: typeof SL_APPV !== "undefined" ? SL_APPV : "?", gpu: gpu + " · " + ua.replace(/^Mozilla\/5\.0 /, "").slice(0, 90), netze})
+        : "";
+    };
     self.resetView = () => {
       if (bd) return fliegeZu(start, 550); // zurück zur Startansicht, weich
       yaw = 0.6;
