@@ -432,7 +432,7 @@ VIEWS.tour = async id => {
   if ($("#edel") && t.source !== "local")
     $("#edel").onclick = () => {
       // Tour von Komoot: nur hier entfernen (kommt beim Abgleich nicht wieder) oder auch bei Komoot endgültig löschen
-      const m = uiModal(`<h3>Tour löschen?</h3><p>„${esc(t.name)}“ (${fmtKm(t.km)}) wird in Meine Touren gelöscht – mit Strecke, Notizen und Schlagwörtern. Zugeordnete Fotos bleiben erhalten. Zurückholen lässt sich die Tour nur aus einer Sicherung.</p>
+      const m = uiModal(`<h3>Tour löschen?</h3><p>„${esc(t.name)}“ (${fmtKm(t.km)}) wird nach „Zuletzt gelöscht“ verschoben – mit Strecke, Notizen und Schlagwörtern. Dort bleibt sie 30 Tage und lässt sich wiederherstellen, danach ist sie endgültig weg. Zugeordnete Fotos bleiben erhalten.</p>
         <label class="chk"><input type="checkbox" id="dk"> <b>auch bei Komoot endgültig löschen</b> <span class="mut">(lässt sich nicht rückgängig machen)</span></label>
         <p class="mut fs13">Ohne Häkchen bleibt die Tour bei Komoot und wird beim nächsten Abgleich nicht wieder übernommen.</p>
         <div id="dm" class="mut"></div><div class="uifoot"><button class="btn ghost" id="dx">Abbrechen</button><button class="btn alt uidanger" data-danger id="dok">Löschen</button></div>`);
@@ -449,6 +449,7 @@ VIEWS.tour = async id => {
           ROUTES = null;
           await loadTours();
           location.hash = "#/tours";
+          if (r.papierkorb) tourGeloescht([t.id]);
         } catch (x) {
           m.querySelector("#dm").innerHTML = `<span class="bad">${esc(x.message)}</span>`;
           e.target.disabled = false;
@@ -458,7 +459,7 @@ VIEWS.tour = async id => {
   else if ($("#edel"))
     $("#edel").onclick = async () => {
       if (
-        !await uiConfirm({text: `Lokale Tour „${t.name}“ samt gespeicherter Strecke löschen? Bereits hochgeladene Kopien bei Komoot/Strava bleiben bestehen.`, danger: true, ok: "Löschen"})
+        !await uiConfirm({text: `Lokale Tour „${t.name}“ samt gespeicherter Strecke löschen? Sie bleibt 30 Tage unter „Zuletzt gelöscht“ und lässt sich dort wiederherstellen. Bereits hochgeladene Kopien bei Komoot/Strava bleiben bestehen.`, danger: true, ok: "Löschen"})
       )
         return;
       try {
@@ -466,6 +467,7 @@ VIEWS.tour = async id => {
         ROUTES = null;
         await loadTours();
         location.hash = "#/tours";
+        tourGeloescht([t.id]);
       } catch (e) {
         uiAlert(e.message);
       }

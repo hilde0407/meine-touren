@@ -122,7 +122,7 @@ async function rsInit() {
     <p class="mut">Setzt deine Touren, Notizen, geplante Touren und Einstellungen auf den Stand einer Sicherung zurück. Die Sicherung wird zuerst geprüft, und der heutige Stand wird vorher automatisch gesichert.</p>
     <fieldset class="rsl"><legend>Sicherung auf diesem Server</legend><div id="rsls" class="rsls"><span class="mut">Lade …</span></div></fieldset>
     <div class="rsup"><label for="rsf">Oder eine Sicherungsdatei (ZIP) hochladen</label><input type="file" id="rsf" accept=".zip,application/zip"><small class="mut" id="rsmax"></small></div>
-    <div class="row g8"><button class="btn alt" id="rsgo" type="button" disabled>Sicherung prüfen …</button><span id="rsmsg" class="mut" role="status" aria-live="polite"></span></div>
+    <div class="row g8"><button class="btn alt" id="rsgo" type="button" disabled>Vorschau und Zurückspielen …</button><span id="rsmsg" class="mut" role="status" aria-live="polite"></span></div>
     <p class="bad" id="rserr" role="alert" hidden></p>
     <p class="mut fs13">Ein Umzugspaket lässt sich hier nicht zurückspielen – dafür bleibt das Skript auf dem Server.</p>
    </div></details>`;

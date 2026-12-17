@@ -259,7 +259,7 @@ def test_upload_ablauf_mobil_dunkel_und_englisch(pw, app, clean, width, scheme, 
             assert pg.evaluate("() => document.documentElement.classList.contains('mob')")
         expect(pg.locator("#rsls")).to_contain_text("There is no backup on this server yet." if en else "Auf diesem Server liegt noch keine Sicherung.", timeout=TL)
         expect(pg.locator("#rsd > summary")).to_have_text("Restore a backup" if en else "Sicherung zurückspielen")
-        expect(pg.locator("#rsgo")).to_have_text("Check backup …" if en else "Sicherung prüfen …")
+        expect(pg.locator("#rsgo")).to_have_text("Preview and restore …" if en else "Vorschau und Zurückspielen …")
         expect(pg.locator("#rsgo")).to_be_disabled()
         settled(pg)
         assert _no_hscroll(pg) and _im_fenster(pg, "#rsd")
