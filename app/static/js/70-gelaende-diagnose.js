@@ -27,7 +27,10 @@
       // Spitze (Rippe oder Graben von einem Pixel Breite): Anstieg und Abstieg gleich groß und entgegengesetzt; eine Stufe hat nur einen Anstieg und zählt hier nicht
       const d1 = h[o] - h[o - A],
         d2 = h[o + A] - h[o];
-      return d1 > 0 && d2 < 0 ? Math.min(d1, -d2) : d1 < 0 && d2 > 0 ? -Math.min(-d1, d2) : 0;
+      const a1 = Math.abs(d1),
+        a2 = Math.abs(d2);
+      if (d1 * d2 >= 0 || Math.min(a1, a2) < 0.5 * Math.max(a1, a2)) return 0; // Stufe am Hang (zweiter Schritt nur der Hang) oder ungleiche Flanken: keine Spitze
+      return d1 > 0 ? Math.min(a1, a2) : -Math.min(a1, a2);
     }
     return h[o] - h[o - A] - (h[o - A] - h[o - 2 * A] + (h[o + A] - h[o])) / 2;
   }

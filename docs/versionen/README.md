@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.120.1](3.120.1.md) – Fehlerbehebung: gerade Linien im 3D-Gelände (Höhenmodell) erkennen und beseitigen, Knopf „Diagnose“; Update doppelt ausgelöst zeigt keinen Fehler mehr.
 - [3.120.0](3.120.0.md) – Papierkorb für Touren („Zuletzt gelöscht“, 30 Tage, Wiederherstellen, Rückgängig); Knopf „Vorschau und Zurückspielen …“.
 - [3.119.1](3.119.1.md) – Fehlerbehebung: Nähte im 3D-Gelände (Kachelgrenzen, Rand des feinen Netzes), fehlende Höhenkacheln.
 - [3.119.0](3.119.0.md) – Wanderführer: Nach Region ordnen, Titelbild bleibt (nur ersetzen).

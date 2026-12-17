@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.120.1 – Linien im 3D-Gelände, Diagnose, Update doppelt
+
+- 3D-Gelände: gerade Linien im Höhenmodell (Stufe oder Spitze über die ganze Länge einer Pixelspalte/-zeile, auch mitten in einer Kachel) werden erkannt und abgebaut; Knopf „Diagnose“ unter der Tagesübersicht kopiert die Messwerte des Geländes (ohne Orte).
+- Verwaltung → Updates: ein zweites Auslösen des Updates überschreibt den Erfolg nicht mehr mit einem Fehler; die rote Meldung verschwindet, sobald die Version installiert ist.
+
 ## Version 3.120.0 – Papierkorb „Zuletzt gelöscht“
 
 - Löschen einer Tour (Tourseite, Daten & Pflege) legt sie 30 Tage in einen Papierkorb: samt Strecke, Notiz, Bewertung, Schlagwörtern und allen Verknüpfungen; „Wiederherstellen“ bringt sie mit derselben Kennung zurück. Meldung „Tour gelöscht · Rückgängig“. Liste unter Verwaltung → Sicherung & Zugang → „Zuletzt gelöscht“ mit „Endgültig löschen …“ und „Papierkorb leeren …“. Der Knopf „Sicherung prüfen …“ heißt „Vorschau und Zurückspielen …“. Einzelheiten: docs/versionen/3.120.0.md.
