@@ -960,6 +960,37 @@ def _(pw, env, out):
     ablegen(s, "66-tournamen-angleichen"); s.close()
 
 
+def wf_region_buecher(env):
+    """Erfundene Beispielbücher ohne Ordner (nur Name und Start), damit „Nach Region ordnen“ etwas vorzuschlagen hat."""
+    import sqlite3
+    c = sqlite3.connect(str(env.tmp / "data" / "komoot_hub.sqlite"))
+    if c.execute("SELECT 1 FROM guide_tours WHERE book='Wanderführer Menorca'").fetchone():
+        return c.close()
+    for i, (buch, lat, lng) in enumerate((("Wanderführer Teneriffa Nord", 28.35, -16.5), ("Wanderführer Gran Canaria", 27.95, -15.6), ("Wanderführer La Gomera", 28.1, -17.2),
+                                          ("Wanderführer Mallorca Tramuntana", 39.75, 2.75), ("Wanderführer Menorca", 39.95, 4.1), ("Wanderführer Allgäu", 47.55, 10.3))):
+        pts = [[round(lat + j * 0.0006, 5), round(lng + j * 0.0005, 5)] for j in range(40)]
+        for k in range(2):
+            c.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (buch, f"0{k + 1} Beispielrunde {i + 1}", json.dumps(pts), 9.0 + k, 300 + 40 * k))
+    c.commit(); c.close()
+
+
+@bild("86-wf-nach-region")
+def _(pw, env, out):
+    wf_region_buecher(env)
+    s = wf_seite(pw, env, hoehe=900)
+    s.pg.locator("#gfreg").click(); s.ruhe(1500)
+    dialog_bild(s, "86-wf-nach-region", 30); s.close()
+
+
+@bild("87-wf-ordner-nach-region")
+def _(pw, env, out):
+    wf_region_buecher(env)
+    s = wf_seite(pw, env, hoehe=1000)
+    s.pg.locator("#gfreg").click(); s.ruhe(1200)
+    s.pg.get_by_role("button", name="Ordnen", exact=True).click(); s.ruhe(2500)
+    ablegen(s, "87-wf-ordner-nach-region"); s.close()
+
+
 @bild("67-handy-wanderfuehrer")
 def _(pw, env, out):
     s = wf_seite(pw, env, handy_=True, hoehe=844); b = buch_auf(s)
