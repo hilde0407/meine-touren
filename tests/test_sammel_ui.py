@@ -571,6 +571,7 @@ def test_mobile_390_no_horizontal_scroll_and_touch_targets(pw, app_url):
         pg.click("#bxgo")
         pg.wait_for_selector(".uidlg:not(.uimod) .uibox")
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391
+        pg.wait_for_function("() => document.getAnimations().length === 0", timeout=ms(15000))      # Öffnen-Animation (Skalierung) zu Ende, sonst ist der Rahmen kurz kleiner als 44 px
         bb = pg.locator(".uidlg:not(.uimod) .uibox").bounding_box()
         assert bb["x"] >= 0 and bb["x"] + bb["width"] <= 390 and all(b.bounding_box()["height"] >= 44 for b in pg.locator(".uifoot .btn").all())
         _shot(pg, "bestaetigung-390.png")
