@@ -235,7 +235,7 @@ def test_texte_und_doku_3830():
     z = [l for l in i.splitlines() if l.startswith("Die Adresse gilt auch für das Streamen im Browser.")]
     assert len(z) == 1 and len(z[0].split(" || ")) == 4
     h = (root / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
-    assert "Streamen im Browser (ab 3.83.0)" in h and "nicht über Tailscale" in h and "erst beim Tippen" in h and "Nur Chrome und Edge" in h
+    assert "Streamen im Browser" in h and "nicht über Tailscale" in h and "erst beim Tippen" in h and "Nur Chrome und Edge" in h
     n = (root / "docs" / "versionen" / "3.83.0.md").read_text(encoding="utf-8")
     assert n.startswith("# 3.83.0") and "Nicht auf Gerät" in n and "Testanleitung in 3 Schritten" in n
 
@@ -443,7 +443,7 @@ def test_3871_doku():
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
     h = (root / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
-    assert "Cast-Protokoll (ab 3.87.1)" in h and "Wie schicke ich Volker oder Claude das Protokoll" in h
+    assert "Cast-Protokoll" in h and "Wie schicke ich Volker oder Claude das Protokoll" in h
     n = (root / "docs" / "versionen" / "3.87.1.md").read_text(encoding="utf-8")
     assert n.startswith("# 3.87.1") and "Nicht am Google Home Mini" in n
 

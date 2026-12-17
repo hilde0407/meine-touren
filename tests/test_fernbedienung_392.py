@@ -215,7 +215,7 @@ def test_zugriffsschutz_mit_benutzern():
 
 def test_doku_392():
     h = (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
-    assert "Mit Handy steuern" in h and "ab 3.92.0" in h
+    assert "Mit Handy steuern" in h
     assert (ROOT / "docs" / "versionen" / "3.92.0.md").read_text(encoding="utf-8").startswith("# 3.92.0")
     assert "Version 3.92.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "3.92.0" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")

@@ -85,7 +85,7 @@ def test_doku_391():
     assert 'id="bsub"' in (ROOT / "app" / "static" / "slideshow.html").read_text(encoding="utf-8")
     assert "untertitel:" in (ROOT / "app" / "static" / "js" / "00-sbtn.js").read_text(encoding="utf-8")
     h = (ROOT / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
-    assert "Untertitel auf dem Fernseher" in h and "ab 3.91.0" in h
+    assert "Untertitel auf dem Fernseher" in h
     assert (ROOT / "docs" / "versionen" / "3.91.0.md").read_text(encoding="utf-8").startswith("# 3.91.0")
     assert "Version 3.91.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "3.91.0" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")

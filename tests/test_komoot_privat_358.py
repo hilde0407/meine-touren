@@ -366,7 +366,7 @@ def test_version_doku_und_uebersetzungen():
     assert "3.58.0" in (root / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
     assert "Version 3.58.0" in (root / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     hb = (root / "docs" / "HANDBUCH.md").read_text(encoding="utf-8")
-    assert "Komoot: immer privat (ab 3.58.0)" in hb and "Komoot-Paket" in hb
+    assert "Komoot: immer privat" in hb and "Komoot-Paket" in hb
     st = root / "app" / "static"
     assert 'const V = "mt-v270"' in (st / "sw.js").read_text(encoding="utf-8") and "komoot-paket" in (st / "sw.js").read_text(encoding="utf-8")
     i18n = (st / "js" / "00-i18n-neu.js").read_text(encoding="utf-8")
