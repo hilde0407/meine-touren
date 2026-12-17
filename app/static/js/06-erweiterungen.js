@@ -441,6 +441,10 @@ async function installUpdate(u, say) {
   )
     return;
   const before = u.current;
+  if (installUpdate.laeuft) return; // 3.120.1: zweites Auslösen abfangen
+  installUpdate.laeuft = true;
+  const ub = document.getElementById("uinst");
+  if (ub) ub.disabled = true;
   let bkWarn = "";
   say("Sicherung wird angelegt …");
   try {
@@ -451,6 +455,8 @@ async function installUpdate(u, say) {
     });
     bkWarn = ir && ir.backup_fehler && ir.backup_fehler.length ? `<span class="bad">⚠ Die Sicherung vor dem Update ist fehlgeschlagen: ${esc(ir.backup_fehler.join("; "))}</span><br>` : "";
   } catch (e) {
+    installUpdate.laeuft = false;
+    if (ub) ub.disabled = false;
     return say(`<span class="bad">${esc(e.message)}</span>`);
   }
   if (bkWarn) {
@@ -470,11 +476,16 @@ async function installUpdate(u, say) {
       say(`<span class="ok">Version ${esc(v.split(" ")[0])} ist installiert ✓ – Seite wird neu geladen …</span>`);
       return setTimeout(() => location.reload(), 1500);
     }
-    if (s && s.state === "error") return say(`<span class="bad">Update nicht möglich: ${esc(s.message || "unbekannter Fehler")}</span>`);
-    if (Date.now() - t0 > 6 * 60000)
+    if (s && s.state === "error") {
+      installUpdate.laeuft = false;
+      return say(`<span class="bad">Update nicht möglich: ${esc(s.message || "unbekannter Fehler")}</span>`);
+    }
+    if (Date.now() - t0 > 6 * 60000) {
+      installUpdate.laeuft = false;
       return say(
         `<span class="bad">Das dauert ungewöhnlich lange. Bitte im Container <code>journalctl -u ${esc(u.command.split("-update")[0])}-update</code> ansehen.</span>`
       );
+    }
     setTimeout(tick, 3000);
   };
   setTimeout(tick, 4000);

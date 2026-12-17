@@ -53,11 +53,32 @@ def status_file():
     return config.DATA_DIR / "update-status"
 
 
+def _vt(v):
+    m = re.match(r"^\s*(\d+)\.(\d+)\.(\d+)", str(v or ""))
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
 def status():
+    """Zustand des letzten Updates. 3.120.1: eine Fehlermeldung zu einer Version, die inzwischen installiert ist (oder älter), verschwindet von selbst."""
     try:
-        return json.loads(status_file().read_text(encoding="utf-8"))
+        st = json.loads(status_file().read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    if isinstance(st, dict) and st.get("state") == "error":
+        a, b = _vt(st.get("version")), _vt(config.VERSION)
+        if a and b and a <= b:
+            return {}
+    return st if isinstance(st, dict) else {}
+
+
+BUSY_STATES = ("requested", "running", "restart")
+BUSY_SECONDS = 15 * 60
+
+
+def busy():
+    """3.120.1: läuft gerade ein Update (angefordert, läuft, Neustart; nicht älter als 15 Minuten)? Ein zweites Auslösen wird dann abgefangen."""
+    st = status()
+    return st.get("state") in BUSY_STATES and time.time() - int(st.get("ts") or 0) < BUSY_SECONDS
 
 
 def _set_status(state, version, message=""):
@@ -230,6 +251,8 @@ def api_update_install(body: dict, request: Request):
     ver = str(body.get("version") or "").lstrip("v")
     if not VERSION_RE.match(ver):
         raise HTTPException(400, "Ungültige Versionsnummer")
+    if busy():
+        raise HTTPException(409, "Ein Update läuft bereits – bitte warten.")
     cur = info(force=True)
     if not cur.get("newer") or cur.get("latest") != ver:
         raise HTTPException(409, "Diese Version ist nicht die neueste auf GitHub – bitte die Seite neu laden.")

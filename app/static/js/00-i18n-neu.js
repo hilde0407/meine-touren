@@ -5109,4 +5109,5 @@ Tour vom {} || Tour of {} || Parcours du {} || Ruta del {}
 gelöscht am {} || deleted on {} || supprimé le {} || eliminada el {}
 noch {} Tage || {} days left || encore {} jours || {} días restantes
 noch 1 Tag || 1 day left || encore 1 jour || 1 día restante
+Ein Update läuft bereits – bitte warten. || An update is already running – please wait. || Une mise à jour est déjà en cours – veuillez patienter. || Ya hay una actualización en curso: espere.
 `;

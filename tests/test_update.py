@@ -155,3 +155,35 @@ def test_notify_mentions_new_version(monkeypatch):
     monkeypatch.setattr(more2, "notify_send", lambda t: sent.append(t))
     assert more2.notify_check() and "9.9.9" in sent[0]
     assert not more2.notify_check()                                    # nicht noch einmal für dieselbe Version
+
+
+# ---- 3.120.1: doppeltes Auslösen, Fehlermeldung zu bereits installierter Version
+def test_alter_fehler_verschwindet_wenn_version_installiert(monkeypatch):
+    cur = config.VERSION.split(" ")[0]
+    updater._set_status("error", cur, "Fehlgeschlagen: Keine neuere Version – abgebrochen.")
+    assert updater.status() == {}                       # gleiche Version wie installiert: keine rote Meldung
+    updater._set_status("error", "99.0.0", "Fehlgeschlagen: x")
+    assert updater.status()["state"] == "error"         # echter Fehler zu einer neueren Version bleibt
+    updater._set_status("ok", cur, "Version installiert")
+    assert updater.status()["state"] == "ok"
+
+
+def test_zweites_ausloesen_wird_abgefangen(monkeypatch):
+    _newer(monkeypatch)
+    monkeypatch.setattr(updater, "mode", lambda: "service")
+    monkeypatch.setattr(updater, "backup_all", lambda: 0)
+    with _client() as c:
+        assert c.post("/api/update/install", json={"version": "9.9.9"}).status_code == 200
+        r = c.post("/api/update/install", json={"version": "9.9.9"})
+        assert r.status_code == 409 and "läuft bereits" in r.json()["detail"]
+        import json, time as t
+        updater.status_file().write_text(json.dumps({"state": "requested", "version": "9.9.9", "message": "", "ts": int(t.time()) - 3600}))
+        assert not updater.busy()                       # veraltet (über 15 Minuten): kein Dauerzustand
+        assert c.post("/api/update/install", json={"version": "9.9.9"}).status_code == 200
+
+
+def test_skript_zweiter_lauf_ueberschreibt_nichts():
+    t = (Path(__file__).parent.parent / "deploy" / "update.sh").read_text(encoding="utf-8")
+    assert "flock -n 9" in t and "schon installiert" in t
+    assert t.index("flock -n 9") < t.index("status running")          # Sperre und Vorab-Prüfung vor dem ersten Statusschreiben
+    assert 'status ok "$WANT" "Bereits aktuell' in t and "exit 0" in t.split("Bereits aktuell")[1][:80]

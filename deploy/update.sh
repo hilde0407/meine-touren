@@ -29,6 +29,12 @@ elif [ "$A" = release ]; then
   WANT="${2:-}"; [[ "$WANT" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Aufruf: $0 release 1.2.3"; exit 1; }
   A="release:$WANT"
 fi
+# 3.120.1: nur ein Lauf zugleich; ist die gewünschte Version schon installiert (z. B. zweites Auslösen), bleibt das Ergebnis des ersten Laufs unangetastet
+if [ -n "$WANT" ]; then
+  exec 9> "$DATA/update.lock"; flock -n 9 || { echo "Ein Update läuft bereits."; rm -rf "$T"; exit 0; }
+  INST=$(curl -s localhost:8080/api/version 2>/dev/null | python3 -c 'import sys,json; print(json.load(sys.stdin).get("version",""))' 2>/dev/null || echo "")
+  [ "${INST%% *}" = "$WANT" ] && { echo "Version $WANT ist schon installiert."; rm -rf "$T"; exit 0; }
+fi
 LOG="$DATA/update.log"
 if [ -n "$WANT" ]; then exec > >(tee "$LOG") 2>&1; chown "$SVCUSER" "$LOG" 2>/dev/null || true; fi
 STATUS_SET=0
@@ -76,7 +82,7 @@ echo "Installiert: $OLD"
 echo "Neu:         $NEW"
 if [ -n "$WANT" ]; then
   [ "${NEW%% *}" = "$WANT" ] || { echo "Die Version im Archiv ($NEW) passt nicht zur angeforderten ($WANT) – abgebrochen."; exit 1; }
-  [ "$(printf '%s\n%s\n' "${OLD%% *}" "$WANT" | sort -V | tail -1)" = "$WANT" ] && [ "${OLD%% *}" != "$WANT" ] || { echo "Keine neuere Version – abgebrochen."; exit 1; }
+  [ "$(printf '%s\n%s\n' "${OLD%% *}" "$WANT" | sort -V | tail -1)" = "$WANT" ] && [ "${OLD%% *}" != "$WANT" ] || { echo "Keine neuere Version – abgebrochen."; [ "${OLD%% *}" = "$WANT" ] && { STATUS_SET=1; status ok "$WANT" "Bereits aktuell (Version $WANT)"; exit 0; }; exit 1; }
 fi
 [ "$OLD" = "$NEW" ] && echo "Hinweis: gleiche Version – schon aktuell."
 if [ -x "$APP/venv/bin/python" ]; then
