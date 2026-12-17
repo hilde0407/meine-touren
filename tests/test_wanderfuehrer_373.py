@@ -195,7 +195,7 @@ def test_letzte_buchtour_verschieben_raeumt_buch_titelbild_und_ordner_auf():
         gid = db.one("SELECT id FROM guide_tours WHERE book='Einzel'")["id"]
         c.post("/api/wishlist", json={"id": gid, "on": True})
         assert c.post(f"/api/guides/tour/{gid}", json={"book": "Ziel"}).status_code == 200
-        assert db.query("SELECT * FROM guide_cover") == [] and db.query("SELECT * FROM guide_book_folder") == []
+        assert [r["book"] for r in db.query("SELECT book FROM guide_cover")] == ["Ziel"] and db.query("SELECT * FROM guide_book_folder") == []      # 3.119.0: das Titelbild geht mit (Ziel hatte keins), nur der Ordner des leeren Buchs fällt weg
         assert [x["key"] for x in c.get("/api/guides/progress").json()] == ["Ziel"]
         assert c.delete(f"/api/guides/{gid}").status_code == 200
         assert db.query("SELECT * FROM wishlist") == []                                    # Wunschliste räumt mit auf
