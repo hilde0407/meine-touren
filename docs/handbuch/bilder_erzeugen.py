@@ -373,7 +373,7 @@ def _(pw, env, out):
 def _(pw, env, out):
     s = sitz(pw, env); s.gehe("tours")
     s.pg.locator("main select, #app select, .page select").first.select_option(label="Wandern"); s.ruhe(900)       # die Unterschrift nennt „Wandern“
-    rot(s, "main select, #app select, .page select, main button:has-text('Filter')")
+    rot(s, "main select, #app select, .page select")
     ablegen(s, "03-touren-filter"); s.close()
 
 
@@ -760,7 +760,7 @@ def bausteine_bereit(env):
     if it.locator("[data-a=cfg]").count() == 0:
         it.locator("[data-a=more]").first.click(); s.ruhe(400)
     it.locator("[data-a=cfg]").first.click(); s.ruhe(800)
-    s.pg.locator(".uimod").get_by_text("Wochenansicht mit Ruhetagen").first.click(); s.ruhe(300)
+    s.pg.locator(".uimod input[type=radio]").nth(1).check(force=True); s.ruhe(300)
     s.pg.locator(".uimod button", has_text="Speichern").first.click(); s.ruhe(900)
     zurueck_auf_standard(s); s.close()
     env.bs_ok = True
