@@ -896,7 +896,7 @@ Menü **Reisen**. Die Seite besteht aus den Bausteinen **Mehrtagestouren**, **Re
 
 ![Reisen-Übersicht](handbuch/bilder/29-reisen.png)
 
-*Abbildung 29: Die Reisen-Übersicht mit der Mehrtagestour „Dolomiten“, der Reise „Dolomiten-Hüttenweg“ und den Schlagwörtern im Baustein „Schlagwörter & Alben“.*
+*Abbildung 29: Die Reisen-Übersicht mit der Mehrtagestour „Dolomiten“, der Reise „Dolomiten“ und dem Baustein „Schlagwörter & Alben“ (hier noch ohne vergebene Schlagwörter).*
 
 ### 9.3 Die Reise-Seite
 
@@ -909,11 +909,11 @@ Ein Klick auf die Reise öffnet die Seite mit:
 * **Fotos** der Reise,
 * **Touren** (Liste der Etappen).
 
-Liegt die Reise in mehreren Ländern, weit auseinander oder in mehr als zwei Gebieten, steht darüber ein ruhiger Hinweis „Wirklich eine Reise?“ mit dem Link **Reise bearbeiten** (er sperrt nichts). Oben stehen **Reisebericht (PDF)**, **Senden**, **Reise bearbeiten** (Name und Zeitraum ändern; bei einer eigenen Reise auch die Touren) und **Keine Reise** (aus der Liste entfernen; die Touren bleiben; wiederherstellen kannst du sie in der Reisenliste, siehe unten). Eine eigene Reise hat statt „Keine Reise“ den Knopf **Löschen** (mit Rückfrage; die Touren bleiben). **Der Name einer Reise bleibt nie leer:** Leerst du ihn und klickst **Speichern**, setzt die App den automatischen Namen ein und die Reise bleibt in der Liste. Eine Reise unter vier Tagen, die nur durch ihren eigenen Namen in der Liste steht, verschwindet auch beim „Standard wiederherstellen“ nicht. Die automatisch erkannte Region heißt zunächst „Reise“ oder wie das Bundesland; mit „Reise bearbeiten“ gibst du ihr einen eigenen Namen wie hier „Dolomiten-Hüttenweg“.
+Liegt die Reise in mehreren Ländern, weit auseinander oder in mehr als zwei Gebieten, steht darüber ein ruhiger Hinweis „Wirklich eine Reise?“ mit dem Link **Reise bearbeiten** (er sperrt nichts). Oben stehen **Reisebericht (PDF)**, **Senden**, **Reise bearbeiten** (Name und Zeitraum ändern; bei einer eigenen Reise auch die Touren) und **Keine Reise** (aus der Liste entfernen; die Touren bleiben; wiederherstellen kannst du sie in der Reisenliste, siehe unten). Eine eigene Reise hat statt „Keine Reise“ den Knopf **Löschen** (mit Rückfrage; die Touren bleiben). **Der Name einer Reise bleibt nie leer:** Leerst du ihn und klickst **Speichern**, setzt die App den automatischen Namen ein und die Reise bleibt in der Liste. Eine Reise unter vier Tagen, die nur durch ihren eigenen Namen in der Liste steht, verschwindet auch beim „Standard wiederherstellen“ nicht. Die automatisch erkannte Region heißt zunächst „Reise“ oder wie das Bundesland; mit „Reise bearbeiten“ gibst du ihr einen eigenen Namen wie „Dolomiten-Hüttenweg“.
 
 ![Reise-Seite](handbuch/bilder/30-reise-seite.png)
 
-*Abbildung 30: Die Reise-Seite „Dolomiten-Hüttenweg“ (fünf Tage, 80 km).*
+*Abbildung 30: Die Reise-Seite „Dolomiten, Italien“ (vier Tage, 85 km).*
 
 **Entfernte Reisen wiederherstellen:** Hast du Reisen mit **Keine Reise** entfernt, steht in der Reisenliste neben **＋ Reise erstellen …** der Hinweis „n entfernte Reisen – wiederherstellen …“. Er öffnet eine Liste mit **Wiederherstellen** je Reise (dieselben Reisen stehen im zugeklappten Baustein „Entfernte Reisen“).
 
@@ -1301,7 +1301,7 @@ Es zählen nur Touren, die die jeweilige Angabe haben (z. B. Puls); fehlende Ang
 
 ![Eigene Kennzahl, untere Hälfte des Dialogs](handbuch/bilder/35b-eigene-kennzahl-unten.png)
 
-*Abbildung 49: Der mittlere Teil des Dialogs: Filter, Zeitraum und der Beginn des Bereichs „Anzeige“; darunter folgen Ziel, Vergleich, Verlauf und „Hinzufügen“.*
+*Abbildung 49: Der untere Teil des Dialogs: Anzeige mit Ziel („Im Soll?“), Vergleich, Verlauf und Antippen, darunter „Hinzufügen“.*
 
 ![Dialog Eigene Kennzahl bearbeiten mit Vorschau](handbuch/bilder/35c-eigene-kennzahl-bearbeiten.png)
 

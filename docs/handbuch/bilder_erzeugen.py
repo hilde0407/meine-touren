@@ -271,6 +271,17 @@ ANONYM_JS = """() => {
 }"""
 
 
+DATEI_DE_JS = """
+document.querySelectorAll('input[type=file]').forEach(i => {
+  if (i.dataset.de) return; i.dataset.de = '1';
+  const w = document.createElement('span');
+  w.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font:13.3px Arial,sans-serif;color:#000';
+  w.innerHTML = '<span style="border:1px solid #767676;background:#efefef;border-radius:3px;padding:1px 6px">Dateien auswählen</span><span>Keine ausgewählt</span>';
+  i.style.display = 'none'; i.after(w);
+});
+"""
+
+
 def skitag_fertig(s):
     """Baustein „Letzter Skitag“ (falls auf der Seite) hat fertig gerechnet; nach Umbauten der Seite steht sonst „Skitag wird geladen …“ im Bild."""
     if s.pg.locator("#tlw-skitag").count():
@@ -295,6 +306,7 @@ def ablegen(s, name, voll=False, clip=None):
         durchblaettern(s)
     skitag_fertig(s)
     s.pg.evaluate(ANONYM_JS)
+    s.pg.evaluate(DATEI_DE_JS)        # der Browser auf dem Server zeigt „Choose Files“; so steht es deutsch wie im Browser der Nutzer
     s.pg.evaluate("window.scrollTo(0,0)")
     s.pg.screenshot(path=str(OUT / (name + ".png")), full_page=voll, clip=clip)
 
@@ -303,6 +315,7 @@ def streifen(s, name, loc, pad=14, hoch=None):
     """Bild von der Seitenbreite (1280) und der Höhe des Elements plus Rand."""
     skitag_fertig(s)
     s.pg.evaluate(ANONYM_JS)
+    s.pg.evaluate(DATEI_DE_JS)
     loc.scroll_into_view_if_needed()
     s.pg.wait_for_timeout(300)
     bb = loc.bounding_box()
@@ -606,7 +619,7 @@ def _(pw, env, out):
 def _(pw, env, out):
     s = sitz(pw, env, hoehe=950); kz_dialog_offen(s)
     s.pg.locator(".uimod button", has_text="Aufstieg je km").first.click(); s.ruhe(900)
-    s.pg.evaluate("() => { const l = [...document.querySelectorAll('.uibox.slkz legend')].find(x => x.textContent.trim() === 'Filter'); if (l) l.scrollIntoView({block: 'start'}); }"); s.ruhe(400)     # zeigt Filter, Zeitraum und den Anfang von „Anzeige“
+    kz_scroll(s, -1)
     ablegen(s, "35b-eigene-kennzahl-unten"); s.close()
 
 
