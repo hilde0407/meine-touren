@@ -562,7 +562,7 @@ def _(pw, env, out):
 def kz_dialog_offen(s, auf="Übersicht"):
     s.gehe("", 1800); anpassen_an(s)
     s.pg.get_by_role("button", name="Baustein hinzufügen").click(); s.ruhe(700)
-    s.pg.get_by_role("button", name="Eigene Kennzahlen").click(); s.ruhe(400)
+    s.pg.get_by_role("button", name="Eigenes", exact=True).click(); s.ruhe(400)      # Kategorie heißt seit 3.115.0 „Eigenes“ (vorher „Eigene Kennzahlen“)
     s.pg.locator(".uimod button", has_text="Erstellen").first.click(); s.ruhe(800)
 
 
@@ -639,6 +639,7 @@ def _(pw, env, out):
 # ---------------------------------------------------------------- Verwaltung
 def admin(pw, env, name, tab, voll=True, hoehe=950):
     s = sitz(pw, env, hoehe=hoehe); s.gehe("admin?tab=" + tab, 2500)
+    s.pg.add_style_tag(content=".savebar{position:static!important}")        # die angeheftete Leiste „Einstellungen speichern“ verdeckt sonst im Ganzseitenbild eine Karte
     ablegen(s, name, voll=voll); s.close()
 
 
@@ -1316,6 +1317,20 @@ def _(pw, env, out): menue(pw, env, "11-menue-teilen", "Teilen & Export")
 
 @bild("12-menue-bearbeiten")
 def _(pw, env, out): menue(pw, env, "12-menue-bearbeiten", "Bearbeiten")
+
+
+@bild("86-planung-leeren")
+def _(pw, env, out):
+    """3.115.0: „Leeren“ fragt nach. Vier erfundene Punkte auf der künstlichen Karte (gerade Linien: Wegen folgen aus, damit kein Routing-Dienst gefragt wird), dann Leeren."""
+    s = sitz(pw, env, hoehe=900)
+    s.gehe("plan", 2500)
+    s.pg.uncheck("#prt"); s.ruhe(300)
+    bb = s.pg.locator("#pm").bounding_box()
+    for fx, fy in ((.30, .62), (.42, .40), (.58, .46), (.70, .24)):
+        s.pg.mouse.click(bb["x"] + bb["width"] * fx, bb["y"] + bb["height"] * fy); s.ruhe(500)
+    s.pg.fill("#pn", "Beispielrunde"); s.ruhe(300)
+    s.pg.click("#pclr"); s.ruhe(700)
+    ablegen(s, "86-planung-leeren"); s.close()
 
 
 if __name__ == "__main__":
