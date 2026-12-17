@@ -166,7 +166,7 @@ const skiModusHtml = () =>
 const skiOsmHtml = () =>
   `<div class="skiosmb" id="skiosmb"><label class="skiosmt"><input type="checkbox" id="skiosm" checked> <span>Pistennamen aus OpenStreetMap laden</span></label>
     <p class="mut skiosmz" id="skiosmz" role="status"></p><p class="mut skiosmu" id="skiosmu" hidden></p><button type="button" class="btn ghost sm skiosmn" id="skiosmneu" hidden>Neu laden</button><p class="mut skiosmq">Quelle: © OpenStreetMap-Mitwirkende (ODbL). Abgefragt wird nur der Kartenausschnitt des Skitags, das Ergebnis liegt in dieser Tour gespeichert.</p></div>`;
-const skiLookHtml = () => `<label class="gsol skilook"><span>Darstellung</span><select id="skilook"><option value="schnee">Schnee</option><option value="karte">Karte</option></select></label>`;
+const skiLookHtml = () => `<label class="gsol skilook"><span>Darstellung</span><select id="skilook"><option value="schnee">Schnee</option><option value="karte">Kartenbild</option></select></label>`;
 
 /* Zeilen der Abfahrtsliste (neu gezeichnet, sobald die Namen aus OpenStreetMap da sind) */
 function skiAbListe(A) {

@@ -27,7 +27,7 @@ const WA_ENDE = {pause: "Pause", gipfel: "Gipfel", wende: "Wendepunkt", tag: "Ta
 const WA_LOOKS = [
   ["sommer", "Sommer"],
   ["schnee", "Winter"],
-  ["karte", "Karte"],
+  ["karte", "Kartenbild"],
 ];
 const WA_HINT = "Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Etappe antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück.";
 const WA_MARK = {kreis: 8, ring: 7, gipfel: 7};

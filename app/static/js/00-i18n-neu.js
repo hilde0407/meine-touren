@@ -5058,4 +5058,5 @@ Strecke durch Bewegungszeit || Distance divided by moving time || Distance divis
 🔗 Diashow-Link kopieren || 🔗 Copy slideshow link || 🔗 Copier le lien du diaporama || 🔗 Copiar enlace de la presentación
 Diashow-Link kopieren || Copy slideshow link || Copier le lien du diaporama || Copiar enlace de la presentación
 Für dich selbst, öffnet sich nur mit Anmeldung – zum Verschicken „Diashow senden …“ || For yourself, opens only when signed in – to send it use “Send slideshow …” || Pour toi, s’ouvre seulement après connexion – pour l’envoyer : « Envoyer le diaporama … » || Para ti, solo se abre con sesión iniciada – para enviarla: «Enviar presentación …»
+Kartenbild || Map image || Image de carte || Imagen de mapa
 `;
