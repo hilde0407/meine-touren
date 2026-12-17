@@ -337,8 +337,8 @@ def test_migration_alter_plaene(tmp_path):
 def test_version_und_cache():
     from app import config
     root = Path(__file__).resolve().parent.parent
-    assert config.VERSION.startswith("3.118.1 · Meine Touren")
-    assert 'const V = "mt-v268"' in (root / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.119.0 · Meine Touren")
+    assert 'const V = "mt-v269"' in (root / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (root / "docs" / "versionen" / "3.47.0.md").exists()
     assert "## Version 3.47.0" in (root / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
-    assert 'const SL_APPV = "3.118.1"' in (root / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const SL_APPV = "3.119.0"' in (root / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")

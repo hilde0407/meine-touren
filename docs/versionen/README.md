@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.119.0](3.119.0.md) – Wanderführer: Nach Region ordnen, Titelbild bleibt (nur ersetzen).
 - [3.118.1](3.118.1.md) – Politur: „Kartenbild“ als Wort der Gelände-Auswahl in Ski und Tagesübersicht.
 - [3.118.0](3.118.0.md) – Bedienkonzept, offene Punkte: Auswahl als Chip-Reihe, Version einmal, 3D-Leiste bei Flug.
 - [3.117.0](3.117.0.md) – Bedienkonzept: Schalter der Verwaltung speichern sofort, ruhigere Oberfläche.

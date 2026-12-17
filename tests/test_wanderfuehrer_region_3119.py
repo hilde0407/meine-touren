@@ -201,3 +201,18 @@ def test_letzte_buchtour_verschoben_nimmt_titelbild_mit_aber_ersetzt_keins():
         vz = _cover(c, z2, (200, 100, 0))
         assert c.post(f"/api/guides/tour/{q2}", json={"book": "Ziel2", "title": "Anders"}).status_code == 200
         assert db.one("SELECT v FROM guide_cover WHERE book='Ziel2'")["v"] == vz            # vorhandenes bleibt
+
+
+def test_leitfaden_regeln_67_bis_70_und_regel_34():
+    from pathlib import Path
+    t = (Path(__file__).resolve().parent.parent / "docs" / "LEITFADEN-BEGRIFFE.md").read_text(encoding="utf-8")
+    for k in ("67. **Wanderführer nach Region ordnen (ab 3.119.0", "68. **Das Titelbild eines Buchs bleibt", "69. **Wanderführer-Seite: Aufbau", "70. **Titelbild und Ordnung"):
+        assert k in t, k
+    assert "das **Titelbild des Buchs** nie" in t and "Bild entfernen = „Entfernen“ mit Rückfrage;" not in t
+
+
+def test_uebersetzungen_vorhanden():
+    from pathlib import Path
+    z = (Path(__file__).resolve().parent.parent / "app/static/js/00-i18n-neu.js").read_text(encoding="utf-8")
+    for k in ("Nach Region ordnen … || ", "Ordnen || ", "{} Ordner gespeichert · {} Bücher einsortiert || ", "Titelbild ändern … || ", "Ordnung zurückgenommen || "):
+        assert k in z, k

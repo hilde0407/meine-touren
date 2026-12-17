@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.119.0 – Wanderführer: Nach Region ordnen, Titelbild bleibt
+
+- „Nach Region ordnen …“ (Vorschau, Ordnen, Rückgängig, Zurücknehmen) mit den Regeln des Tourentagebuchs; das Titelbild eines Buchs wird nur ersetzt, nie entfernt (kein „Titelbild entfernen“ mehr). Einzelheiten: docs/versionen/3.119.0.md.
+
 ## Version 3.118.1 – Politur: „Kartenbild“
 
 - Die Gelände-Auswahl „Darstellung“ in Ski und Tagesübersicht heißt „Kartenbild“ (vorher „Karte“), wie im Tourentagebuch; Kennungen und gespeicherte Werte unverändert. Einzelheiten: docs/versionen/3.118.1.md.
