@@ -161,8 +161,8 @@ class Sitzung:
     """Ein Browser-Kontext (Computer oder Handy, hell oder dunkel) mit gesperrtem Netz und künstlichen Kacheln."""
 
     def __init__(self, pw, env, handy=False, dunkel=False, hoehe=None, init=None, webgl=True):
-        args = [] if webgl else []
-        self.b = pw.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] if webgl else args)
+        args = ["--lang=de-DE"]          # Beschriftung des Dateifelds („Datei auswählen“) deutsch
+        self.b = pw.chromium.launch(args=args + ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] if webgl else args)
         self.ctx = self.b.new_context(locale="de-DE", timezone_id="Europe/Berlin", viewport={"width": 390 if handy else 1280, "height": hoehe or (844 if handy else 860)},
                                       device_scale_factor=2 if handy else 1, color_scheme="dark" if dunkel else "light", reduced_motion="reduce", service_workers="block",
                                       is_mobile=handy, has_touch=handy, accept_downloads=True)
@@ -263,9 +263,11 @@ def tid_von(s, anfang):
 
 ANONYM_JS = """() => {
   const ip = /\\b(?:192\\.168|10\\.\\d{1,3}|172\\.(?:1[6-9]|2\\d|3[01]))\\.\\d{1,3}\\.\\d{1,3}\\b/g;
-  document.querySelectorAll('input, textarea').forEach(e => { if (ip.test(e.value)) e.value = e.value.replace(ip, '192.168.1.20'); ip.lastIndex = 0; });
+  const fix = (t) => t.replace(ip, '192.168.1.20').split('/tmp/meine-touren-handbuch/b').join('/backup').split('/tmp/meine-touren-handbuch/data').join('/data')
+                      .replace(/http:\\/\\/127\\.0\\.0\\.1:(?!17777)\\d+\\/s\\//g, 'https://touren.example/s/');
+  document.querySelectorAll('input, textarea').forEach(e => { if (e.value) e.value = fix(e.value); });
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  let n; while ((n = w.nextNode())) { if (ip.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(ip, '192.168.1.20'); ip.lastIndex = 0; }
+  let n; while ((n = w.nextNode())) { const t = fix(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; }
 }"""
 
 
@@ -280,7 +282,17 @@ def skitag_fertig(s):
         s.ruhe(300)
 
 
+def durchblaettern(s):
+    """Ganzseitenbild: einmal bis unten scrollen, damit nachladende Vorschaubilder (Streckenformen, Fotos) fertig sind."""
+    h = s.pg.evaluate("document.documentElement.scrollHeight")
+    for y in range(0, h, 500):
+        s.pg.evaluate("(y) => window.scrollTo(0, y)", y); s.pg.wait_for_timeout(120)
+    s.pg.wait_for_timeout(600)
+
+
 def ablegen(s, name, voll=False, clip=None):
+    if voll:
+        durchblaettern(s)
     skitag_fertig(s)
     s.pg.evaluate(ANONYM_JS)
     s.pg.evaluate("window.scrollTo(0,0)")
@@ -360,7 +372,8 @@ def _(pw, env, out):
 @bild("03-touren-filter")
 def _(pw, env, out):
     s = sitz(pw, env); s.gehe("tours")
-    rot(s, "main select, #app select, .page select")
+    s.pg.locator("main select, #app select, .page select").first.select_option(label="Wandern"); s.ruhe(900)       # die Unterschrift nennt „Wandern“
+    rot(s, "main select, #app select, .page select, main button:has-text('Filter')")
     ablegen(s, "03-touren-filter"); s.close()
 
 
@@ -423,8 +436,8 @@ def _(pw, env, out):
     ablegen(s, "17-tour-auswertung", voll=True); s.close()
 
 
-def menue(pw, env, name, knopf):
-    s, t = tour_seite(pw, env, 900)
+def menue(pw, env, name, knopf, hoehe=900):
+    s, t = tour_seite(pw, env, hoehe)
     s.pg.get_by_role("button", name=knopf, exact=True).click(); s.ruhe(600)
     ablegen(s, name); s.close()
 
@@ -459,7 +472,8 @@ def _(pw, env, out):
 
 @bild("23-statistik")
 def _(pw, env, out):
-    s = sitz(pw, env); s.gehe("stats", 2500); ablegen(s, "23-statistik", voll=True); s.close()
+    s = sitz(pw, env); s.gehe("stats", 2500)
+    rot(s, "#stz, #sts"); ablegen(s, "23-statistik", voll=True); s.close()
 
 
 @bild("24-statistik-auswertung")
@@ -469,12 +483,17 @@ def _(pw, env, out):
 
 @bild("25-statistik-rekorde")
 def _(pw, env, out):
-    s = sitz(pw, env); s.gehe("records", 2500); ablegen(s, "25-statistik-rekorde", voll=True); s.close()
+    s = sitz(pw, env); s.gehe("records", 2500)
+    y = s.pg.evaluate("(() => { const e = [...document.querySelectorAll('h2')].find(x => /Leistung über die Jahre/.test(x.textContent)); return Math.round(e.getBoundingClientRect().top + scrollY) - 20; })()")
+    ablegen(s, "25-statistik-rekorde", voll=True, clip={"x": 0, "y": 0, "width": 1280, "height": y}); s.close()
 
 
 @bild("26-statistik-puls")
 def _(pw, env, out):
-    s = sitz(pw, env); s.gehe("records?sec=puls", 2500); ablegen(s, "26-statistik-puls", voll=True); s.close()
+    s = sitz(pw, env); s.gehe("records?sec=puls", 2500)
+    y = s.pg.evaluate("(() => { const e = [...document.querySelectorAll('h2')].find(x => x.textContent.trim() === 'Puls'); return Math.round(e.getBoundingClientRect().top + scrollY) - 20; })()")
+    h = s.pg.evaluate("document.documentElement.scrollHeight")
+    ablegen(s, "26-statistik-puls", voll=True, clip={"x": 0, "y": y, "width": 1280, "height": h - y}); s.close()
 
 
 @bild("27-jahresrueckblick")
@@ -587,7 +606,8 @@ def _(pw, env, out):
 def _(pw, env, out):
     s = sitz(pw, env, hoehe=950); kz_dialog_offen(s)
     s.pg.locator(".uimod button", has_text="Aufstieg je km").first.click(); s.ruhe(900)
-    kz_scroll(s, -1); ablegen(s, "35b-eigene-kennzahl-unten"); s.close()
+    s.pg.evaluate("() => { const l = [...document.querySelectorAll('.uibox.slkz legend')].find(x => x.textContent.trim() === 'Filter'); if (l) l.scrollIntoView({block: 'start'}); }"); s.ruhe(400)     # zeigt Filter, Zeitraum und den Anfang von „Anzeige“
+    ablegen(s, "35b-eigene-kennzahl-unten"); s.close()
 
 
 def kz_anlegen(s, vorlage, name):
@@ -615,8 +635,8 @@ def kz_bereit(env):
 def _(pw, env, out):
     env.pw = pw; kz_bereit(env)
     s = sitz(pw, env, hoehe=900); s.gehe("", 2000); anpassen_an(s)
-    s.pg.locator(".slit", has_text="Wanderkilometer").locator("[data-a=more]").first.click(); s.ruhe(400)
-    s.pg.locator(".slit", has_text="Wanderkilometer").locator("[data-a=cfg]").first.click(); s.ruhe(900)
+    s.pg.locator(".slit", has_text="Jahresziel").locator("[data-a=more]").first.click(); s.ruhe(400)
+    s.pg.locator(".slit", has_text="Jahresziel").locator("[data-a=cfg]").first.click(); s.ruhe(900)
     ablegen(s, "35c-eigene-kennzahl-bearbeiten"); s.close()
 
 
@@ -681,10 +701,13 @@ def _(pw, env, out):
 @bild("46-verwaltung-hochladen")
 def _(pw, env, out):
     s = sitz(pw, env); s.gehe("admin?tab=quellen", 2500)
+    s.pg.add_style_tag(content=".savebar{position:static!important}")        # sonst schwebt „Einstellungen speichern“ mitten im Bild
     a, b = panel(s, "Portale"), panel(s, "Tourplanung")
     a.scroll_into_view_if_needed(); s.ruhe(300)
     ba, bb = a.bounding_box(), b.bounding_box()
     y = ba["y"] + s.pg.evaluate("scrollY") - 14
+    s.pg.evaluate(ANONYM_JS)
+    s.pg.evaluate("window.scrollTo(0,0)"); s.ruhe(300)           # die angeheftete Kopfzeile gehört nicht ins Bild
     h = bb["y"] + bb["height"] - ba["y"] + 28
     s.pg.screenshot(path=str(OUT / "46-verwaltung-hochladen.png"), full_page=True, clip={"x": 0, "y": y, "width": 1280, "height": h}); s.close()
 
@@ -733,6 +756,12 @@ def bausteine_bereit(env):
     s = Sitzung(env.pw, env); s.gehe("", 1800); anpassen_an(s)
     for t in ("Jahreszeiten", "Belastung", "Ausrüstung"):
         baustein_add(s, t)
+    it = s.pg.locator(".slit", has_text="Belastung im Wochenvergleich").first
+    if it.locator("[data-a=cfg]").count() == 0:
+        it.locator("[data-a=more]").first.click(); s.ruhe(400)
+    it.locator("[data-a=cfg]").first.click(); s.ruhe(800)
+    s.pg.locator(".uimod").get_by_text("Wochenansicht mit Ruhetagen").first.click(); s.ruhe(300)
+    s.pg.locator(".uimod button", has_text="Speichern").first.click(); s.ruhe(900)
     zurueck_auf_standard(s); s.close()
     env.bs_ok = True
 
@@ -897,7 +926,7 @@ def _(pw, env, out):
 def _(pw, env, out):
     env.pw = pw; kz_bereit(env); bausteine_bereit(env)
     s = handy(pw, env, hoehe=1440); s.gehe("", 2500)
-    zu_element(s, "h3.tlt", "Jahresziel", 20)
+    zu_element(s, "h3.tlt", "Jahresziel", 66)          # unter der Kopfzeile, sonst fehlt der Kartenkopf
     s.pg.screenshot(path=str(OUT / "62-handy-kennzahl-ausruestung.png")); s.close()
 
 
@@ -1347,7 +1376,7 @@ def _(pw, env, out): menue(pw, env, "11-menue-teilen", "Teilen & Export")
 
 
 @bild("12-menue-bearbeiten")
-def _(pw, env, out): menue(pw, env, "12-menue-bearbeiten", "Bearbeiten")
+def _(pw, env, out): menue(pw, env, "12-menue-bearbeiten", "Bearbeiten", 1100)
 
 
 @bild("86-planung-leeren")

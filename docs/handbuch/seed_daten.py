@@ -317,13 +317,25 @@ def main():
     for t in db.query("SELECT id,start_ts FROM tours WHERE source='local' AND sport IN ('hike','jogging','touringbicycle') ORDER BY start_ts"):
         db.execute("INSERT OR REPLACE INTO tour_source(tour_id,src,name) VALUES(?,?,?)", (t["id"], "zepp", "Beispieluhr"))
         load = 90 + (n * 37) % 120
-        ut.store(t["id"], {"v": 1, "geladen": 1, "summary": {"trackid": str(t["start_ts"]), "dis": "5000", "run_time": "4000", "exercise_load": str(load), "te": "32"},
+        ut.store(t["id"], {"v": 1, "geladen": int(time.time()), "summary": {"trackid": str(t["start_ts"]), "dis": "5000", "run_time": "4000", "exercise_load": str(load), "te": "32"},
                            "detail": True, "kilo_pace": None})
         n += 1
     import time as _t
     _time = _t
-    for r in db.query("SELECT id FROM tours WHERE lat IS NOT NULL"):
-        db.execute("INSERT OR REPLACE INTO tour_geo(id,country,state,county,place,ts) VALUES(?,?,?,?,?,?)", (r["id"], "Deutschland", "Baden-Württemberg", "Breisgau-Hochschwarzwald", "Schwarzwald", int(_time.time())))
+    def geo_setzen(wo):
+        for r in db.query("SELECT id,name FROM tours WHERE " + wo):
+            if (r["name"] or "").startswith("Dolomiten"):          # die vier Dolomiten-Tage liegen wirklich in Südtirol, nicht im Schwarzwald
+                g = ("Italien", "Südtirol", "Bozen", "Dolomiten")
+            elif (r["name"] or "").startswith("Gleitschirm"):
+                g = ("Österreich", "Tirol", "Imst", "Ötztal")
+            elif (r["name"] or "").startswith("Skitag"):
+                g = ("Österreich", "Tirol", "Schwaz", "Zillertal")
+            elif (r["name"] or "").startswith("Wanderung zum Musterjoch"):
+                g = ("Deutschland", "Bayern", "Miesbach", "Mangfallgebirge")
+            else:
+                g = ("Deutschland", "Baden-Württemberg", "Breisgau-Hochschwarzwald", "Schwarzwald")
+            db.execute("INSERT OR REPLACE INTO tour_geo(id,country,state,county,place,ts) VALUES(?,?,?,?,?,?)", (r["id"], *g, int(_time.time())))
+    geo_setzen("lat IS NOT NULL")
     # ---------------- Datenpflege: auffällige Höhe (behebbar / nicht behebbar / geprüft) und Namen, die nicht zur Sportart passen
     kand = db.query("SELECT id,name,dist_m FROM tours WHERE source='local' AND sport='hike' AND dist_m BETWEEN 3000 AND 16000 AND name NOT LIKE 'Titisee%' AND name NOT LIKE 'Feldberg%' "
                     "AND name NOT LIKE 'Schauinsland%' AND name NOT LIKE 'Dolomiten%' AND name NOT LIKE 'Gleitschirm%' ORDER BY start_ts DESC LIMIT 3")
@@ -354,8 +366,7 @@ def main():
         db.execute("INSERT OR REPLACE INTO weather(id,js,ts) VALUES(?,?,?)", (t["id"], json.dumps(
             {"tmin": round(mitte - 3, 1), "tmax": round(mitte + 4, 1), "precip": 0.0, "wind": round(8 + rnd.random() * 14), "code": 0, "text": "Klar",
              "hours": 5, "snowfall": 0, "snow72": 0, "snow_depth": None}), int(time.time())))
-    for r in db.query("SELECT id FROM tours WHERE lat IS NOT NULL AND id NOT IN (SELECT id FROM tour_geo)"):
-        db.execute("INSERT OR REPLACE INTO tour_geo(id,country,state,county,place,ts) VALUES(?,?,?,?,?,?)", (r["id"], "Deutschland", "Baden-Württemberg", "Breisgau-Hochschwarzwald", "Schwarzwald", int(_time.time())))
+    geo_setzen("lat IS NOT NULL AND id NOT IN (SELECT id FROM tour_geo)")
     wanderfuehrer()
     db.execute("INSERT INTO devices(name,kind,model,since,until,active,note) VALUES(?,?,?,?,?,?,?)", ("Beispieluhr", "zepp", "Beispielmodell", "2025-01-01", "", 1, ""))
     from app import extras
