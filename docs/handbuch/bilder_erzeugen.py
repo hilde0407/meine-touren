@@ -1406,5 +1406,57 @@ def _(pw, env, out):
     ablegen(s, "86-planung-leeren"); s.close()
 
 
+def _pk_zurueck(env):
+    """Alles aus „Zuletzt gelöscht“ wieder herstellen, damit spätere Bilder dieselben Touren sehen."""
+    ids = [t["id"] for t in env.get("/api/papierkorb")["touren"]]
+    if ids:
+        env.post("/api/papierkorb/wiederherstellen", {"ids": ids})
+
+
+@bild("88-tour-geloescht")
+def _(pw, env, out):
+    """3.120.0: Meldung „Tour gelöscht · Rückgängig“ nach dem Löschen (Tour bearbeiten → Löschen … → Löschen)."""
+    s, t = tour_seite(pw, env, 560)
+    try:
+        s.pg.get_by_role("button", name="Bearbeiten", exact=True).click(); s.ruhe(500)
+        s.pg.locator('[data-e="edel"]').click(); s.ruhe(600)
+        if s.pg.locator("#dok").count():                # Komoot-Tour: eigener Dialog; lokale Tour: einfache Rückfrage
+            s.pg.locator("#dok").click()
+        else:
+            s.pg.get_by_role("button", name="Löschen", exact=True).last.click()
+        s.ruhe(1800)
+        assert s.pg.locator("#mttoast").is_visible()
+        ablegen(s, "88-tour-geloescht")
+        assert not s.fehler, s.fehler
+    finally:
+        s.close()
+        _pk_zurueck(env)
+
+
+@bild("89-zuletzt-geloescht")
+def _(pw, env, out):
+    """3.120.0: Karte „Zuletzt gelöscht“ (Verwaltung → Sicherung & Zugang) mit vier erfundenen Touren, verschieden alt."""
+    namen = ["Feldberg Gipfeltour", "Wutachschlucht", "Dolomiten Tag 3 Rosengarten – Sella", "Schauinsland Aufstieg"]
+    alle = {t["name"]: t["id"] for t in env.get("/api/tours")}
+    ids = [alle[n] for n in namen if n in alle][:4]
+    assert len(ids) >= 3, ids
+    env.post("/api/papierkorb/ablegen", {"ids": ids})
+    import sqlite3
+    db = next((env.tmp / "data").glob("*.sqlite"))
+    c = sqlite3.connect(str(db))
+    for i, tid in enumerate(ids):
+        c.execute("UPDATE papierkorb SET ts = ts - ? WHERE id = ?", (86400 * (0, 3, 11, 24)[i], tid))
+    c.commit(); c.close()
+    s = sitz(pw, env, hoehe=950)
+    try:
+        s.gehe("admin?tab=sicher", 2500)
+        s.pg.wait_for_selector("#pkl", timeout=10000)
+        streifen(s, "89-zuletzt-geloescht", s.pg.locator("#pkp"))
+        assert not s.fehler, s.fehler
+    finally:
+        s.close()
+        _pk_zurueck(env)
+
+
 if __name__ == "__main__":
     sys.exit(hauptprogramm(sys.argv))
