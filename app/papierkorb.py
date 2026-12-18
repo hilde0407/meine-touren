@@ -82,10 +82,7 @@ def kandidaten():
     return out
 
 
-def ablegen(tid, ohne_komoot_zeile=False):
-    """Tour in den Papierkorb legen: Zeilen und Dateien sichern, dann aus allen Tabellen und Ordnern entfernen. Ausnahme HTTPException 404."""
-    tid = str(tid)
-    pfade = _dateien(tid)
+def _blobs(pfade):
     blobs = {}
     for art, p in pfade.items():
         try:
@@ -93,47 +90,66 @@ def ablegen(tid, ohne_komoot_zeile=False):
                 blobs[art] = p.read_bytes()
         except OSError:
             pass
-    with db.cur() as c:
-        row = c.execute("SELECT * FROM tours WHERE id=?", (tid,)).fetchone()
-        if not row:
-            raise HTTPException(404, "Tour nicht gefunden")
-        t = dict(row)
-        tabs = _tabellen(c)
-        daten = {}
-        for tb in ID_TABELLEN + TID_TABELLEN:
-            if tb not in tabs:
-                continue
-            col = "tour_id" if tb in TID_TABELLEN else "id"
-            rows = [dict(r) for r in c.execute(f"SELECT * FROM {tb} WHERE {col}=?", (tid,)).fetchall()]
-            if tb == "tour_uploads" and ohne_komoot_zeile:
-                rows = [r for r in rows if r.get("portal") != "komoot"]
-            if rows:
-                daten[tb] = rows
-        c.execute("INSERT OR REPLACE INTO papierkorb(id,ts,name,sport,start_ts,dist_m,up_m,source,js,daten) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                  (tid, int(time.time()), t.get("name"), t.get("sport"), t.get("start_ts"), t.get("dist_m"), t.get("up_m"), t.get("source") or "komoot",
-                   json.dumps(t, default=_enc), json.dumps(daten, default=_enc)))
-        c.execute("DELETE FROM papierkorb_datei WHERE tid=?", (tid,))
-        for art, data in blobs.items():
-            c.execute("INSERT INTO papierkorb_datei(tid,art,data) VALUES(?,?,?)", (tid, art, data))
-        if (t.get("source") or "komoot") != "local":          # Komoot-Tour: beim nächsten Abgleich nicht wieder anlegen (wie bisher)
-            c.execute("INSERT OR REPLACE INTO tour_hidden(id,js,ts) VALUES(?,?,?)", (tid, json.dumps({**t, "deleted": 1}), int(time.time())))
-        c.execute("DELETE FROM tours WHERE id=?", (tid,))
-        for tb in ID_TABELLEN + TID_TABELLEN:
-            if tb in tabs:
-                c.execute(f"DELETE FROM {tb} WHERE {'tour_id' if tb in TID_TABELLEN else 'id'}=?", (tid,))
-        c.execute("UPDATE photos SET tour_id=NULL WHERE tour_id=? AND COALESCE(manual,0)=0", (tid,))
-    for p in pfade.values():                                  # erst nach dem Schreiben der Datenbank; fehlende Dateien stören nicht
+    return blobs
+
+
+def ablegen_in(c, tid, blobs, ohne_komoot_zeile=False):
+    """Der Datenbankteil von `ablegen` auf einem offenen Cursor (3.123.0: damit „Zusammenführen“ Übernahme und Ablegen in EINER Transaktion erledigt). -> Zeile der Tour. 404 wenn es sie nicht gibt."""
+    row = c.execute("SELECT * FROM tours WHERE id=?", (tid,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Tour nicht gefunden")
+    t = dict(row)
+    tabs = _tabellen(c)
+    daten = {}
+    for tb in ID_TABELLEN + TID_TABELLEN:
+        if tb not in tabs:
+            continue
+        col = "tour_id" if tb in TID_TABELLEN else "id"
+        rows = [dict(r) for r in c.execute(f"SELECT * FROM {tb} WHERE {col}=?", (tid,)).fetchall()]
+        if tb == "tour_uploads" and ohne_komoot_zeile:
+            rows = [r for r in rows if r.get("portal") != "komoot"]
+        if rows:
+            daten[tb] = rows
+    c.execute("INSERT OR REPLACE INTO papierkorb(id,ts,name,sport,start_ts,dist_m,up_m,source,js,daten) VALUES(?,?,?,?,?,?,?,?,?,?)",
+              (tid, int(time.time()), t.get("name"), t.get("sport"), t.get("start_ts"), t.get("dist_m"), t.get("up_m"), t.get("source") or "komoot",
+               json.dumps(t, default=_enc), json.dumps(daten, default=_enc)))
+    c.execute("DELETE FROM papierkorb_datei WHERE tid=?", (tid,))
+    for art, data in blobs.items():
+        c.execute("INSERT INTO papierkorb_datei(tid,art,data) VALUES(?,?,?)", (tid, art, data))
+    if (t.get("source") or "komoot") != "local":          # Komoot-Tour: beim nächsten Abgleich nicht wieder anlegen (wie bisher)
+        c.execute("INSERT OR REPLACE INTO tour_hidden(id,js,ts) VALUES(?,?,?)", (tid, json.dumps({**t, "deleted": 1}), int(time.time())))
+    c.execute("DELETE FROM tours WHERE id=?", (tid,))
+    for tb in ID_TABELLEN + TID_TABELLEN:
+        if tb in tabs:
+            c.execute(f"DELETE FROM {tb} WHERE {'tour_id' if tb in TID_TABELLEN else 'id'}=?", (tid,))
+    c.execute("UPDATE photos SET tour_id=NULL WHERE tour_id=? AND COALESCE(manual,0)=0", (tid,))
+    return t
+
+
+def ablegen_danach(pfade):
+    """Nach dem Schreiben der Datenbank: Dateien der abgelegten Tour entfernen (fehlende stören nicht), Zwischenspeicher leeren, Fotos neu zuordnen."""
+    for p in pfade.values():
         try:
             p.unlink(missing_ok=True)
         except OSError:
             pass
     try:
-        from . import metrics, uhrtraining
+        from . import uhrtraining
         uhrtraining.reset_cache()
     except Exception:  # noqa
         pass
     from . import photos
     photos.assign_all()
+
+
+def ablegen(tid, ohne_komoot_zeile=False):
+    """Tour in den Papierkorb legen: Zeilen und Dateien sichern, dann aus allen Tabellen und Ordnern entfernen. Ausnahme HTTPException 404."""
+    tid = str(tid)
+    pfade = _dateien(tid)
+    blobs = _blobs(pfade)
+    with db.cur() as c:
+        t = ablegen_in(c, tid, blobs, ohne_komoot_zeile)
+    ablegen_danach(pfade)
     return {"id": tid, "name": t.get("name")}
 
 

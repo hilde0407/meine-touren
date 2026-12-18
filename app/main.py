@@ -18,7 +18,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import grenzen, speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, wf_region, wf_meine, wf_vorschlag, flug, pisten, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, bewegung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung, papierkorb
+from . import grenzen, speicher, dl, fehler, auth, gear, puls, health, pdfgen, gpxtools, plan, uipw, config, ctx, db, devices, elev, extras, jobs, more, more2, photos, portals, routes, stats, sync, tracks, updater, users_api, security, wps, wanderfuehrer, wf_beschreibung, wf_eigen, wf_region, wf_meine, wf_vorschlag, flug, pisten, selbsttest, wiederholungen, gipfel, begleiter, zepp, metrics, mydevices, devquality, devbatch, uhrdiag, uhrtraining, belastung, steigung, bewegung, aehnliche, layout, bausteine_daten, hinweise, kennzahl, suche, fotofilter, backup_check, wiederherstellung, gebiete, fitness, tourrueckblick, sport_umzug, tagebuch_abgleich, komoot_paket, stat_gruppen, aktivitaeten, vorwaermen, cast, datenpflege, fernbedienung, papierkorb, zusammenfuehren
 from .gpxtools import TZ
 
 STATIC = Path(__file__).parent / "static"
@@ -1069,6 +1069,7 @@ app.include_router(kennzahl.router)
 app.include_router(hinweise.router)
 app.include_router(steigung.router)
 app.include_router(papierkorb.router)              # 3.120.0: Papierkorb („Zuletzt gelöscht“)
+app.include_router(zusammenfuehren.router)            # 3.123.0: doppelte Touren zusammenführen
 app.include_router(more.router)
 app.include_router(sport_umzug.router)
 app.include_router(more2.router)

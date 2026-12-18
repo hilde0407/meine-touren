@@ -2819,6 +2819,7 @@ html.mob .pflakt select{flex:1 1 130px}
 .dpf .dpfl label.chk{display:inline-flex!important;align-items:center;gap:6px;min-height:44px;margin:0!important;font-size:14px!important}
 .pflt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;min-width:0;padding:4px 0}
 .pflt+.pflt{border-top:1px dashed var(--rule);margin-top:4px;padding-top:8px}
+.pflbtn{flex:0 0 auto;flex-wrap:wrap}.pflzf{margin:4px 0 8px;padding-left:20px}.pflzf li{margin:2px 0}
 .dpf .sugs{margin-top:8px}.dpf .sugs:empty{display:none}.dpf .sugs .btn{white-space:normal;text-align:left;height:auto}
 .dpf .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.dpf .filters>*{flex:1 1 180px;min-width:0;max-width:100%!important;min-height:44px}
 html.mob .dpf .filters #rn_a{flex-basis:100%}

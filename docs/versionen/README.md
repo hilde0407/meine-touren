@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.123.0](3.123.0.md) – Doppelte Touren zusammenführen („Behalten …“ übernimmt Notiz, Fotos, Videos, Wegpunkte, Schlagwörter u. a.; die andere Tour kommt nach „Zuletzt gelöscht“).
 - [3.122.0](3.122.0.md) – Ski-Ansicht: Darstellung „Satellit“ (Esri) als dritte Option, hohe Auflösung, Rückfall auf das Kartenbild.
 - [3.121.0](3.121.0.md) – Tagesübersicht: Darstellung „Satellit“ (Esri) als vierte Option, hohe Auflösung, Rückfall auf das Kartenbild.
 - [3.120.3](3.120.3.md) – Fehlerbehebung: Knöpfe „Diagnose“ und „Gitter zeigen“ entfernt; Höhenachse, Kopfzeile, gebündelte Zeile und Jahresrückblick ohne Darstellungsfehler.

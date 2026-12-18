@@ -63,6 +63,22 @@ function tourGeloescht(ids) {
   }}]);
 }
 
+/* 3.123.0: nach „Zusammenführen“ (doppelte Touren): Meldung mit „Andere Tour wiederherstellen“ – das Übernommene bleibt auf der bleibenden Tour */
+function tourZusammengefuehrt(id) {
+  mtToast("Touren zusammengeführt", [{t: "Andere Tour wiederherstellen", fn: async () => {
+    try {
+      const r = await pkPost("/api/papierkorb/wiederherstellen", {ids: [String(id)]});
+      ROUTES = null;
+      await loadTours();
+      await route();
+      if (r.fehler && r.fehler.length) uiAlert({text: `Wiederherstellen nicht möglich: ${r.fehler[0].fehler}`});
+      else mtToast("Tour wiederhergestellt");
+    } catch (e) {
+      uiAlert({text: `Wiederherstellen nicht möglich: ${(e && e.message) || e}`});
+    }
+  }}]);
+}
+
 function pkZeile(t) {
   const meta = [t.sport ? esc(sName(t.sport)) : "", t.km ? esc(fmtKm(t.km)) : "", t.start_ts ? `Tour vom ${fmtDatumKurz(t.start_ts)}` : "", `gelöscht am ${fmtDatumKurz(t.geloescht)}`, `noch ${fmtAnzahl(t.rest_tage, "Tag", "Tage")}`].filter(Boolean);
   return `<li class="pkz" data-id="${esc(t.id)}"><div class="pkn"><b class="pkname">${esc(t.name)}</b><span class="mut fs13 pkmeta">${meta.map(m => `<span>${m}</span>`).join("")}</span></div>

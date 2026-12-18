@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.123.0 – Doppelte Touren zusammenführen
+
+- Mögliche doppelte Touren (Daten & Pflege): je Tour **Behalten …** neben „Löschen …“. Das Blatt „Dieselbe Tour zusammenführen“ zeigt in Zahlen, was übernommen wird (Notiz, fest zugeordnete Fotos, Videos, Wegpunkte, Schlagwörter, Bewertung, Sicherheit, Ausrüstung, Planung/Buchtour, Freigabe-Links, Reisen); Nichts Vorhandenes wird überschrieben. Die andere Tour liegt danach unter „Zuletzt gelöscht“.
+
 ## Version 3.122.0 – Ski-Ansicht: Darstellung „Satellit“
 
 - Darstellung der Ski-Tagesübersicht: **Schnee, Kartenbild, Satellit** (Quelle „© Esri, Maxar, Earthstar“), gleiche hohe Auflösung und gleicher Rückfall auf das Kartenbild wie in der Tagesübersicht; Bild und Video zum Teilen nennen die Quelle.

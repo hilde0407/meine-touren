@@ -36,14 +36,72 @@ function pflLoeschen(t, done) {
   };
 }
 
-/* ---- Mögliche doppelte Touren: je Paar beide Touren, entschieden wird mit „Löschen …“ an der Tour, die weg soll ---- */
+/* ---- Mögliche doppelte Touren: je Paar beide Touren; „Behalten …“ führt die andere Tour hinein (3.123.0), „Löschen …“ legt eine Tour einfach ab ---- */
+const PFL_ZF_NOTIZ = {uebernommen: "Notiz wird übernommen", angehaengt: "Notiz wird unter deine Notiz angehängt"};
+function pflZfListe(v) {
+  const z = [];
+  if (PFL_ZF_NOTIZ[v.notiz]) z.push(PFL_ZF_NOTIZ[v.notiz]);
+  if (v.fotos) z.push(v.fotos === 1 ? "1 Foto (fest zugeordnet)" : `${fmtZahl(v.fotos, 0)} Fotos (fest zugeordnet)`);
+  if (v.videos) z.push(v.videos === 1 ? "1 Video" : `${fmtZahl(v.videos, 0)} Videos`);
+  if (v.wegpunkte) z.push(v.wegpunkte === 1 ? "1 Wegpunkt" : `${fmtZahl(v.wegpunkte, 0)} Wegpunkte`);
+  if (v.tags) z.push(v.tags === 1 ? "1 Schlagwort" : `${fmtZahl(v.tags, 0)} Schlagwörter`);
+  if (v.bewertung) z.push("Bewertung");
+  if (v.sicherheit) z.push("Sicherheitsangaben");
+  if (v.ausruestung) z.push("Ausrüstung");
+  if (v.planungen) z.push("Planung und Buchtour-Verknüpfung");
+  if (v.freigaben) z.push("Freigabe-Link");
+  if (v.reisen) z.push("Zuordnung zu Reisen");
+  return z;
+}
+
+/* Blatt „Dieselbe Tour zusammenführen“: zeigt vorher in Zahlen, was auf die bleibende Tour übernommen wird; Hauptaktion „Zusammenführen“ */
+async function pflZusammen(keep, von, done) {
+  const m = uiModal(`<h3>Dieselbe Tour zusammenführen</h3><p>„${esc(keep.name || keep.id)}“ bleibt. „${esc(von.name || von.id)}“ wird mit ihr zusammengeführt und danach nach „Zuletzt gelöscht“ verschoben.</p>
+    <div id="zfv" class="mut" role="status" aria-live="polite">Wird geprüft …</div>
+    <div id="dm" class="fs13" role="status" aria-live="polite"></div>
+    <div class="uifoot"><button class="btn ghost" id="dx" type="button">Abbrechen</button><button class="btn" id="dok" type="button" disabled>Zusammenführen</button></div>`);
+  const ok = m.querySelector("#dok");
+  m.querySelector("#dx").onclick = () => m.remove();
+  try {
+    const v = await api(`/api/tours/${encodeURIComponent(keep.id)}/zusammenfuehren?von=${encodeURIComponent(von.id)}`);
+    const z = pflZfListe(v);
+    m.querySelector("#zfv").className = "";
+    m.querySelector("#zfv").innerHTML = `${z.length ? `<p class="m0"><b>Das wird übernommen:</b></p><ul class="pflzf">${z.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="mut">Es gibt nichts zu übernehmen.</p>`}
+      <p class="mut fs13">Nichts Vorhandenes wird überschrieben. Name, Sportart, Gerät und Messwerte der anderen Tour werden nicht übernommen.</p>
+      <p class="mut fs13">Unter „Zuletzt gelöscht“ lässt sich die andere Tour 30 Tage lang wiederherstellen; was übernommen wurde, bleibt dann auch bei der bleibenden Tour.</p>
+      ${v.tagebuch ? `<p class="mut fs13">Die andere Tour hängt am Tourentagebuch (Handy). Dort ist sie danach nicht mehr bekannt – behalte dann lieber diese Tour.</p>` : ""}`;
+    ok.disabled = false;
+  } catch (x) {
+    m.querySelector("#zfv").innerHTML = `<span class="bad">${esc(x.message)}</span>`;
+    return;
+  }
+  ok.onclick = async () => {
+    ok.disabled = true;
+    m.querySelector("#dm").textContent = "Wird zusammengeführt …";
+    try {
+      const r = await pflPost(`/api/tours/${encodeURIComponent(keep.id)}/zusammenfuehren`, {von: von.id});
+      m.remove();
+      await done();
+      tourZusammengefuehrt(r.id);
+    } catch (x) {
+      m.querySelector("#dm").innerHTML = `<span class="bad">${esc(x.message)}</span>`;
+      ok.textContent = "Noch einmal versuchen";
+      ok.disabled = false;
+    }
+  };
+}
+
 function pflDuplikate(l, r, ctx) {
-  const tour = t => `<div class="pflt" data-id="${esc(t.id)}"><span class="pfln">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", fmtKm(t.km), `<span>${t.local ? "lokale Tour" : "Komoot-Tour"}</span>`)}</span><button class="btn alt sm" type="button" data-pfl-del data-danger>Löschen …</button></div>`;
-  l.innerHTML = `<p class="mut fs13">Je Paar: gleiche Zeit, Startort und Strecke. Öffne beide Touren zum Vergleich und lösche die, die du nicht brauchst. Sind es doch zwei verschiedene Touren, lässt du beide stehen.</p>
+  const tour = t => `<div class="pflt" data-id="${esc(t.id)}"><span class="pfln">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", fmtKm(t.km), `<span>${t.local ? "lokale Tour" : "Komoot-Tour"}</span>`)}</span><span class="row g8 pflbtn"><button class="btn alt sm" type="button" data-pfl-keep>Behalten …</button><button class="btn alt sm" type="button" data-pfl-del data-danger>Löschen …</button></span></div>`;
+  l.innerHTML = `<p class="mut fs13">Je Paar: gleiche Zeit, Startort und Strecke. Öffne beide Touren zum Vergleich. Mit „Behalten …“ bleibt diese Tour und übernimmt Notizen, Fotos und mehr von der anderen; mit „Löschen …“ legst du eine Tour einfach ab. Sind es doch zwei verschiedene Touren, lässt du beide stehen.</p>
     <ul class="dpful pflpaare">${r.paare.map(p => `<li class="pfli pflpaar">${tour(p.a)}${tour(p.b)}</li>`).join("")}</ul>${pflMehr(r)}`;
   const by = {};
   r.paare.forEach(p => ((by[p.a.id] = p.a), (by[p.b.id] = p.b)));
   l.querySelectorAll("[data-pfl-del]").forEach(b => (b.onclick = () => pflLoeschen(by[b.closest("[data-id]").dataset.id], ctx.neu)));
+  l.querySelectorAll("[data-pfl-keep]").forEach(b => (b.onclick = () => {
+    const row = b.closest("[data-id]"), other = [...row.parentNode.querySelectorAll("[data-id]")].find(x => x !== row);
+    pflZusammen(by[row.dataset.id], by[other.dataset.id], ctx.neu);
+  }));
 }
 
 /* ---- Unplausible Touren: Sportart ändern, Track korrigieren, ausblenden, löschen ---- */
