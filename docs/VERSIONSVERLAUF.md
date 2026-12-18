@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.126.0 – Datenpflege: Fahrt am Track finden und abschneiden
+
+- „Unplausible Touren“ zählt auch Touren mit einer Fahrt am Track (Auto, Bus; nach der Wanderung nicht beendet). Ansehen: Zeile mit Länge, Beginn, Tempo und Wertung; **Fahrt abschneiden** nur eindeutig am Ende/Anfang; **Alles Sinnvolle beheben** kürzt nur diese, nie in der Mitte; Original bleibt, Rückgängig möglich. Keine neue Kennzahl.
+
 ## Version 3.125.1 – Fehlerbehebung: Akku, Ortung nur auf Wunsch
 
 - Seite „Aufzeichnen“ (bereit): keine dauerhafte Ortung des Browsers mehr beim Öffnen; **GPS prüfen** (höchstens 2 Minuten, endet bei Seitenwechsel/Hintergrund/Start) und Schalter **GPS beim Öffnen vorwärmen** (Standard aus). Karte „Mein Standort“ endet bei Seitenwechsel, Hintergrund und nach 10 Minuten. Takte (Aufzeichnung, Verwaltung, Offline-Hinweis, Live-Abfrage der Karte) ruhen bei unsichtbarer Seite.

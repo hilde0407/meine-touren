@@ -36,7 +36,7 @@ GRUND_LOG = {"ohne_strecke": "keine gespeicherte Strecke", "wenig_punkte": "Stre
              "steil_echt": "Aufstieg trotz Geländemodell hoch (wahrscheinlich echt)", "fehler": "Berechnung nicht möglich"}
 LISTE_MAX = 200
 PROTOKOLL_MAX = 20
-FIX_KINDS = ("ausreisser", "hoehe", "region", "namen_sport")
+FIX_KINDS = ("ausreisser", "hoehe", "region", "namen_sport", "fahrt")
 _REQ = {}                     # Benutzer -> {"batch", "kategorien"}
 _FETCH = None                 # nur für Tests: Ersatz für die Ortssuche
 
@@ -45,12 +45,14 @@ def ensure():
     db.execute("CREATE TABLE IF NOT EXISTS datenpflege_scan (tour_id TEXT PRIMARY KEY, sig TEXT, n_pos INTEGER, n_alt INTEGER, ts INTEGER)")
     db.execute("CREATE TABLE IF NOT EXISTS datenpflege_lauf (batch_id TEXT, tour_id TEXT, kind TEXT, ts INTEGER, fix_ts INTEGER, n_pos INTEGER, n_alt INTEGER, sig TEXT, "
                "state TEXT, PRIMARY KEY(batch_id, tour_id, kind))")
+    if "fahrt" not in {r["name"] for r in db.query("PRAGMA table_info(datenpflege_scan)")}:        # 3.126.0: gefundene Fahrten am Track (JSON, leer = keine)
+        db.execute("ALTER TABLE datenpflege_scan ADD COLUMN fahrt TEXT")
     db.execute("CREATE TABLE IF NOT EXISTS datenpflege_hoehe (tour_id TEXT PRIMARY KEY, art TEXT, grund TEXT, detail TEXT, sig INTEGER, ts INTEGER)")
 
 
 # ------------------------------------------------------------------------------------------------ Zählungen (ohne Strecken zu lesen)
 def _limits_sig():
-    t = json.dumps([trackfix.SPIKE_KMH, trackfix.SPIKE_MIN_M, trackfix.LOOK, trackfix.ALT_MS, trackfix.ALT_MIN_M, trackfix.ALT_NOTIME_M], sort_keys=True)
+    t = json.dumps([trackfix.SPIKE_KMH, trackfix.SPIKE_MIN_M, trackfix.LOOK, trackfix.ALT_MS, trackfix.ALT_MIN_M, trackfix.ALT_NOTIME_M, trackfix.LIMITS, trackfix.FAHRT_REGEL], sort_keys=True)      # 3.126.0: auch die Regeln der Fahrt-Erkennung
     return hashlib.md5(t.encode()).hexdigest()[:6]
 
 
@@ -70,6 +72,24 @@ def ids_ausreisser():
     return [(r["tour_id"], r["n_pos"] or 0, r["n_alt"] or 0) for r in db.query(
         "SELECT s.tour_id, s.n_pos, s.n_alt FROM datenpflege_scan s JOIN tours t ON t.id=s.tour_id "
         "WHERE COALESCE(s.n_pos,0)+COALESCE(s.n_alt,0)>0 AND s.tour_id NOT IN (SELECT id FROM track_fix) ORDER BY t.start_ts DESC")]
+
+
+def fahrten_gespeichert():
+    """{tour_id: [Fahrt, …]} laut gespeicherter Prüfung (3.126.0), nur Touren ohne Korrektur (track_fix) – schon korrigierte werden nicht erneut gemeldet."""
+    out = {}
+    for r in db.query("SELECT s.tour_id, s.fahrt FROM datenpflege_scan s JOIN tours t ON t.id=s.tour_id WHERE s.fahrt IS NOT NULL AND s.tour_id NOT IN (SELECT id FROM track_fix)"):
+        try:
+            fl = json.loads(r["fahrt"])
+        except ValueError:
+            continue
+        if fl:
+            out[r["tour_id"]] = fl
+    return out
+
+
+def ids_fahrt(fz=None):
+    """Touren, bei denen der Sammelknopf die Fahrt abschneiden darf: alle gefundenen Fahrten liegen eindeutig am Ende oder Anfang (nie in der Mitte)."""
+    return [i for i, fl in (fahrten_gespeichert() if fz is None else fz).items() if trackfix.fahrt_eindeutig(fl)]
 
 
 # Gründe, warum eine Tour mit auffälligem Aufstieg NICHT automatisch behebbar ist (3.105.1). Die Texte stehen in der Oberfläche (68-datenpflege.js, DPF_GRUND).
@@ -246,6 +266,9 @@ def _lage():
     dup = more.duplicates(tours)
     dup_ids = list(dict.fromkeys(x for p in dup for x in (p["a"], p["b"])))
     imp = [t["id"] for t in more.implausible(tours, diag=False)]
+    fz = fahrten_gespeichert()
+    plus = set(fz) - set(imp)                        # 3.126.0: dieselbe Prüfung – auch Touren, an deren Track eine Fahrt hängt (Auto, Bus), zählen als eine zu entscheidende Tour
+    imp = imp + [t["id"] for t in tours if t["id"] in plus]
     namen = [t["id"] for t in tours if more.DEFAULT_NAME.search(t["name"] or "")]
     ns = namen_sport(tours)
     ohne = [t["id"] for t in tours if not routes.path_full(t["id"]).exists() and not tracks.gpx_file(t["id"]).exists()]     # 3.105.3: mit Original-GPX fehlt nichts (sie wurde oben wiederhergestellt)
@@ -255,7 +278,7 @@ def _lage():
         "hoehe": {"ids": hl["behebbar"], "nicht": hl["nicht"], "geprueft": hl["geprueft"]},      # 3.105.1: „ids“ = nur die wirklich behebbaren (die Vorschläge)
         "region": {"ids": ids_region()},
         "duplikate": {"ids": dup_ids, "paare": dup, "n": len(dup)},          # 3.96.0: gezählt werden die Paare (je Paar eine Entscheidung), wie früher unter „Prüfen“
-        "unplausibel": {"ids": imp},
+        "unplausibel": {"ids": imp, "fahrt": fz, "fahrt_fix": ids_fahrt(fz)},
         "namen": {"ids": namen, "sport": ns},
         "ohne_strecke": {"ids": ohne},
         "fotos_ohne_tour": {"n": ph["o"] or 0},
@@ -297,6 +320,9 @@ def uebersicht():
         if k == "namen":                # 3.105.4: davon passen n Namen nicht zur Sportart (lokal: Beheben passt sie an; Komoot: nie automatisch)
             z["n_sport"], z["n_sport_komoot"] = len(d["sport"]["ids"]), len(d["sport"]["komoot"])
             z["fix"] = bool(z["n_sport"])        # „Alles Sinnvolle beheben“ passt diese Namen an
+        if k == "unplausibel":          # 3.126.0: davon n mit Fahrt am Track; Beheben kürzt nur die eindeutigen (Ende/Anfang), nie in der Mitte
+            z["n_fahrt"], z["n_fahrt_fix"] = len(d["fahrt"]), len(d["fahrt_fix"])
+            z["fix"] = bool(z["n_fahrt_fix"])
         if k == "ohne_strecke":         # 3.105.3: Komoot-Touren holen die Strecke bei Komoot, lokale Touren ohne Original-GPX nur über eine Datei (zwei Hilfetexte)
             z["n_lokal"] = sum(1 for i in d["ids"] if (by.get(i) or {}).get("source") == "local")
         if k in INFO_KATEGORIEN:        # 3.94.3: reiner Hinweis, kein Problem (zählt nicht als Vorschlag); darf ausgeblendet werden
@@ -344,6 +370,15 @@ def _kurz(t):
             "local": t.get("source") == "local"}
 
 
+def _fahrt_zeile(fl):
+    """3.126.0: die Fahrt, die in „Ansehen“ genannt wird (Ende vor Anfang vor Mitte, dann die längste), dazu Anzahl der weiteren und ob der Sammelknopf kürzen darf."""
+    if not fl:
+        return None
+    rang = {"ende": 0, "anfang": 1, "mitte": 2}
+    f = sorted(fl, key=lambda x: (rang.get(x["art"], 2), -x["m"]))[0]
+    return {**f, "weitere": len(fl) - 1, "kuerzen": trackfix.fahrt_eindeutig(fl)}
+
+
 def liste(kat):
     ensure()
     if kat not in {k for k, _f, _l, li in KATEGORIEN if li}:
@@ -356,9 +391,18 @@ def liste(kat):
                 "paare": [{"a": {**_kurz(by[p["a"]]), "on_komoot": _on_komoot(by[p["a"]])}, "b": {**_kurz(by[p["b"]]), "on_komoot": _on_komoot(by[p["b"]])}} for p in paare[:LISTE_MAX]]}
     if kat == "unplausibel":          # 3.96.0: Grund, Vorschlag und mögliche Ursache (liest die Strecken nur der gezeigten Touren, wie früher /api/check)
         imp = more.implausible(tours, diag=False)
+        fz = lage[kat]["fahrt"]
+        have = {x["id"] for x in imp}
+        for t in tours:                                 # 3.126.0: Touren nur mit Fahrt am Track (kein unplausibles Tempo): ohne Grund-Zeile, dafür mit der Zeile zur Fahrt
+            if t["id"] in fz and t["id"] not in have:
+                sp = t["sport"]
+                imp.append({"id": t["id"], "name": t["name"], "sport": sp, "start_ts": t["start_ts"], "km": round((t["dist_m"] or 0) / 1000, 2), "kmh": None, "why": None, "suggest": None,
+                            "local": t.get("source") == "local", "on_komoot": _on_komoot(t)})
+        imp.sort(key=lambda x: -(x["start_ts"] or 0))
         items = []
         for x in imp[:LISTE_MAX]:
-            items.append({**x, "ts": x["start_ts"], "diag": trackfix.diagnose(x["id"])})
+            fl = fz.get(x["id"]) or []
+            items.append({**x, "ts": x["start_ts"], "diag": trackfix.diagnose(x["id"]), "fahrt": _fahrt_zeile(fl)})
         return {"kategorie": kat, "n": len(imp), "touren": items, "mehr": max(0, len(imp) - LISTE_MAX)}
     if kat == "hoehe":                # 3.105.1: je Tour der Zustand (behebbar | nicht | geprueft) und bei „nicht“ der Grund
         d = lage[kat]
@@ -387,7 +431,8 @@ def vorschau():
     cap_h = devbatch._cap()
     m = []
     lage = {**lage, "namen_sport": {"ids": lage["namen"]["sport"]["ids"]}}
-    for k, cap, netz in (("ausreisser", CAP_AUSREISSER, False), ("hoehe", cap_h, True), ("region", CAP_REGION, True), ("namen_sport", CAP_NAMEN, False)):
+    lage = {**lage, "fahrt": {"ids": lage["unplausibel"]["fahrt_fix"]}}
+    for k, cap, netz in (("fahrt", CAP_AUSREISSER, False), ("ausreisser", CAP_AUSREISSER, False), ("hoehe", cap_h, True), ("region", CAP_REGION, True), ("namen_sport", CAP_NAMEN, False)):
         n = len(lage[k]["ids"])
         if n:
             m.append({"id": k, "n": n, "jetzt": min(n, cap), "rest": max(0, n - cap), "netz": netz, "rueckgaengig": k != "region"})
@@ -408,7 +453,7 @@ def run_pruefen():
         if have.get(t["id"]) != s:
             todo.append((t["id"], s))
     log(f"Datenpflege: {len(todo)} Strecken zu prüfen")
-    n = bad = 0
+    n = bad = fahrt = 0
     for i, (tid, s) in enumerate(todo, 1):
         if jobs.cancelled():
             log(f"Datenpflege: abgebrochen nach {n} von {len(todo)} Touren (das Ergebnis bis hierher bleibt gespeichert)")
@@ -418,15 +463,17 @@ def run_pruefen():
         try:
             o = trackfix.outliers(tid)
             n_pos, n_alt = o.get("n_pos", 0), o.get("n_alt", 0)
+            fl = trackfix.fahrten(tid)                      # 3.126.0: Fahrt am Track (Auto, Bus, Seilbahn); Sportarten mit hohem Tempo und schon korrigierte Touren liefern nichts
         except Exception as e:  # noqa
             log(f"  {tid}: nicht geprüft ({type(e).__name__})")
             continue
-        db.execute("INSERT OR REPLACE INTO datenpflege_scan(tour_id,sig,n_pos,n_alt,ts) VALUES(?,?,?,?,?)", (tid, s, n_pos, n_alt, int(time.time())))
+        db.execute("INSERT OR REPLACE INTO datenpflege_scan(tour_id,sig,n_pos,n_alt,ts,fahrt) VALUES(?,?,?,?,?,?)", (tid, s, n_pos, n_alt, int(time.time()), json.dumps(fl) if fl else None))
         n += 1
         bad += 1 if n_pos + n_alt else 0
+        fahrt += 1 if fl else 0
     progress(f"{n} von {len(todo)} Touren geprüft", len(todo), len(todo))
     db.put("datenpflege_scan_ts", int(time.time()))
-    log(f"Datenpflege: {n} Touren geprüft, {bad} davon mit Ausreißern")
+    log(f"Datenpflege: {n} Touren geprüft, {bad} davon mit Ausreißern, {fahrt} mit einer Fahrt am Track")
     return {"geprueft": n, "abgebrochen": False}
 
 
@@ -449,26 +496,56 @@ def run_beheben():
         return {}
     batch, kats = req["batch"], req["kategorien"]
     t0 = time.time()
-    z = {"ausreisser": 0, "hoehe": 0, "region": 0, "namen_sport": 0, "uebersprungen": 0, "fehler": 0, "rest": 0, "abgebrochen": False, "nicht": 0, "gruende": {}, "spaeter": 0}
+    z = {"ausreisser": 0, "hoehe": 0, "region": 0, "namen_sport": 0, "fahrt": 0, "uebersprungen": 0, "fehler": 0, "rest": 0, "abgebrochen": False, "nicht": 0, "gruende": {}, "spaeter": 0}
 
     def nicht_ok(tid, grund, detail=""):
         """3.105.1: nicht behoben – merken (die Tour steht dann mit Grund unter „nicht automatisch behebbar“ statt wieder als Vorschlag), zählen, ins Protokoll schreiben."""
         hoehe_merken(tid, grund, detail)
         z["nicht"] += 1
         z["gruende"][grund] = z["gruende"].get(grund, 0) + 1
+    fah = ids_fahrt() if "fahrt" in kats else []
     ausr = ids_ausreisser() if "ausreisser" in kats else []
     hoe = ids_hoehe() if "hoehe" in kats else []
     reg = ids_region() if "region" in kats else []
     nsp = namen_sport(db.query("SELECT * FROM tours ORDER BY start_ts DESC"))["ids"] if "namen_sport" in kats else []
     cap_h = devbatch._cap()
-    plan = {"ausreisser": ausr[:CAP_AUSREISSER], "hoehe": hoe[:cap_h], "region": reg[:CAP_REGION], "namen_sport": nsp[:CAP_NAMEN]}
-    z["rest"] = max(0, len(ausr) - CAP_AUSREISSER) + max(0, len(hoe) - cap_h) + max(0, len(reg) - CAP_REGION) + max(0, len(nsp) - CAP_NAMEN)
+    plan = {"fahrt": fah[:CAP_AUSREISSER], "ausreisser": ausr[:CAP_AUSREISSER], "hoehe": hoe[:cap_h], "region": reg[:CAP_REGION], "namen_sport": nsp[:CAP_NAMEN]}
+    z["rest"] = max(0, len(fah) - CAP_AUSREISSER) + max(0, len(ausr) - CAP_AUSREISSER) + max(0, len(hoe) - cap_h) + max(0, len(reg) - CAP_REGION) + max(0, len(nsp) - CAP_NAMEN)
     total = sum(len(v) for v in plan.values())
     done = 0
-    log(f"Datenpflege: {total} Schritte geplant (Ausreißer {len(plan['ausreisser'])}, Höhe {len(plan['hoehe'])}, Orte {len(plan['region'])}, Namen {len(plan['namen_sport'])})")
+    fertig = set()
+    log(f"Datenpflege: {total} Schritte geplant (Fahrten {len(plan['fahrt'])}, Ausreißer {len(plan['ausreisser'])}, Höhe {len(plan['hoehe'])}, Orte {len(plan['region'])}, Namen {len(plan['namen_sport'])})")
     try:
+        # 0. Fahrt am Ende/Anfang abschneiden (3.126.0; nur eindeutige, nie in der Mitte; Original bleibt). Zuerst, weil `apply` dabei auch die Ausreißer der Tour angleicht.
+        for tid in plan["fahrt"]:
+            if jobs.cancelled():
+                z["abgebrochen"] = True
+                break
+            progress(f"{done} von {total} Schritten erledigt", done, total)
+            done += 1
+            try:
+                t = db.one("SELECT sport FROM tours WHERE id=?", (tid,))
+                fl = trackfix.fahrten(tid)                       # vor dem Ändern frisch erkennen
+                if not trackfix.fahrt_eindeutig(fl):
+                    z["uebersprungen"] += 1
+                    db.execute("UPDATE datenpflege_scan SET fahrt=? WHERE tour_id=?", (json.dumps(fl) if fl else None, tid))
+                    log(f"  {tid}: Fahrt nicht abgeschnitten (nicht mehr eindeutig am Ende oder Anfang)")
+                    continue
+                o = trackfix.outliers(tid)
+                r = trackfix.fahrt_kuerzen(tid)
+                _lauf_row(batch, tid, "fahrt", _fix_ts("track_fix", tid), o.get("n_pos", 0), o.get("n_alt", 0), json.dumps(fl))
+                fertig.add(tid)
+                z["fahrt"] += 1
+                km = f"{sum(f['m'] for f in fl) / 1000:.1f}".replace(".", ",")
+                log(f"  Fahrt abgeschnitten: {tid}: {km} km, {r['dropped']} Punkte aus dem Track entfernt")
+            except Exception as e:  # noqa
+                z["fehler"] += 1
+                log(f"  {tid}: Fahrt nicht abgeschnitten ({type(e).__name__}: {str(e)[:80]})")
         # 1. Ausreißer angleichen: die Punkte werden auf die Verbindungslinie gelegt (Punktzahl und Zeiten bleiben); das Original bleibt
         for tid, _np, _na in ausr[:CAP_AUSREISSER]:
+            if tid in fertig:                                    # schon mit der Fahrt zusammen angeglichen
+                done += 1
+                continue
             if jobs.cancelled():
                 z["abgebrochen"] = True
                 break
@@ -565,7 +642,7 @@ def run_beheben():
         z.update(batch=batch, ts=int(t0), angepasst=angepasst)
         _protokoll_add(z)
         progress(f"{angepasst} Touren angepasst", total if not z["abgebrochen"] else done, total)
-        log(f"Datenpflege: {angepasst} Touren angepasst (Ausreißer {z['ausreisser']}, Höhe {z['hoehe']}); {z['region']} Orte ergänzt; {z['namen_sport']} Namen an die Sportart angepasst"
+        log(f"Datenpflege: {angepasst} Touren angepasst (Fahrten {z['fahrt']}, Ausreißer {z['ausreisser']}, Höhe {z['hoehe']}); {z['region']} Orte ergänzt; {z['namen_sport']} Namen an die Sportart angepasst"
             + (f"; {z['uebersprungen']} übersprungen" if z["uebersprungen"] else "") + (f"; {z['fehler']} nicht möglich" if z["fehler"] else "")
             + (f"; {z['rest'] + z['spaeter']} weitere folgen beim nächsten Lauf" if z["rest"] + z["spaeter"] else "") + ("; abgebrochen" if z["abgebrochen"] else ""))
         if z["nicht"]:      # 3.105.1: ehrlich sagen, was nicht ging und warum (steht auch unter „Ansehen“ bei „Auffällige Höhe“)
@@ -579,7 +656,7 @@ def _protokoll_add(z):
         lst = json.loads(db.get("datenpflege_protokoll") or "[]")
     except ValueError:
         lst = []
-    lst.insert(0, {k: z.get(k, 0 if k in ("nicht", "spaeter", "namen_sport") else None) for k in ("batch", "ts", "angepasst", "ausreisser", "hoehe", "region", "namen_sport", "uebersprungen", "fehler", "rest", "abgebrochen", "nicht")})
+    lst.insert(0, {k: z.get(k, 0 if k in ("nicht", "spaeter", "namen_sport", "fahrt") else None) for k in ("batch", "ts", "angepasst", "fahrt", "ausreisser", "hoehe", "region", "namen_sport", "uebersprungen", "fehler", "rest", "abgebrochen", "nicht")})
     for alt in lst[PROTOKOLL_MAX:]:
         db.execute("DELETE FROM datenpflege_lauf WHERE batch_id=?", (alt["batch"],))
     db.put("datenpflege_protokoll", json.dumps(lst[:PROTOKOLL_MAX]))
@@ -633,9 +710,11 @@ def rueckgaengig(batch):
         else:
             trackfix.restore(tid)
             t = db.one("SELECT sport FROM tours WHERE id=?", (tid,))
-            if t:                                                      # die Strecke ist wieder die alte: ihr früheres Prüfergebnis gilt wieder
-                db.execute("INSERT OR REPLACE INTO datenpflege_scan(tour_id,sig,n_pos,n_alt,ts) VALUES(?,?,?,?,?)",
-                           (tid, _sig(tid, t["sport"]), r["n_pos"], r["n_alt"], int(time.time())))
+            if t:                                                      # die Strecke ist wieder die alte: ihr früheres Prüfergebnis gilt wieder (3.126.0: auch die Fahrt)
+                vor = db.one("SELECT fahrt FROM datenpflege_scan WHERE tour_id=?", (tid,))
+                fahrt = (r["sig"] if r["kind"] == "fahrt" else (vor["fahrt"] if vor else None)) or None
+                db.execute("INSERT OR REPLACE INTO datenpflege_scan(tour_id,sig,n_pos,n_alt,ts,fahrt) VALUES(?,?,?,?,?,?)",
+                           (tid, _sig(tid, t["sport"]), r["n_pos"], r["n_alt"], int(time.time()), fahrt))
         db.execute("UPDATE datenpflege_lauf SET state='undone' WHERE batch_id=? AND tour_id=? AND kind=?", (r["batch_id"], tid, r["kind"]))
         zurueck += 1
     log(f"Datenpflege rückgängig: {zurueck} Korrekturen zurückgenommen, {geaendert} inzwischen anders geändert (unberührt)")
@@ -713,6 +792,29 @@ def api_namen_anpassen(tid: str):
             raise HTTPException(404, "Tour nicht gefunden")
         raise HTTPException(409, GRUND_NAME[r["grund"]])
     return {**r, "batch": batch}
+
+
+@router.post("/api/datenpflege/fahrt/{tid}/abschneiden")
+def api_fahrt_abschneiden(tid: str):
+    """3.126.0: Die Fahrt EINER Tour abschneiden (Einzelaktion aus „Ansehen“ bei „Unplausible Touren“): nur eindeutig am Ende oder Anfang, nie in der Mitte (dort entscheidet der
+    Dialog „Track korrigieren“). Original bleibt; Rückgängig über „Letzte Läufe“ oder Wiederherstellen im Dialog."""
+    ensure()
+    if jobs.get_state().get("running"):
+        raise HTTPException(409, "Es läuft gerade ein Job – bitte warten")
+    if not db.one("SELECT 1 x FROM tours WHERE id=?", (tid,)):
+        raise HTTPException(404, "Tour nicht gefunden")
+    fl = trackfix.fahrten(tid)
+    if not trackfix.fahrt_eindeutig(fl):
+        raise HTTPException(409, "Die Fahrt liegt nicht eindeutig am Ende oder Anfang der Tour – bitte im Dialog „Track korrigieren“ entscheiden.")
+    o = trackfix.outliers(tid)
+    batch = uuid.uuid4().hex[:12]
+    try:
+        r = trackfix.fahrt_kuerzen(tid)
+    except (RuntimeError, ValueError) as e:
+        raise HTTPException(422, str(e))
+    _lauf_row(batch, tid, "fahrt", _fix_ts("track_fix", tid), o.get("n_pos", 0), o.get("n_alt", 0), json.dumps(fl))
+    _protokoll_add({"batch": batch, "ts": int(time.time()), "angepasst": 1, "fahrt": 1})
+    return {"ok": True, "batch": batch, "km": round(sum(f["m"] for f in fl) / 1000, 1), "dist_m": r["dist_m"], "dropped": r["dropped"]}
 
 
 @router.post("/api/datenpflege/hoehe/{tid}/geprueft")

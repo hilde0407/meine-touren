@@ -104,19 +104,29 @@ function pflDuplikate(l, r, ctx) {
   }));
 }
 
-/* ---- Unplausible Touren: Sportart ändern, Track korrigieren, ausblenden, löschen ---- */
+/* ---- Unplausible Touren: Sportart ändern, Fahrt abschneiden, Track korrigieren, ausblenden, löschen ----
+   3.126.0: Auch Touren, an deren Track eine Fahrt hängt (Auto, Bus; besonders am Ende, wenn die Aufzeichnung nicht beendet wurde). Je Tour eine Zeile zur Fahrt; „Fahrt abschneiden“ nur,
+   wenn sie eindeutig am Ende oder Anfang liegt (Original bleibt); in der Mitte entscheidet der Dialog „Track korrigieren“ (Lücke). */
+function pflFahrtZeile(f) {
+  const km = fmtKm(f.m / 1000), uhr = fmtUhrzeit(f.ts, {uhr: false}), v = fmtTempo(f.avg, {d: 0});
+  const w = f.wert != null ? fmtTempo(f.wert) : "";
+  const t = f.art === "ende" ? (w ? `Fahrt am Ende: ${km}, ab ${uhr}, ${v} (Wertung ${w})` : `Fahrt am Ende: ${km}, ab ${uhr}, ${v}`)
+    : f.art === "anfang" ? (w ? `Fahrt am Anfang: ${km}, ab ${uhr}, ${v} (Wertung ${w})` : `Fahrt am Anfang: ${km}, ab ${uhr}, ${v}`)
+      : w ? `Fahrt in der Mitte: ${km}, ab ${uhr}, ${v} (Wertung ${w})` : `Fahrt in der Mitte: ${km}, ab ${uhr}, ${v}`;
+  return `<div class="fs13 bad pflfahrt"><span>${esc(t)}</span>${f.weitere ? ` <span class="mut"> · ${fmtAnzahl(f.weitere, "weitere Fahrt", "weitere Fahrten")}</span>` : ""}${f.kuerzen ? "" : ` <span class="mut"> · Das entscheidest du im Dialog „Track korrigieren“.</span>`}</div>`;
+}
 function pflUnplausibel(l, r, ctx) {
   const SP = Object.keys(SPORT);                  // alle Sportarten des Katalogs (01-grundlagen.js)
   const by = {};
   r.touren.forEach(t => (by[t.id] = t));
-  l.innerHTML = `<p class="mut fs13">Fehlaufzeichnungen (fast keine Strecke) und Touren, deren Tempo nicht zur Sportart passt. Sie zählen in Bestwerten und Statistiken mit. Du kannst die Sportart ändern (bleibt auch nach dem Komoot-Abgleich) oder die Tour ausblenden (Daten bleiben erhalten, jederzeit wieder einblendbar).</p>
+  l.innerHTML = `<p class="mut fs13">Fehlaufzeichnungen (fast keine Strecke), Touren, deren Tempo nicht zur Sportart passt, und Touren mit einer Fahrt am Track (Auto, Bus – oft nach der Wanderung vergessen, die Aufzeichnung zu beenden). Sie zählen in Bestwerten und Statistiken mit. Du kannst die Sportart ändern (bleibt auch nach dem Komoot-Abgleich) oder die Tour ausblenden (Daten bleiben erhalten, jederzeit wieder einblendbar).</p>
     <ul class="dpful pflu">${r.touren
       .map(
         t => `<li class="pfli" data-id="${esc(t.id)}"><div class="pflkopf">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", esc(sName(t.sport)), fmtKm(t.km))}</div>
-        <div class="bad fs13 pflwhy">${esc(t.why)}</div>
+        ${t.why ? `<div class="bad fs13 pflwhy">${esc(t.why)}</div>` : ""}${t.fahrt ? pflFahrtZeile(t.fahrt) : ""}
         ${t.diag ? (t.diag.length ? `<div class="fs13 pfldiag"><b>Mögliche Ursache:</b> ${t.diag.map(esc).join(" · ")} <span class="mut">– „Track korrigieren“ hilft dabei.</span></div>` : `<div class="mut fs13 pfldiag">Der Track selbst ist unauffällig – wahrscheinlich ist nur die Sportart falsch.</div>`) : ""}
         <div class="row g8 pflakt"><select class="isp" aria-label="Sportart">${SP.map(x => `<option value="${x}" ${x === (t.suggest || t.sport) ? "selected" : ""}>${esc(sName(x))}</option>`).join("")}</select><button class="btn alt sm" type="button" data-isp>Sportart ändern</button>${t.on_komoot ? `<label class="chk m0 pflko"><input type="checkbox" class="iko" checked> auch bei Komoot</label>` : ""}</div>
-        <div class="row g8 pflakt"><button class="btn ${t.diag && t.diag.length ? "" : "alt "}sm" type="button" data-itf title="Ausreißer im Track entfernen, Seilbahn-/Autofahrten herausrechnen">🧹 Track korrigieren</button><button class="btn alt sm" type="button" data-ihide>Ausblenden</button><button class="btn alt sm" type="button" data-idel data-danger>Löschen …</button></div></li>`
+        <div class="row g8 pflakt">${t.fahrt && t.fahrt.kuerzen ? `<button class="btn sm" type="button" data-ifahrt title="Schneidet die Fahrt am Ende oder Anfang ab – das Original bleibt erhalten">Fahrt abschneiden</button>` : ""}<button class="btn ${t.diag && t.diag.length && !(t.fahrt && t.fahrt.kuerzen) ? "" : "alt "}sm" type="button" data-itf title="Ausreißer im Track entfernen, Seilbahn-/Autofahrten herausrechnen">🧹 Track korrigieren</button><button class="btn alt sm" type="button" data-ihide>Ausblenden</button><button class="btn alt sm" type="button" data-idel data-danger>Löschen …</button></div></li>`
       )
       .join("")}</ul>${pflMehr(r)}`;
   const row = b => b.closest("[data-id]");
@@ -132,6 +142,21 @@ function pflUnplausibel(l, r, ctx) {
           await ctx.neu();
           const m = document.querySelector("#dpfwmsg") || document.querySelector("#dpfmsg");
           if (m && x.name) m.innerHTML = `<span>Name angepasst:</span> <b data-notr>${esc(x.name.neu)}</b>`;
+        } catch (e) {
+          uiAlert(e.message);
+          b.disabled = false;
+        }
+      })
+  );
+  l.querySelectorAll("[data-ifahrt]").forEach(
+    b =>
+      (b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await pflPost(`/api/datenpflege/fahrt/${encodeURIComponent(row(b).dataset.id)}/abschneiden`);
+          await ctx.neu();
+          const m = document.querySelector("#dpfmsg");
+          if (m) m.innerHTML = `<b class="ok">Fahrt abgeschnitten</b> <span class="mut">– Original bleibt erhalten; unter „Letzte Läufe“ lässt es sich rückgängig machen.</span>`;
         } catch (e) {
           uiAlert(e.message);
           b.disabled = false;

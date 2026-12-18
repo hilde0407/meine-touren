@@ -429,6 +429,60 @@ def plan_cut(pts, sections=(), marked=(), trim=True):
     return drop, pairs
 
 
+FAHRT_KINDS = ("walk", "run", "bike")      # 3.126.0: nur Sportarten, bei denen Dauertempo (LIMITS) eine Fahrt verrät; Ski, Gleitschirm & Co. (kind „other“) werden nie als Fahrt gemeldet
+FAHRT_REST_M = 1000        # 3.126.0: Nach dem Abschneiden müssen mindestens so viele Meter echter Weg bleiben (sonst ist die ganze Tour eine Fahrt: Sportart prüfen, nicht kürzen)
+FAHRT_REGEL = f"fahrt1:{PARK_M}:{FAHRT_REST_M}:{','.join(FAHRT_KINDS)}"      # fließt in die Cache-Kennung der Datenpflege ein (Regeln geändert -> neu prüfen)
+
+
+def fahrten(tid, mode="interpolate"):
+    """3.126.0: Fahrten (Auto, Bus, Seilbahn) am Track einer Tour für die Datenpflege; nichts wird verändert. Rechnet wie `apply` (gleiche Ausreißer-Bereinigung, gleiche
+    Nummern k der schnellen Abschnitte), damit k dort als `exclude`/`remove_track` passt. Leer: Sportart mit hohem Tempo, schon korrigiert (track_fix), keine Zeiten oder erfundene Zeiten.
+    Je Fahrt: k, art ('ende' | 'anfang' | 'mitte'), m, s, avg (km/h), ts (Beginn, Unix), wert (km/h der Tour ohne die Fahrt oder None), eindeutig (Ende/Anfang, danach höchstens
+    Parkplatz – bleibt Weg übrig)."""
+    tid = str(tid)
+    t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
+    if not t or kind(t["sport"]) not in FAHRT_KINDS or db.one("SELECT 1 x FROM track_fix WHERE id=?", (tid,)):
+        return []
+    pts = _load(tid, gaps=False)
+    if not pts or len(pts) < 5 or pts[0][3] is None or pts[-1][3] is None:
+        return []
+    if timing(pts, t["sport"])["uniform"]:
+        return []
+    keep = detect(pts, t["sport"], mode)["fixed"]
+    fast = find_fast(keep, LIMITS[kind(t["sport"])][1])
+    out = []
+    for k, f in enumerate(fast):
+        tk = trim_kind(keep, f)
+        dr, pr = plan_cut(keep, [f])
+        if len(keep) - len(dr) < 5:
+            tk = None
+        elif tk == "end" and sum(hav(keep[x], keep[x + 1]) for x in range(0, f["i0"])) < FAHRT_REST_M:
+            tk = None
+        elif tk == "start" and sum(hav(keep[x], keep[x + 1]) for x in range(f["i1"], len(keep) - 1)) < FAHRT_REST_M:
+            tk = None
+        m_rm, s_rm = pair_sums(keep, pr)
+        d_rest = (t["dist_m"] or 0) - m_rm
+        s_rest = (t["dur_s"] or 0) - s_rm
+        out.append({"k": k, "art": {"end": "ende", "start": "anfang"}.get(trim_kind(keep, f), "mitte"), "m": f["m"], "s": f["s"], "avg": f["avg"], "ts": (t["start_ts"] or 0) + f["t0"],
+                    "wert": round(d_rest / s_rest * 3.6, 1) if d_rest > 0 and s_rest > 60 else None, "eindeutig": tk is not None})
+    return out
+
+
+def fahrt_eindeutig(fl):
+    """True, wenn alle Fahrten der Liste eindeutig am Ende/Anfang liegen (nur dann kürzt der Sammelknopf; sonst entscheidet der Nutzer im Dialog)."""
+    return bool(fl) and all(f["eindeutig"] for f in fl)
+
+
+def fahrt_kuerzen(tid, mode="interpolate"):
+    """3.126.0: schneidet die eindeutigen Fahrten am Ende/Anfang ab (wie im Dialog: herausgerechnet und aus dem Track entfernt, Original bleibt). Nie eine Fahrt in der Mitte:
+    gibt es eine, geschieht nichts. -> Ergebnis von `apply` oder None."""
+    fl = fahrten(tid, mode)
+    if not fahrt_eindeutig(fl):
+        return None
+    ks = [f["k"] for f in fl]
+    return apply(tid, True, ks, False, None, None, False, mode, remove_track=ks)
+
+
 def build_out(pts, drop):
     """Punkte ohne `drop`; der erste Punkt hinter einem entfernten Stück (mit einem Punkt davor) bekommt die Lückenmarke (fünfter Wert 1)."""
     out, pending = [], False

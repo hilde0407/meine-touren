@@ -10,7 +10,7 @@ const DPF_TEXT = {
   hoehe: ["Auffällige Höhe", "Der Aufstieg passt nicht zur Strecke (viel zu steil oder laut Uhr deutlich anders als das Gelände). Beheben berechnet die Höhe aus dem Geländemodell (braucht Internet); das Original bleibt."],
   region: ["Touren ohne Region", "Land, Bundesland und Ort fehlen noch. Beheben ergänzt sie (braucht Internet); vorhandene Angaben bleiben."],
   duplikate: ["Mögliche doppelte Touren", "Paare von Touren zur selben Zeit mit ähnlicher Länge. Nichts wird automatisch gelöscht; du entscheidest je Paar."],
-  unplausibel: ["Unplausible Touren", "Fehlaufzeichnungen und Tempo, das nicht zur Sportart passt. Du änderst die Sportart oder blendest die Tour aus."],
+  unplausibel: ["Unplausible Touren", "Fehlaufzeichnungen, Tempo, das nicht zur Sportart passt, und Fahrten am Track (Auto, Bus). Du änderst die Sportart, schneidest die Fahrt ab oder blendest die Tour aus."],
   namen: ["Noch mit Standardname", "Der Name ist noch das Datum. „Ansehen“ zeigt die Touren mit Vorschlägen für einen Namen."],
   ohne_strecke: ["Touren ohne gespeicherte Strecke", "Die Strecke fehlt lokal. Holen: Verwaltung → Touren holen → Komoot → „Fehlende Strecken holen“."],      // 3.105.3: nur Touren ohne Strecke UND ohne Original-GPX; für lokale Touren DPF_OHNE_LOKAL
   fotos_ohne_tour: ["Fotos ohne Tour", "Kein Foto wird gelöscht. Unbenutzte Fotos räumst du auf der Seite „Fotos“ auf."],
@@ -19,6 +19,7 @@ const DPF_TEXT = {
 /* 3.105.3: Hilfe je Fall – Komoot-Touren holen die Strecke bei Komoot (DPF_TEXT), lokale Touren ohne Original-GPX nur aus einer Datei */
 const DPF_OHNE_LOKAL = "Strecke und Original-GPX fehlen. Die GPX-Datei neu importieren: Verwaltung → Touren holen → Dateien importieren.";
 const DPF_MASSNAHME = {
+  fahrt: ["Fahrt am Ende oder Anfang abschneiden", "Nur eindeutige Fahrten (danach bleibt kaum Weg); in der Mitte entscheidest du selbst. Original bleibt, Wiederherstellen möglich."],
   ausreisser: ["Ausreißer angleichen", "Original bleibt, Wiederherstellen möglich."],
   hoehe: ["Höhe aus dem Geländemodell berechnen", "Braucht Internet. Original bleibt, Wiederherstellen möglich."],
   region: ["Region ergänzen", "Braucht Internet. Fügt nur hinzu."],
@@ -72,7 +73,7 @@ function dpfProtokoll(p) {
   if (!p || !p.length) return `<p class="mut fs13">Noch kein Lauf. Hier steht später, was „Alles Sinnvolle beheben“ geändert hat, mit „Rückgängig machen“.</p>`;
   return `<ul class="dpful dpfpl">${p.map(x => `<li data-b="${esc(x.batch)}">
     <span class="mut">${fmtDatumKurz(x.ts, {zeit: true})}</span><b>${fmtAnzahl(x.angepasst, "Tour", "Touren")} angepasst</b>
-    <span class="mut fs13">${[x.ausreisser ? `<span>Ausreißer</span> <span>${x.ausreisser}</span>` : "", x.hoehe ? `<span>Höhe</span> <span>${x.hoehe}</span>` : "", x.region ? `<span>Orte</span> <span>${x.region}</span>` : "", x.namen_sport ? `<span>Namen</span> <span>${x.namen_sport}</span>` : "", x.nicht ? `<span>nicht behebbar</span> <span>${x.nicht}</span>` : "", x.abgebrochen ? `<span>abgebrochen</span>` : ""].filter(Boolean).join(" · ")}</span>
+    <span class="mut fs13">${[x.fahrt ? `<span>Fahrten</span> <span>${x.fahrt}</span>` : "", x.ausreisser ? `<span>Ausreißer</span> <span>${x.ausreisser}</span>` : "", x.hoehe ? `<span>Höhe</span> <span>${x.hoehe}</span>` : "", x.region ? `<span>Orte</span> <span>${x.region}</span>` : "", x.namen_sport ? `<span>Namen</span> <span>${x.namen_sport}</span>` : "", x.nicht ? `<span>nicht behebbar</span> <span>${x.nicht}</span>` : "", x.abgebrochen ? `<span>abgebrochen</span>` : ""].filter(Boolean).join(" · ")}</span>
     ${x.kann_zurueck ? `<button class="btn alt sm" type="button" data-dpf-undo="${esc(x.batch)}">Rückgängig machen</button>` : ""}</li>`).join("")}</ul>`;
 }
 
@@ -369,7 +370,7 @@ async function dpfWatch(box) {
   const p = d && d.protokoll && d.protokoll[0];
   if (!j) m.innerHTML = `<span class="bad">Der Server antwortet nicht mehr. Der Lauf kann trotzdem weiterlaufen.</span>`;
   else if (j.ok === false) m.innerHTML = `<span class="bad">Der Lauf ist fehlgeschlagen. Details stehen im Protokoll der Verwaltung.</span>`;
-  else if (p && p.batch !== vor) m.innerHTML = `<b class="ok">${fmtAnzahl(p.angepasst, "Tour", "Touren")} angepasst</b>${p.abgebrochen ? ` · <span>abgebrochen</span>` : ""}${d.nicht_behebbar ? `<br><b class="bad">${fmtZahl(d.nicht_behebbar, 0)} nicht automatisch behebbar</b> <span class="mut">– „Ansehen“ bei „Auffällige Höhe“ zeigt je Tour den Grund und was du tun kannst.</span>` : ""}`;
+  else if (p && p.batch !== vor) m.innerHTML = `<b class="ok">${fmtAnzahl(p.angepasst, "Tour", "Touren")} angepasst</b>${p.fahrt ? ` · <span>${fmtAnzahl(p.fahrt, "Fahrt", "Fahrten")} abgeschnitten</span>` : ""}${p.abgebrochen ? ` · <span>abgebrochen</span>` : ""}${d.nicht_behebbar ? `<br><b class="bad">${fmtZahl(d.nicht_behebbar, 0)} nicht automatisch behebbar</b> <span class="mut">– „Ansehen“ bei „Auffällige Höhe“ zeigt je Tour den Grund und was du tun kannst.</span>` : ""}`;
 }
 
 async function dpfUndo(box, b) {
