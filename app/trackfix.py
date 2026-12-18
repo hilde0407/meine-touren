@@ -1,8 +1,10 @@
 """GPS-Track korrigieren: Ausreißer (Sprünge) entfernen und schnelle Abschnitte (Seilbahn, Bus, Auto) aus der Wertung nehmen.
 
 * Ausreißer: Punkte, die mit unmöglichem Tempo vom vorigen guten Punkt „wegspringen“ – sie werden aus dem Track gelöscht.
-* Schnelle Abschnitte: längere Strecken mit Tempo weit über dem, was zur Sportart passt. Sie bleiben im Track sichtbar, ihre
-  Strecke und Zeit werden aber aus Länge und Dauer der Tour herausgerechnet („Fahrt“).
+* Schnelle Abschnitte: längere Strecken mit Tempo weit über dem, was zur Sportart passt. Ihre Strecke und Zeit werden aus Länge und Dauer
+  der Tour herausgerechnet („Fahrt“). Je Abschnitt lässt sich zusätzlich wählen, ob der Weg auch aus dem Track verschwindet (3.124.0: Auto,
+  Bus – die Punkte dazwischen werden gelöscht, Einstieg und Ausstieg bleiben, die Lücke ist eine gerade Linie); sonst bleibt er sichtbar
+  (Seilbahn).
 Das Original bleibt erhalten (Wiederherstellen jederzeit möglich)."""
 import json
 import math
@@ -316,7 +318,7 @@ def outliers(tid):
     for r in alt_runs:
         r["dh"] = round(max(abs((d["base"][x][2] or 0) - (d["fixed"][x][2] or 0)) for x in range(r["i0"], r["i1"] + 1)))
     return {"n": len(d["pos"]) + len(d["alt"]), "n_pos": len(d["pos"]), "n_alt": len(d["alt"]), "pos": _runs(d["pos"], pts), "alt": alt_runs,
-            "fixed": bool(fx), "applied": {"spikes": fx["removed"], "alt": (fx["alt_n"] or 0)} if fx else None}
+            "fixed": bool(fx), "applied": {"spikes": fx["removed"], "alt": (fx["alt_n"] or 0), "excluded": fx["excluded"] or 0, "rm": fx["rm_n"] or 0} if fx else None}
 
 
 def analyse(tid):
@@ -335,9 +337,11 @@ def analyse(tid):
     keep = det["fixed"]                                    # ohne Lageausreißer, Höhenausreißer angeglichen
     tm = timing(pts, t["sport"])
     fast = find_fast(keep, sustain) if has_t and not tm["uniform"] else []      # bei erfundenen Zeitstempeln lässt sich Tempo nicht beurteilen
+    up_keep = asc(keep)[0]
     for k, f in enumerate(fast):
         f["id"] = k
         f["line"] = _line(keep, f["i0"], f["i1"])
+        f["up_d"] = round(max(0.0, up_keep - asc(cut_track(keep, [f]))[0]))      # um so viel sinkt der Aufstieg, wenn der Weg aus dem Track entfernt wird
     runs = _runs(bad, pts)                                 # Ausreißer zu Gruppen zusammenfassen
     alt_runs = _runs(det["alt"], det["base"])
     up0, down0 = asc(pts)
@@ -362,7 +366,16 @@ def analyse(tid):
             "line": [[round(p[0], 5), round(p[1], 5)] for p in pts[::step]],
             "dist_km": round((fx["orig_dist"] if fx else t["dist_m"] or 0) / 1000, 2),
             "now_km": round((t["dist_m"] or 0) / 1000, 2), "fixed": bool(fx),
-            "applied": {"spikes": fx["removed"], "excluded": fx["excluded"], "alt": fx["alt_n"] or 0, "mode": fx["mode"] or "remove"} if fx else None}
+            "applied": {"spikes": fx["removed"], "excluded": fx["excluded"], "alt": fx["alt_n"] or 0, "mode": fx["mode"] or "remove", "rm": fx["rm_n"] or 0} if fx else None}
+
+
+def cut_track(pts, sections):
+    """Kopie der Punkte ohne die Punkte zwischen Einstieg und Ausstieg der Abschnitte (i0 und i1 bleiben, Zeitstempel unverändert:
+    die Zeitlücke bleibt, die Verbindung ist eine gerade Linie). Es wird nichts interpoliert."""
+    drop = set()
+    for f in sections:
+        drop.update(range(f["i0"] + 1, f["i1"]))
+    return [list(p) for i, p in enumerate(pts) if i not in drop]
 
 
 def _photo_rows(t):
@@ -448,7 +461,9 @@ def diagnose(tid):
         return None
 
 
-def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set_start_ts=None, use_anchors=False, mode="remove"):
+def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set_start_ts=None, use_anchors=False, mode="remove", remove_track=()):
+    """exclude = Nummern der schnellen Abschnitte, die aus Länge und Dauer herausgerechnet werden; remove_track = die davon, deren Weg auch aus dem
+    Track (GPX-Datei, Karte) gelöscht wird (nur Abschnitte aus exclude zählen)."""
     tid = str(tid)
     t = db.one("SELECT * FROM tours WHERE id=?", (tid,))
     if not t:
@@ -485,14 +500,16 @@ def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set
     fast = find_fast(keep, sustain) if keep[0][3] is not None else []
     exset = {int(x) for x in exclude}
     ex = [f for k, f in enumerate(fast) if k in exset]
+    rm = [f for k, f in enumerate(fast) if k in exset and k in {int(x) for x in remove_track}]
     before = sum(hav(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
     elev_fixed = bool(db.one("SELECT 1 x FROM elev_fix WHERE id=?", (tid,)))      # eine Höhenkorrektur (Geländemodell/Uhr) hat Vorrang: Aufstieg bleibt dann unberührt
     o_up = fx["orig_up"] if fx and fx["orig_up"] is not None else t["up_m"]
     o_down = fx["orig_down"] if fx and fx["orig_down"] is not None else t["down_m"]
     new_up, new_down = o_up, o_down
-    if (bad or n_alt) and not elev_fixed:                  # Aufstieg/Abstieg um die Wirkung der Ausreißer verringern (gleiche Rechnung vorher/nachher)
+    out = cut_track(keep, rm) if rm else keep                # Punkte, die gespeichert werden (Länge und Dauer unten rechnen mit keep: die Verbindungslinie zählt nicht)
+    if (bad or n_alt or rm) and not elev_fixed:            # Aufstieg/Abstieg um die Wirkung der Ausreißer und des entfernten Wegs verringern (gleiche Rechnung vorher/nachher)
         u0, d0 = asc(pts)
-        u1, d1 = asc(keep)
+        u1, d1 = asc(out)
         new_up = max(0.0, (o_up or 0) - (u0 - u1))
         new_down = max(0.0, (o_down or 0) - (d0 - d1))
     after = sum(hav(keep[i], keep[i + 1]) for i in range(len(keep) - 1))
@@ -513,20 +530,22 @@ def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set
     if set_start_ts:
         t = dict(t); t["start_ts"] = int(set_start_ts)
     if local:
-        hr = tracks.hr_series(tid, tracks.gpx_file(tid).read_text(encoding="utf-8", errors="ignore"))    # Puls der bisherigen Datei behalten
-        new_gpx = build_gpx(t, keep)
+        hsrc = orig_gpx(tid) if orig_gpx(tid).exists() else tracks.gpx_file(tid)       # Puls der Originaldatei (bei erneutem Anwenden stehen in der Arbeitsdatei die entfernten Stücke nicht mehr)
+        hr = tracks.hr_series(tid, hsrc.read_text(encoding="utf-8", errors="ignore"))
+        new_gpx = build_gpx(t, out)
         if hr:
             new_gpx = tracks.merge_hr(new_gpx, hr)[0]
         tracks.gpx_file(tid).write_text(new_gpx, encoding="utf-8")
-    routes.store(tid, [tuple(p) for p in keep])
+    routes.store(tid, [tuple(p) for p in out])
     cur_t = db.one("SELECT start_ts, end_ts FROM tours WHERE id=?", (tid,))
     o_end = fx["orig_end"] if fx and fx["orig_end"] else cur_t["end_ts"]
     o_start = fx["orig_start"] if fx and fx["orig_start"] else cur_t["start_ts"]
     with db.cur() as c:
-        c.execute("INSERT OR REPLACE INTO track_fix(id,orig_dist,orig_dur,dist,dur,removed,excluded,ts,orig_end,orig_start,orig_up,orig_down,mode,alt_n) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                  (tid, o_dist, o_dur, dist, dur, len(bad), len(ex), int(time.time()), o_end, o_start, o_up, o_down, mode, n_alt))
+        c.execute("INSERT OR REPLACE INTO track_fix(id,orig_dist,orig_dur,dist,dur,removed,excluded,ts,orig_end,orig_start,orig_up,orig_down,mode,alt_n,rm_n,up,down) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                  (tid, o_dist, o_dur, dist, dur, len(bad), len(ex), int(time.time()), o_end, o_start, o_up, o_down, mode, n_alt, len(rm),
+                   new_up if (bad or n_alt or rm) and not elev_fixed else None, new_down if (bad or n_alt or rm) and not elev_fixed else None))
         c.execute("UPDATE tours SET dist_m=?,dur_s=? WHERE id=?", (dist, dur, tid))
-        if not elev_fixed and (bad or n_alt):
+        if not elev_fixed and (bad or n_alt or rm):
             c.execute("UPDATE tours SET up_m=?,down_m=? WHERE id=?", (new_up, new_down, tid))
         if set_start_ts:
             c.execute("UPDATE tours SET start_ts=? WHERE id=?", (int(set_start_ts), tid))
@@ -538,7 +557,7 @@ def apply(tid, remove_spikes=True, exclude=(), smooth=False, set_dur_s=None, set
             photos.assign_all()
         except Exception:  # noqa
             pass
-    return {"dist_m": dist, "orig_dist": o_dist, "dur_s": dur, "orig_dur": o_dur, "removed": len(bad), "alt_fixed": n_alt, "excluded": len(ex), "jitter_m": jit, "up_m": new_up, "orig_up": o_up, "mode": mode}
+    return {"dist_m": dist, "orig_dist": o_dist, "dur_s": dur, "orig_dur": o_dur, "removed": len(bad), "alt_fixed": n_alt, "excluded": len(ex), "track_removed": len(rm), "jitter_m": jit, "up_m": new_up, "orig_up": o_up, "mode": mode}
 
 
 def build_gpx(t, pts):
@@ -601,6 +620,8 @@ def reapply(komoot_tours):
             continue                                      # lokale Tour (nicht von Komoot): bleibt
         if abs((t["dist_m"] or 0) - (f["orig_dist"] or 0)) < 1:
             db.execute("UPDATE tours SET dist_m=?,dur_s=? WHERE id=?", (f["dist"], f["dur"], f["id"]))
+            if f["up"] is not None and not db.one("SELECT 1 x FROM elev_fix WHERE id=?", (f["id"],)):      # 3.124.0: Aufstieg aus dem bereinigten Track (Höhenkorrektur hat Vorrang)
+                db.execute("UPDATE tours SET up_m=?,down_m=? WHERE id=?", (f["up"], f["down"], f["id"]))
         else:
             drop(f["id"])
             for p in (routes.path_full(f["id"]), routes.path_small(f["id"])):

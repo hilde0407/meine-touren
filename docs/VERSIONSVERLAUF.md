@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.124.0 – Track korrigieren: Fahrt auch aus dem Track entfernen
+
+- Dialog „Track korrigieren“: je angehakter Fahrt der Schalter **Auch aus dem Track entfernen** (Standard an; für die Seilbahn aus). Die Punkte zwischen Einstieg und Ausstieg verschwinden aus GPX-Datei und Karte (gerade Linie an der Lücke, Zeiten unverändert); Strecke und Dauer ohne Doppelabzug, Aufstieg aus dem verbleibenden Track, Puls bleibt, Original wiederherstellbar. Hinweis auf der Tourseite auch bei reinen Fahrten.
+
 ## Version 3.123.0 – Doppelte Touren zusammenführen
 
 - Mögliche doppelte Touren (Daten & Pflege): je Tour **Behalten …** neben „Löschen …“. Das Blatt „Dieselbe Tour zusammenführen“ zeigt in Zahlen, was übernommen wird (Notiz, fest zugeordnete Fotos, Videos, Wegpunkte, Schlagwörter, Bewertung, Sicherheit, Ausrüstung, Planung/Buchtour, Freigabe-Links, Reisen); Nichts Vorhandenes wird überschrieben. Die andere Tour liegt danach unter „Zuletzt gelöscht“.

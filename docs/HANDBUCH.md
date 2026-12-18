@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.123.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.124.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -805,6 +805,8 @@ GPS-Aufzeichnungen von Uhren und Handys enthalten manchmal **unmögliche Sprüng
 * **Höhensprünge** werden immer geglättet: die Höhe wird zwischen den Nachbarpunkten linear angeglichen, die Lage bleibt.
 
 Danach sind **Strecke** und **Aufstieg/Abstieg** neu berechnet (um die Wirkung der Ausreißer verringert). Hat die Tour schon eine **Höhenkorrektur** (aus dem Geländemodell oder der Uhr), bleibt der Aufstieg unverändert; die Höhenkorrektur hat Vorrang. Die **Originaldatei bleibt erhalten**: **Original wiederherstellen** (im Hinweis oder im Dialog) bringt Strecke, Aufstieg und alle Werte zurück.
+
+**Fahrten (Seilbahn, Bus, Auto).** Im Dialog stehen unter **Schnelle Abschnitte** die Stücke mit Dauertempo weit über der Sportart (Wandern: über 12 km/h, mindestens 400 m). Haken setzen heißt: das Stück wird aus **Strecke und Dauer** herausgerechnet. Darunter erscheint der Schalter **Auch aus dem Track entfernen** (nach dem Haken eingeschaltet): dann verschwindet der Weg der Fahrt aus Karte, Track und GPX-Export; Einstieg und Ausstieg bleiben, dazwischen liegt eine gerade Linie, die Zeiten bleiben. Der **Aufstieg** wird aus dem verbleibenden Track neu berechnet (außer bei vorhandener Höhenkorrektur). Für eine **Seilbahn** den Schalter ausschalten: der Weg bleibt dann sichtbar und wird nur aus der Wertung genommen. Die Vorschau zeigt vorher, was sich ändert; **Original wiederherstellen** bringt alles zurück. Bitte vor dem Anwenden Karte und Uhrzeit prüfen: nur echte Fahrten anhaken.
 
 **Wann gilt etwas als Ausreißer?** Nur, wenn der Punkt (oder eine kurze Folge von höchstens 12 Punkten) **weit weg springt und die Spur danach wieder zur ursprünglichen Stelle zurückkehrt**. Bleibt der neue Ort (Pause, GPS-Verlust mit Weitergehen an anderer Stelle, Seilbahn), ist es **kein** Ausreißer und nichts wird angefasst. Die Grenzen je Sportart sind bewusst großzügig:
 

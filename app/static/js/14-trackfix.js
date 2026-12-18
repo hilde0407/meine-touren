@@ -29,7 +29,7 @@ function trackFixDialog(id, done) {
     b.innerHTML = `
      <p class="mut fs14 mt0">Gesucht wird nach <b>Ausreißern</b> (Punkte, die mit unmöglichem Tempo vom Weg wegspringen) und nach <b>schnellen Abschnitten</b> (dauerhaft über ${lim}\u00a0km/h, z. B. Seilbahn, Bus oder Auto) sowie nach <b>GPS-Zittern</b>, das die Strecke künstlich verlängert. Das Original bleibt erhalten und lässt sich zurückholen.</p>
      <div id="tfm" class="br6 m8-0" style="height:280px"></div>
-     ${a.fixed ? `<p class="ok">✓ Bereits korrigiert: ${a.applied.spikes + (a.applied.alt || 0)} Ausreißer angeglichen, ${fmtAnzahl(a.applied.excluded, "Abschnitt", "Abschnitte")} herausgerechnet (Strecke vorher ${fmtKm(a.dist_km)}, jetzt ${fmtKm(a.now_km)}). Die Liste unten zeigt, was vom Original aus gefunden wird.</p>` : ""}
+     ${a.fixed ? `<p class="ok">✓ Bereits korrigiert: ${a.applied.spikes + (a.applied.alt || 0)} Ausreißer angeglichen, ${fmtAnzahl(a.applied.excluded, "Abschnitt", "Abschnitte")} herausgerechnet${a.applied.rm ? `, davon ${fmtAnzahl(a.applied.rm, "Fahrt", "Fahrten")} auch aus dem Track entfernt` : ""} (Strecke vorher ${fmtKm(a.dist_km)}, jetzt ${fmtKm(a.now_km)}). Die Liste unten zeigt, was vom Original aus gefunden wird.</p>` : ""}
      ${none && !a.timing.uniform ? `<p class="ok">✓ Im Track wurde nichts Auffälliges gefunden.</p><div id="tfack" class="panel p10-14 m10-0" hidden></div>` : ""}
      ${showT ? `<div class="panel p10-14 m10-0" style="border-left:4px solid var(--yellow)">${a.timing.uniform ? `<b>Die Zeitangaben stammen nicht von einer echten Aufzeichnung.</b> In jedem Abschnitt der Tour ist das Tempo exakt gleich (Ø ${fmtTempo(a.dist_km / (a.dur_s / 3600))}) – die Zeitpunkte sind nur gleichmäßig über die Strecke verteilt, z. B. bei einer geplanten Route. Die Dauer von ${fmtMin(a.dur_s)} ist deshalb nicht glaubwürdig.` : `<b>Das Durchschnittstempo (${fmtTempo(a.dist_km / (a.dur_s / 3600))}) ist für diese Sportart ungewöhnlich hoch.</b> Vielleicht stimmt die Dauer nicht.`}
        <label class="chk mt8"><input type="checkbox" id="tfd" ${a.timing.uniform ? "checked" : ""}> <b>Dauer korrigieren auf</b> <input id="tfdh" type="number" min="0" max="99" style="width:64px" value="${hmParts(initS)[0]}"> Std. <input id="tfdm" type="number" min="0" max="59" style="width:64px" value="${hmParts(initS)[1]}"> Min.</label>
@@ -44,10 +44,10 @@ function trackFixDialog(id, done) {
        ${a.n_spikes ? `<div class="m8-0" role="radiogroup" aria-label="Ausreißer angleichen"><label class="chk m0" style="display:flex;gap:8px;align-items:center"><input type="radio" name="tfmode" value="remove" checked> Punkte entfernen</label>
        <label class="chk m4-0" style="display:flex;gap:8px;align-items:center"><input type="radio" name="tfmode" value="interpolate"> Punkte auf die Verbindungslinie legen (Anzahl der Punkte bleibt)</label></div>` : ""}
        ${a.elev_fixed && a.n_alt ? `<span class="mut fs13" style="display:block">Der Aufstieg bleibt unverändert, weil die Höhe schon korrigiert wurde (Höhe korrigieren).</span>` : ""}</div>` : ""}
-     ${a.fast.length ? `<h3 class="m16-0-4">Schnelle Abschnitte</h3><p class="mut fs13 m0-0-6">Nichts ist vorgewählt. Anhaken = als Fahrt aus Strecke und Dauer herausrechnen (der Weg bleibt auf der Karte sichtbar). Bitte Karte und Uhrzeit prüfen: Nur echte Fahrten (Seilbahn, Bus, Auto) anhaken, keine Wegstücke, die du gelaufen bist.</p>
+     ${a.fast.length ? `<h3 class="m16-0-4">Schnelle Abschnitte</h3><p class="mut fs13 m0-0-6">Nichts ist vorgewählt. Anhaken = als Fahrt aus Strecke und Dauer herausrechnen. Danach wählst du, ob der Weg auch aus dem Track verschwindet (Auto, Bus) oder sichtbar bleibt (Seilbahn). Bitte Karte und Uhrzeit prüfen: Nur echte Fahrten anhaken, keine Wegstücke, die du gelaufen bist.</p>
       <div class="rows">${a.fast
         .map(
-          f => `<label class="r cp g8 aic" style="display:flex"><input type="checkbox" class="cb" data-f="${f.id}"><span>${a.has_time ? clock(f.t0) + " Uhr · " : ""}${fmtKm(f.m / 1000)} in ${fmtMin(f.s)}<small class="mut"> · Ø ${fmtTempo(f.avg)}, bis ${fmtTempo(f.max, {d: 0})}</small></span></label>`
+          f => `<div class="tfx"><label class="r cp g8 aic" style="display:flex"><input type="checkbox" class="cb" data-f="${f.id}"><span>${a.has_time ? clock(f.t0) + " Uhr · " : ""}${fmtKm(f.m / 1000)} in ${fmtMin(f.s)}<small class="mut"> · Ø ${fmtTempo(f.avg)}, bis ${fmtTempo(f.max, {d: 0})}</small></span></label><label class="slck tfrm" hidden><input type="checkbox" data-rm="${f.id}" checked><span>Auch aus dem Track entfernen</span></label></div>`
         )
         .join("")}</div>` : ""}
      ${a.jitter_m >= 200 && a.jitter_m >= a.raw_m * 0.03 ? `<label class="chk"><input type="checkbox" id="tfj"> <b>GPS-Zittern glätten:</b> der Track ist durch Messrauschen etwa ${fmtKm(a.jitter_m / 1000)} (${Math.round((a.jitter_m / a.raw_m) * 100)}\u00a0%) zu lang. Die Strecke wird entsprechend verringert, der Weg bleibt unverändert.</label>` : ""}
@@ -60,14 +60,23 @@ function trackFixDialog(id, done) {
       if (b.querySelector("#tfa")?.checked) s = a.anchors.dur_s;
       else if (b.querySelector("#tfd")?.checked) s = (+b.querySelector("#tfdh").value || 0) * 3600 + (+b.querySelector("#tfdm").value || 0) * 60;
       if (b.querySelector("#tfs")?.checked) d -= a.spike_m;
-      b.querySelectorAll("[data-f]:checked").forEach(x => {
-        const f = a.fast[+x.dataset.f];
+      let upD = b.querySelector("#tfs")?.checked ? a.up_delta || 0 : 0,
+        nRm = 0;
+      b.querySelectorAll("[data-f]").forEach(x => {
+        const f = a.fast[+x.dataset.f],
+          rm = b.querySelector(`[data-rm="${f.id}"]`);
+        if (rm) rm.closest("label").hidden = !x.checked;
+        if (!x.checked) return;
         d -= f.m;
         s -= f.s;
+        if (rm && rm.checked) {
+          nRm++;
+          upD += f.up_d || 0;
+        }
       });
       if (b.querySelector("#tfj")?.checked) d -= a.jitter_m;
       const v = (km, sec) => (sec > 0 ? nf(km / (sec / 3600), 1) : "–");
-      b.querySelector("#tfp").innerHTML = `Original: <b>${fmtKm(a.dist_km)}</b> in ${fmtMin(a.dur_s)} (Ø ${v(a.dist_km, a.dur_s)}\u00a0km/h)<br>Nach der Korrektur: <b>${fmtKm(Math.max(0, d) / 1000)}</b> in ${fmtMin(Math.max(0, s))} (Ø ${v(Math.max(0, d) / 1000, s)}\u00a0km/h)${a.up_delta && !a.elev_fixed && b.querySelector("#tfs")?.checked ? `<br>Aufstieg: ${fmtHm(a.up_m)} →&nbsp;<b>${fmtHm(Math.max(0, a.up_m - a.up_delta))}</b>` : ""}`;
+      b.querySelector("#tfp").innerHTML = `Original: <b>${fmtKm(a.dist_km)}</b> in ${fmtMin(a.dur_s)} (Ø ${v(a.dist_km, a.dur_s)}\u00a0km/h)<br>Nach der Korrektur: <b>${fmtKm(Math.max(0, d) / 1000)}</b> in ${fmtMin(Math.max(0, s))} (Ø ${v(Math.max(0, d) / 1000, s)}\u00a0km/h)${upD && !a.elev_fixed ? `<br>Aufstieg: ${fmtHm(a.up_m)} →&nbsp;<b>${fmtHm(Math.max(0, a.up_m - upD))}</b>` : ""}${nRm ? `<br>Aus dem Track entfernt: ${fmtAnzahl(nRm, "Fahrt", "Fahrten")} (an der Lücke bleibt eine gerade Linie)` : ""}${nRm && a.elev_fixed ? `<br>Der Aufstieg bleibt unverändert, weil die Höhe schon korrigiert wurde (Höhe korrigieren).` : ""}`;
     };
     const ph = b.querySelector("#tfph");
     if (ph)
@@ -135,7 +144,7 @@ function trackFixDialog(id, done) {
           api(`/api/tours/${encodeURIComponent(id)}/trackfix`, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({spikes: b.querySelector("#tfs") ? b.querySelector("#tfs").checked : false, exclude: [...b.querySelectorAll("[data-f]:checked")].map(x => +x.dataset.f), smooth: !!b.querySelector("#tfj")?.checked, mode: b.querySelector("[name=tfmode]:checked")?.value || "remove", start_ts: b.querySelector("#tfst")?.checked && !b.querySelector("#tfa")?.checked ? a.photos.first : null, anchors: !!b.querySelector("#tfa")?.checked, dur_s: b.querySelector("#tfd")?.checked && !b.querySelector("#tfa")?.checked ? (+b.querySelector("#tfdh").value || 0) * 3600 + (+b.querySelector("#tfdm").value || 0) * 60 : null}),
+            body: JSON.stringify({spikes: b.querySelector("#tfs") ? b.querySelector("#tfs").checked : false, exclude: [...b.querySelectorAll("[data-f]:checked")].map(x => +x.dataset.f), remove_track: [...b.querySelectorAll("[data-rm]:checked")].map(x => +x.dataset.rm).filter(i => b.querySelector(`[data-f="${i}"]`)?.checked), smooth: !!b.querySelector("#tfj")?.checked, mode: b.querySelector("[name=tfmode]:checked")?.value || "remove", start_ts: b.querySelector("#tfst")?.checked && !b.querySelector("#tfa")?.checked ? a.photos.first : null, anchors: !!b.querySelector("#tfa")?.checked, dur_s: b.querySelector("#tfd")?.checked && !b.querySelector("#tfa")?.checked ? (+b.querySelector("#tfdh").value || 0) * 3600 + (+b.querySelector("#tfdm").value || 0) * 60 : null}),
           })
         );
     const re = b.querySelector("#tfre");
@@ -156,13 +165,15 @@ async function trackFixHint(id) {
   }
   const w2 = $("#ewarn");
   if (!w2 || $("#ausnote") || !o) return;
-  const done = o.fixed && o.applied && o.applied.spikes + o.applied.alt > 0;
+  const ap = o.applied || {},
+    nFahrt = ap.excluded || 0,
+    done = !!(o.fixed && o.applied && ap.spikes + ap.alt + nFahrt > 0);
   if (!done && !o.n) return;
-  const n = done ? o.applied.spikes + o.applied.alt : o.n;
+  const n = done ? ap.spikes + ap.alt : o.n;
   w2.insertAdjacentHTML(
     "beforebegin",
     done
-      ? `<div id="ausnote" class="panel mb14 p12-16" role="status"><span class="ok"><b>${n} Ausreißer angeglichen.</b></span> <span class="mut">Das Original bleibt erhalten.</span> <span class="row mt8 m0"><button class="btn alt sm" id="ausre">Original wiederherstellen</button></span></div>`
+      ? `<div id="ausnote" class="panel mb14 p12-16" role="status"><span class="ok"><b>${[n ? `${n} Ausreißer angeglichen.` : "", nFahrt ? `${fmtAnzahl(nFahrt, "Fahrt", "Fahrten")} herausgerechnet${ap.rm ? ` (${fmtAnzahl(ap.rm, "Fahrt", "Fahrten")} auch aus dem Track entfernt)` : ""}.` : ""].filter(Boolean).join(" ")}</b></span> <span class="mut">Das Original bleibt erhalten.</span> <span class="row mt8 m0"><button class="btn alt sm" id="ausre">Original wiederherstellen</button></span></div>`
       : `<div id="ausnote" class="panel mb14 p12-16" role="status" style="border-left:4px solid var(--run)"><b>${n} Ausreißer erkannt.</b>${o.n_pos ? ` <span class="mut">Lagesprünge (rot markiert): ${o.n_pos}</span>` : ""}${o.n_alt ? ` <span class="mut">Höhensprünge (orange markiert): ${o.n_alt}</span>` : ""} <span class="row mt8 m0"><button class="btn alt sm" id="ausfix">Ausreißer angleichen …</button></span></div>`
   );
   const f = $("#ausfix");

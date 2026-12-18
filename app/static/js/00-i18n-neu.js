@@ -5135,4 +5135,12 @@ Wird zusammengeführt … || Merging … || Fusion en cours … || Combinando �
 Zusammenführen || Merge || Fusionner || Combinar
 Touren zusammengeführt || Tours merged || Parcours fusionnés || Rutas combinadas
 Andere Tour wiederherstellen || Restore the other tour || Rétablir l’autre parcours || Restaurar la otra ruta
+Nichts ist vorgewählt. Anhaken = als Fahrt aus Strecke und Dauer herausrechnen. Danach wählst du, ob der Weg auch aus dem Track verschwindet (Auto, Bus) oder sichtbar bleibt (Seilbahn). Bitte Karte und Uhrzeit prüfen: Nur echte Fahrten anhaken, keine Wegstücke, die du gelaufen bist. || Nothing is preselected. Tick = take out of distance and duration as a ride. Then choose whether the path also disappears from the track (car, bus) or stays visible (cable car). Please check the map and the time: only tick real rides, not stretches you walked. || Rien n’est présélectionné. Cocher = retirer de la distance et de la durée comme trajet. Choisissez ensuite si le chemin disparaît aussi du tracé (voiture, bus) ou reste visible (téléphérique). Vérifiez la carte et l’heure : ne cochez que de vrais trajets, pas des tronçons parcourus à pied. || No hay nada preseleccionado. Marcar = quitar de la distancia y la duración como trayecto. Después eliges si el camino también desaparece del track (coche, autobús) o sigue visible (teleférico). Comprueba el mapa y la hora: marca solo trayectos reales, no tramos que has caminado.
+Auch aus dem Track entfernen || Also remove from the track || Retirer aussi du tracé || Quitar también del track
+{} Fahrt || {} ride || {} trajet || {} trayecto
+{} Fahrten || {} rides || {} trajets || {} trayectos
+, davon {} auch aus dem Track entfernt || , of which {} also removed from the track || , dont {} aussi retiré(s) du tracé || , de ellos {} también quitado(s) del track
+Aus dem Track entfernt: {} (an der Lücke bleibt eine gerade Linie) || Removed from the track: {} (a straight line remains at the gap) || Retiré du tracé : {} (une ligne droite reste à l’endroit de la coupure) || Quitado del track: {} (en el hueco queda una línea recta)
+{} herausgerechnet ({} auch aus dem Track entfernt). || {} taken out of the count ({} also removed from the track). || {} retiré(s) du décompte ({} aussi retiré(s) du tracé). || {} descontado(s) ({} también quitado(s) del track).
+{} herausgerechnet. || {} taken out of the count. || {} retiré(s) du décompte. || {} descontado(s).
 `;

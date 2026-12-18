@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.124.0](3.124.0.md) – Track korrigieren: Fahrt (Auto, Bus) auch aus dem Track entfernen (Schalter je Fahrt, GPX und Karte, Aufstieg neu, wiederherstellbar).
 - [3.123.0](3.123.0.md) – Doppelte Touren zusammenführen („Behalten …“ übernimmt Notiz, Fotos, Videos, Wegpunkte, Schlagwörter u. a.; die andere Tour kommt nach „Zuletzt gelöscht“).
 - [3.122.0](3.122.0.md) – Ski-Ansicht: Darstellung „Satellit“ (Esri) als dritte Option, hohe Auflösung, Rückfall auf das Kartenbild.
 - [3.121.0](3.121.0.md) – Tagesübersicht: Darstellung „Satellit“ (Esri) als vierte Option, hohe Auflösung, Rückfall auf das Kartenbild.
