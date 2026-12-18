@@ -5110,11 +5110,4 @@ gelöscht am {} || deleted on {} || supprimé le {} || eliminada el {}
 noch {} Tage || {} days left || encore {} jours || {} días restantes
 noch 1 Tag || 1 day left || encore 1 jour || 1 día restante
 Ein Update läuft bereits – bitte warten. || An update is already running – please wait. || Une mise à jour est déjà en cours – veuillez patienter. || Ya hay una actualización en curso: espere.
-Diagnose || Diagnostics || Diagnostic || Diagnóstico
-Gelände-Diagnose in die Zwischenablage kopieren || Copy terrain diagnostics to the clipboard || Copier le diagnostic du terrain dans le presse-papiers || Copiar el diagnóstico del terreno al portapapeles
-Diagnose nicht möglich: das Gelände ist nicht geladen. || Diagnostics not possible: the terrain is not loaded. || Diagnostic impossible : le terrain n’est pas chargé. || Diagnóstico no posible: el terreno no está cargado.
-Kopieren nicht möglich. || Copying not possible. || Copie impossible. || No se puede copiar.
-Diagnose kopiert. || Diagnostics copied. || Diagnostic copié. || Diagnóstico copiado.
-Gitter zeigen || Show grid || Afficher la grille || Mostrar la malla
-Netze, Kanten und Kachelgrenzen im Bild zeigen || Show meshes, edges and tile borders in the image || Afficher les maillages, les bords et les limites de tuiles dans l’image || Mostrar mallas, bordes y límites de teselas en la imagen
 `;

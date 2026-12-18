@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.120.3 – Fehlerbehebung: Knöpfe „Diagnose“ und „Gitter zeigen“ entfernt, kleine Darstellungsfehler
+
+- Tagesübersicht: die Knöpfe „Diagnose“ und „Gitter zeigen“ entfallen; die Geländekorrektur (Alpha, dünne Gräben, Saum, Linien) bleibt unverändert.
+- Höhenprofil: die Höhenachse wird ab 1000 m nicht mehr abgeschnitten.
+- Kopfzeile: Suchfeld und „Statistik“ überlappen bei langem Benutzernamen nicht mehr (1280 px).
+- Tourenliste am Handy: der Pfeil der gebündelten Zeile überdeckt „5 Fotos“ nicht mehr.
+- Jahresrückblick: Touren ohne Foto zeigen ihre Strecke statt eines leeren Rahmens.
+
 ## Version 3.120.2 – 3D-Gelände: Saum, teiltransparente Pixel, dünne Gräben, Diagnose
 
 - 3D-Gelände: das grobe Umgebungsnetz überlappt das feine nicht mehr, ein Saum schließt Höhe und Karte an; Höhenpixel mit Alpha unter 255 und dünne Gräben/Rippen werden ersetzt.

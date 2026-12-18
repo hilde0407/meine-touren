@@ -316,6 +316,7 @@ VIEWS.recap = async name => {
    ${placePanel}
    ${ph.length ? `<div class="panel gap"><div class="row"><h2>Fotos des Jahres</h2><span class="sp"></span><a class="btn sm noprint" target="_blank" href="slideshow.html?year=${Y}">Diashow</a></div><div class="thumbs" id="rph">${ph.map((p, i) => `<div class="th"><img loading="lazy" decoding="async" src="${picSrc(p, 400)}" data-i="${i}"></div>`).join("")}</div></div>` : ""}</div>`;
   if (ph.length) bindThumbs($("#rph"), ph);
+  loadRoutesLater();                     // 3.120.3: Touren ohne Foto zeigen ihre Strecke statt eines leeren Rahmens, auch wenn die Seite direkt geöffnet wird
   const mark = () => {                  // Fotos nur im Druck/PDF: aus oder nur die ersten n
     const pn = $("#rph") && $("#rph").closest(".panel");
     if (!pn) return;

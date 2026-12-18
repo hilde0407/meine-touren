@@ -690,7 +690,7 @@ function profile(c, t) {
   }
   const W = 800,
     H = 200,
-    L0 = 42,
+    L0 = 62,
     B = 22,
     T = 8,
     mn = Math.min(...alts),

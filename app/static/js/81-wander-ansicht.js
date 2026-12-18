@@ -214,7 +214,7 @@ function waBauen(t, A, quelle) {
     )}${gsKnopf("gsfs", "Vollbild", sbIcon("fs"))}</div>
     <div class="gsmsg" id="gsmsg" role="status" hidden></div><div class="gsattr" id="gsattr"></div></div>
     <div class="gsctl wactl" id="gsctl"><div class="gsopt waopt">${waModusHtml()}${waLookHtml()}</div><ul class="waleg" id="waleg" aria-label="Legende"></ul></div></div>
-    <p class="mut gshint" id="gshint"><span>${WA_HINT}</span> <span>${GS_HINT_HOEHE}</span> <button type="button" class="btn alt sm" id="gsdiag" title="Gelände-Diagnose in die Zwischenablage kopieren">Diagnose</button> <button type="button" class="btn alt sm" id="gsgitter" aria-pressed="false" title="Netze, Kanten und Kachelgrenzen im Bild zeigen">Gitter zeigen</button></p>
+    <p class="mut gshint" id="gshint"><span>${WA_HINT}</span> <span>${GS_HINT_HOEHE}</span></p>
     <div class="wakarte" id="wakarte" hidden></div><p class="mut wakarte0" id="wakarte0">Eine Etappe antippen zeigt ihre Werte.</p>`;
 
   /* --- Etappen (Reihenfolge der Tour, Balken nach der Strecke) --- */
@@ -752,37 +752,6 @@ function waStage() {
   $("#gszoomin").onclick = () => inst && inst.zoomBy(1.3);
   $("#gszoomout").onclick = () => inst && inst.zoomBy(1 / 1.3);
   $("#gsreset").onclick = () => inst && inst.resetView();
-  // 3.120.2: „Gitter zeigen“: feines Netz bläulich, Umgebung rötlich, Saum violett, Kanten und Kachelgrenzen als Linien (für Bildschirmfotos bei Geländefehlern)
-  $("#gsgitter").onclick = () => {
-    const an = $("#gsgitter").getAttribute("aria-pressed") !== "true";
-    if (!inst || inst.kind !== "terrain" || !inst.setGitter) return melde("Diagnose nicht möglich: das Gelände ist nicht geladen.", false);
-    inst.setGitter(an);
-    $("#gsgitter").setAttribute("aria-pressed", String(an));
-    $("#gsgitter").classList.toggle("on", an);
-  };
-  // 3.120.1: Gelände-Diagnose (nur Gittergrößen, Stufen und relative Positionen; keine Orte) in die Zwischenablage
-  $("#gsdiag").onclick = async () => {
-    const t = inst && inst.kind === "terrain" && inst.diagnose ? inst.diagnose() : "";
-    if (!t) return melde("Diagnose nicht möglich: das Gelände ist nicht geladen.", false);
-    try {
-      await navigator.clipboard.writeText(t);
-    } catch (e) {
-      const ta = document.createElement("textarea");
-      ta.value = t;
-      ta.style.cssText = "position:fixed;left:-9999px;top:0";
-      document.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try {
-        ok = document.execCommand("copy");
-      } catch (e2) {}
-      ta.remove();
-      if (!ok) return melde("Kopieren nicht möglich.", false);
-    }
-    window.GS_DIAG = t; // (Test) zuletzt kopierter Text
-    melde("Diagnose kopiert.", false);
-    setTimeout(() => msg.textContent.indexOf("Diagnose kopiert") >= 0 && melde("", false), 3000);
-  };
   $("#gsexup").onclick = () => inst && inst.exaggerate && inst.exaggerate(1.3);
   $("#gsexdn").onclick = () => inst && inst.exaggerate && inst.exaggerate(1 / 1.3);
   const fsb = $("#gsfs");
