@@ -2,6 +2,40 @@
 
 Getestet mit TrueNAS Community Edition (Apps auf Docker-Basis, 24.10 oder neuer). Menünamen können je nach Version leicht abweichen.
 
+## Schnellstart: Meine Touren in drei Schritten (nur Heimnetz, ohne Tailscale)
+
+Der kürzeste Weg. Tailscale, Funnel und 2FA lassen sich später mit der ausführlichen Anleitung unten nachrüsten; die Daten bleiben dabei erhalten.
+
+1. **Ordner anlegen:** *Datasets* → unter deinem Pool ein Dataset `touren` anlegen. Dann in der TrueNAS-Shell (*System* → *Shell*; `datapool` durch den Namen deines Pools ersetzen):
+
+   ```
+   mkdir -p /mnt/datapool/touren/data
+   chown 568:568 /mnt/datapool/touren/data
+   ```
+2. **App anlegen:** *Apps* → *Discover Apps* → *Custom App* → *Install via YAML*, Anwendungsname `meine-touren`, diesen Text einfügen (nur `datapool` anpassen) und speichern:
+
+   ```yaml
+   services:
+     meine-touren:
+       image: ghcr.io/hilde0407/meine-touren:latest
+       restart: unless-stopped
+       ports:
+         - "30080:8080"
+       environment:
+         PUID: "568"
+         PGID: "568"
+         TZ: Europe/Berlin
+       volumes:
+         - /mnt/datapool/touren/data:/data
+   ```
+3. **Öffnen:** Nach ein bis zwei Minuten `http://<TrueNAS-IP>:30080` im Browser aufrufen und den Administrator anlegen. Prüfen: `http://<TrueNAS-IP>:30080/api/version` zeigt die Version.
+
+Gut zu wissen:
+* In der Apps-Liste steht bei jeder Custom App „Version: custom, Revision: 1.0.0“. Das vergibt TrueNAS selbst; die echte Version zeigt die App unter *Mehr* → *Version*.
+* Den Port 30080 **nicht** im Router freigeben. Von außen geht es nur über Tailscale (siehe unten).
+* Eigene Fotos als Quelle (nur lesen) kommen als zusätzliche Zeile unter `volumes` (`/mnt/datapool/fotos:/fotos:ro`) und `PHOTOS_DIR: /fotos` unter `environment`.
+* Ein Update: Siehe Abschnitt 10.
+
 ## Was am Ende läuft
 
 Zwei Container in **einer** TrueNAS-App: ein Tailscale-Container und die Touren-App. Die Touren-App teilt sich das Netzwerk des Tailscale-Containers (`network_mode: service:tailscale`). Es gibt **keine Port-Weiterleitung im Router** und keinen offenen Port auf der TrueNAS. Von außen kommt man nur über `https://<name>.<dein-tailnet>.ts.net`.
