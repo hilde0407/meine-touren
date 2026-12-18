@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.122.0 – Ski-Ansicht: Darstellung „Satellit“
+
+- Darstellung der Ski-Tagesübersicht: **Schnee, Kartenbild, Satellit** (Quelle „© Esri, Maxar, Earthstar“), gleiche hohe Auflösung und gleicher Rückfall auf das Kartenbild wie in der Tagesübersicht; Bild und Video zum Teilen nennen die Quelle.
+
 ## Version 3.121.0 – Tagesübersicht: Darstellung „Satellit“
 
 - Darstellung der Tagesübersicht: **Sommer, Winter, Kartenbild, Satellit** (Satellitenbild von Esri auf dem Gelände, Quelle „© Esri, Maxar, Earthstar“).

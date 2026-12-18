@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.121.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.122.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -660,7 +660,7 @@ Touren mit der Sportart **Ski alpin** (auch in einer Liste wie „Wandern, Ski a
 *Abbildung 7r: Die Karte **Ski** auf der Tourseite.*
 
 * **Kennzahlen (Kopf):** nur **Abfahrten**, **Abstieg** (Summe der Abfahrten) und **Höchste Geschwindigkeit**. **Dauer**, **Strecke Abfahrten** und **Höchster Punkt** stehen in der **Tagesbilanz**, alles Weitere auf der Tourseite. Am Handy stehen die Kennzahlen dreispaltig.
-* **Tagesübersicht (3D):** Der ganze Tag liegt im Gelände, in der Startansicht passen alle Abfahrten und Lifte ins Bild. Das Gelände zeigt **Schnee** (weiche Schattierung, steile Flanken als Fels, Höhenlinien alle 20 m) oder das **Kartenbild** (Schalter **Darstellung**). Die Abfahrten sind Linien mit Saum und Schatten, die **Lifte** gestrichelt mit Nummern **L1, L2 …**; Start (Nummer) und Ziel (Ring) jeder Abfahrt sind markiert. **Färben nach:** **Tempo**, **Gefälle** oder **Tageszeit**, mit Legende; die Wahl bleibt gemerkt. Ein Finger oder die Maus dreht, zwei Finger oder das Mausrad zoomen, ein Doppeltipp setzt die Ansicht zurück, **Vollbild** füllt den Bildschirm. Eine Abfahrt antippen (im Bild, in der Liste oder bei einem Lift) hebt sie hervor und die Kamera fliegt hin. Ohne WebGL gibt es eine einfache Ansicht.
+* **Tagesübersicht (3D):** Der ganze Tag liegt im Gelände, in der Startansicht passen alle Abfahrten und Lifte ins Bild. Das Gelände zeigt **Schnee** (weiche Schattierung, steile Flanken als Fels, Höhenlinien alle 20 m), das **Kartenbild** oder den **Satellit** (das Satellitenbild von Esri auf dem Gelände, bei kleinen Skigebieten besonders scharf; unten im Bild steht „© Esri, Maxar, Earthstar“; ist das Satellitenbild nicht erreichbar, erscheint eine Meldung und das Kartenbild gilt) – Schalter **Darstellung**, die Wahl wird gemerkt; Abfahrten, Lifte, Nummern und Namen bleiben auch auf dem Satellitenbild lesbar (heller Rand), und „Als Bild teilen“ und „Video aufnehmen“ nennen dann die Quelle Esri. Die Abfahrten sind Linien mit Saum und Schatten, die **Lifte** gestrichelt mit Nummern **L1, L2 …**; Start (Nummer) und Ziel (Ring) jeder Abfahrt sind markiert. **Färben nach:** **Tempo**, **Gefälle** oder **Tageszeit**, mit Legende; die Wahl bleibt gemerkt. Ein Finger oder die Maus dreht, zwei Finger oder das Mausrad zoomen, ein Doppeltipp setzt die Ansicht zurück, **Vollbild** füllt den Bildschirm. Eine Abfahrt antippen (im Bild, in der Liste oder bei einem Lift) hebt sie hervor und die Kamera fliegt hin. Ohne WebGL gibt es eine einfache Ansicht.
 
 <img src="handbuch/bilder/ski-uebersicht.png" alt="Seite Ski: Kennzahlen und Tagesübersicht im Gelände">
 

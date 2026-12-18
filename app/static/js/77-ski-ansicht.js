@@ -166,7 +166,22 @@ const skiModusHtml = () =>
 const skiOsmHtml = () =>
   `<div class="skiosmb" id="skiosmb"><label class="skiosmt"><input type="checkbox" id="skiosm" checked> <span>Pistennamen aus OpenStreetMap laden</span></label>
     <p class="mut skiosmz" id="skiosmz" role="status"></p><p class="mut skiosmu" id="skiosmu" hidden></p><button type="button" class="btn ghost sm skiosmn" id="skiosmneu" hidden>Neu laden</button><p class="mut skiosmq">Quelle: © OpenStreetMap-Mitwirkende (ODbL). Abgefragt wird nur der Kartenausschnitt des Skitags, das Ergebnis liegt in dieser Tour gespeichert.</p></div>`;
-const skiLookHtml = () => `<label class="gsol skilook"><span>Darstellung</span><select id="skilook"><option value="schnee">Schnee</option><option value="karte">Kartenbild</option></select></label>`;
+const skiLookHtml = () => `<label class="gsol skilook"><span>Darstellung</span><select id="skilook"><option value="schnee">Schnee</option><option value="karte">Kartenbild</option><option value="sat">Satellit</option></select></label>`;
+/* gespeicherte Darstellung (3.122.0: Schnee, Kartenbild oder Satellit; sonst Schnee) */
+const skiLookWert = () => ["karte", "sat"].includes(gsLs("skilook")) ? gsLs("skilook") : "schnee";
+/* Quellenangabe unten im Bild: Karte „© OpenStreetMap“, Satellit „© Esri, Maxar, Earthstar“, dazu die Höhen */
+function skiQuelle(inst) {
+  const a = document.getElementById("gsattr");
+  if (a) a.textContent = inst && inst.kind === "terrain" ? inst.attribution() : "";
+}
+/* Satellit fällt aus: Look und Kartenstil zurück auf das Kartenbild (die gespeicherte Wahl bleibt) */
+function skiSatZurueck(g) {
+  const lk = document.getElementById("skilook");
+  if (!lk || lk.value !== "sat") return;
+  lk.value = "karte";
+  if (g.setLook) g.setLook("karte");
+  if (g.setStyle) Promise.resolve(g.setStyle("map")).then(() => skiQuelle(g));
+}
 
 /* Zeilen der Abfahrtsliste (neu gezeichnet, sobald die Namen aus OpenStreetMap da sind) */
 function skiAbListe(A) {
@@ -940,7 +955,7 @@ function skiStage() {
       spur: S.spur,
       zeichne: skiMarken,
       onTap: hit => skiTipp(hit),
-      style: "map",
+      style: skiLookWert() === "sat" ? "sat" : "map",
       // Ansicht am Boden: Spur auf dem Schnee, Lifte am Seil, Kamera über dem Gelände mit freier Sicht, Winterdarstellung (Schnee oder Karte, bei dunklem Modus Nacht)
       boden: {
         art: A.kindIdx,
@@ -948,7 +963,7 @@ function skiStage() {
         ueberhoehung: 1.3,
         dunkel: () => S.dunkel,
         get look() {
-          return gsLs("skilook") === "karte" ? "karte" : "schnee";
+          return skiLookWert();
         },
       },
     };
@@ -974,11 +989,11 @@ function skiStage() {
     window.GS_STAGE = inst;
     exag();
     st.dataset.ansicht = inst.kind === "terrain" ? "gelaende" : "einfach";
-    $("#gsattr").textContent = inst.kind === "terrain" ? inst.attribution() : "";
+    skiQuelle(inst);
     inst.setStartansicht(S.start);
     inst.setUebersicht({sel: S.sel >= 0 ? [A.abfahrten[S.sel].a, A.abfahrten[S.sel].e] : null, fliegen: false});
     if (inst.kind === "terrain") $("#skilook").disabled = false;
-    else $("#skilook").disabled = true; // Schnee oder Karte gibt es nur mit Gelände
+    else $("#skilook").disabled = true; // Schnee, Kartenbild oder Satellit gibt es nur mit Gelände
   };
   const einfach = (grund, retry) => {
     gl.hidden = true;
@@ -1007,8 +1022,18 @@ function skiStage() {
       onReady: texOk => {
         fertig = true;
         uebernehmen(g);
-        melde(texOk ? "" : "Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt.", false);
+        if (texOk) melde("", false);
+        else if (skiLookWert() === "sat") {
+          // Satellitenbild nicht erreichbar: ehrlich melden und mit dem Kartenbild weitermachen (die gespeicherte Wahl bleibt)
+          melde("Das Satellitenbild ist nicht erreichbar. Es gilt das Kartenbild.", false);
+          skiSatZurueck(g);
+        } else melde("Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt.", false);
         g.now();
+      },
+      onStyleFail: st => {
+        if (st !== "sat") return melde("Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt.", false);
+        melde("Das Satellitenbild ist nicht erreichbar. Es gilt das Kartenbild.", false);
+        skiSatZurueck(g);
       },
       onFail: e => {
         if (fertig) return;
@@ -1090,10 +1115,12 @@ function skiBedienung() {
     if (b) skiFarbe(b.dataset.m);
   });
   const lk = document.getElementById("skilook");
-  lk.value = gsLs("skilook") === "karte" ? "karte" : "schnee";
+  lk.value = skiLookWert();
   lk.onchange = () => {
     gsLsSet("skilook", lk.value);
-    if (window.GS_STAGE && window.GS_STAGE.setLook) window.GS_STAGE.setLook(lk.value);
+    const g = window.GS_STAGE;
+    if (g && g.setLook) g.setLook(lk.value);
+    if (g && g.setStyle) Promise.resolve(g.setStyle(lk.value === "sat" ? "sat" : "map")).then(() => skiQuelle(g)); // Kartenstil folgt dem Look, Quelle wird nachgezogen
   };
   $("#skiall").onclick = () => {
     S.sel = -1;

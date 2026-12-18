@@ -52,6 +52,7 @@ Eine Stichprobe soll schnell sein (eine vorhandene Datei mit ohnehin gestartetem
 
 * `test_begriffe_361.py` – Begriffe und Bedienlogik nach [docs/LEITFADEN-BEGRIFFE.md](../docs/LEITFADEN-BEGRIFFE.md): die entfallenen Wörter dürfen in sichtbaren Texten und im Handbuch nicht wieder auftauchen. Neue Ausnahmen nur mit Grund in `AUSNAHMEN`.
 * `test_bedienkonzept_3132.py` – Bedienkonzept-Politur 3.113.2 (Leitfaden Regeln 45 bis 49) am Quelltext: Rücksprünge nennen das Ziel, „exportieren“/„importieren“, Tippflächen und `aria-label` der Symbolknöpfe, „Schließen“ im Blatt „Mehr“, Name der Zustandszeile, Übersetzungen der neuen Texte. In `tests/testkarte.json` eingetragen.
+* `test_ski_satellit_3122_ui.py` – 3.122.0 Ski-Ansicht: Darstellung „Satellit“ (dritte Option, Speicherung, Stil sat, Quelle Esri, Stufe, Rückfall auf das Kartenbild, Quelle im Bildexport; Attrappen-Kacheln).
 * `test_wander_satellit_3121_ui.py` – 3.121.0 Tagesübersicht: Darstellung „Satellit“ (vierte Option, Speicherung, Stil sat, Quelle Esri, Stufe, Rückfall auf das Kartenbild; Attrappen-Kacheln).
 * `test_mangel_3203_ui.py` – 3.120.3 Höhenachse ab 1000 m, Kopfzeile bei langem Benutzernamen, Pfeil der gebündelten Zeile, Jahresrückblick ohne leeren Rahmen.
 * `test_gelaende_duenn_3120_2.py` / `test_gelaende_naht_3120_2_ui.py` – 3.120.2 Alpha-Pixel, dünne Gräben, Saum zwischen feinem Netz und Umgebung, Prüfbericht (ab 3.120.3 ohne Knopf „Gitter zeigen“).

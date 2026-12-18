@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.122.0](3.122.0.md) – Ski-Ansicht: Darstellung „Satellit“ (Esri) als dritte Option, hohe Auflösung, Rückfall auf das Kartenbild.
 - [3.121.0](3.121.0.md) – Tagesübersicht: Darstellung „Satellit“ (Esri) als vierte Option, hohe Auflösung, Rückfall auf das Kartenbild.
 - [3.120.3](3.120.3.md) – Fehlerbehebung: Knöpfe „Diagnose“ und „Gitter zeigen“ entfernt; Höhenachse, Kopfzeile, gebündelte Zeile und Jahresrückblick ohne Darstellungsfehler.
 - [3.120.2](3.120.2.md) – Fehlerbehebung: 3D-Gelände mit Saum zwischen feinem Netz und Umgebung, teiltransparente Höhenpixel, dünne Gräben; Diagnose erweitert, Knopf „Gitter zeigen“.
