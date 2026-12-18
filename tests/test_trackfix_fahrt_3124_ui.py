@@ -102,7 +102,10 @@ def test_fahrt_dialog_schalter_und_anwenden(pw, app_ids, scheme):
         dlg = pg.locator(".uibox.tfbox")
         expect(dlg.locator("[data-f]").first).to_be_visible(timeout=ms(20000))
         sw = dlg.locator(".tfrm")
-        expect(sw).to_be_hidden()                                   # erst nach dem Haken in der Zeile
+        assert dlg.locator("[data-f]").first.is_checked()           # 3.126.1: eine sichere Fahrt ist vorgewählt
+        expect(sw).to_be_visible()
+        dlg.locator("[data-f]").first.uncheck()
+        expect(sw).to_be_hidden()                                   # der Schalter gehört zum Haken in der Zeile
         dlg.locator("[data-f]").first.check()
         expect(sw).to_be_visible()
         expect(sw).to_contain_text("Auch aus dem Track entfernen")

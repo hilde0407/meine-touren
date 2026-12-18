@@ -173,8 +173,35 @@ def interpolate(pts, bad, alt_only=False):
     return out
 
 
-def find_fast(pts, vmax_kmh, window_s=120, min_m=400):
-    """Zusammenhängende Abschnitte (Indexbereiche), in denen das Tempo über ein Zeitfenster dauerhaft über der Grenze liegt."""
+# ---- Fahrt oder nur schneller Abschnitt? (3.126.1) ----
+# find_fast liefert alle Abschnitte über dem Dauertempo (LIMITS, walk 12 km/h über 120 s): das sind Kandidaten, im Dialog „Track korrigieren“ sichtbar.
+# Als „Fahrt“ (f["fahrt"]) gilt davon nur, was sicher motorisiert ist; nur Fahrten sind vorgewählt und zählen in der Datenpflege. Begründung aus Volkers Touren (Wandern):
+#   Ø >= FAHRT_FAKTOR x Dauertempo (1,7 x 12 = 20,4 km/h; Laufen 37, Rad 85): Wanderer erreichen im Laufschritt/Trailrunning bis ca. 19 km/h über Minuten (falsch
+#     positiv waren 15 bis 19 km/h, 21 und mehr km/h waren immer Fahrten).
+#   Mitte: mind. 1500 m und 240 s (kurze Stücke mitten im Track sind Rauschen, Laufen, kurzer Bus: falsch positiv waren 445 bis 1444 m); Ende/Anfang: mind. 800 m und 90 s
+#     (dort spricht die Lage für eine Fahrt; falsch positiv war nur 463 m / 83 s).
+#   mind. 8 Punkte (zwei, drei Punkte weit auseinander sind Sprung, keine Fahrt); ein Stück unter 60 s mit Spitze über 100 km/h ist ein Ausreißer.
+FAHRT_FAKTOR = 1.7
+FAHRT_MITTE = (1500, 240)
+FAHRT_RAND = (800, 90)
+FAHRT_PUNKTE = 8
+SPRUNG_KMH = 100
+SPRUNG_S = 60
+
+
+def _ist_fahrt(pts, f, vmax_kmh, faktor):
+    """True, wenn der Abschnitt f (aus find_fast) eine Fahrt ist (Regel siehe oben)."""
+    if f["avg"] < vmax_kmh * faktor or f["i1"] - f["i0"] + 1 < FAHRT_PUNKTE:
+        return False
+    if f["s"] < SPRUNG_S and f["max"] > SPRUNG_KMH:
+        return False
+    m_min, s_min = FAHRT_RAND if trim_kind(pts, f) else FAHRT_MITTE
+    return f["m"] >= m_min and f["s"] >= s_min
+
+
+def find_fast(pts, vmax_kmh, window_s=120, min_m=400, faktor=FAHRT_FAKTOR):
+    """Zusammenhängende Abschnitte (Indexbereiche), in denen das Tempo über ein Zeitfenster dauerhaft über der Grenze liegt. Ø liegt immer über der Grenze
+    (3.126.1: die Ränder des Zeitfensters werden auf das Stück mit dem größten Überschuss gekürzt). Je Abschnitt `fahrt`: sicher eine Fahrt (siehe _ist_fahrt)."""
     n = len(pts)
     if n < 3 or pts[0][3] is None or pts[-1][3] is None:
         return []
@@ -192,6 +219,7 @@ def find_fast(pts, vmax_kmh, window_s=120, min_m=400):
                 for k in range(i, j + 1):
                     flag[k] = True
     out, i = [], 0
+    v0 = vmax_kmh / 3.6
     while i < n:
         if not flag[i]:
             i += 1
@@ -207,13 +235,30 @@ def find_fast(pts, vmax_kmh, window_s=120, min_m=400):
             i0 += 1
         while i1 > i0 and seg_v(i1 - 1) <= vmax_kmh:
             i1 -= 1
+        best, cur, c0, b0, b1 = 0.0, 0.0, i0, i0, i0          # 3.126.1: Stück mit dem größten Überschuss über die Grenze (Ø > Grenze), langsame Ränder fallen weg
+        for x in range(i0, i1):
+            a, b = pts[x], pts[x + 1]
+            if a[3] is None or b[3] is None:
+                cur, c0 = 0.0, x + 1
+                continue
+            if cur <= 0:
+                cur, c0 = 0.0, x
+            cur += hav(a, b) - v0 * (b[3] - a[3]) / 1000
+            if cur > best:
+                best, b0, b1 = cur, c0, x + 1
+        if best > 0:
+            i0, i1 = b0, b1
+        else:
+            i = k + 1
+            continue
         dist = sum(hav(pts[x], pts[x + 1]) for x in range(i0, i1))
         secs = ((pts[i1][3] or 0) - (pts[i0][3] or 0)) / 1000
         if dist >= min_m and secs > 0:
             mx = max((hav(pts[x], pts[x + 1]) / max(1, (pts[x + 1][3] - pts[x][3]) / 1000) * 3.6 for x in range(i0, i1)
                       if pts[x][3] is not None and pts[x + 1][3] is not None), default=0)
-            out.append({"i0": i0, "i1": i1, "m": round(dist), "s": round(secs), "avg": round(dist / secs * 3.6, 1), "max": round(mx, 1),
-                        "t0": pts[i0][3] // 1000})
+            f = {"i0": i0, "i1": i1, "m": round(dist), "s": round(secs), "avg": round(dist / secs * 3.6, 1), "max": round(mx, 1), "t0": pts[i0][3] // 1000}
+            f["fahrt"] = _ist_fahrt(pts, f, vmax_kmh, faktor)
+            out.append(f)
         i = k + 1
     return out
 
@@ -431,7 +476,7 @@ def plan_cut(pts, sections=(), marked=(), trim=True):
 
 FAHRT_KINDS = ("walk", "run", "bike")      # 3.126.0: nur Sportarten, bei denen Dauertempo (LIMITS) eine Fahrt verrät; Ski, Gleitschirm & Co. (kind „other“) werden nie als Fahrt gemeldet
 FAHRT_REST_M = 1000        # 3.126.0: Nach dem Abschneiden müssen mindestens so viele Meter echter Weg bleiben (sonst ist die ganze Tour eine Fahrt: Sportart prüfen, nicht kürzen)
-FAHRT_REGEL = f"fahrt1:{PARK_M}:{FAHRT_REST_M}:{','.join(FAHRT_KINDS)}"      # fließt in die Cache-Kennung der Datenpflege ein (Regeln geändert -> neu prüfen)
+FAHRT_REGEL = f"fahrt2:{PARK_M}:{FAHRT_REST_M}:{','.join(FAHRT_KINDS)}:{FAHRT_FAKTOR}:{FAHRT_MITTE}:{FAHRT_RAND}:{FAHRT_PUNKTE}:{SPRUNG_KMH}:{SPRUNG_S}"      # fließt in die Cache-Kennung der Datenpflege ein (Regeln geändert -> neu prüfen)
 
 
 def fahrten(tid, mode="interpolate"):
@@ -452,6 +497,8 @@ def fahrten(tid, mode="interpolate"):
     fast = find_fast(keep, LIMITS[kind(t["sport"])][1])
     out = []
     for k, f in enumerate(fast):
+        if not f["fahrt"]:                                  # 3.126.1: nur sichere Fahrten; die übrigen bleiben Kandidaten im Dialog (k bleibt die Nummer dort)
+            continue
         tk = trim_kind(keep, f)
         dr, pr = plan_cut(keep, [f])
         if len(keep) - len(dr) < 5:

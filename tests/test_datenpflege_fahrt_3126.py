@@ -11,7 +11,7 @@ from tests.test_core import fresh  # noqa: F401,E402
 from tests.test_messwerte import _client  # noqa: E402
 from app import datenpflege as dp, db, jobs, routes, tracks, trackfix  # noqa: E402
 
-STEP = {"w": 0.0000783, "d": 0.00091, "p": 0.0, "r": 0.00036, "s": 0.0014}      # Länge je 5 s: Gehen 6 m, Auto ~70 m, Stillstand, Rad ~28 m (20 km/h), schnell ~107 m (77 km/h)
+STEP = {"w": 0.0000783, "d": 0.00091, "p": 0.0, "r": 0.00036, "s": 0.0014, "t": 0.0016}      # Länge je 5 s: Gehen 6 m, Auto ~70 m, Stillstand, Rad ~28 m (20 km/h), schnell ~107 m (77 km/h)
 _TAG = [0]
 
 
@@ -173,7 +173,7 @@ def test_sportarten_mit_hohem_tempo_werden_nicht_gemeldet():
     _pruefen(c)
     assert _zeile(c)["n"] == 0
     assert trackfix.kind("alpine_ski") == "other" and trackfix.kind("paragliding") == "other"
-    r = _tour("Rad mit Auto", [("r", 1500), ("s", 60), ("p", 10)], sport="touringbicycle", typ="biking")     # 77 km/h > 50: Fahrt auch bei Radtouren
+    r = _tour("Rad mit Auto", [("r", 1500), ("t", 60), ("p", 10)], sport="touringbicycle", typ="biking")     # 88 km/h >= 1,7 x 50: Fahrt auch bei Radtouren (77 km/h wäre nur ein schneller Abschnitt)
     _pruefen(c)
     assert _liste(c)[r]["fahrt"]["art"] == "ende"
 
