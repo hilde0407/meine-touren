@@ -3298,6 +3298,6 @@ html.mob .mtt{bottom:calc(112px + env(safe-area-inset-bottom))}
 .pkmeta{display:flex;flex-wrap:wrap;gap:0 14px}.pkakt{flex:0 0 auto}.pkakt .btn{white-space:nowrap}
 html.mob .pkakt{width:100%}html.mob .pkakt .btn{flex:1 1 auto;min-height:44px}
 /* 3.120.3 Kopfzeile: die Navigation behält ihre Breite (ein langer Benutzername darf das Suchfeld nicht über „Statistik“ schieben), Name wird gekürzt */
-@media(min-width:701px){.top nav{flex:none}.umenu .un{max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(min-width:1100px){.top nav{flex:none}.umenu .un{max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* 3.120.3 gebündelte Zeile der Tourenliste am Handy: Platz rechts für den Pfeil, er überdeckt „5 Fotos“ nicht mehr */
 html.mob .tl button.trgb.tr{padding-right:40px}
