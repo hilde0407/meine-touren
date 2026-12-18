@@ -41,7 +41,7 @@ const PFL_ZF_NOTIZ = {uebernommen: "Notiz wird übernommen", angehaengt: "Notiz 
 function pflZfListe(v) {
   const z = [];
   if (PFL_ZF_NOTIZ[v.notiz]) z.push(PFL_ZF_NOTIZ[v.notiz]);
-  if (v.fotos) z.push(v.fotos === 1 ? "1 Foto (fest zugeordnet)" : `${fmtZahl(v.fotos, 0)} Fotos (fest zugeordnet)`);
+  if (v.fotos) z.push(fmtAnzahl(v.fotos, "Foto", "Fotos") + " (fest zugeordnet)");
   if (v.videos) z.push(v.videos === 1 ? "1 Video" : `${fmtZahl(v.videos, 0)} Videos`);
   if (v.wegpunkte) z.push(v.wegpunkte === 1 ? "1 Wegpunkt" : `${fmtZahl(v.wegpunkte, 0)} Wegpunkte`);
   if (v.tags) z.push(v.tags === 1 ? "1 Schlagwort" : `${fmtZahl(v.tags, 0)} Schlagwörter`);
