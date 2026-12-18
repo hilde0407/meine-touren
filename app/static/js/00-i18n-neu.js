@@ -5174,4 +5174,13 @@ In der Mitte entsteht eine Lücke (keine Linie, keine Strecke). || A gap is left
 Eigene Stücke entfernt: {} || Own sections removed: {} || Tronçons choisis retirés : {} || Tramos propios quitados: {}
 , {} selbst entfernt || , {} removed by you || , {} retiré(s) par vous || , {} quitado(s) por ti
 {} entfernt. || {} removed. || {} retiré(s). || {} quitado(s).
+GPS ist aus – die Aufzeichnung startet die Ortung || GPS is off – the recording starts location tracking || GPS désactivé – l’enregistrement lance la localisation || GPS apagado: la grabación inicia la ubicación
+GPS aus – zuletzt ±{} m || GPS off – last ±{} m || GPS coupé – dernier ±{} m || GPS apagado: último ±{} m
+Kein GPS-Signal gefunden || No GPS signal found || Aucun signal GPS trouvé || No se encontró señal GPS
+GPS prüfen || Check GPS || Vérifier le GPS || Comprobar GPS
+Prüft den Empfang höchstens 2 Minuten und schaltet sich dann selbst ab. || Checks reception for 2 minutes at most, then switches itself off. || Vérifie la réception pendant 2 minutes au maximum, puis se coupe tout seul. || Comprueba la recepción como máximo 2 minutos y luego se apaga sola.
+GPS aus nach {} || GPS off after {} || GPS coupé dans {} || GPS se apaga en {}
+GPS beim Öffnen vorwärmen || Warm up GPS when opening || Préchauffer le GPS à l’ouverture || Calentar el GPS al abrir
+Zeigt gleich die Genauigkeit, braucht aber Akku, solange die Seite offen ist. Aus: GPS nur mit „GPS prüfen“. || Shows the accuracy right away but uses battery while the page is open. Off: GPS only with “Check GPS”. || Affiche tout de suite la précision, mais consomme de la batterie tant que la page est ouverte. Désactivé : GPS seulement avec « Vérifier le GPS ». || Muestra enseguida la precisión, pero gasta batería mientras la página está abierta. Desactivado: GPS solo con «Comprobar GPS».
+Standort ausgeschaltet, um Akku zu sparen. Zum Fortsetzen „Mein Standort“ antippen. || Location switched off to save battery. Tap “My location” to continue. || Position désactivée pour économiser la batterie. Touchez « Ma position » pour continuer. || Ubicación apagada para ahorrar batería. Toca «Mi ubicación» para continuar.
 `;

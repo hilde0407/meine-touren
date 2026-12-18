@@ -333,7 +333,7 @@ VIEWS.admin = async (_, q) => {
     }
   };
   poll();
-  pollTimer = setInterval(poll, 2000);
+  pollTimer = setInterval(() => document.visibilityState !== "hidden" && poll(), 2000);      // 3.125.1: nicht im Hintergrund abfragen (Akku)
 };
 
 /* 3.58.0 Rückprüfung: Sichtbarkeit aller zu Komoot hochgeladenen Touren nachlesen (nur lesend, in kleinen Gruppen nacheinander, mit Fortschritt).

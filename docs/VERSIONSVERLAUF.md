@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.125.1 – Fehlerbehebung: Akku, Ortung nur auf Wunsch
+
+- Seite „Aufzeichnen“ (bereit): keine dauerhafte Ortung des Browsers mehr beim Öffnen; **GPS prüfen** (höchstens 2 Minuten, endet bei Seitenwechsel/Hintergrund/Start) und Schalter **GPS beim Öffnen vorwärmen** (Standard aus). Karte „Mein Standort“ endet bei Seitenwechsel, Hintergrund und nach 10 Minuten. Takte (Aufzeichnung, Verwaltung, Offline-Hinweis, Live-Abfrage der Karte) ruhen bei unsichtbarer Seite.
+
 ## Version 3.125.0 – Track korrigieren: Lücke, Ende kürzen, Stück entfernen
 
 - Fahrt in der Mitte: Lücke statt gerader Linie (GPX mit zweitem Teilstück, Karte, Höhenprofil, PDF ohne Verbindung, keine Strecke über die Lücke). Reicht die Fahrt bis zum Ende (Parkplatz danach) oder beginnt sie am Anfang, wird der Track gekürzt (Tourende bzw. Start und Dauer passen sich an). Neu im Dialog: **Stück entfernen …** (Ende, Anfang oder Mitte, Regler und Karte, mehrere Stücke, Rückfrage, Original bleibt, wiederherstellbar).

@@ -49,17 +49,44 @@ VIEWS.map = async () => {
   if (!viewer) api("/api/settings").then(c => (liveMode = c.live_mode || "off")).catch(() => {});
   box.insertAdjacentHTML(
     "afterbegin",
-    `<div class="box"><button class="chip" id="mloc" aria-pressed="false" aria-label="Mein Standort" title="Meinen Standort auf der Karte zeigen"><span aria-hidden="true">⌖</span><span class="lbl"> Mein Standort</span></button><button class="chip" id="mlive" style="display:none" title="Zuletzt gemeldeten Standort zeigen">📍 Live</button></div>`
+    `<div class="box"><button class="chip" id="mloc" aria-pressed="false" aria-label="Mein Standort" title="Meinen Standort auf der Karte zeigen"><span aria-hidden="true">⌖</span><span class="lbl"> Mein Standort</span></button><button class="chip" id="mlive" style="display:none" title="Zuletzt gemeldeten Standort zeigen">📍 Live</button><span class="mlocn" id="mlocn" role="status" hidden></span></div>`
   );
-  const stop = () => {
+  /* 3.125.1: Der Standort läuft nur, solange die Karte sichtbar ist, und höchstens 10 Minuten ohne erneutes Antippen (Akku). Seitenwechsel (die Karte wird dabei abgebaut,
+     ohne dass sie „unload“ meldet), unsichtbare Seite und Ablauf der Zeit beenden ihn; die Live-Standort-Sendung hängt am selben Watch und endet mit ihm. */
+  const MLOC_MAX = 10 * 60 * 1000;
+  let mlocT = null;
+  const mlocNote = t => {
+    const n = $("#mlocn");
+    if (n) (n.textContent = t || ""), (n.hidden = !t);
+  };
+  const mlocOff = () => {
+    clearTimeout(mlocT);
+    mlocT = null;
+    window.removeEventListener("hashchange", onHash);
+    document.removeEventListener("visibilitychange", onVis);
+  };
+  const stop = (note, auto) => {
     if (watch != null) navigator.geolocation.clearWatch(watch);
     watch = null;
+    mlocOff();
     meL.clearLayers();
     $("#mloc") && ($("#mloc").classList.remove("on"), $("#mloc").setAttribute("aria-pressed", "false"));
+    mlocNote(auto ? "Standort ausgeschaltet, um Akku zu sparen. Zum Fortsetzen „Mein Standort“ antippen." : "");
   };
+  function onHash() {
+    stop(null, false);
+  }
+  function onVis() {
+    if (document.visibilityState === "hidden" && watch != null) stop(null, true);
+  }
   $("#mloc").onclick = () => {
     if (watch != null) return stop();
     if (!navigator.geolocation) return uiAlert("Dieses Gerät kann keinen Standort bestimmen.");
+    mlocNote("");
+    window.addEventListener("hashchange", onHash);
+    document.addEventListener("visibilitychange", onVis);
+    clearTimeout(mlocT);
+    mlocT = setTimeout(() => watch != null && stop(null, true), MLOC_MAX);
     $("#mloc").classList.add("on");
     $("#mloc").setAttribute("aria-pressed", "true");
     first = true;
@@ -97,6 +124,7 @@ VIEWS.map = async () => {
   };
   const poll = async () => {
     if (!$("#mlive")) return clearInterval(timer);
+    if (document.visibilityState === "hidden") return;      // 3.125.1: im Hintergrund nicht abfragen (Akku, Netz)
     try {
       const p = await api("/api/live");
       lastLive = p && p.lat != null ? p : null;

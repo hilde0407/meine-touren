@@ -141,7 +141,7 @@ function recNavSync(st) {
   recNavPaint();
 }
 if (recApp()) {
-  setInterval(() => recNav.st.state === "recording" && recNavPaint(), 1000);
+  setInterval(() => recNav.st.state === "recording" && document.visibilityState !== "hidden" && recNavPaint(), 1000);
   setInterval(() => document.visibilityState !== "hidden" && recNavSync(), 5000);
   addEventListener("hashchange", () => recNavSync());
   window.addEventListener("mtresume", () => recNavSync());
@@ -179,11 +179,27 @@ const recGpsLive = st => {
   if (!(st.fix_acc_m > 0)) return ["ok", "GPS bereit"];
   return st.fix_acc_m > 25 ? ["warn", `GPS ungenau, ±${nf(st.fix_acc_m, 0)}\u00a0m`] : ["ok", `GPS ±${nf(st.fix_acc_m, 0)}\u00a0m`];
 };
+/* 3.125.1: Vor dem Start läuft die Ortung des Browsers nicht mehr von selbst (Akku): „GPS prüfen“ startet sie für höchstens 2 Minuten; wer „GPS beim Öffnen vorwärmen“ einschaltet, bekommt das frühere Verhalten (g.warm). Die Aufzeichnung selbst holt ihren Standort in der App (Recorder), nicht über diese Seite. */
+const REC_GPS_MAX = 120000;
 const recGpsIdle = g => {
   if (g.perm === false) return ["bad", "Standort-Berechtigung fehlt"];
   if (g.on === false) return ["bad", "GPS ist ausgeschaltet"];
-  if (g.acc > 0) return g.acc > 25 ? ["warn", `GPS ungenau, ±${nf(g.acc, 0)}\u00a0m`] : ["ok", `GPS bereit, ±${nf(g.acc, 0)}\u00a0m`];
-  return g.watch ? ["search", "Suche GPS …"] : ["", "GPS ist eingeschaltet"];
+  if (g.acc > 0 && g.watch) return g.acc > 25 ? ["warn", `GPS ungenau, ±${nf(g.acc, 0)}\u00a0m`] : ["ok", `GPS bereit, ±${nf(g.acc, 0)}\u00a0m`];
+  if (g.watch) return ["search", "Suche GPS …"];
+  if (g.err) return ["warn", "Kein GPS-Signal gefunden"];
+  if (g.warm) return ["", "GPS ist eingeschaltet"];
+  if (g.acc > 0) return ["", `GPS aus – zuletzt ±${nf(g.acc, 0)}\u00a0m`];
+  return ["", "GPS ist aus – die Aufzeichnung startet die Ortung"];
+};
+/* Knopf „GPS prüfen“ und Hinweis darunter: [Knopfwort oder "" (kein Knopf), Hinweis] */
+const recGpsBtn = g => {
+  const can = g.perm !== false && g.on !== false && !g.warm && !!navigator.geolocation && !!window.isSecureContext;
+  if (!can) return ["", ""];
+  if (g.watch) {
+    const s = Math.max(0, Math.ceil(((g.until || 0) - Date.now()) / 1000));
+    return ["", `GPS aus nach ${Math.floor(s / 60)}:${fmtPad2(s % 60)}`];
+  }
+  return [g.err ? "Noch einmal versuchen" : "GPS prüfen", "Prüft den Empfang höchstens 2 Minuten und schaltet sich dann selbst ab."];
 };
 
 /* ---- Sportart: die Favoriten, zuletzt genutzte zuerst (je Gerät gemerkt); eine zuletzt genutzte Aktivität außerhalb der Favoriten steht vorn dabei ---- */
@@ -493,7 +509,8 @@ function recIdleHtml(A, st, g, sel) {
     open = recBkOpen().length + (recKeep() ? 1 : 0),
     photos = recHas("photoInfo") ? recPhotoInfo().pending || 0 : 0,
     bk = recBk(),
-    [q, txt] = recGpsIdle(g);
+    [q, txt] = recGpsIdle(g),
+    gb = recGpsBtn(g);
   const hint = (id, title, text, btn) => `<div class="rechint" id="${id}"><span><b>${title}</b> <span>${text}</span></span>${btn || ""}</div>`;
   let hints = "",
     later = "";            // nichts, was das Starten hindert: steht unter dem Start-Knopf
@@ -514,6 +531,7 @@ function recIdleHtml(A, st, g, sel) {
   const dev = recDevice();
   return `<div class="rec" data-s="idle"><div class="sec mt0"><h2>Aufzeichnen</h2></div>
     <p class="recgps" id="rgps" data-q="${q}" role="status"><span class="rgi" aria-hidden="true"></span><span id="rgpst">${txt}</span></p>
+    <div class="recgpsb" id="rgpsb"${gb[0] || gb[1] ? "" : " hidden"}><button type="button" class="btn alt" id="rgpsgo"${gb[0] ? "" : " hidden"}>${gb[0]}</button><small class="mut" id="rgpsn">${gb[1]}</small></div>
     ${hints}
     ${sportWahlHtml(cur, {favs: sports.map(x => x[0]), label: recLabel, moreId: "rspm"})}
     <button type="button" class="recstart" id="rstart"><span class="rsd" aria-hidden="true"></span><span>Aufzeichnung starten</span></button>
@@ -524,6 +542,7 @@ function recIdleHtml(A, st, g, sel) {
       <div class="recf"><label class="reclbl" for="rname">Name der Tour (optional)</label><input id="rname" maxlength="120" placeholder="wird sonst automatisch vergeben" autocomplete="off"></div>
       ${recHas("takePhoto") ? `<div class="recf"><label class="reclbl" for="rphm">Fotos während der Aufzeichnung</label><select id="rphm"><option value="now">Sofort hochladen</option><option value="end">Gesammelt am Ende hochladen</option></select></div>` : ""}
       ${recHas("setWeather") ? `<div class="recf"><label class="chk rectog"><input type="checkbox" id="rwxon" ${A.weatherOn() ? "checked" : ""}> <span>Wetterwarnung unterwegs<small class="mut">Gewitter, Starkregen, Sturm, Kälteeinbruch</small></span></label></div>` : ""}
+      <div class="recf"><label class="slck rectog"><input type="checkbox" id="rwarm" ${g.warm ? "checked" : ""}> <span>GPS beim Öffnen vorwärmen<small class="mut">Zeigt gleich die Genauigkeit, braucht aber Akku, solange die Seite offen ist. Aus: GPS nur mit „GPS prüfen“.</small></span></label><small class="mut swok" id="rwarmok" role="status"></small></div>
       <div class="recf"><span class="reclbl" id="rlhl">Live-Standort für einen Kontakt</span><div class="recpair"><select id="rlh" aria-labelledby="rlhl"><option value="3">3 Stunden</option><option value="12" selected>12 Stunden</option><option value="24">24 Stunden</option><option value="72">3 Tage</option></select><button type="button" class="btn alt" id="rlink">Link teilen</button></div><div id="rlmsg" class="mut fs13" role="status"></div></div>
       <div class="recf"><span class="reclbl">Startseite der App</span>${recStartChoice()}<small class="mut"><span>Gilt auf diesem Handy.</span> <span>Läuft eine Aufzeichnung, öffnet die App immer diese Seite.</span></small></div>
 ${typeof isViewer === "function" && isViewer() ? "" : `      <div class="recf"><span class="reclbl">Dieses Gerät</span><div id="rdev" class="recdev" role="status">${dev ? "Wird geprüft …" : "<span>Diese App-Fassung meldet das Handy noch nicht als Aufzeichnungsgerät an.</span> <span>Mit der aktuellen App (ab 3.49.0) erscheint es unter „Meine Geräte“.</span>"}</div></div>`}
@@ -634,7 +653,8 @@ VIEWS.record = async () => {
     sel = null,          // gewählte Sportart, Namensentwurf und offene Einstellungen überstehen einen Neuaufbau der Seite (Rückkehr aus den Android-Einstellungen)
     draft = "",
     setOpen = false;
-  const gps = {perm: true, on: true, acc: 0, watch: false};
+  const gps = {perm: true, on: true, acc: 0, watch: false, warm: recLs("mt_rec_warm") === "1", until: 0, err: false};
+  let gpsTick = null;
   const on = (id, f) => $(id) && ($(id).onclick = f);
   const listen = (ev, f, t = window) => (t.addEventListener(ev, f), offs.push(() => t.removeEventListener(ev, f)));
   const here = () => location.hash.replace(/^#\/?/, "").split(/[/?]/)[0] === "record";
@@ -645,26 +665,53 @@ VIEWS.record = async () => {
       } catch (e) {}
       watch = null;
     }
+    clearInterval(gpsTick);
+    gpsTick = null;
     gps.watch = false;
+    gps.until = 0;
   };
   const gpsShow = () => {
-    const [q, txt] = kind === "idle" ? recGpsIdle(gps) : recGpsLive(st);
+    const idle = kind === "idle",
+      [q, txt] = idle ? recGpsIdle(gps) : recGpsLive(st);
     if ($("#rgps")) $("#rgps").dataset.q = q;
     if ($("#rgpst") && $("#rgpst").dataset.t !== txt) ($("#rgpst").dataset.t = txt), ($("#rgpst").textContent = txt);
+    if (!idle || !$("#rgpsb")) return;
+    const [lbl, note] = recGpsBtn(gps);
+    if ($("#rgpsgo")) {
+      $("#rgpsgo").hidden = !lbl;
+      if (lbl && $("#rgpsgo").dataset.t !== lbl) ($("#rgpsgo").dataset.t = lbl), ($("#rgpsgo").textContent = lbl);
+    }
+    if ($("#rgpsn") && $("#rgpsn").dataset.t !== note) ($("#rgpsn").dataset.t = note), ($("#rgpsn").textContent = note);
+    $("#rgpsb").hidden = !lbl && !note;
   };
-  /* bereit: Ortung des Browsers mitlaufen lassen (nur mit erteilter Berechtigung und sichtbarer Seite) – zeigt die Genauigkeit und wärmt das GPS vor */
+  /* bereit: Ortung des Browsers (nur mit erteilter Berechtigung und sichtbarer Seite) – zeigt die Genauigkeit und wärmt das GPS vor.
+     Nur auf Wunsch („GPS prüfen“, höchstens 2 Minuten) oder mit dem Schalter „GPS beim Öffnen vorwärmen“ (dann bis zum Verlassen der Seite). */
   const gpsStart = () => {
     gpsStop();
     if (kind !== "idle" || !gps.perm || document.visibilityState === "hidden" || !navigator.geolocation || !window.isSecureContext) return;
     try {
       gps.watch = true;
+      gps.err = false;
+      if (!gps.warm) {
+        gps.until = Date.now() + REC_GPS_MAX;
+        gpsTick = setInterval(() => {
+          if (Date.now() >= gps.until) return gpsStop(), gpsShow();      // Zeit um: GPS aus (die letzte Genauigkeit bleibt als „zuletzt“ stehen)
+          gpsShow();
+        }, 1000);
+      }
       watch = navigator.geolocation.watchPosition(
-        p => ((gps.acc = p.coords.accuracy || 0), gpsShow()),
-        () => ((gps.watch = false), (gps.acc = 0), gpsShow()),
+        p => ((gps.acc = p.coords.accuracy || 0), (gps.err = false), (gps.watch = true), gpsShow()),
+        () => {
+          gps.acc = 0;
+          gps.err = true;
+          if (!gps.warm) gpsStop();
+          gps.watch = false;
+          gpsShow();
+        },
         {enableHighAccuracy: true, maximumAge: 5000, timeout: 60000}
       );
     } catch (e) {
-      gps.watch = false;
+      gpsStop();
     }
   };
   recOff = () => {
@@ -735,6 +782,7 @@ VIEWS.record = async () => {
         name = $("#rname") ? $("#rname").value.trim() : "";
       recSportUsed(sport);
       recUp.note = "";
+      gpsStop();                       // die Aufzeichnung holt den Standort selbst (App), die Prüfung der Seite endet sofort
       sel = null;
       draft = "";
       if ($("#rname")) $("#rname").value = "";
@@ -823,7 +871,19 @@ VIEWS.record = async () => {
     }
     recBkFill();
     deviceLine();
-    gpsStart();
+    if (gps.warm && watch === null) gpsStart();
+    on("#rgpsgo", () => (gpsStart(), gpsShow()));
+    if ($("#rwarm"))
+      $("#rwarm").onchange = e => {
+        gps.warm = e.target.checked;
+        recLs("mt_rec_warm", gps.warm ? "1" : null);
+        if ($("#rwarmok")) $("#rwarmok").textContent = "Einstellung gespeichert";
+        gpsStop();
+        gps.err = false;
+        gps.acc = 0;
+        if (gps.warm) gpsStart();
+        gpsShow();
+      };
     gpsShow();
     recAuto();
   };
@@ -875,7 +935,7 @@ VIEWS.record = async () => {
     recWeather();
     photoInfo();
     pollTimer = setInterval(() => {
-      if (!here()) return;
+      if (!here() || document.visibilityState === "hidden") return;      // 3.125.1: im Hintergrund nicht abfragen; beim Zurückkommen holt der nächste Takt den Stand
       const n = recStatus();
       if (n.state !== lastState) return draw();
       st = n;
@@ -957,12 +1017,12 @@ VIEWS.record = async () => {
       } catch (e) {}
       map = null;
     }
-    gpsStop();
+    const k = st.state === "recording" || st.state === "paused" ? "live" : st.state === "finished" || (st.state === "idle" && recUp.phase === "saved") ? "done" : "idle";
+    if (k !== "idle") gpsStop();            // eine laufende Prüfung übersteht den Neuaufbau der Bereit-Seite (z. B. Rückkehr aus den Android-Einstellungen)
     if (kind === "idle") {
       if ($("#rname")) draft = $("#rname").value;
       if ($("#rset")) setOpen = $("#rset").open;
     }
-    const k = st.state === "recording" || st.state === "paused" ? "live" : st.state === "finished" || (st.state === "idle" && recUp.phase === "saved") ? "done" : "idle";
     kind = k;
     if (k === "idle") {
       gps.perm = !!A.hasPermission();
@@ -987,7 +1047,10 @@ VIEWS.record = async () => {
   listen("mtphoto", () => here() && kind === "live" && recFill(recStatus()));
   listen("mtperm", () => here() && kind === "idle" && draw());
   listen("mtresume", () => here() && (kind === "idle" ? draw() : recNavSync()));
-  listen("visibilitychange", () => (document.visibilityState === "hidden" ? gpsStop() : kind === "idle" && here() && (gpsStart(), gpsShow())), document);
+  listen("visibilitychange", () => {
+    if (document.visibilityState === "hidden") return gpsStop(), (gps.acc = 0), (gps.err = false);
+    if (kind === "idle" && here()) (gps.warm && gpsStart(), gpsShow());      // ohne Schalter bleibt das GPS aus, bis „GPS prüfen“ getippt wird
+  }, document);
   draw();
 };
 

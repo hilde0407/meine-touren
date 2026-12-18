@@ -2243,6 +2243,8 @@ html .rec .btn,html .rec .btn.sm{min-height:48px;display:inline-flex;align-items
 .recset>summary::after{content:"";margin-left:auto;margin-right:6px;width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .15s}
 .recset[open]>summary::after{transform:rotate(-135deg)}
 .recsetb{padding:2px 0 8px}.recf{margin:0 0 18px}.recf>small{display:block;margin-top:6px;font-size:14px}
+.recgpsb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-6px 0 16px}.recgpsb[hidden]{display:none}.recgpsb .btn{min-height:44px}.recgpsb small{font-size:14px}
+.mapui .mlocn{font-size:14px;color:#fff;max-width:280px;line-height:1.3}.mapui .mlocn[hidden]{display:none}
 .rectog{display:flex;align-items:center;min-height:48px;margin:0}.rectog small{display:block;font-size:14px}
 .recpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rec .recpair .btn{min-height:48px}
 .recseg{display:flex;gap:8px;flex-wrap:wrap}.rec .recseg .chip{min-height:48px;padding:6px 18px;font-size:16px}

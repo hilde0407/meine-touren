@@ -7,7 +7,7 @@
   document.body.appendChild(bar);
   const nat = () => { try { return !!(window.MTApp && MTApp.offlineServed && MTApp.offlineServed()); } catch (e) { return false; } };
   const upd = () => (bar.style.display = navigator.onLine && !nat() ? "none" : "block");
-  if (window.MTApp && MTApp.offlineServed) setInterval(upd, 4000);      // App: Hinweis, solange der Server nicht erreichbar ist
+  if (window.MTApp && MTApp.offlineServed) setInterval(() => document.visibilityState !== "hidden" && upd(), 4000);      // App: Hinweis, solange der Server nicht erreichbar ist
   addEventListener("online", upd);
   addEventListener("offline", upd);
   upd();

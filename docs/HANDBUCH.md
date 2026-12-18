@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.125.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.125.1**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -851,7 +851,7 @@ Oben schwebt eine Leiste mit Bedienelementen:
 
 Der Hinweistext am Knopf **Heatmap** erklärt den Unterschied: Die Heatmap zeichnet alle Touren in einer Farbe übereinander (häufig begangene Wege leuchten stärker) und ersetzt die farbigen Tracklinien; der Knopf **Strecken** ändert deren Farbe und Breite.
 
-**Am Handy (mit Zähler):** Die Karte bleibt groß; oben stehen nur **Mein Standort** und **Filter & Ebenen**. Der Knopf trägt eine Zahl, sobald etwas eingeschränkt oder zugeschaltet ist (ein Jahr, abgewählte Sportarten, Heatmap, Fotos; „Filter & Ebenen (2 aktiv)“), damit bei geschlossenem Blatt nichts unsichtbar wirkt. Die Fotos-Seite hat nur einen Filter (Gebiet) und bleibt wie sie ist.
+**Am Handy (mit Zähler):** Die Karte bleibt groß; oben stehen nur **Mein Standort** und **Filter & Ebenen**. **Mein Standort** zeigt deine Position, solange die Karte sichtbar ist, höchstens 10 Minuten nach dem Antippen; beim Wechsel der Seite, im Hintergrund und nach Ablauf der Zeit schaltet es sich zum Akkusparen aus (Hinweis auf der Karte, erneut antippen). Der Knopf trägt eine Zahl, sobald etwas eingeschränkt oder zugeschaltet ist (ein Jahr, abgewählte Sportarten, Heatmap, Fotos; „Filter & Ebenen (2 aktiv)“), damit bei geschlossenem Blatt nichts unsichtbar wirkt. Die Fotos-Seite hat nur einen Filter (Gebiet) und bleibt wie sie ist.
 
 ![Karte mit allen Touren](handbuch/bilder/18-karte.png)
 
@@ -1670,7 +1670,7 @@ Nur die **Ausreißer** brauchen die Strecken selbst; das rechnet **Neu prüfen**
 **Was sie bietet:**
 
 * **GPS-Aufzeichnung** im Hintergrund (auch bei ausgeschaltetem Bildschirm). Das Aufzeichnen steht in der App im Mittelpunkt: **Aufzeichnen** ist der runde Reiter in der Mitte der Tab-Leiste und die Startseite der App (umstellbar auf „Übersicht“ unter *Einstellungen der Aufzeichnung*, als Auswahlreihe **Aufzeichnen / Übersicht** mit Haken beim gewählten Eintrag). Der Reiter zeigt auf jeder Seite, ob eine Aufzeichnung läuft (rot, mit Zeit), pausiert ist oder auf das Hochladen wartet. Zur Wahl stehen deine **Favoriten-Sportarten** (Verwaltung → Sportarten), die zuletzt benutzte vorn und vorgewählt; **Mehr …** zeigt alle übrigen Sportarten nach Kategorien.
-  * **Bereit:** Sportart antippen (die zuletzt genutzte steht vorn), GPS-Zustand ablesen („GPS bereit, ±5 m“), **Aufzeichnung starten**. Route mit Sprachansagen wählst du direkt darunter; Name, Fotomodus, Wetterwarnung und Live-Standort-Link liegen unter **Einstellungen der Aufzeichnung**.
+  * **Bereit:** Sportart antippen (die zuletzt genutzte steht vorn), den Empfang bei Bedarf mit **GPS prüfen** ablesen („GPS bereit, ±5 m“; die Prüfung schaltet sich nach höchstens 2 Minuten selbst ab, beim Verlassen der Seite und beim Start sofort), **Aufzeichnung starten** (sie startet die Ortung selbst). Wer das GPS schon beim Öffnen der Seite laufen lassen will, schaltet unter **Einstellungen der Aufzeichnung** **GPS beim Öffnen vorwärmen** ein (gilt auf diesem Handy, Standard aus; kostet Akku, solange die Seite offen ist). Route mit Sprachansagen wählst du direkt darunter; Name, Fotomodus, Wetterwarnung und Live-Standort-Link liegen unter **Einstellungen der Aufzeichnung**.
   * **Unterwegs:** Zeit und Strecke groß, darunter Aufstieg, Höhe und Tempo, Karte mit Spur; **Foto** und **Wegpunkt** als kleinere Knöpfe, **Pausieren** und **Beenden** groß am unteren Rand. **Beenden** fragt nach („Weiter aufzeichnen“ / „Beenden“).
   * **Fertig:** Die Tour wird von selbst hochgeladen; danach **Tour ansehen**. Ohne Netz steht dort „Wartet auf Netz – wird später gesendet“: Die Aufzeichnung bleibt auf dem Handy und wird gesendet, sobald der Server erreichbar ist. Mit **Später senden, neue Aufzeichnung** kannst du sofort weiter aufzeichnen (die App behält die letzten 10 Aufzeichnungen als Sicherung).
 * **Aufzeichnungsgerät:** Beim ersten Hochladen meldet sich das Handy von selbst unter **Meine Geräte** an („Meine Touren App · <Modell>“, mit Android- und App-Version); seine Touren gehören diesem Gerät. Du kannst es umbenennen. Übertragen werden nur Modell, Android-/App-Version und eine zufällige Kennung der Installation ([Kapitel 4.6](#k4)).

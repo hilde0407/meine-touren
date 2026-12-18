@@ -275,7 +275,7 @@ def test_startseite_der_app(pw, app):
 # ---------------------------------------------------------------------------------------------- bereit
 @pytest.mark.kern                     # Stichprobe im schnellen Kern (tests/README.md)
 def test_bereit_start_sportart_gps(pw, app):
-    pg = _open(pw, app, geo=True)
+    pg = _open(pw, app, geo=True, ls={"mt_rec_warm": "1"})            # 3.125.1: Vorwärmen nur mit dem Schalter (sonst „GPS prüfen“, siehe test_gps_sparsam_3125_ui.py)
     try:
         pg.wait_for_selector("#rstart", timeout=T)
         expect(pg.locator("#rgpst")).to_have_text("GPS bereit, ±5 m", timeout=T)       # Zustand in Worten, nicht nur als Farbe
@@ -650,11 +650,11 @@ def test_breiten_hell_dunkel(pw, app, width, scheme):
 
 
 @pytest.mark.parametrize("lang,words", [
-    ("en", {"start": "Start recording", "tab": "Record", "gps": "GPS is switched on", "set": "Recording settings", "run": "Recording in progress", "pause": "Pause", "stop": "Stop", "ask": "Stop the recording?", "keep": "Keep recording",
+    ("en", {"start": "Start recording", "tab": "Record", "gps": "GPS is off – the recording starts location tracking", "set": "Recording settings", "run": "Recording in progress", "pause": "Pause", "stop": "Stop", "ask": "Stop the recording?", "keep": "Keep recording",
             "wait": "Waiting for network – will be sent later", "retry": "Try again now", "paused": "Paused", "resume": "Resume", "tabrun": "Running"}),
-    ("fr", {"start": "Démarrer l’enregistrement", "tab": "Enregistrer", "gps": "Le GPS est activé", "set": "Réglages de l’enregistrement", "run": "Enregistrement en cours", "pause": "Pause", "stop": "Arrêter",
+    ("fr", {"start": "Démarrer l’enregistrement", "tab": "Enregistrer", "gps": "GPS désactivé – l’enregistrement lance la localisation", "set": "Réglages de l’enregistrement", "run": "Enregistrement en cours", "pause": "Pause", "stop": "Arrêter",
             "ask": "Arrêter l’enregistrement ?", "keep": "Continuer l’enregistrement", "wait": "En attente de réseau – sera envoyé plus tard", "retry": "Réessayer maintenant", "paused": "En pause", "resume": "Reprendre", "tabrun": "En cours"}),
-    ("es", {"start": "Iniciar grabación", "tab": "Grabar", "gps": "El GPS está activado", "set": "Ajustes de la grabación", "run": "Grabación en curso", "pause": "Pausar", "stop": "Detener", "ask": "¿Detener la grabación?",
+    ("es", {"start": "Iniciar grabación", "tab": "Grabar", "gps": "GPS apagado: la grabación inicia la ubicación", "set": "Ajustes de la grabación", "run": "Grabación en curso", "pause": "Pausar", "stop": "Detener", "ask": "¿Detener la grabación?",
             "keep": "Seguir grabando", "wait": "Esperando red: se enviará más tarde", "retry": "Reintentar ahora", "paused": "En pausa", "resume": "Reanudar", "tabrun": "En curso"}),
 ])
 def test_sprachen(pw, app, lang, words):
