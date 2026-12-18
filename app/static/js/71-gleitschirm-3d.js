@@ -49,7 +49,7 @@
   }
   const TEX = {
     map: {url: (z, x, y) => `${TB()}tiles/osm/${z}/${x}/${y}`, attr: "© OpenStreetMap"},
-    sat: {url: (z, x, y) => `${TB()}tiles/sat/${z}/${x}/${y}`, attr: "Esri, Maxar, Earthstar"},
+    sat: {url: (z, x, y) => `${TB()}tiles/sat/${z}/${x}/${y}`, attr: "© Esri, Maxar, Earthstar"},
   };
   const DEM = (z, x, y) => `${TB()}tiles/dem/${z}/${x}/${y}`;
   function TB() {
@@ -847,7 +847,7 @@
       lookPitch = 0,
       pilCam = null;
     const cam = Kamera3D.neu();
-    let skyP = null, skyU = null, skyB = null, lookW = bd && (BD.look === "karte" || BD.look === "sommer") ? BD.look : "schnee", camInfo = null, masten = [], seile = [], subC = new Map();
+    let skyP = null, skyU = null, skyB = null, lookW = bd && (BD.look === "karte" || BD.look === "sommer" || BD.look === "sat") ? BD.look : "schnee", camInfo = null, masten = [], seile = [], subC = new Map();
     let gl, prog, minZ = 1e9, maxZ = -1e9, cx = 0, cy = 0, span = 1, midZ = 0, maxTex = 2048, MAXG = 250, mvp = null, inner = null, outer = null;
     const U = {};
     // zwei kleine, scharfe Bodenbilder (Stufe 17 und 18), die dem Piloten folgen
@@ -1063,11 +1063,18 @@
       gl.drawElements(gl.TRIANGLES, M.nIdx, M.type, 0);
     }
     // Textur eines Netzes: Karte bzw. Satellitenbild feiner als das Höhenmodell, begrenzt auf side Kacheln je Seite und total insgesamt
-    async function meshTex(M, st, side, total) {
+    // 3.121.0 Satellit in der Tagesübersicht (am Boden): bis 4096 Pixel je Seite (Gerätegrenze maxTex), bis 256 Kacheln, Stufe bis 19 (kleine Tour → feiner); fällt z19 aus, gilt Stufe 18
+    const texPar = st => (bd && st === "sat" ? [16, 256, 19] : [16, 144, 18]);
+    async function meshTex(M, st, side, total, zmax = 18) {
+      const r = await meshTex1(M, st, side, total, zmax);
+      return !r.texOk && zmax > 18 && r.zt > 18 ? meshTex1(M, st, side, total, 18) : r;
+    }
+    async function meshTex1(M, st, side, total, zmax) {
       const {tx0, ty0, tw, th, zd} = M;
       side = Math.max(2, Math.min(side, Math.floor(maxTex / 256)));
-      let zt = Math.min(zd + 4, 18);
+      let zt = Math.min(zd + (zmax > 18 ? 5 : 4), zmax);
       while (zt > zd && (tw << (zt - zd) > side || th << (zt - zd) > side || (tw << (zt - zd)) * (th << (zt - zd)) > total)) zt--;
+      M.ztex = zt;
       const f = 2 ** (zt - zd),
         ttw = tw * f,
         tth = th * f,
@@ -1200,7 +1207,7 @@
     /** Karte ↔ Satellit umschalten (Gelände bleibt). */
     self.setStyle = async st => {
       if (!ready || st === style || !TEX[st]) return;
-      const r = await meshTex(inner, st, 16, 144);
+      const r = await meshTex(inner, st, ...texPar(st));
       if (base.isDead()) return;
       if (!r.texOk) {
         if (hooks.onStyleFail) hooks.onStyleFail(st);
@@ -1238,7 +1245,7 @@
       if (base.isDead()) return;
       minZ = M.mn;
       maxZ = M.mx;
-      const t0 = await meshTex(M, style, 16, 144);
+      const t0 = await meshTex(M, style, ...texPar(style));
       if (base.isDead()) return;
       // Zentrum / Größe
       let mnx = 1e9,
@@ -2450,7 +2457,7 @@
     self.getSeile = () => seile; // (Test, nur am Boden) dichte Seillinien je Lift: [{x, y, g, z, d}]
     self.getMasten = () => masten; // (Test, nur am Boden) Liftstützen je Lift: [{x, y, g (Gelände), z (Seil)}]
     self.setLook = l => {
-      if (!bd || (l !== "schnee" && l !== "karte" && l !== "sommer")) return;
+      if (!bd || (l !== "schnee" && l !== "karte" && l !== "sommer" && l !== "sat")) return;
       lookW = l;
       self.redraw();
     };
@@ -2461,7 +2468,7 @@
       return o;
     };
     self.getDet = () => DET.map(L => ({z: L.z, on: L.on, key: L.key, bad: L.bad, st: L.st})); // (Test) scharfe Bodenbilder
-    const meshInfo = M => (M ? {zd: M.zd, gnx: M.gnx, gny: M.gny, w: Math.abs(M.x1 - M.x0), h: Math.abs(M.y1 - M.y0)} : null);
+    const meshInfo = M => (M ? {zd: M.zd, ztex: M.ztex, gnx: M.gnx, gny: M.gny, w: Math.abs(M.x1 - M.x0), h: Math.abs(M.y1 - M.y0)} : null);
     self.getMesh = () => ({inner: meshInfo(inner), outer: meshInfo(outer)}); // (Test) Größe der Netze in Metern
 
     /* ---- 3.120.2 Gelände-Prüfung: Naht zwischen Innen- und Umgebungsnetz ---- */

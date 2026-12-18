@@ -220,7 +220,7 @@ def test_aufbau_kennzahlen_und_reihenfolge(pw, app):
         ids = pg.evaluate("() => [...document.querySelectorAll('#gsbody [id^=tls-wa]')].map(e => e.id)")
         assert ids == ["tls-watag", "tls-waet", "tls-waprof", "tls-wabilanz"], ids
         assert pg.locator("#wamodus .wamb").count() == 4
-        assert pg.locator("#walook option").count() == 3
+        assert pg.locator("#walook option").count() == 4
         body = pg.inner_text("#gsbody")
         assert "Tagesfilm" not in body and "Abfahrt" not in body and "Flug" not in body and "Lift" not in body
         assert pg.errors == [] and pg.fremd == []

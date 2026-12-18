@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.121.0 – Tagesübersicht: Darstellung „Satellit“
+
+- Darstellung der Tagesübersicht: **Sommer, Winter, Kartenbild, Satellit** (Satellitenbild von Esri auf dem Gelände, Quelle „© Esri, Maxar, Earthstar“).
+- Hohe Auflösung: bis 256 Kacheln, Stufe bis 19 (kleine Touren feiner, Gerätegrenze der Textur beachtet); Rückfall auf das Kartenbild mit Meldung, wenn das Satellitenbild fehlt.
+
 ## Version 3.120.3 – Fehlerbehebung: Knöpfe „Diagnose“ und „Gitter zeigen“ entfernt, kleine Darstellungsfehler
 
 - Tagesübersicht: die Knöpfe „Diagnose“ und „Gitter zeigen“ entfallen; die Geländekorrektur (Alpha, dünne Gräben, Saum, Linien) bleibt unverändert.

@@ -4687,6 +4687,7 @@ Dieser Browser kann kein WebGL. Das 3D-Gelände ist nicht möglich, es gilt die 
 Die Höhendaten sind nicht erreichbar. Es gilt die einfache Ansicht ohne Gelände. || The elevation data cannot be reached. The simple view without terrain is used. || Les données d’altitude sont inaccessibles. La vue simple sans terrain s’applique. || No se puede acceder a los datos de altitud. Se usa la vista sencilla sin terreno.
 Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt. || The map image cannot be reached. The terrain is shown without a map. || L’image de la carte est inaccessible. Le terrain est affiché sans carte. || No se puede acceder a la imagen del mapa. El terreno se muestra sin mapa.
 Das Satellitenbild ist nicht erreichbar. || The satellite image cannot be reached. || L’image satellite est inaccessible. || No se puede acceder a la imagen de satélite.
+Das Satellitenbild ist nicht erreichbar. Es gilt das Kartenbild. || The satellite image cannot be reached. The map image is used instead. || L’image satellite est inaccessible. L’image de la carte est utilisée à la place. || No se puede acceder a la imagen de satélite. Se usa la imagen de mapa.
 Höhenprofil des Flugs || Elevation profile of the flight || Profil d’altitude du vol || Perfil de altitud del vuelo
 Steigen ab +0,5 m/s || Climbing from +0.5 m/s || Montée dès +0,5 m/s || Ascenso desde +0,5 m/s
 Gleiten || Gliding || Plané || Planeo

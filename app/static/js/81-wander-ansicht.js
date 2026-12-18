@@ -28,6 +28,7 @@ const WA_LOOKS = [
   ["sommer", "Sommer"],
   ["schnee", "Winter"],
   ["karte", "Kartenbild"],
+  ["sat", "Satellit"], // 3.121.0: Satellitenbild (Esri) als Textur, Kennung sat = Kartenstil des Geländes
 ];
 const WA_HINT = "Ziehen dreht, zwei Finger oder das Mausrad zoomen. Eine Etappe antippen hebt sie hervor, ein Doppeltipp setzt die Ansicht zurück.";
 const WA_MARK = {kreis: 8, ring: 7, gipfel: 7};
@@ -650,6 +651,22 @@ function waMarken(o, api) {
   S.marken = gez;
 }
 
+/* Quellenangabe unten im Bild: Karte „© OpenStreetMap“, Satellit „© Esri, Maxar, Earthstar“, dazu die Höhen */
+function waQuelle(inst) {
+  const a = document.getElementById("gsattr");
+  if (a) a.textContent = inst && inst.kind === "terrain" ? inst.attribution() : "";
+}
+/* Satellit fällt aus: Look und Kartenstil zurück auf das Kartenbild (nicht gespeichert) */
+function waSatZurueck(g) {
+  const S = WA;
+  if (!S || S.look !== "sat") return;
+  S.look = "karte";
+  const lk = document.getElementById("walook");
+  if (lk) lk.value = "karte";
+  if (g.setLook) g.setLook("karte");
+  if (g.setStyle) Promise.resolve(g.setStyle("map")).then(() => waQuelle(g));
+}
+
 /* ---------- 3D (Bausteine der Flug-Seite: GsTerrain3D, GsView3D, AnsichtVollbild) ---------- */
 function waStage() {
   const S = WA,
@@ -702,11 +719,11 @@ function waStage() {
     window.GS_STAGE = inst;
     exag();
     st.dataset.ansicht = inst.kind === "terrain" ? "gelaende" : "einfach";
-    $("#gsattr").textContent = inst.kind === "terrain" ? inst.attribution() : "";
+    waQuelle(inst);
     inst.setStartansicht(S.start);
     const e = S.sel >= 0 ? A.etappen[S.sel] : null;
     inst.setUebersicht({sel: e ? [e.a, e.e] : null, fliegen: false});
-    $("#walook").disabled = inst.kind !== "terrain"; // Sommer, Winter oder Karte gibt es nur mit Gelände
+    $("#walook").disabled = inst.kind !== "terrain"; // Sommer, Winter, Kartenbild oder Satellit gibt es nur mit Gelände
   };
   const einfach = (grund, retry) => {
     gl.hidden = true;
@@ -730,13 +747,25 @@ function waStage() {
     glBenutzt = true;
     gl.hidden = false;
     let fertig = false;
-    const g = new GsTerrain3D(gl, ov, A.fixes, vz, sumo, {
+    const sat0 = S.look === "sat",
+      g = new GsTerrain3D(gl, ov, A.fixes, vz, sumo, {
       ...hooks,
+      style: sat0 ? "sat" : "map",
       onReady: texOk => {
         fertig = true;
         uebernehmen(g);
-        melde(texOk ? "" : "Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt.", false);
+        if (texOk) melde("", false);
+        else if (sat0) {
+          // Satellitenbild nicht erreichbar: ehrlich melden und mit dem Kartenbild weitermachen (die gespeicherte Wahl bleibt)
+          melde("Das Satellitenbild ist nicht erreichbar. Es gilt das Kartenbild.", false);
+          waSatZurueck(g);
+        } else melde("Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt.", false);
         g.now();
+      },
+      onStyleFail: st => {
+        if (st !== "sat") return melde("Das Kartenbild ist nicht erreichbar. Das Gelände wird ohne Karte gezeigt.", false);
+        melde("Das Satellitenbild ist nicht erreichbar. Es gilt das Kartenbild.", false);
+        waSatZurueck(g);
       },
       onFail: e => {
         if (fertig) return;
@@ -820,7 +849,9 @@ function waBedienung() {
   lk.onchange = () => {
     S.look = lk.value;
     gsLsSet("wanderlook", lk.value);
-    if (window.GS_STAGE && window.GS_STAGE.setLook) window.GS_STAGE.setLook(lk.value);
+    const g = window.GS_STAGE;
+    if (g && g.setLook) g.setLook(lk.value);
+    if (g && g.setStyle) Promise.resolve(g.setStyle(lk.value === "sat" ? "sat" : "map")).then(() => waQuelle(g)); // Kartenstil folgt dem Look (Satellit ↔ Karte), Quelle wird nachgezogen
   };
   $("#gsbody").addEventListener("click", e => {
     const b = e.target.closest(".waet");

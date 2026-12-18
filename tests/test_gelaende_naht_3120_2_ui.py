@@ -1,5 +1,5 @@
 """3.120.2 – 3D-Gelände (Browser, Chromium mit WebGL, Tagesübersicht einer Wanderung): (1) teiltransparente Randpixel und schmale Gräben im Höhenmodell (künstliche Kacheln, tests/dem_fehler.py) erzeugen
-im Gelände keine Einschnitte mehr; (2) Naht zwischen feinem Netz und Umgebung: Saum ohne Überlappung, Höhenversatz am Innenrand (mit Relief gemessen) wird im Saum abgebaut; (3) Prüfbericht (ab 3.120.3 ohne Knöpfe „Diagnose“ und „Gitter zeigen“). Mit TS_SHOTS=<Ordner> entstehen Bilder."""
+im Gelände keine Einschnitte mehr; (2) Naht zwischen feinem Netz und Umgebung: Saum ohne Überlappung, Höhenversatz am Innenrand (mit Relief gemessen) wird im Saum abgebaut; (3) Prüfbericht (ab 3.121.0 ohne Knöpfe „Diagnose“ und „Gitter zeigen“). Mit TS_SHOTS=<Ordner> entstehen Bilder."""
 import os
 import re
 

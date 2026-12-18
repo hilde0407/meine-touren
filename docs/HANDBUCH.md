@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.120.3**
+**Für Anwenderinnen und Anwender · Stand: Version 3.121.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -649,7 +649,7 @@ Bei Touren mit der Sportart **Gleitschirm** (auch wenn die Tour mehrere Sportart
 
 *Abbildung 7q: Das **Vollbild**: Das Gelände füllt den Bildschirm, die Bedienung liegt darüber (künstliches Gelände).*
 
-**Externe Quellen des Geländes** (nur beim Öffnen des 3D-Gelände geladen, immer über den eigenen Server, der die Kacheln zwischenspeichert; ohne Netz bleibt die einfache Ansicht): Höhenkacheln „Terrain Tiles“ (Terrarium) von AWS (`s3.amazonaws.com/elevation-tiles-prod`; Daten u. a. von Mapzen, USGS, SRTM und weiteren, siehe registry.opendata.aws/terrain-tiles), Karte © OpenStreetMap-Mitwirkende, Satellitenbild Esri World Imagery. Die Flugdaten selbst gehen nie nach außen.
+**Externe Quellen des Geländes** (nur beim Öffnen des 3D-Gelände geladen, immer über den eigenen Server, der die Kacheln zwischenspeichert; ohne Netz bleibt die einfache Ansicht): Höhenkacheln „Terrain Tiles“ (Terrarium) von AWS (`s3.amazonaws.com/elevation-tiles-prod`; Daten u. a. von Mapzen, USGS, SRTM und weiteren, siehe registry.opendata.aws/terrain-tiles), Karte © OpenStreetMap-Mitwirkende, Satellitenbild Esri World Imagery (© Esri, Maxar, Earthstar; auch in der Tagesübersicht für Wandern und andere Touren wählbar). Die Flugdaten selbst gehen nie nach außen.
 
 ### 7.5b Skitag: die Seite „Ski“
 
@@ -705,7 +705,7 @@ Touren mit Strecke, **Zeit und Höhe** (nicht Ski, nicht Gleitschirm) zeigen auf
 
 *Abbildung 7z: Die Seite **Tagesübersicht**: Kennzahlen und die Tour im **Sommerlook** (Wiese, Fels, Wald, braune Höhenlinien), nach **Tempo** gefärbt; Start (1), Etappenenden, **Höchster Punkt** (Dreieck) und **Pausen** mit Dauer (künstliches Gelände).*
 
-* **Darstellung:** **Sommer**, **Winter** oder **Kartenbild** (die Karte als Bild auf dem Gelände); die Vorgabe richtet sich nach der Jahreszeit der Tour (November bis März Winter).
+* **Darstellung:** **Sommer**, **Winter**, **Kartenbild** (die Karte als Bild auf dem Gelände) oder **Satellit** (das Satellitenbild von Esri auf dem Gelände, bei kleinen Touren besonders scharf; unten im Bild steht „© Esri, Maxar, Earthstar“; ist das Satellitenbild nicht erreichbar, erscheint eine Meldung und das Kartenbild gilt); die Wahl wird gemerkt, die Vorgabe richtet sich nach der Jahreszeit der Tour (November bis März Winter).
 * **Färben nach:** **Tempo**, **Steigung** (mit Vorzeichen), **Höhe** oder **Tageszeit**, mit Legende; die Wahl bleibt gemerkt. Kurze Stücke gleicher Farbe (unter 80 m oder 30 s) werden zusammengelegt.
 * **Etappen:** Eine Tour wird bei **Pausen** ab 10 Minuten (im Umkreis von 100 m), nach **Gipfeln** und an **Wendepunkten** geteilt; Touren über mehrere Tage werden je **Tag** geteilt (Nacht ab 5 Stunden). Jede Etappe hat Strecke, Aufstieg, Abstieg, Dauer, Geschwindigkeit, Höhe und die Pause davor oder danach; ein Balken zeigt die Dauer im Vergleich. Eine Etappe antippen (Liste oder Bild) hebt sie hervor, die Kamera fliegt hin, und die Wertekarte zeigt ihre Werte.
 * **Bedienung:** Ein Finger dreht und neigt, zwei Finger zoomen, ein Doppeltipp setzt zurück, **Vollbild** füllt den Bildschirm. Die Knöpfe der 3D-Leiste (Zoom, Drehen, Überhöhen, Vollbild) sind 44 Pixel groß, gleich wie bei Ski und Flug. Ohne WebGL gibt es eine einfache Ansicht.
