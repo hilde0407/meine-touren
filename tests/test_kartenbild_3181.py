@@ -14,7 +14,7 @@ def test_gelaendewahl_heisst_kartenbild_kennung_bleibt():
     assert '<option value="schnee">Schnee</option><option value="karte">Kartenbild</option>' in ski
     assert '["karte", "Kartenbild"]' in wa and '["sommer", "Sommer"]' in wa and '["schnee", "Winter"]' in wa
     assert '<option value="karte">Karte</option>' not in ski and '["karte", "Karte"]' not in wa
-    assert 'gsLs("skilook") === "karte"' in ski                              # gespeicherter Wert unverändert
+    assert '["karte", "sat"].includes(gsLs("skilook"))' in ski                 # gespeicherter Wert unverändert (ab 3.122.0 auch sat)
 
 
 def test_karte_bleibt_fuer_kartenart_und_seite():
