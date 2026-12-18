@@ -47,11 +47,11 @@ VIEWS.sheet = async id => {
   try {
     const c = await api(`/api/tours/${t.id}/coords`),
       pts = cleanPts(c),
-      ll = pts.map(p => [p[0], p[1]]),
+      ll = segLL(pts),                                   // 3.125.0: je Teilstück eine Linie
       l = L.polyline(ll, {color: sCol(t.sport), weight: 4}).addTo(map);
     map.fitBounds(l.getBounds(), {padding: [20, 20]});
-    L.circleMarker(ll[0], {radius: 6, color: "#fff", fillColor: "#2f8f5f", fillOpacity: 1, weight: 2}).addTo(map);
-    L.circleMarker(ll[ll.length - 1], {radius: 6, color: "#fff", fillColor: "#c0504d", fillOpacity: 1, weight: 2}).addTo(map);
+    L.circleMarker(ll[0][0], {radius: 6, color: "#fff", fillColor: "#2f8f5f", fillOpacity: 1, weight: 2}).addTo(map);
+    L.circleMarker(ll[ll.length - 1][ll[ll.length - 1].length - 1], {radius: 6, color: "#fff", fillColor: "#c0504d", fillOpacity: 1, weight: 2}).addTo(map);
     profile(c, t);
   } catch (e) {
     $("#profcard").style.display = "none";

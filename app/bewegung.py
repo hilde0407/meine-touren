@@ -41,6 +41,11 @@ def pausen(pts):
         return None
     if not math.isfinite(total) or total <= 0:
         return None
+    for k in range(1, n):                                  # 3.125.0: die Zeit über eine Lücke (entferntes Stück) gehört nicht zur Tour
+        if len(pts[k]) > 4 and pts[k][4] == 1 and pts[k][3] is not None and pts[k - 1][3] is not None:
+            total -= (float(pts[k][3]) - float(pts[k - 1][3])) / 1000.0
+    if total <= 0:
+        return None
     paused, i = 0.0, 0
     while i < n - 1:
         j = i + 1

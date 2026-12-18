@@ -13,7 +13,7 @@ const homeRoute = pts => {
     ox = (800 - w * sc) / 2,
     oy = (500 - h * sc) / 2,
     P = p => [(ox + (p[1] - x0) * k * sc).toFixed(1), (oy + (y1 - p[0]) * sc).toFixed(1)],
-    d = pts.map((p, i) => (i ? "L" : "M") + P(p).join(",")).join(""),
+    d = pts.map((p, i) => (i && !isGap(p) ? "L" : "M") + P(p).join(",")).join(""),
     a = P(pts[0]),
     z = P(pts[pts.length - 1]);
   return `<svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${d}" fill="none" stroke="#0b1d1e" stroke-opacity=".35" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--yellow)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#fff" stroke="#0b1d1e" stroke-width="3"/><circle cx="${z[0]}" cy="${z[1]}" r="8" fill="var(--yellow)" stroke="#0b1d1e" stroke-width="3"/></svg>`;

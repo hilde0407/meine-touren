@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.125.0 – Track korrigieren: Lücke, Ende kürzen, Stück entfernen
+
+- Fahrt in der Mitte: Lücke statt gerader Linie (GPX mit zweitem Teilstück, Karte, Höhenprofil, PDF ohne Verbindung, keine Strecke über die Lücke). Reicht die Fahrt bis zum Ende (Parkplatz danach) oder beginnt sie am Anfang, wird der Track gekürzt (Tourende bzw. Start und Dauer passen sich an). Neu im Dialog: **Stück entfernen …** (Ende, Anfang oder Mitte, Regler und Karte, mehrere Stücke, Rückfrage, Original bleibt, wiederherstellbar).
+
 ## Version 3.124.0 – Track korrigieren: Fahrt auch aus dem Track entfernen
 
 - Dialog „Track korrigieren“: je angehakter Fahrt der Schalter **Auch aus dem Track entfernen** (Standard an; für die Seilbahn aus). Die Punkte zwischen Einstieg und Ausstieg verschwinden aus GPX-Datei und Karte (gerade Linie an der Lücke, Zeiten unverändert); Strecke und Dauer ohne Doppelabzug, Aufstieg aus dem verbleibenden Track, Puls bleibt, Original wiederherstellbar. Hinweis auf der Tourseite auch bei reinen Fahrten.

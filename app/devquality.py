@@ -108,7 +108,7 @@ def gps_quality(pts, sport):
     n = len(pts)
     if n < 5:
         return None
-    dist = sum(_hav(pts[i], pts[i + 1]) for i in range(n - 1))
+    dist = sum(_hav(pts[i], pts[i + 1]) for i in range(n - 1) if not (len(pts[i + 1]) > 4 and pts[i + 1][4] == 1))      # 3.125.0: Lücke (entferntes Stück) zählt nicht
     out = {"gps_n": n, "gps_jumps": None, "gps_gap_pct": None, "gps_med_dt": None, "gps_pts_km": _r(n / (dist / 1000), 1) if dist > 50 else None}
     if any(p[3] is None for p in pts):
         return out
@@ -117,6 +117,9 @@ def gps_quality(pts, sport):
     for a, b in zip(pts, pts[1:]):
         dt = (b[3] - a[3]) / 1000.0
         if dt <= 0:
+            continue
+        if len(b) > 4 and b[4] == 1:                 # Lücke (entferntes Stück): weder Sprung noch Aussetzer
+            prev = False
             continue
         dts.append(dt)
         d = _hav(a, b)

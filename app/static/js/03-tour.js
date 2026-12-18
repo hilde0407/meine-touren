@@ -331,7 +331,7 @@ VIEWS.tour = async id => {
     if (!on) return;
     const n = tcc.length,
       d = [0];
-    for (let i = 1; i < n; i++) d.push(d[i - 1] + hav(tcc[i - 1], tcc[i]));
+    for (let i = 1; i < n; i++) d.push(d[i - 1] + (isGap(tcc[i]) ? 0 : hav(tcc[i - 1], tcc[i])));
     const w = 3,
       val = i => {
         const a = Math.max(0, i - w),
@@ -349,7 +349,7 @@ VIEWS.tour = async id => {
     const col = x => (TS.by === "grade" ? grCol(x) : x == null ? "#999" : TS.by === "hr" ? HR_ZC[hrZone(x, hrMax)] : SC[cuts.filter(c => x >= c).length]);
     tseg = L.layerGroup(
       v.map((x, i) =>
-        L.polyline(
+        isGap(tcc[i + 1]) ? L.layerGroup() : L.polyline(
           [
             [tcc[i][0], tcc[i][1]],
             [tcc[i + 1][0], tcc[i + 1][1]],
@@ -370,7 +370,7 @@ VIEWS.tour = async id => {
   };
   const mk = api(`/api/tours/${t.id}/coords`)
     .then(c => {
-      const ll = cleanPts(c).map(p => [p[0], p[1]]),
+      const ll = segLL(cleanPts(c)),              // 3.125.0: je Teilstück eine Linie (Lücke = nichts dazwischen)
         l = L.polyline(ll, {...trackStyle(t, TS.weight + 1)}).addTo(map);
       tl = l;
       if (TS.casing) {
@@ -382,8 +382,8 @@ VIEWS.tour = async id => {
       map._tlFit = () => map.fitBounds(l.getBounds(), {padding: [30, 30]});
       map._tlStale = !$("#tm").clientWidth;        // Karte war beim Laden zugeklappt: beim Aufklappen neu einpassen
       map._tlFit();
-      L.circleMarker(ll[0], {radius: 7, color: "#fff", fillColor: "#2f8f5f", fillOpacity: 1, weight: 2}).addTo(map).bindTooltip("Start");
-      L.circleMarker(ll[ll.length - 1], {radius: 7, color: "#fff", fillColor: "#c0504d", fillOpacity: 1, weight: 2})
+      L.circleMarker(ll[0][0], {radius: 7, color: "#fff", fillColor: "#2f8f5f", fillOpacity: 1, weight: 2}).addTo(map).bindTooltip("Start");
+      L.circleMarker(ll[ll.length - 1][ll[ll.length - 1].length - 1], {radius: 7, color: "#fff", fillColor: "#c0504d", fillOpacity: 1, weight: 2})
         .addTo(map)
         .bindTooltip("Ziel");
       profile(c, t);
@@ -686,7 +686,7 @@ function profile(c, t) {
       dl = (b[0] - a[0]) * rad,
       dn = (b[1] - a[1]) * rad,
       h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dn / 2) ** 2;
-    dist.push(dist[i - 1] + 2 * R * Math.asin(Math.sqrt(h)));
+    dist.push(dist[i - 1] + (isGap(b) ? 0 : 2 * R * Math.asin(Math.sqrt(h))));          // 3.125.0: über eine Lücke zählt keine Strecke
   }
   const W = 800,
     H = 200,
@@ -702,7 +702,12 @@ function profile(c, t) {
   const x = d => L0 + ((W - L0 - 6) * d) / D,
     y = a => T + (H - T - B) * (1 - (a - lo) / (hi - lo));
   const pts = c.map((p, i) => [x(dist[i]), y(p[2] ?? lo)]),
-    line = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
+    line = pts.map((p, i) => `${i && !isGap(c[i]) ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(""),
+    area = trackSegs(c).reduce((a, sg) => {                // Fläche je Teilstück (keine Verbindung über die Lücke)
+      const k0 = a.k,
+        k1 = k0 + sg.length - 1;
+      return {k: k1 + 1, d: a.d + `${pts.slice(k0, k1 + 1).map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("")}L${pts[k1][0].toFixed(1)},${H - B}L${pts[k0][0].toFixed(1)},${H - B}Z`};
+    }, {k: 0, d: ""}).d;
   let g = "";
   [lo + (hi - lo) * 0.05, (lo + hi) / 2, hi - (hi - lo) * 0.05].forEach(
     v =>
@@ -712,7 +717,7 @@ function profile(c, t) {
     g += `<text x="${x((D * k) / 4)}" y="${H - 6}" text-anchor="${k === 4 ? "end" : k === 0 ? "start" : "middle"}">${fmtKm((D * k) / 4000)}</text>`;
   $("#prof").className = "";
   $("#prof").innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" id="psvg">${g}<path d="${line}L${x(D)},${H - B}L${L0},${H - B}Z" fill="${sCol(t.sport)}" opacity=".22"/><path d="${line}" fill="none" stroke="${sCol(t.sport)}" stroke-width="2.4"/><line id="pl" y1="${T}" y2="${H - B}" stroke="var(--ink)" opacity="0" /></svg><div class="tip" id="ptip" style="display:none"></div>`;
+    `<svg viewBox="0 0 ${W} ${H}" id="psvg">${g}<path d="${area}" fill="${sCol(t.sport)}" opacity=".22"/><path d="${line}" fill="none" stroke="${sCol(t.sport)}" stroke-width="2.4"/><line id="pl" y1="${T}" y2="${H - B}" stroke="var(--ink)" opacity="0" /></svg><div class="tip" id="ptip" style="display:none"></div>`;
   $("#kmax").style.display = "";
   $("#kmaxv").innerHTML = `${nf(mxA, 0)}<span class="u">m</span>`;
   tlSetBadge("prof", `höchster Punkt ${fmtHm(mxA)}`);

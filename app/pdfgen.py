@@ -72,6 +72,11 @@ def _pts(tid):
     return [p for p in data if p and p[0] is not None and p[1] is not None]
 
 
+def _lines(pts, col):
+    """3.125.0: Linien für die Karte – je Teilstück eine (zwischen entfernten Stücken wird nichts gezeichnet)."""
+    return [([(p[0], p[1]) for p in seg], col) for seg in routes.segments(pts) if seg]
+
+
 # ---------- Karte aus (zwischengespeicherten) Kacheln ----------
 def _merc(lat, lng, z):
     n = 256 * 2 ** z
@@ -405,9 +410,11 @@ def _profile(pts, width, height=120, grau=False):
         return None, None
     dist = [0.0]
     for a, b in zip(ps, ps[1:]):
-        dist.append(dist[-1] + extras._hav((a[0], a[1]), (b[0], b[1])))
+        dist.append(dist[-1] + (0.0 if routes.is_gap(b) else extras._hav((a[0], a[1]), (b[0], b[1]))))      # 3.125.0: über eine Lücke zählt keine Strecke
     step = max(1, len(ps) // 400)
-    xs, ys = dist[::step], [p[2] for p in ps][::step]
+    gaps = [i for i, q in enumerate(ps) if routes.is_gap(q)]
+    ix = sorted(set(range(0, len(ps), step)) | {len(ps) - 1} | set(gaps) | {g - 1 for g in gaps})
+    xs, ys = [dist[i] for i in ix], [ps[i][2] for i in ix]
     lo, hi = min(ys), max(ys)
     span = max(hi - lo, 10)
     lo_a, hi_a = lo - span * 0.08, hi + span * 0.12
@@ -419,9 +426,18 @@ def _profile(pts, width, height=120, grau=False):
     for e in (lo, (lo + hi) / 2, hi):
         dr.add(Line(L, sy(e), W - 6, sy(e), strokeColor=_c(grid), strokeWidth=0.5))
         dr.add(String(L - 5, sy(e) - 2.5, f"{round(e)}\u00a0m", fontName="Helvetica", fontSize=7, fillColor=_c(txt), textAnchor="end"))
-    pxy = [c for x, y in zip(xs, ys) for c in (sx(x), sy(y))]
-    dr.add(Polygon([sx(xs[0]), B] + pxy + [sx(xs[-1]), B], fillColor=_c(fill), strokeColor=None))
-    dr.add(PolyLine(pxy, strokeColor=_c(line), strokeWidth=1.8, strokeLineJoin=1))
+    runs, cur = [], []
+    for k, i in enumerate(ix):
+        if routes.is_gap(ps[i]) and cur:
+            runs.append(cur)
+            cur = []
+        cur.append((xs[k], ys[k]))
+    runs.append(cur)
+    for run in runs:
+        pxy = [c for x, y in run for c in (sx(x), sy(y))]
+        dr.add(Polygon([sx(run[0][0]), B] + pxy + [sx(run[-1][0]), B], fillColor=_c(fill), strokeColor=None))
+        if len(run) > 1:
+            dr.add(PolyLine(pxy, strokeColor=_c(line), strokeWidth=1.8, strokeLineJoin=1))
     i_hi = ys.index(hi)
     dr.add(Circle(sx(xs[i_hi]), sy(hi), 3, fillColor=_c(mark), strokeColor=_c("#000000" if grau else FOREST), strokeWidth=1))
     km = xs[-1] / 1000
@@ -579,7 +595,7 @@ def api_tour_pdf(tour_id: str, photos_on: int = 1, n: int = 6):
     cards = [(_nf(km, 1), "km", "Strecke"), (_nf(t["up_m"]), "m", "Aufstieg"), (_nf(t["down_m"]), "m", "Abstieg"), (_hm(h).replace(" Std.", ""), "Std.", "Dauer"), ((_nf(km / hb, 1) if hb else "-"), "km/h", "Ø Tempo")]
     story = [Cards(cards, W), Spacer(1, 12)]
     if pts:
-        story += [Framed(_img_reader(map_image([([(p[0], p[1]) for p in pts], "#e11d74")], 1500, 800)), W, W * 800 / 1500), Spacer(1, 4)]
+        story += [Framed(_img_reader(map_image(_lines(pts, "#e11d74"), 1500, 800)), W, W * 800 / 1500), Spacer(1, 4)]
     if prof:
         story += [Section("Höhenprofil", W), prof, Paragraph_small(f"Höchster Punkt {_nf(hl[1])}\u00a0m  ·  tiefster Punkt {_nf(hl[0])}\u00a0m  ·  Start {st.strftime('%H:%M')} Uhr", S)]
     # --- Kennzahlen im Detail
@@ -676,7 +692,7 @@ def api_trip_pdf(trip_id: str, photos_on: int = 1, n: int = 12):
     cards = [(str(len(ts)), "", "Touren"), (_nf(km, 1), "km", "Strecke"), (_nf(sum(t["up_m"] or 0 for t in ts)), "m", "Aufstieg"), (_nf(sum(t["down_m"] or 0 for t in ts)), "m", "Abstieg"),
              (_nf(sum((t["dur_s"] or 0) for t in ts) / 3600, 1), "Std.", "Dauer"), (str(len(days)), "", "Aktive Tage")]
     story = [Cards(cards, W), Spacer(1, 12)]
-    lines = [([(p[0], p[1]) for p in _pts(t["id"])], DAYC[days.index(day(t)) % len(DAYC)]) for t in ts]
+    lines = [x for t in ts for x in _lines(_pts(t["id"]), DAYC[days.index(day(t)) % len(DAYC)])]
     lines = [x for x in lines if len(x[0]) > 1]
     if lines:
         story.append(Framed(_img_reader(map_image(lines, 1500, 860)), W, W * 860 / 1500))

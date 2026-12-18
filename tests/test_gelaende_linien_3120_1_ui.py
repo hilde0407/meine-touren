@@ -78,7 +78,7 @@ def test_linienfehler_im_hoehenmodell_ohne_und_mit_pruefung(pw, app, webgl):
     assert m_neu < 0.5 * m_alt and m_neu < 1.2, (m_alt, m_neu)
     assert err0 == [] and e1 == [] and e2 == []
     # Diagnose: sauber 0 Linien, Fehlerfall ≥ 1 Linie vorher und 0 nachher
-    assert "Gelände-Diagnose · 3.124.0" in txt and re.search(r"Stufe 1[34],", txt) and "Linienartefakte: 1 gefunden, 0 nach der Korrektur" in txt, txt
+    assert "Gelände-Diagnose · 3.125.0" in txt and re.search(r"Stufe 1[34],", txt) and "Linienartefakte: 1 gefunden, 0 nach der Korrektur" in txt, txt
     assert "stufe Spalte" in txt and "60 m" in txt and "mitten in der Kachel" in txt, txt
     assert "Linienartefakte: 0 gefunden" in txt0, txt0
     assert "lat=" not in txt.lower() and "lon=" not in txt.lower() and "koordinat" not in txt.lower()

@@ -25,7 +25,7 @@ def _urls(c, ids, **k):
 
 
 def test_version_391():
-    assert config.VERSION.startswith("3.124.0 · Meine Touren")
+    assert config.VERSION.startswith("3.125.0 · Meine Touren")
 
 
 def test_signatur_deckt_untertitel_ab():

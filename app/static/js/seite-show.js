@@ -45,7 +45,7 @@ $("mp").onclick = e => {
   if (m.classList.contains("on")) {
     if (!map && T && T.coords.length > 1) {
       map = L.map("map"); L.tileLayer("/tiles/osm/{z}/{x}/{y}", {maxZoom: 18, attribution: "© OpenStreetMap"}).addTo(map);
-      const l = L.polyline(T.coords.map(p => [p[0], p[1]]), {color: "#e11d74", weight: 5}).addTo(map); map.fitBounds(l.getBounds(), {padding: [20, 20]});
+      const l = L.polyline(T.coords.reduce((a, p) => { if (!a.length || p[4] === 1) a.push([]); a[a.length - 1].push([p[0], p[1]]); return a; }, []), {color: "#e11d74", weight: 5}).addTo(map); map.fitBounds(l.getBounds(), {padding: [20, 20]});
     }
     if (map) setTimeout(() => map.invalidateSize(), 50);
     document.body.classList.remove("hide"); clearTimeout(hideT);

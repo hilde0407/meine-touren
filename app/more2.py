@@ -832,7 +832,7 @@ def api_public(token: str):
         return freigabe_inhalt.public(s, t, pts, all_pts, ph)
     return {"name": t["name"], "sport": t["sport"], "date": datetime.fromtimestamp(t["start_ts"], tz=TZ).isoformat(), "km": round((t["dist_m"] or 0) / 1000, 1),
             "up_m": round(t["up_m"] or 0), "down_m": round(t["down_m"] or 0), "h": round((t["dur_s"] or 0) / 3600, 1),
-            "coords": [[round(p[0], 5), round(p[1], 5), p[2]] for p in pts[::max(1, len(pts) // 800)]], "photos": [p["id"] for p in ph], "photo_t": [datetime.fromtimestamp(p["taken_ts"], tz=TZ).strftime("%H:%M") if p["taken_ts"] else "" for p in ph], "show": s["photos"] == 2,
+            "coords": [[round(p[0], 5), round(p[1], 5), p[2]] + ([None, 1] if routes.is_gap(p) else []) for p in routes.down(pts, 800)], "photos": [p["id"] for p in ph], "photo_t": [datetime.fromtimestamp(p["taken_ts"], tz=TZ).strftime("%H:%M") if p["taken_ts"] else "" for p in ph], "show": s["photos"] == 2,
             **({"blocks": freigabe_inhalt.effective(s)} if s["photos"] != 2 else {})}
 
 

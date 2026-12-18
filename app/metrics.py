@@ -397,7 +397,7 @@ def derived_speed(tid):
         from . import routes
         r = routes.load_or_restore(tid)
         if r and len(r) > 5 and all(len(p) > 3 and p[3] is not None for p in r[:5]):
-            pts = [(p[0], p[1], p[3] / 1000.0) for p in r]
+            pts = [(p[0], p[1], p[3] / 1000.0, routes.is_gap(p)) for p in r]
     except Exception:  # noqa
         pts = None
     if not pts:
@@ -417,7 +417,7 @@ def derived_speed(tid):
         while j < len(pts) - 1 and pts[j][2] - pts[i][2] < 15:
             j += 1
         dt = pts[j][2] - pts[i][2]
-        if dt >= 5:
+        if dt >= 5 and not any(len(pts[k]) > 3 and pts[k][3] for k in range(i + 1, j + 1)):          # 3.125.0: Messfenster über eine Lücke (entferntes Stück) auslassen
             d = sum(_hav(pts[k], pts[k + 1]) for k in range(i, j))
             sp = d / dt * 3.6
             if 0 <= sp <= 120:

@@ -746,7 +746,7 @@ function photoImportModal(o = {}) {
         return;
       }
       const mp = (maps[i] = mkMap(box, {attr: false}));
-      const ln = L.polyline(c.map(p => [p[0], p[1]]), {color: "#2f8f5b", weight: 4}).addTo(mp);
+      const ln = L.polyline(segLL(c), {color: "#2f8f5b", weight: 4}).addTo(mp);
       mp.fitBounds(ln.getBounds(), {padding: [20, 20]});
       const tp = c.filter(p => p[3] != null).sort((a, b) => a[3] - b[3]),
         T = tp.map(p => p[3]);

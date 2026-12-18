@@ -87,7 +87,7 @@ VIEWS.story = async id => {
   };
   map = mkMap("sm", {layers: true});
   if (co.length > 1) {
-    const ln = L.polyline(co.map(c => [c[0], c[1]]), {color: "#d9534f", weight: 4}).addTo(map);
+    const ln = L.polyline(segLL(cleanPts(co)), {color: "#d9534f", weight: 4}).addTo(map);
     map.fitBounds(ln.getBounds(), {padding: [20, 20]});
   } else map.setView([t.lat || 50, t.lng || 8], 12);
   ph.forEach(p => {   // Fotostandorte auf der Karte

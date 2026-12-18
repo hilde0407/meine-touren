@@ -11,7 +11,7 @@ from datetime import datetime
 
 from fastapi import HTTPException
 
-from . import db, extras
+from . import db, extras, routes
 from .gpxtools import TZ
 
 BLOCKS = ("karte", "hoehe", "zahlen", "fotos", "notiz", "wege", "puls", "wetter")
@@ -64,11 +64,11 @@ def public(s, t, pts, all_pts, photo_rows):
     if "zahlen" in bl:
         out.update(km=round((t["dist_m"] or 0) / 1000, 1), up_m=round(t["up_m"] or 0), down_m=round(t["down_m"] or 0), h=round((t["dur_s"] or 0) / 3600, 1))
     if "karte" in bl:
-        out["coords"] = [[round(p[0], 5), round(p[1], 5)] for p in _down(pts, 800)]
+        out["coords"] = [[round(p[0], 5), round(p[1], 5)] + ([None, None, 1] if routes.is_gap(p) else []) for p in routes.down(pts, 800)]      # 3.125.0: Lücke = fünfter Wert 1
     if "hoehe" in bl:
         prof, d, prev = [], 0.0, None
         for p in pts:
-            if prev is not None:
+            if prev is not None and not routes.is_gap(p):          # 3.125.0: über eine Lücke zählt keine Strecke
                 d += extras._hav((prev[0], prev[1]), (p[0], p[1]))
             prev = p
             if p[2] is not None:

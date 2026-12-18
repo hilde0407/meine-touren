@@ -1031,7 +1031,7 @@ function miniRoute(id, sport) {
     sc = Math.min(70 / w, 42 / h),
     ox = (78 - w * sc) / 2,
     oy = (50 - h * sc) / 2;
-  const d = r.map((p, i) => `${i ? "L" : "M"}${(ox + (p[1] - x0) * k * sc).toFixed(1)},${(oy + (y1 - p[0]) * sc).toFixed(1)}`).join("");
+  const d = r.map((p, i) => `${i && !isGap(p) ? "L" : "M"}${(ox + (p[1] - x0) * k * sc).toFixed(1)},${(oy + (y1 - p[0]) * sc).toFixed(1)}`).join("");
   return `<svg class="mini" viewBox="0 0 78 50"><path d="${d}" fill="none" stroke="${sCol(sport)}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 /* ---------- SVG-Diagramme ---------- */
@@ -1154,6 +1154,18 @@ function mkMap(el, opt = {}) {
 }
 const okPt = p => Array.isArray(p) && p[0] != null && p[1] != null && isFinite(p[0]) && isFinite(p[1]);
 const cleanPts = a => (Array.isArray(a) ? a.filter(okPt) : []);
+/* 3.125.0: Lücke im Track (ein Stück wurde entfernt, „Track korrigieren“): Ein Punkt mit fünftem Wert 1 beginnt ein neues Teilstück; zwischen den Teilstücken wird keine Linie gezeichnet und keine Strecke gerechnet.
+   Wer das nicht kennt, zeichnet die Linie wie bisher (die Punkte haben sonst dieselbe Form). */
+const isGap = p => !!p && p[4] === 1;
+const trackSegs = pts => {
+  const out = [];
+  (pts || []).forEach(p => {
+    if (!out.length || isGap(p)) out.push([]);
+    out[out.length - 1].push(p);
+  });
+  return out;
+};
+const segLL = pts => trackSegs(pts).map(s => s.map(p => [p[0], p[1]]));          // für L.polyline: mehrere Linien
 let _routesP = null;                         // 3.27.0: läuft das Laden der Strecken schon (z. B. „später nachladen“ und die Karte), wird auf dasselbe gewartet
 /* 3.78.1: {keep: true}: der gemeinsame Zwischenspeicher darf nicht an einer verlassenen Seite hängen (STALE löst nie auf; _routesP bliebe sonst für immer gesetzt und die Karte lud nie mehr) */
 const loadRoutes = async () => {

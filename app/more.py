@@ -143,7 +143,7 @@ def api_ausreisser(tour_id: str):
 def api_trackfix_apply(tour_id: str, body: dict):
     from . import trackfix
     try:
-        return trackfix.apply(tour_id, bool(body.get("spikes", True)), body.get("exclude") or [], bool(body.get("smooth", False)), body.get("dur_s"), body.get("start_ts"), bool(body.get("anchors")), str(body.get("mode") or "remove"), body.get("remove_track") or [])
+        return trackfix.apply(tour_id, bool(body.get("spikes", True)), body.get("exclude") or [], bool(body.get("smooth", False)), body.get("dur_s"), body.get("start_ts"), bool(body.get("anchors")), str(body.get("mode") or "remove"), body.get("remove_track") or [], body.get("cuts") or [])
     except Exception as e:  # noqa
         _fixerr(tour_id, e)
 

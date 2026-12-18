@@ -71,7 +71,7 @@ def _axis(pts):
         if not (math.isfinite(la) and math.isfinite(lo)):
             continue
         total += 1
-        if prev is not None:
+        if prev is not None and not (len(p) > 4 and p[4] == 1):          # 3.125.0: über eine Lücke (entferntes Stück) zählt keine Strecke
             dist += trackfix.hav(prev, (la, lo))
         prev = (la, lo)
         a = _alt(p[2]) if len(p) > 2 else None

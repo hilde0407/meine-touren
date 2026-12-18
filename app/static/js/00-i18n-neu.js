@@ -5140,7 +5140,38 @@ Auch aus dem Track entfernen || Also remove from the track || Retirer aussi du t
 {} Fahrt || {} ride || {} trajet || {} trayecto
 {} Fahrten || {} rides || {} trajets || {} trayectos
 , davon {} auch aus dem Track entfernt || , of which {} also removed from the track || , dont {} aussi retiré(s) du tracé || , de ellos {} también quitado(s) del track
-Aus dem Track entfernt: {} (an der Lücke bleibt eine gerade Linie) || Removed from the track: {} (a straight line remains at the gap) || Retiré du tracé : {} (une ligne droite reste à l’endroit de la coupure) || Quitado del track: {} (en el hueco queda una línea recta)
 {} herausgerechnet ({} auch aus dem Track entfernt). || {} taken out of the count ({} also removed from the track). || {} retiré(s) du décompte ({} aussi retiré(s) du tracé). || {} descontado(s) ({} también quitado(s) del track).
 {} herausgerechnet. || {} taken out of the count. || {} retiré(s) du décompte. || {} descontado(s).
+Stück entfernen || Remove a section || Retirer un tronçon || Quitar un tramo
+Stück entfernen … || Remove a section … || Retirer un tronçon … || Quitar un tramo …
+Stück entfernen? || Remove the section? || Retirer le tronçon ? || ¿Quitar el tramo?
+Wähle, was aus dem Track fallen soll. Das Original bleibt erhalten. Rot ist das Stück, das entfernt wird. || Choose what should be removed from the track. The original is kept. Red is the section that will be removed. || Choisissez ce qui doit disparaître du tracé. L’original est conservé. Le tronçon en rouge sera retiré. || Elige lo que debe desaparecer del track. El original se conserva. En rojo está el tramo que se quitará.
+Ende kürzen || Shorten the end || Raccourcir la fin || Acortar el final
+(z. B. die Aufzeichnung lief nach der Wanderung weiter) || (e.g. the recording kept running after the hike) || (p. ex. l’enregistrement a continué après la randonnée) || (p. ej. la grabación siguió después de la excursión)
+Anfang kürzen || Shorten the start || Raccourcir le début || Acortar el principio
+Stück in der Mitte || Section in the middle || Tronçon au milieu || Tramo en el medio
+(es entsteht eine Lücke ohne Linie) || (this leaves a gap without a line) || (cela laisse une coupure sans ligne) || (queda un hueco sin línea)
+Der Track endet hier || The track ends here || Le tracé se termine ici || El track termina aquí
+Der Track beginnt hier || The track starts here || Le tracé commence ici || El track empieza aquí
+Stück vormerken || Mark section || Marquer le tronçon || Marcar el tramo
+Wähle Anfang und Ende so, dass dazwischen Punkte liegen. || Choose the start and end so that there are points between them. || Choisissez le début et la fin de sorte qu’il y ait des points entre les deux. || Elige el principio y el final de modo que haya puntos entre ambos.
+Hier wird nichts entfernt. Verschiebe den Regler. || Nothing is removed here. Move the slider. || Rien n’est retiré ici. Déplacez le curseur. || Aquí no se quita nada. Mueve el control deslizante.
+Es müssen mindestens 5 Punkte übrig bleiben. || At least 5 points must remain. || Il doit rester au moins 5 points. || Deben quedar al menos 5 puntos.
+Rot: {}, {}{} werden entfernt – Original bleibt erhalten. || Red: {}, {}{} will be removed – the original is kept. || En rouge : {}, {}{} seront retirés – l’original est conservé. || En rojo: {}, {}{} se quitarán; el original se conserva.
+{}, {} werden entfernt – Original bleibt erhalten. || {}, {} will be removed – the original is kept. || {}, {} seront retirés – l’original est conservé. || {}, {} se quitarán; el original se conserva.
+{} Punkt || {} point || {} point || {} punto
+{} Punkte || {} points || {} points || {} puntos
+{} Stück || {} section || {} tronçon || {} tramo
+{} Stücke || {} sections || {} tronçons || {} tramos
+Lief die Aufzeichnung nach der Wanderung weiter (z. B. Autofahrt nach Hause), kürzt du hier das Ende. Auch den Anfang oder ein Stück in der Mitte kannst du selbst wählen; in der Mitte entsteht eine Lücke ohne Linie. || If the recording kept running after the hike (e.g. the drive home), shorten the end here. You can also choose the start or a section in the middle yourself; a section in the middle leaves a gap without a line. || Si l’enregistrement a continué après la randonnée (p. ex. le trajet du retour), raccourcissez ici la fin. Vous pouvez aussi choisir vous-même le début ou un tronçon au milieu ; au milieu, cela laisse une coupure sans ligne. || Si la grabación siguió después de la excursión (p. ej. el viaje a casa), acorta aquí el final. También puedes elegir tú el principio o un tramo en el medio; en el medio queda un hueco sin línea.
+Ende gekürzt || End shortened || Fin raccourcie || Final acortado
+Anfang gekürzt || Start shortened || Début raccourci || Principio acortado
+Stück in der Mitte entfernt || Section in the middle removed || Tronçon du milieu retiré || Tramo del medio quitado
+Die Fahrt reicht bis zum Ende: Der Track endet dann am letzten gelaufenen Punkt (ohne Lücke). || The ride lasts until the end: the track then ends at the last point you walked (no gap). || Le trajet va jusqu’à la fin : le tracé se termine alors au dernier point parcouru à pied (sans coupure). || El trayecto llega hasta el final: el track termina entonces en el último punto caminado (sin hueco).
+Die Fahrt steht am Anfang: Der Track beginnt dann am ersten gelaufenen Punkt (ohne Lücke). || The ride is at the start: the track then begins at the first point you walked (no gap). || Le trajet est au début : le tracé commence alors au premier point parcouru à pied (sans coupure). || El trayecto está al principio: el track empieza entonces en el primer punto caminado (sin hueco).
+Aus dem Track entfernt: {} || Removed from the track: {} || Retiré du tracé : {} || Quitado del track: {}
+In der Mitte entsteht eine Lücke (keine Linie, keine Strecke). || A gap is left in the middle (no line, no distance). || Une coupure apparaît au milieu (pas de ligne, pas de distance). || En el medio queda un hueco (sin línea, sin distancia).
+Eigene Stücke entfernt: {} || Own sections removed: {} || Tronçons choisis retirés : {} || Tramos propios quitados: {}
+, {} selbst entfernt || , {} removed by you || , {} retiré(s) par vous || , {} quitado(s) por ti
+{} entfernt. || {} removed. || {} retiré(s). || {} quitado(s).
 `;

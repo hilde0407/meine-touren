@@ -24,6 +24,38 @@ def _decimate(pts, n):
     return out
 
 
+def is_gap(p):
+    """3.125.0: Ein Punkt mit fünftem Wert 1 beginnt ein neues Teilstück – zwischen ihm und dem Punkt davor ist ein Stück entfernt (Lücke, keine Linie)."""
+    return len(p) > 4 and p[4] == 1
+
+
+def segments(pts):
+    """Punkte in Teilstücke zerlegen (ohne Lücke: genau eines)."""
+    out = []
+    for p in pts or []:
+        if not out or is_gap(p):
+            out.append([])
+        out[-1].append(p)
+    return out
+
+
+def down(seq, n):
+    """Jeden k-ten Punkt, höchstens etwa n; Lücken (Teilstückanfang und Punkt davor) bleiben erhalten."""
+    return _decimate_gaps(seq, n) if any(is_gap(p) for p in seq) and len(seq) > n else seq[::max(1, len(seq) // n)]
+
+
+def _decimate_gaps(pts, n):
+    """Wie _decimate; der Anfang jedes Teilstücks und der Punkt davor bleiben erhalten, damit die Lücke an der richtigen Stelle bleibt."""
+    if len(pts) <= n:
+        return list(pts)
+    step = len(pts) / n
+    keep = {int(i * step) for i in range(n)} | {len(pts) - 1}
+    for i, p in enumerate(pts):
+        if is_gap(p):
+            keep.update((i - 1, i))
+    return [pts[i] for i in sorted(keep) if i >= 0]
+
+
 def path_full(tid):
     return _D() / f"{tid}.json"
 
@@ -35,8 +67,12 @@ def path_small(tid):
 def store(tid, items):
     """items: [(lat, lng, alt, t_ms)]"""
     _D().mkdir(parents=True, exist_ok=True)
-    full = [[round(a, 5), round(b, 5), round(c, 1) if c is not None else None, t] for a, b, c, t in _decimate(list(items), 1500)]
-    small = [[round(p[0], 4), round(p[1], 4)] for p in _decimate(full, 100)]
+    items = list(items)
+    gaps = any(is_gap(p) for p in items)
+    dec = _decimate_gaps(items, 1500) if gaps else _decimate(items, 1500)
+    full = [[round(p[0], 5), round(p[1], 5), round(p[2], 1) if p[2] is not None else None, p[3]] + ([1] if is_gap(p) else []) for p in dec]
+    sm = _decimate_gaps(full, 100) if gaps else _decimate(full, 100)
+    small = [[round(p[0], 4), round(p[1], 4)] + ([1] if is_gap(p) else []) for p in sm]
     path_full(tid).write_text(json.dumps(full))
     path_small(tid).write_text(json.dumps(small))
     return full

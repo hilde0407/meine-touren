@@ -188,7 +188,7 @@ def fix(tid, tile=None):
     up, down = ascent(dem)
     if not cur:
         orig_path(tid).write_text(json.dumps(pts))
-    new = [[p[0], p[1], round(h, 1), p[3]] for p, h in zip(pts, dem)]
+    new = [[p[0], p[1], round(h, 1), p[3]] + list(p[4:]) for p, h in zip(pts, dem)]          # 3.125.0: Lückenmarke bleibt
     routes.D.mkdir(parents=True, exist_ok=True)
     routes.path_full(tid).write_text(json.dumps(new))
     o_up, o_down = (cur["orig_up"], cur["orig_down"]) if cur else (t["up_m"], t["down_m"])
@@ -297,7 +297,7 @@ def _zepp_apply(t, s, api):
     up, down = ascent(smooth(clean([a for a in alts if a is not None]), 3, 3))     # wie recompute_local für lokale Touren
     if not cur:
         orig_path(tid).write_text(json.dumps(pts))
-    new = [[p[0], p[1], a, p[3]] for p, a in zip(pts, alts)]
+    new = [[p[0], p[1], a, p[3]] + list(p[4:]) for p, a in zip(pts, alts)]
     routes.D.mkdir(parents=True, exist_ok=True)
     routes.path_full(tid).write_text(json.dumps(new))
     o_up, o_down = (cur["orig_up"], cur["orig_down"]) if cur else (t["up_m"], t["down_m"])

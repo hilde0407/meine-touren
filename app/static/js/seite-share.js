@@ -22,8 +22,9 @@ fetch("/api/public/" + tok).then(r => { if (!r.ok) throw 0; return r.json(); }).
   if (has(t, "karte", t.coords)) {
     sec("bk", "", `<div id="m" role="img" aria-label="Karte der Tour"></div>`);
     const m = L.map("m"); L.tileLayer("/tiles/osm/{z}/{x}/{y}", {maxZoom: 18, attribution: "© OpenStreetMap"}).addTo(m);
-    const ll = t.coords.map(p => [p[0], p[1]]);
-    if (ll.length > 1) { const l = L.polyline(ll, {color: "#e11d74", weight: 5}).addTo(m); m.fitBounds(l.getBounds(), {padding: [20, 20]}); } else m.setView([50, 9], 5);
+    const ll = [];                       // 3.125.0: Lücke (fünfter Wert 1) = neue Linie
+    t.coords.forEach(p => { if (!ll.length || p[4] === 1) ll.push([]); ll[ll.length - 1].push([p[0], p[1]]); });
+    if (t.coords.length > 1) { const l = L.polyline(ll, {color: "#e11d74", weight: 5}).addTo(m); m.fitBounds(l.getBounds(), {padding: [20, 20]}); } else m.setView([50, 9], 5);
     (t.wps || []).forEach((w, i) => L.circleMarker([w.lat, w.lng], {radius: 7, color: "#10282a", weight: 2, fillColor: "#f2c230", fillOpacity: 1}).addTo(m).bindTooltip(String(i + 1)));
   }
   if (has(t, "hoehe", t.prof) && t.prof.length > 1) sec("bh", "Höhenprofil", chart(t.prof, "Höhenprofil", x => nf(x) + " km", y => nf(y, 0) + " m"));

@@ -132,7 +132,7 @@ VIEWS.dash = async (_, q) => {
   api(`/api/tours/${last.id}/coords`)
     .then(c => {
       const l = L.polyline(
-        cleanPts(c).map(p => [p[0], p[1]]),
+        segLL(cleanPts(c)),
         {color: "#f2c230", weight: 5}
       ).addTo(map);
       map.fitBounds(l.getBounds(), {paddingTopLeft: [window.innerWidth > 900 ? 640 : 40, 40], paddingBottomRight: [40, 40]});
@@ -313,10 +313,7 @@ VIEWS.map = async () => {
         .bindPopup(popup(t));
       b = b ? b.extend(L.latLng(st)) : L.latLngBounds([st, st]);
       if (r.length > 1)
-        line(
-          t,
-          r.map(p => [p[0], p[1]])
-        );
+        line(t, segLL(r));
     });
     $("#mc").textContent = `${fmtAnzahl(n, "Tour", "Touren")}`;
     return b;

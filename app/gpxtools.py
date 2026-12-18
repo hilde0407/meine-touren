@@ -225,6 +225,34 @@ def _points_gpx_hr(text):
     return typ, pts
 
 
+GAP_MARK = "<!--mt:gap-->"      # 3.125.0: Meine Touren schreibt es zwischen zwei <trkseg>, wenn ein Stück aus dem Track entfernt wurde (Lücke)
+
+
+def gap_flags(text):
+    """Zu jedem Punkt, den _points_gpx_hr liefert: True, wenn vor ihm eine Lücke (GAP_MARK) steht, d. h. er beginnt ein neues Teilstück.
+    None, wenn die Datei keine Lücke enthält (der Regelfall). Fremde GPX mit mehreren <trkseg> bleiben unverändert (nur unsere Markierung zählt)."""
+    if GAP_MARK not in text:
+        return None
+    marks, pos = [], 0
+    while True:
+        a = text.find(GAP_MARK, pos)
+        if a < 0:
+            break
+        marks.append(a)
+        pos = a + len(GAP_MARK)
+    out, k = [], 0
+    for a, _e, attr, inner in iter_blocks(text, "trkpt"):
+        if not (_RE_LAT.search(attr) and _RE_LON.search(attr) and _RE_TIME.search(inner)):
+            continue
+        if lat_ok(_RE_LAT.search(attr).group(1)) is None or lon_ok(_RE_LON.search(attr).group(1)) is None:
+            continue
+        n0 = k
+        while k < len(marks) and marks[k] < a:
+            k += 1
+        out.append(k > n0)
+    return out
+
+
 def _points_tcx(text):
     pts = []
     for _a, _e, _x, b in iter_blocks(text, "Trackpoint", attrs=False):

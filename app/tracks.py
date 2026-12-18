@@ -51,17 +51,29 @@ def hr_series(tid, text=None):
 def points_from_gpx(text):
     """[(lat, lng, alt, t_ms_seit_start)] aus GPX-Text."""
     typ, raw = gpxtools._points_gpx(text)
-    pts = [(la, lo, el, gpxtools.parse_time(t)) for la, lo, el, t in raw if not (la == 0 and lo == 0)]
+    flags = gpxtools.gap_flags(text)                         # 3.125.0: Lücken (entferntes Stück) -> fünfter Wert 1 am ersten Punkt des neuen Teilstücks
+    if flags is not None and len(flags) != len(raw):
+        flags = None
+    pts, gap, carry = [], [], False
+    for i, (la, lo, el, t) in enumerate(raw):
+        g = bool(flags[i]) if flags else False
+        if la == 0 and lo == 0:
+            carry = carry or g
+            continue
+        pts.append((la, lo, el, gpxtools.parse_time(t)))
+        gap.append(g or carry)
+        carry = False
     if not pts:
         return []
     t0 = pts[0][3]
     out = []
-    for la, lo, el, t in pts:
+    for (la, lo, el, t), g in zip(pts, gap):
         try:
             alt = float(el) if el not in ("", None) else None
         except ValueError:
             alt = None
-        out.append((la, lo, alt, int((t - t0).total_seconds() * 1000) if t and t0 else None))
+        p = (la, lo, alt, int((t - t0).total_seconds() * 1000) if t and t0 else None)
+        out.append(p + (1,) if g and out else p)
     return out
 
 
@@ -83,6 +95,8 @@ def gpx_for(tid):
     fmt = lambda ts: datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     body = []
     for i, p in enumerate(pts):
+        if routes.is_gap(p) and body:                        # 3.125.0: Lücke = neues <trkseg>
+            body.append(f"</trkseg>{gpxtools.GAP_MARK}<trkseg>")
         ms = p[3] if len(p) > 3 and p[3] is not None else None
         ts = start + (ms / 1000 if ms is not None else (end - start) * i / max(1, n - 1))
         ele = f"<ele>{p[2]}</ele>" if p[2] is not None else ""
