@@ -92,6 +92,6 @@ def test_zustand_nennt_die_pruefung_wie_die_datenpflege():
 
 def test_version_3132():
     from app import config
-    assert config.VERSION.startswith("3.127.0 · Meine Touren")
-    assert 'SL_APPV = "3.127.0"' in _js("54-ansichten.js")
-    assert re.search(r'const V = "mt-v284"', (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8"))
+    assert config.VERSION.startswith("3.127.1 · Meine Touren")
+    assert 'SL_APPV = "3.127.1"' in _js("54-ansichten.js")
+    assert re.search(r'const V = "mt-v285"', (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8"))

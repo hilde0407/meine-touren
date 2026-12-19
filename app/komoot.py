@@ -63,6 +63,8 @@ class Komoot:
                          auth=(self.email, self.password), timeout=30, headers={"User-Agent": user_agent()})
         if r.status_code == 401:
             raise KomootError("Komoot-Anmeldung abgelehnt (E-Mail/Passwort falsch?)")
+        if r.status_code == 403:
+            raise KomootError("Komoot-Anmeldung abgelehnt (HTTP 403) – Komoot sperrt diese Verbindung (z. B. Netzadresse des Servers) oder die Zugangsdaten sind unzulässig")
         if r.status_code != 200:
             raise KomootError(f"Komoot-Anmeldung fehlgeschlagen (HTTP {r.status_code})")
         j = r.json()

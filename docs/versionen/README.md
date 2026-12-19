@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.127.1](3.127.1.md) – Tägliche Aktualisierung ohne Komoot-Konto läuft weiter; klarere Meldung bei Komoot-Fehler 403
 - [3.127.0](3.127.0.md) – Datenpflege: „Nicht mehr anzeigen“ statt „Ausblenden“ bei „Unplausible Touren“ (Tour und Fotos bleiben); Rückfrage beim Ausblenden mit Fotos; Hinweis bei „Fotos ohne Tour“.
 - [3.126.2](3.126.2.md) – Fehlerbehebung: Der Hinweis „Fahrt-Tempo (Seilbahn, Bus, Auto?)“ in der Datenpflege zählt nur noch echte Fahrten; übrige schnelle Abschnitte heißen „vermutlich keine Fahrt“.
 - [3.126.1](3.126.1.md) – Fehlerbehebung: Fahrt-Erkennung schärfer (weniger falsch positive).

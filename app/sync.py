@@ -487,11 +487,14 @@ def inbox_newest():
 
 def refresh_all(with_routes=True, with_photos=True):
     """Tägliche Aktualisierung: Komoot-Touren, Routen, Fotos. Lädt NIE etwas zu Komoot hoch."""
-    k = _komoot()
-    refresh_tours(k)
     from . import photos, routes
-    if with_routes:
-        routes.fetch_missing(k)
+    if db.get("komoot_email") and db.get("komoot_password"):
+        k = _komoot()
+        refresh_tours(k)
+        if with_routes:
+            routes.fetch_missing(k)
+    else:                                            # 3.127.1: ohne Komoot-Konto nur diesen Teil überspringen, der Rest läuft weiter
+        log("Komoot nicht eingerichtet – Touren und Strecken übersprungen")
     if with_photos:
         import_inbox()
     else:

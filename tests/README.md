@@ -146,3 +146,4 @@ Die volle Suite in der CI blieb gelegentlich bis zum Abbruch nach 60 min hängen
 ## Wartung
 
 `tests/test_wartung.py` prüft die monatliche Wartung (`tools/wartung.py`, Workflow „Wartung“, `docs/WARTUNG.md`) ohne Netz: Versions- und Grenzlogik, Soll-Datei, Dienste-Liste mit Attrappe, Issue-Logik mit Attrappe, Trockenlauf, Eigenschaften des Workflows. Der Testkarte nach läuft er bei jeder Änderung an `tools/wartung*`.
+* `test_komoot_ohne_konto_3127_1.py` – 3.127.1 ohne Komoot-Konto läuft die tägliche Aktualisierung weiter; Komoot-403 mit klarem Text.
