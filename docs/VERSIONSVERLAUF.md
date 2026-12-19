@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.126.2 – Fehlerbehebung: Datenpflege-Hinweis „Fahrt-Tempo“ nur bei echten Fahrten
+
+- In „Unplausible Touren“ stand bei Touren ohne Fahrt trotzdem „n Abschnitte mit Fahrt-Tempo (Seilbahn, Bus, Auto?)“. Jetzt zählt diese Zeile nur sichere Fahrten; schnelle Abschnitte, die keine Fahrt sind, heißen „n schneller Abschnitt (vermutlich keine Fahrt)“ (viersprachig).
+
 ## Version 3.126.1 – Fehlerbehebung: Fahrt-Erkennung meldet weniger falsch
 
 - „Fahrt“ gilt nur noch für sichere Fälle: Ø mindestens 1,7 × Dauertempo-Grenze (Wandern 20, Laufen 37, Rad 85 km/h), mitten im Track mindestens 1,5 km und 4 Minuten, am Ende/Anfang mindestens 0,8 km und 90 s, mindestens 8 Punkte, kein Sprung. Kürzere oder langsamere Abschnitte bleiben im Dialog „Track korrigieren“ als nicht vorgewählte Kandidaten („langsam/kurz – vermutlich keine Fahrt“) und zählen in der Datenpflege nicht. Ein Abschnitt hat nie Ø unter der Grenze. Neue Prüfung nach dem Update (Cache-Kennung).

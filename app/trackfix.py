@@ -665,8 +665,12 @@ def diagnose(tid):
         if pts[0][3] is not None and not tm["uniform"]:
             keep = det["base"]
             fast = find_fast(keep, sustain)
-            if fast:
-                out.append(f"{len(fast)} Abschnitt{'e' if len(fast) > 1 else ''} mit Fahrt-Tempo (Seilbahn, Bus, Auto?)")
+            nf = sum(1 for f in fast if f.get("fahrt"))                  # 3.126.2: nur sichere Fahrten heißen Fahrt (Regel 77), die übrigen sind Kandidaten
+            nk = len(fast) - nf
+            if nf:
+                out.append(f"{nf} Abschnitt{'e' if nf > 1 else ''} mit Fahrt-Tempo (Seilbahn, Bus, Auto?)")
+            if nk:
+                out.append(f"{nk} schnelle{'' if nk > 1 else 'r'} Abschnitt{'e' if nk > 1 else ''} (vermutlich keine Fahrt)")
         jit, raw = jitter_m(pts)
         if jit >= 300 and jit >= raw * 0.05:
             out.append(f"GPS-Zittern (Strecke ca. {jit / 1000:.1f}\u00a0km zu lang)".replace(".", ","))

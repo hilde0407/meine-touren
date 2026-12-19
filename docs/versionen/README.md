@@ -2,6 +2,8 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.126.2](3.126.2.md) – Fehlerbehebung: Der Hinweis „Fahrt-Tempo (Seilbahn, Bus, Auto?)“ in der Datenpflege zählt nur noch echte Fahrten; übrige schnelle Abschnitte heißen „vermutlich keine Fahrt“.
+- [3.126.1](3.126.1.md) – Fehlerbehebung: Fahrt-Erkennung schärfer (weniger falsch positive).
 - [3.126.0](3.126.0.md) – Datenpflege: Fahrten am Track (Auto, Bus) werden in „Unplausible Touren“ gefunden; „Fahrt abschneiden“ und „Alles Sinnvolle beheben“ kürzen nur eindeutige Fahrten am Ende oder Anfang, in der Mitte entscheidest du im Dialog; Rückgängig möglich.
 - [3.125.1](3.125.1.md) – Fehlerbehebung (Akku): Ortung der Seite „Aufzeichnen“ nur noch auf „GPS prüfen“ (2 min) oder mit Schalter „GPS beim Öffnen vorwärmen“; „Mein Standort“ endet bei Seitenwechsel, Hintergrund und nach 10 min; Takte ruhen im Hintergrund.
 - [3.125.0](3.125.0.md) – Track korrigieren: Lücke statt Verbindungslinie, Fahrt am Ende kürzt den Track (Tourende, Dauer), „Stück entfernen“ (Ende/Anfang/Mitte mit Reglern und Karte).
