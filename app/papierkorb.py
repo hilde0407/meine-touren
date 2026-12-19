@@ -30,7 +30,7 @@ TAGE = 30
 # Tabellen mit der Kennung in Spalte „id“ bzw. „tour_id“: genau die, die das Löschen bisher entfernt hat, dazu Zuordnungen, die in Zählungen eingehen würden
 ID_TABELLEN = ("tour_tags", "tour_notes", "tour_geo", "tour_peak", "tour_names", "elev_fix", "weather", "tour_sport", "tour_rating", "tour_safety", "tour_pisten")
 TID_TABELLEN = ("tour_gear", "quality_ack", "tour_uploads", "tour_wps", "tour_videos", "tour_source", "tour_device", "tour_zsrc", "tour_app", "device_quality",
-                "datenpflege_scan", "datenpflege_hoehe")
+                "datenpflege_scan", "datenpflege_hoehe", "datenpflege_still")
 
 
 def ddl(conn):

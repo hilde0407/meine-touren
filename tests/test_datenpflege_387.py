@@ -123,7 +123,7 @@ def test_3960_eine_zahl_je_pruefung_auch_fuer_die_alte_schnittstelle():
     assert z["duplikate"] == 1 and z["hoehe"] == 1 and z["unplausibel"] == 1 and z["namen"] == 1          # doppelte Touren zählen als Paare (nicht 2 beteiligte Touren)
     assert j["vorschlaege"] == sum(k["n"] for k in j["kategorien"] if not k.get("info")) and j["touren"] == 4 and j["ohne_fotos"] == 4
     assert all(k["link"] is None for k in j["kategorien"] if k["liste"])      # kein Verweis mehr auf eine zweite Seite (#/check)
-    assert j["werkzeuge"] == {"ausgeblendet": 0, "laeufe": 0}
+    assert j["werkzeuge"] == {"ausgeblendet": 0, "still": 0, "laeufe": 0}
     alt = c.get("/api/check").json()                                          # alte Clients: dieselben Erkennungen, dieselben Zahlen
     assert len(alt["duplicates"]) == z["duplikate"] and [t["id"] for t in alt["suspicious"]] == ["t3"] == [t["id"] for t in c.get("/api/datenpflege/liste/hoehe").json()["touren"]]
     assert len(alt["implausible"]) == z["unplausibel"] and len(alt["default_names"]) == z["namen"]

@@ -48,6 +48,7 @@ def ensure():
     if "fahrt" not in {r["name"] for r in db.query("PRAGMA table_info(datenpflege_scan)")}:        # 3.126.0: gefundene Fahrten am Track (JSON, leer = keine)
         db.execute("ALTER TABLE datenpflege_scan ADD COLUMN fahrt TEXT")
     db.execute("CREATE TABLE IF NOT EXISTS datenpflege_hoehe (tour_id TEXT PRIMARY KEY, art TEXT, grund TEXT, detail TEXT, sig INTEGER, ts INTEGER)")
+    db.execute("CREATE TABLE IF NOT EXISTS datenpflege_still (tour_id TEXT, kat TEXT, ts INTEGER, PRIMARY KEY(tour_id, kat))")        # 3.127.0: „Nicht mehr anzeigen“ (dauerhaft, je Prüfung)
 
 
 # ------------------------------------------------------------------------------------------------ Zählungen (ohne Strecken zu lesen)
@@ -85,6 +86,32 @@ def fahrten_gespeichert():
         if fl:
             out[r["tour_id"]] = fl
     return out
+
+
+def still_ids(kat="unplausibel"):
+    """3.127.0: Touren, die der Nutzer in der Datenpflege auf „Nicht mehr anzeigen“ gestellt hat (dauerhaft, ändert nichts an der Tour, ihren Fotos oder ihrer Sichtbarkeit)."""
+    return {r["tour_id"] for r in db.query("SELECT tour_id FROM datenpflege_still WHERE kat=?", (kat,))}
+
+
+def still_liste(kat="unplausibel"):
+    """Die Touren dazu (nur noch vorhandene), zuletzt markierte zuerst – für das Werkzeug „Nicht mehr angezeigt“."""
+    out = []
+    for r in db.query("SELECT s.tour_id, s.ts mark, t.name, t.sport, t.start_ts, t.dist_m FROM datenpflege_still s JOIN tours t ON t.id=s.tour_id WHERE s.kat=? ORDER BY s.ts DESC", (kat,)):
+        out.append({"id": r["tour_id"], "name": r["name"] or r["tour_id"], "sport": r["sport"], "ts": r["start_ts"], "km": round((r["dist_m"] or 0) / 1000, 1)})
+    return out
+
+
+def still_setzen(tid, ja, kat="unplausibel"):
+    ensure()
+    if ja:
+        if not db.one("SELECT 1 x FROM tours WHERE id=?", (tid,)):
+            raise HTTPException(404, "Tour nicht gefunden")
+        db.execute("INSERT OR REPLACE INTO datenpflege_still(tour_id,kat,ts) VALUES(?,?,?)", (tid, kat, int(time.time())))
+    else:
+        if not db.one("SELECT 1 x FROM datenpflege_still WHERE tour_id=? AND kat=?", (tid, kat)):
+            raise HTTPException(404, "Diese Tour ist nicht auf „Nicht mehr anzeigen“ gestellt")
+        db.execute("DELETE FROM datenpflege_still WHERE tour_id=? AND kat=?", (tid, kat))
+    return {"ok": True, "tour": tid, "still": bool(ja)}
 
 
 def ids_fahrt(fz=None):
@@ -265,8 +292,9 @@ def _lage():
     hl = hoehe_lage(tours)
     dup = more.duplicates(tours)
     dup_ids = list(dict.fromkeys(x for p in dup for x in (p["a"], p["b"])))
-    imp = [t["id"] for t in more.implausible(tours, diag=False)]
-    fz = fahrten_gespeichert()
+    still = still_ids()                              # 3.127.0: „Nicht mehr anzeigen“ – zählt weder hier noch bei „Alles Sinnvolle beheben“
+    imp = [t["id"] for t in more.implausible([t for t in tours if t["id"] not in still], diag=False)]
+    fz = {i: fl for i, fl in fahrten_gespeichert().items() if i not in still}
     plus = set(fz) - set(imp)                        # 3.126.0: dieselbe Prüfung – auch Touren, an deren Track eine Fahrt hängt (Auto, Bus), zählen als eine zu entscheidende Tour
     imp = imp + [t["id"] for t in tours if t["id"] in plus]
     namen = [t["id"] for t in tours if more.DEFAULT_NAME.search(t["name"] or "")]
@@ -323,6 +351,8 @@ def uebersicht():
         if k == "unplausibel":          # 3.126.0: davon n mit Fahrt am Track; Beheben kürzt nur die eindeutigen (Ende/Anfang), nie in der Mitte
             z["n_fahrt"], z["n_fahrt_fix"] = len(d["fahrt"]), len(d["fahrt_fix"])
             z["fix"] = bool(z["n_fahrt_fix"])
+        if k == "fotos_ohne_tour":      # 3.127.0: davon gehören n zu ausgeblendeten Touren (Aufnahmezeit im Zeitfenster einer ausgeblendeten Tour) – Einblenden holt sie zurück
+            z["n_ausgeblendet"] = fotos_ausgeblendet()
         if k == "ohne_strecke":         # 3.105.3: Komoot-Touren holen die Strecke bei Komoot, lokale Touren ohne Original-GPX nur über eine Datei (zwei Hilfetexte)
             z["n_lokal"] = sum(1 for i in d["ids"] if (by.get(i) or {}).get("source") == "local")
         if k in INFO_KATEGORIEN:        # 3.94.3: reiner Hinweis, kein Problem (zählt nicht als Vorschlag); darf ausgeblendet werden
@@ -336,7 +366,7 @@ def uebersicht():
     return {"kategorien": zeilen, "vorschlaege": sum(z["n"] for z in zeilen if not z.get("info")), "nicht_behebbar": sum(z.get("n_nicht", 0) for z in zeilen),        # 3.96.0: die eine Zahl für „Datenpflege: n Vorschläge“ (Allgemein → Zustand und Kopf der Seite)
             "touren": total, "ohne_fotos": db.one("SELECT COUNT(*) n FROM tours t WHERE NOT EXISTS (SELECT 1 FROM photos p WHERE p.tour_id=t.id)")["n"],
             "zuletzt": ts or None, "ungeprueft": ungeprueft, "laeuft": run if run.startswith("Datenpflege") else None,
-            "werkzeuge": {"ausgeblendet": len(ausgeblendet()), "laeufe": _laeufe()}, "protokoll": protokoll()}
+            "werkzeuge": {"ausgeblendet": len(ausgeblendet()), "still": len(still_liste()), "laeufe": _laeufe()}, "protokoll": protokoll()}
 
 
 def ausgeblendet():
@@ -350,6 +380,22 @@ def ausgeblendet():
         if not t.get("deleted"):
             out.append({"id": r["id"], "name": t.get("name") or r["id"], "sport": t.get("sport"), "ts": t.get("start_ts"), "km": round((t.get("dist_m") or 0) / 1000, 1)})
     return out
+
+
+def fotos_ausgeblendet():
+    """3.127.0: Fotos ohne Tour, deren Aufnahmezeit im Zeitfenster (mit Toleranz wie bei der Zuordnung) einer ausgeblendeten Tour liegt. Nur Zeilen der Tabellen."""
+    margin = db.get_int("photo_margin_min", 30) * 60
+    fenster = []
+    for r in db.query("SELECT js FROM tour_hidden"):
+        try:
+            t = json.loads(r["js"])
+        except ValueError:
+            continue
+        if not t.get("deleted") and t.get("start_ts"):
+            fenster.append((t["start_ts"] - margin, (t.get("end_ts") or t["start_ts"]) + margin))
+    if not fenster:
+        return 0
+    return sum(1 for p in db.query("SELECT taken_ts FROM photos WHERE tour_id IS NULL AND COALESCE(dated,1)=1 AND taken_ts IS NOT NULL") if any(a <= p["taken_ts"] <= b for a, b in fenster))
 
 
 def _laeufe():
@@ -390,11 +436,12 @@ def liste(kat):
         return {"kategorie": kat, "n": len(paare), "touren": [], "mehr": max(0, len(paare) - LISTE_MAX),
                 "paare": [{"a": {**_kurz(by[p["a"]]), "on_komoot": _on_komoot(by[p["a"]])}, "b": {**_kurz(by[p["b"]]), "on_komoot": _on_komoot(by[p["b"]])}} for p in paare[:LISTE_MAX]]}
     if kat == "unplausibel":          # 3.96.0: Grund, Vorschlag und mögliche Ursache (liest die Strecken nur der gezeigten Touren, wie früher /api/check)
-        imp = more.implausible(tours, diag=False)
+        still = still_ids()
+        imp = more.implausible([t for t in tours if t["id"] not in still], diag=False)
         fz = lage[kat]["fahrt"]
         have = {x["id"] for x in imp}
         for t in tours:                                 # 3.126.0: Touren nur mit Fahrt am Track (kein unplausibles Tempo): ohne Grund-Zeile, dafür mit der Zeile zur Fahrt
-            if t["id"] in fz and t["id"] not in have:
+            if t["id"] in fz and t["id"] not in have and t["id"] not in still:
                 sp = t["sport"]
                 imp.append({"id": t["id"], "name": t["name"], "sport": sp, "start_ts": t["start_ts"], "km": round((t["dist_m"] or 0) / 1000, 2), "kmh": None, "why": None, "suggest": None,
                             "local": t.get("source") == "local", "on_komoot": _on_komoot(t)})
@@ -503,7 +550,7 @@ def run_beheben():
         hoehe_merken(tid, grund, detail)
         z["nicht"] += 1
         z["gruende"][grund] = z["gruende"].get(grund, 0) + 1
-    fah = ids_fahrt() if "fahrt" in kats else []
+    fah = [i for i in ids_fahrt() if i not in still_ids()] if "fahrt" in kats else []
     ausr = ids_ausreisser() if "ausreisser" in kats else []
     hoe = ids_hoehe() if "hoehe" in kats else []
     reg = ids_region() if "region" in kats else []
@@ -744,6 +791,23 @@ def api_liste(kat: str):
 @router.get("/api/datenpflege/ausgeblendet")
 def api_ausgeblendet():
     return {"touren": ausgeblendet()}
+
+
+@router.get("/api/datenpflege/still")
+def api_still():
+    ensure()
+    return {"touren": still_liste()}
+
+
+@router.post("/api/datenpflege/still/{tid}")
+def api_still_an(tid: str):
+    """3.127.0: „Nicht mehr anzeigen“ (Unplausible Touren): die Tour bleibt sichtbar, ihre Fotos zugeordnet; sie wird in der Datenpflege nicht mehr gemeldet."""
+    return still_setzen(tid, True)
+
+
+@router.delete("/api/datenpflege/still/{tid}")
+def api_still_aus(tid: str):
+    return still_setzen(tid, False)
 
 
 @router.get("/api/datenpflege/vorschau")

@@ -1,6 +1,6 @@
 /* 3.96.0: Verwaltung → Daten & Pflege ist die EINE Seite für alle Prüfungen (vorher zusätzlich „Prüfen & Aufräumen“ unter #/check mit eigenen Zahlen).
    Aufbau von oben nach unten: (a) Kopf mit Stand, „Neu prüfen“ und „Alles Sinnvolle beheben …“, (b) eine Liste aller Prüfungen – je Zeile Zahl, Titel, ein Satz und
-   „Ansehen“ mit der Detailansicht samt Einzelaktionen (09-pruefen.js), (c) „Werkzeuge“ (Kamerauhr, Umbenennen nach Regeln, Ausgeblendete Touren, bei Bedarf Läufe von der Uhr),
+   „Ansehen“ mit der Detailansicht samt Einzelaktionen (09-pruefen.js), (c) „Werkzeuge“ (Kamerauhr, Umbenennen nach Regeln, Ausgeblendete Touren, bei Bedarf Nicht mehr angezeigt und Läufe von der Uhr),
    (d) „Letzte Läufe“ mit „Rückgängig machen“. Eine Quelle: alle Zahlen kommen aus /api/datenpflege (app/datenpflege.py), auch die Zeile im Zustand (Allgemein).
    Behoben wird gesammelt nur, was sicher und rückgängig machbar ist (Ausreißer angleichen, Höhe korrigieren, Region ergänzen). Der Auftrag läuft im Hintergrund
    (Fortschritt wie bei der Genauigkeit der Uhren: dvJobBar/dvWatch aus 44-geraete.js), lässt sich abbrechen und schreibt ein Protokoll.
@@ -32,6 +32,7 @@ const DPF_WERKZEUG = [
   ["kamerauhr", "Kamerauhr", "Findet Touren, deren Foto-Zeiten nicht zum Aufnahmeort passen, und verschiebt die Fotos um den Unterschied.", (l, ctx) => pflKamerauhr(l, ctx), false],
   ["umbenennen", "Umbenennen nach Regeln", "Benennt viele Touren auf einmal um: Vorsilbe, Nachsilbe, Text ersetzen oder Datum am Ende entfernen. Immer mit Vorschau.", (l, ctx) => pflUmbenennen(l, ctx), false],
   ["ausgeblendet", "Ausgeblendete Touren", "Ausgeblendete Touren zählen nirgends mit, ihre Daten bleiben erhalten. Hier blendest du sie wieder ein.", (l, ctx) => pflAusgeblendet(l, ctx), true],
+  ["still", "Nicht mehr angezeigt", "Touren, die in der Datenpflege nicht mehr gemeldet werden. Sie bleiben sichtbar, ihre Fotos bleiben zugeordnet. Hier stellst du die Meldung wieder her.", (l, ctx) => pflStill(l, ctx), true, w => w.still > 0],
   ["laeufe", "Läufe von der Uhr", "Touren, die laut Zepp-Uhr ein Lauf sind, hier aber noch „Wandern“ heißen.", (l, ctx) => pflLaeufe(l, ctx), true, w => w.laeufe > 0],
 ];
 let _dpfRun = false;
@@ -48,7 +49,7 @@ function dpfZahl(k, j) {
 }
 
 /* 3.105.1: ehrlich getrennt – die Zahl vorn zählt nur, was „Beheben“ angehen kann; hier steht, was nicht automatisch geht (Grund je Tour unter „Ansehen“) und was als geprüft markiert ist */
-const dpfSub = k => [k.n_sport ? `<b class="bad">${fmtZahl(k.n_sport, 0)} ${k.n_sport === 1 ? "Name passt" : "Namen passen"} nicht zur Sportart</b>` : "", k.n_sport_komoot ? `<span class="mut">${fmtZahl(k.n_sport_komoot, 0)} bei Komoot (werden nie automatisch umbenannt)</span>` : "", k.n_nicht ? `<b class="bad">${fmtZahl(k.n_nicht, 0)} nicht automatisch behebbar</b>` : "", k.n_geprueft ? `<span class="mut">${fmtZahl(k.n_geprueft, 0)} als geprüft markiert</span>` : ""].filter(Boolean).join(" · ");
+const dpfSub = k => [k.n_sport ? `<b class="bad">${fmtZahl(k.n_sport, 0)} ${k.n_sport === 1 ? "Name passt" : "Namen passen"} nicht zur Sportart</b>` : "", k.n_sport_komoot ? `<span class="mut">${fmtZahl(k.n_sport_komoot, 0)} bei Komoot (werden nie automatisch umbenannt)</span>` : "", k.n_nicht ? `<b class="bad">${fmtZahl(k.n_nicht, 0)} nicht automatisch behebbar</b>` : "", k.n_geprueft ? `<span class="mut">${fmtZahl(k.n_geprueft, 0)} als geprüft markiert</span>` : "", k.n_ausgeblendet ? `<span class="mut">${fmtZahl(k.n_ausgeblendet, 0)} ${k.n_ausgeblendet === 1 ? "davon gehört zu einer ausgeblendeten Tour – Einblenden holt es zurück" : "davon gehören zu ausgeblendeten Touren – Einblenden holt sie zurück"}</span>` : ""].filter(Boolean).join(" · ");
 
 function dpfZeile(k, z, j) {
   const [titel, text0] = DPF_TEXT[k.id];
@@ -258,7 +259,7 @@ function dpfWerkzeuge(box, j) {
     lauf = [...host.querySelectorAll("[data-dpf-w][aria-expanded=true]")].map(b =>       // offene Listen zeigen den neuen Stand; Formulare (Umbenennen) behalten ihre Eingaben
       DPF_WERKZEUG.find(x => x[0] === b.dataset.dpfW)[4] && dpfWerkzeugFuellen(box, b.dataset.dpfW));
   }
-  [["ausgeblendet", w.ausgeblendet], ["laeufe", w.laeufe]].forEach(([id, n]) => {
+  [["ausgeblendet", w.ausgeblendet], ["still", w.still], ["laeufe", w.laeufe]].forEach(([id, n]) => {
     const el = host.querySelector(`[data-wn="${id}"]`);
     if (el) el.textContent = n ? `(${fmtZahl(n, 0)})` : "";
   });

@@ -1,7 +1,7 @@
 /* =====================  Daten & Pflege: Detailansichten der Prüfungen und Werkzeuge  =====================
    3.96.0: Die frühere Seite „Prüfen & Aufräumen“ (#/check) gibt es nicht mehr. Ihre Einzelaktionen stehen jetzt in der Detailansicht der jeweiligen Zeile
    unter Verwaltung → Daten & Pflege (68-datenpflege.js ruft die Funktionen hier über „Ansehen“ bzw. „Öffnen“ auf): doppelte Touren je Paar entscheiden,
-   unplausible Touren (Sportart ändern, Track korrigieren, ausblenden, löschen), Namen vergeben, Höhe korrigieren; dazu die Werkzeuge
+   unplausible Touren (Sportart ändern, Track korrigieren, nicht mehr anzeigen, löschen), Namen vergeben, Höhe korrigieren; dazu die Werkzeuge
    „Ausgeblendete Touren“ und „Läufe von der Uhr“ (Kamerauhr: 16-uhrcheck.js, Umbenennen nach Regeln: 10-auswertung.js).
    Alle Daten kommen aus /api/datenpflege… (eine Quelle, eine Zahl je Prüfung); die alte Adresse #/check leitet der Router (01-grundlagen.js) auf den Reiter um.
    Jede Funktion bekommt den Bereich `l`, die Antwort `r` der Liste und `ctx` = {box, neu(), zahlen()}: neu() lädt Touren und Seite neu (offene Zeilen bleiben offen),
@@ -104,7 +104,7 @@ function pflDuplikate(l, r, ctx) {
   }));
 }
 
-/* ---- Unplausible Touren: Sportart ändern, Fahrt abschneiden, Track korrigieren, ausblenden, löschen ----
+/* ---- Unplausible Touren: Sportart ändern, Fahrt abschneiden, Track korrigieren, nicht mehr anzeigen, löschen ----
    3.126.0: Auch Touren, an deren Track eine Fahrt hängt (Auto, Bus; besonders am Ende, wenn die Aufzeichnung nicht beendet wurde). Je Tour eine Zeile zur Fahrt; „Fahrt abschneiden“ nur,
    wenn sie eindeutig am Ende oder Anfang liegt (Original bleibt); in der Mitte entscheidet der Dialog „Track korrigieren“ (Lücke). */
 function pflFahrtZeile(f) {
@@ -119,14 +119,14 @@ function pflUnplausibel(l, r, ctx) {
   const SP = Object.keys(SPORT);                  // alle Sportarten des Katalogs (01-grundlagen.js)
   const by = {};
   r.touren.forEach(t => (by[t.id] = t));
-  l.innerHTML = `<p class="mut fs13">Fehlaufzeichnungen (fast keine Strecke), Touren, deren Tempo nicht zur Sportart passt, und Touren mit einer Fahrt am Track (Auto, Bus – oft nach der Wanderung vergessen, die Aufzeichnung zu beenden). Sie zählen in Bestwerten und Statistiken mit. Du kannst die Sportart ändern (bleibt auch nach dem Komoot-Abgleich) oder die Tour ausblenden (Daten bleiben erhalten, jederzeit wieder einblendbar).</p>
+  l.innerHTML = `<p class="mut fs13">Fehlaufzeichnungen (fast keine Strecke), Touren, deren Tempo nicht zur Sportart passt, und Touren mit einer Fahrt am Track (Auto, Bus – oft nach der Wanderung vergessen, die Aufzeichnung zu beenden). Sie zählen in Bestwerten und Statistiken mit. Du kannst die Sportart ändern (bleibt auch nach dem Komoot-Abgleich) oder die Tour mit „Nicht mehr anzeigen“ aus dieser Liste nehmen (sie bleibt sichtbar, ihre Fotos bleiben zugeordnet; zurück unter „Werkzeuge“).</p>
     <ul class="dpful pflu">${r.touren
       .map(
         t => `<li class="pfli" data-id="${esc(t.id)}"><div class="pflkopf">${pflLink(t)}${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", esc(sName(t.sport)), fmtKm(t.km))}</div>
         ${t.why ? `<div class="bad fs13 pflwhy">${esc(t.why)}</div>` : ""}${t.fahrt ? pflFahrtZeile(t.fahrt) : ""}
         ${t.diag ? (t.diag.length ? `<div class="fs13 pfldiag"><b>Mögliche Ursache:</b> ${t.diag.map(esc).join(" · ")} <span class="mut">– „Track korrigieren“ hilft dabei.</span></div>` : `<div class="mut fs13 pfldiag">Der Track selbst ist unauffällig – wahrscheinlich ist nur die Sportart falsch.</div>`) : ""}
         <div class="row g8 pflakt"><select class="isp" aria-label="Sportart">${SP.map(x => `<option value="${x}" ${x === (t.suggest || t.sport) ? "selected" : ""}>${esc(sName(x))}</option>`).join("")}</select><button class="btn alt sm" type="button" data-isp>Sportart ändern</button>${t.on_komoot ? `<label class="chk m0 pflko"><input type="checkbox" class="iko" checked> auch bei Komoot</label>` : ""}</div>
-        <div class="row g8 pflakt">${t.fahrt && t.fahrt.kuerzen ? `<button class="btn sm" type="button" data-ifahrt title="Schneidet die Fahrt am Ende oder Anfang ab – das Original bleibt erhalten">Fahrt abschneiden</button>` : ""}<button class="btn ${t.diag && t.diag.length && !(t.fahrt && t.fahrt.kuerzen) ? "" : "alt "}sm" type="button" data-itf title="Ausreißer im Track entfernen, Seilbahn-/Autofahrten herausrechnen">🧹 Track korrigieren</button><button class="btn alt sm" type="button" data-ihide>Ausblenden</button><button class="btn alt sm" type="button" data-idel data-danger>Löschen …</button></div></li>`
+        <div class="row g8 pflakt">${t.fahrt && t.fahrt.kuerzen ? `<button class="btn sm" type="button" data-ifahrt title="Schneidet die Fahrt am Ende oder Anfang ab – das Original bleibt erhalten">Fahrt abschneiden</button>` : ""}<button class="btn ${t.diag && t.diag.length && !(t.fahrt && t.fahrt.kuerzen) ? "" : "alt "}sm" type="button" data-itf title="Ausreißer im Track entfernen, Seilbahn-/Autofahrten herausrechnen">🧹 Track korrigieren</button><button class="btn alt sm" type="button" data-istill title="Die Tour bleibt sichtbar, ihre Fotos bleiben zugeordnet. Sie wird in der Datenpflege nicht mehr gemeldet.">Nicht mehr anzeigen</button><button class="btn alt sm" type="button" data-idel data-danger>Löschen …</button></div></li>`
       )
       .join("")}</ul>${pflMehr(r)}`;
   const row = b => b.closest("[data-id]");
@@ -164,12 +164,12 @@ function pflUnplausibel(l, r, ctx) {
       })
   );
   l.querySelectorAll("[data-itf]").forEach(b => (b.onclick = () => trackFixDialog(row(b).dataset.id, ctx.neu)));
-  l.querySelectorAll("[data-ihide]").forEach(
+  l.querySelectorAll("[data-istill]").forEach(
     b =>
       (b.onclick = async () => {
         b.disabled = true;
         try {
-          await pflPost(`/api/tours/${encodeURIComponent(row(b).dataset.id)}/hide`, {hide: true});
+          await pflPost(`/api/datenpflege/still/${encodeURIComponent(row(b).dataset.id)}`);      // 3.127.0: Tour und Fotos bleiben unberührt
           await ctx.neu();
         } catch (e) {
           uiAlert(e.message);
@@ -409,6 +409,27 @@ async function pflAusgeblendet(l, ctx) {
         if (!id) return;
         await ctx.neu();
         trackFixDialog(id, ctx.neu);
+      })
+  );
+}
+
+/* ---- Werkzeug „Nicht mehr angezeigt“ (3.127.0): Touren, die in der Datenpflege nicht mehr gemeldet werden; „Wieder anzeigen“ nimmt die Markierung zurück (Tour und Fotos waren nie berührt) ---- */
+async function pflStill(l, ctx) {
+  const r = await api("/api/datenpflege/still");
+  l.innerHTML = r.touren.length
+    ? `<ul class="dpful">${r.touren.map(t => `<li data-id="${esc(t.id)}"><span class="pfln"><b data-notr>${esc(t.name)}</b>${pflMeta(t.ts ? fmtDatumKurz(t.ts) : "", t.sport ? esc(sName(t.sport)) : "", fmtKm(t.km))}</span><span class="row g8"><button class="btn alt sm" type="button" data-istillaus>Wieder anzeigen</button></span></li>`).join("")}</ul>`
+    : `<p class="ok fs13">✓ Keine Tour ist auf „Nicht mehr anzeigen“ gestellt.</p>`;
+  l.querySelectorAll("[data-istillaus]").forEach(
+    b =>
+      (b.onclick = async () => {
+        b.disabled = true;
+        try {
+          await api(`/api/datenpflege/still/${encodeURIComponent(b.closest("[data-id]").dataset.id)}`, {method: "DELETE"});
+          await ctx.neu();
+        } catch (e) {
+          uiAlert(e.message);
+          b.disabled = false;
+        }
       })
   );
 }

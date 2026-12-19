@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import JSONResponse
 
 from . import bewegung, config, db, elev, extras, gpxtools, jobs, memo, routes
 
@@ -177,11 +178,16 @@ def api_series_rename(body: dict):
 
 @router.post("/api/tours/{tour_id}/hide")
 def api_hide(tour_id: str, body: dict):
-    """Tour aus allen Ansichten und Statistiken ausblenden (Daten bleiben erhalten) bzw. wieder einblenden."""
+    """Tour aus allen Ansichten und Statistiken ausblenden (Daten bleiben erhalten) bzw. wieder einblenden. Fotos der Tour verlieren beim Ausblenden die Zuordnung (fest
+    zugeordnete, manual=1, bleiben; Einblenden holt alle zurück): hat die Tour Fotos, antwortet der Server zuerst 409 mit "fotos" und fragt; "bestaetigt": true blendet trotzdem aus.
+    Für „Gemeldete Touren loswerden“ gibt es in der Datenpflege „Nicht mehr anzeigen“ (app/datenpflege.py, still_setzen) – das berührt Tour und Fotos nicht."""
     if body.get("hide", True):
         t = db.one("SELECT * FROM tours WHERE id=?", (tour_id,))
         if not t:
             raise HTTPException(404, "Tour nicht gefunden")
+        n = db.one("SELECT COUNT(*) n FROM photos WHERE tour_id=? AND COALESCE(manual,0)=0", (tour_id,))["n"]          # 3.127.0: Rückfrage, wenn Fotos die Zuordnung verlieren (409; mit "bestaetigt": true weiter)
+        if n and not body.get("bestaetigt"):
+            return JSONResponse({"detail": f"{n} Fotos dieser Tour verlieren die Zuordnung (sie bleiben im Archiv). Trotzdem ausblenden?", "rueckfrage": True, "fotos": n}, status_code=409)
         db.execute("INSERT OR REPLACE INTO tour_hidden(id,js,ts) VALUES(?,?,?)", (tour_id, json.dumps(t), int(time.time())))
         db.execute("DELETE FROM tours WHERE id=?", (tour_id,))
         db.execute("UPDATE photos SET tour_id=NULL WHERE tour_id=? AND COALESCE(manual,0)=0", (tour_id,))

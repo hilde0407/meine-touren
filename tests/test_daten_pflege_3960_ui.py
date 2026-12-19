@@ -281,7 +281,7 @@ def test_namen_vergeben(pw, app):
         pg.browser_.close()
 
 
-def test_unplausible_tour_ausblenden_und_wieder_einblenden(pw, app):
+def test_unplausible_tour_nicht_mehr_anzeigen_und_wieder_anzeigen(pw, app):
     n0 = _lage(app)[1]["unplausibel"]
     assert n0 == 2
     pg = _page(pw, app)
@@ -291,21 +291,23 @@ def test_unplausible_tour_ausblenden_und_wieder_einblenden(pw, app):
         expect(l.locator("li.pfli")).to_have_count(2)
         zeile = l.locator("li.pfli").filter(has=pg.get_by_role("link", name="Schnell", exact=True))
         expect(zeile.locator(".pflwhy")).to_contain_text("zu schnell für Wandern")
-        for sel in ("[data-isp]", "[data-itf]", "[data-ihide]", "[data-idel]", "select.isp"):
+        for sel in ("[data-isp]", "[data-itf]", "[data-istill]", "[data-idel]", "select.isp"):
             expect(zeile.locator(sel)).to_be_visible()
-        zeile.locator("[data-ihide]").click()
+        expect(zeile.locator("[data-ihide]")).to_have_count(0)                       # 3.127.0: kein „Ausblenden“ mehr in der Datenpflege
+        expect(zeile.locator("[data-istill]")).to_have_text("Nicht mehr anzeigen")
+        zeile.locator("[data-istill]").click()
         expect(_n(pg, "unplausibel")).to_have_text("1", timeout=TL)
         expect(l.locator("li.pfli")).to_have_count(1, timeout=TL)                    # die Detailansicht bleibt offen und zeigt den neuen Stand
-        assert "Schnell" not in [t["name"] for t in _req(app, "/api/tours")]
-        expect(pg.locator('#dpfw [data-wn="ausgeblendet"]')).to_have_text("(1)")
-        # Werkzeug „Ausgeblendete Touren“: wieder einblenden
-        w = _werkzeug(pg, "ausgeblendet")
+        assert "Schnell" in [t["name"] for t in _req(app, "/api/tours")]             # die Tour bleibt sichtbar
+        expect(pg.locator('#dpfw [data-wn="still"]')).to_have_text("(1)")
+        expect(pg.locator('#dpfw [data-wn="ausgeblendet"]')).to_have_text("")
+        # Werkzeug „Nicht mehr angezeigt“: wieder anzeigen
+        w = _werkzeug(pg, "still")
         expect(w.locator("li")).to_have_count(1)
         expect(w.locator("li")).to_contain_text("Schnell")
-        assert w.locator("[data-ishow]").count() == 1 and w.locator("[data-ishowfix]").count() == 1
-        w.locator("[data-ishow]").click()
+        w.locator("[data-istillaus]").click()
         expect(_n(pg, "unplausibel")).to_have_text("2", timeout=TL)
-        expect(w).to_contain_text("Keine Tour ist ausgeblendet", timeout=TL)
+        expect(w).to_contain_text("Keine Tour ist auf „Nicht mehr anzeigen“ gestellt", timeout=TL)      # das geöffnete Werkzeug bleibt (wie „Läufe von der Uhr“) und sagt es
         assert "Schnell" in [t["name"] for t in _req(app, "/api/tours")]
         assert not pg.errors, pg.errors
     finally:

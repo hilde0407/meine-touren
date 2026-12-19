@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.127.0 – Datenpflege: „Nicht mehr anzeigen“ statt „Ausblenden“
+
+- In „Unplausible Touren“ ersetzt **Nicht mehr anzeigen** das „Ausblenden“: Die Tour bleibt sichtbar, ihre Fotos bleiben zugeordnet, sie wird nicht mehr gemeldet (dauerhaft). Rückweg: Werkzeuge → „Nicht mehr angezeigt“ → „Wieder anzeigen“. Ausblenden einer Tour mit Fotos fragt zuerst; „Fotos ohne Tour“ nennt, wie viele zu ausgeblendeten Touren gehören.
+
 ## Version 3.126.2 – Fehlerbehebung: Datenpflege-Hinweis „Fahrt-Tempo“ nur bei echten Fahrten
 
 - In „Unplausible Touren“ stand bei Touren ohne Fahrt trotzdem „n Abschnitte mit Fahrt-Tempo (Seilbahn, Bus, Auto?)“. Jetzt zählt diese Zeile nur sichere Fahrten; schnelle Abschnitte, die keine Fahrt sind, heißen „n schneller Abschnitt (vermutlich keine Fahrt)“ (viersprachig).

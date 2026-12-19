@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.127.0](3.127.0.md) – Datenpflege: „Nicht mehr anzeigen“ statt „Ausblenden“ bei „Unplausible Touren“ (Tour und Fotos bleiben); Rückfrage beim Ausblenden mit Fotos; Hinweis bei „Fotos ohne Tour“.
 - [3.126.2](3.126.2.md) – Fehlerbehebung: Der Hinweis „Fahrt-Tempo (Seilbahn, Bus, Auto?)“ in der Datenpflege zählt nur noch echte Fahrten; übrige schnelle Abschnitte heißen „vermutlich keine Fahrt“.
 - [3.126.1](3.126.1.md) – Fehlerbehebung: Fahrt-Erkennung schärfer (weniger falsch positive).
 - [3.126.0](3.126.0.md) – Datenpflege: Fahrten am Track (Auto, Bus) werden in „Unplausible Touren“ gefunden; „Fahrt abschneiden“ und „Alles Sinnvolle beheben“ kürzen nur eindeutige Fahrten am Ende oder Anfang, in der Mitte entscheidest du im Dialog; Rückgängig möglich.
