@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.127.2 – Tagesübersicht, Flug und Ski mit Nur-ansehen-Zugang
+
+- Betrachter-Konten können die Tagesübersicht, die Flug- und die Ski-Ansicht wieder öffnen (die Strecke wurde mit „Dieser Zugang darf nur ansehen“ abgelehnt).
+
 ## Version 3.127.1 – Tägliche Aktualisierung ohne Komoot-Konto
 
 - Ohne Komoot-Konto überspringt die tägliche Aktualisierung nur Touren und Strecken, der Rest läuft weiter; Komoot-Fehler 403 hat einen eigenen, klaren Text.
