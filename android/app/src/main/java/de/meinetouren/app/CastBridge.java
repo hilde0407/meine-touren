@@ -349,7 +349,12 @@ public class CastBridge {
                     try { Dlna.aufrufen(g, "Stop", DlnaRegeln.stopArgs()); } catch (java.io.IOException e2) { /* egal */ }
                     Dlna.aufrufen(g, "SetAVTransportURI", DlnaRegeln.setUriArgs(a[0], a[1]));
                 }
-                Dlna.aufrufen(g, "Play", DlnaRegeln.playArgs());
+                try {
+                    Dlna.aufrufen(g, "Play", DlnaRegeln.playArgs());
+                } catch (java.io.IOException ep) {
+                    // Das Foto ist gesetzt; viele Fernseher spielen von selbst und melden bei Play einen Fehler (z. B. 701/714): kein Grund zur Meldung
+                    AppLog.log("DLNA: Play nicht angenommen (" + CastRegeln.fehlerText(ep) + "), Foto ist gesetzt");
+                }
             } catch (Throwable t) {
                 AppLog.log("DLNA: Laden nicht möglich (" + CastRegeln.fehlerText(t) + ") " + CastRegeln.urlOhneAbfrage(a[0]));
                 melde("verbunden", geraet, "laden", "dlna");

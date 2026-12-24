@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.128.1 – DLNA: keine falsche Fehlermeldung mehr
+
+- Bei DLNA-Streaming erscheint die Meldung „Der Fernseher kann die Fotos nicht laden“ nicht mehr, wenn die Fotos am Fernseher ankommen.
+
 ## Version 3.128.0 – Diashow per DLNA auf den Fernseher (Android-App)
 
 - Der Knopf „Auf Fernseher streamen“ findet jetzt auch Fernseher ohne Google Cast per DLNA/UPnP (zum Beispiel Samsung), neben Google Cast.

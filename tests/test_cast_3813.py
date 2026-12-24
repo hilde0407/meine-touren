@@ -46,7 +46,7 @@ def test_keine_neue_berechtigung_noetig():
 
 
 def test_dlna_3128():
-    """3.128.0: DLNA/UPnP als zweiter Weg zum Fernseher (nur Android-App): Auswahlliste, Verbinden, Laden, Beenden; Regeln ohne Android-Klassen."""
+    """3.128.1: DLNA/UPnP als zweiter Weg zum Fernseher (nur Android-App): Auswahlliste, Verbinden, Laden, Beenden; Regeln ohne Android-Klassen."""
     import re
     s = (J / "CastBridge.java").read_text(encoding="utf8")
     r = (J / "DlnaRegeln.java").read_text(encoding="utf8")
