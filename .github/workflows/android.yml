@@ -58,6 +58,8 @@ jobs:
           java -cp /tmp/jc de.meinetouren.app.DeviceInfoCheck
           javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/DeviceInfo.java android/app/src/main/java/de/meinetouren/app/CastRegeln.java tests/android/CastRegelnCheck.java
           java -cp /tmp/jc de.meinetouren.app.CastRegelnCheck
+          javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/DlnaRegeln.java android/app/src/main/java/de/meinetouren/app/Dlna.java android/app/src/main/java/de/meinetouren/app/CastRegeln.java android/app/src/main/java/de/meinetouren/app/DeviceInfo.java tests/android/stub/AppLog.java tests/android/DlnaCheck.java
+          java -cp /tmp/jc de.meinetouren.app.DlnaCheck
           javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/UrlScope.java tests/android/UrlScopeCheck.java
           java -cp /tmp/jc de.meinetouren.app.UrlScopeCheck
           javac -d /tmp/jc android/app/src/main/java/de/meinetouren/app/UrlScope.java android/app/src/main/java/de/meinetouren/app/BrueckenWaechter.java tests/android/BrueckenWaechterCheck.java

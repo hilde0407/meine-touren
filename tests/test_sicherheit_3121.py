@@ -458,5 +458,5 @@ def test_mt15_sname_maskiert_und_csp_pfad():
 
 
 def test_version_3121():
-    assert config.VERSION.startswith("3.127.2 · Meine Touren")
-    assert 'SL_APPV = "3.127.2"' in (JS / "54-ansichten.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.128.0 · Meine Touren")
+    assert 'SL_APPV = "3.128.0"' in (JS / "54-ansichten.js").read_text(encoding="utf-8")

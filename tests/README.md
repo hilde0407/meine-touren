@@ -148,3 +148,4 @@ Die volle Suite in der CI blieb gelegentlich bis zum Abbruch nach 60 min hängen
 `tests/test_wartung.py` prüft die monatliche Wartung (`tools/wartung.py`, Workflow „Wartung“, `docs/WARTUNG.md`) ohne Netz: Versions- und Grenzlogik, Soll-Datei, Dienste-Liste mit Attrappe, Issue-Logik mit Attrappe, Trockenlauf, Eigenschaften des Workflows. Der Testkarte nach läuft er bei jeder Änderung an `tools/wartung*`.
 * `test_komoot_ohne_konto_3127_1.py` – 3.127.1 ohne Komoot-Konto läuft die tägliche Aktualisierung weiter; Komoot-403 mit klarem Text.
 * `test_betrachter_ansichten_31272.py` – 3.127.2 Betrachter holt Strecke/Wegpunkte (flug-gpx, ski-gpx, ski-pisten, wps), ändert nichts.
+* `test_cast_3813.py::test_dlna_3128`, `tests/android/DlnaCheck.java` – 3.128.0 DLNA als zweiter Weg zum Fernseher (nur Android-App).
