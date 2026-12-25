@@ -170,6 +170,6 @@ def test_version_394():
     from pathlib import Path
     from app import config
     root = Path(__file__).resolve().parent.parent
-    assert config.VERSION.startswith("3.128.2 · Meine Touren")
-    assert 'SL_APPV = "3.128.2"' in (root / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
-    assert '"mt-v289"' in (root / "app/static/sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.129.0 · Meine Touren")
+    assert 'SL_APPV = "3.129.0"' in (root / "app/static/js/54-ansichten.js").read_text(encoding="utf-8")
+    assert '"mt-v290"' in (root / "app/static/sw.js").read_text(encoding="utf-8")

@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.128.2**
+**Für Anwenderinnen und Anwender · Stand: Version 3.129.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -1031,7 +1031,7 @@ Die Diashow läuft im Vollbild: automatischer Wechsel (3, 5 oder 8 Sekunden), un
 **Diashow auf den Fernseher.** In der Diashow gibt es in der Knopfleiste den Knopf **Auf Fernseher streamen** (Symbol: Bildschirm mit Funkbögen). Er erscheint in der **Android-App** – im Browser (außer Chrome und Edge, siehe unten) und am Computer gibt es ihn nicht. DLNA-Fernseher findet nur die App; Google Cast braucht Google Play Services. So geht es:
 
 1. Handy und **Chromecast** (oder ein Fernseher mit Chromecast eingebaut, oder ein Fernseher mit **DLNA**, zum Beispiel viele Samsung-Geräte) sind **im selben WLAN**.
-2. Diashow öffnen, Knopf **Auf Fernseher streamen** tippen. Die App sucht einige Sekunden und zeigt eine Liste: **Google Cast (Chromecast) …** öffnet die Geräteauswahl für Chromecast und Fernseher mit Google Cast; Fernseher ohne Google Cast erscheinen mit dem Zusatz **(DLNA)**. Wähle den Fernseher. Bei DLNA schickt die App dem Fernseher jedes Foto einzeln (keine Überblendung, ein Wechsel kann kurz dauern) und muss geöffnet bleiben. Der Knopf leuchtet hell, oben links steht „Fernseher: <Name>“.
+2. Diashow öffnen, Knopf **Auf Fernseher streamen** tippen. Die App sucht einige Sekunden und zeigt eine Liste: **Google Cast (Chromecast) …** öffnet die Geräteauswahl für Chromecast und Fernseher mit Google Cast; Fernseher ohne Google Cast erscheinen mit dem Zusatz **(DLNA)**. Wähle den Fernseher. Bei DLNA holt das Handy oder Tablet jedes Foto vom Server und reicht es selbst an den Fernseher weiter; das geht auch **unterwegs oder bei Verwandten** (Server über Tailscale, Gerät und Fernseher im selben WLAN). Die App schickt dem Fernseher jedes Foto einzeln (keine Überblendung, ein Wechsel kann kurz dauern) und muss geöffnet bleiben. Der Knopf leuchtet hell, oben links steht „Fernseher: <Name>“.
 3. Die Fotos erscheinen auf dem Fernseher. **Weiter**, **Zurück**, **Wischen**, **Pause** und **Tempo** am Handy steuern auch den Fernseher; das Handy zeigt dasselbe Foto und bleibt bedienbar. Zum Beenden den leuchtenden Knopf noch einmal tippen. **Verlässt du die Diashow** (Schließen, Zurück) oder schließt du die App, **endet das Streamen** – der Fernseher kehrt zum Startbild zurück.
 
 **Untertitel auf dem Fernseher – „Familien-Abend“.** Neben dem Knopf **Auf Fernseher streamen** gibt es den Knopf **Untertitel** (Symbol: Bildschirm mit Textzeilen; hell = an). Ist er an, blendet der Server in jedes gestreamte Foto unten einen dezenten Balken ein: erste Zeile **Ort · Datum** (Startort der Tour, sonst der Tourname; Datum TT.MM.JJJJ), zweite Zeile – falls vorhanden – der **neueste Kommentar** zum Foto. Zu lange Texte enden mit „…“. Die Einstellung wird gemerkt (pro Gerät und Browser) und gilt sofort für das nächste Foto. Aus = Foto ohne Balken. Der Knopf erscheint nur, wenn Streamen möglich ist. Am Handy bleibt das Foto unverändert.

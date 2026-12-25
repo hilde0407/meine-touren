@@ -64,6 +64,7 @@ public class CastBridge {
     private volatile String geraet = "";
     /** 3.128.0: DLNA-Gerät, wenn der Fernseher per DLNA/UPnP verbunden ist (statt Google Cast). */
     private volatile DlnaRegeln.Geraet dlna;
+    private final Relais relais = new Relais();      // 3.129.0: DLNA-Fotos laufen über dieses Gerät
     private final java.util.concurrent.ExecutorService dlnaPool = java.util.concurrent.Executors.newSingleThreadExecutor();
     private final java.util.concurrent.atomic.AtomicReference<String[]> dlnaOffen = new java.util.concurrent.atomic.AtomicReference<>();
     private volatile String basis = "";                  // 3.82.1: vom Server gelieferte Heimnetz-Adresse für den Fernseher ("" = nicht gesetzt: dann gilt die Server-Adresse der App)
@@ -328,6 +329,7 @@ public class CastBridge {
         final DlnaRegeln.Geraet g = dlna;
         dlna = null;
         dlnaOffen.set(null);
+        relais.stop();
         if (g == null) return;
         dlnaPool.execute(() -> {
             try { Dlna.aufrufen(g, "Stop", DlnaRegeln.stopArgs()); } catch (Throwable t) { /* der Fernseher zeigt das Foto dann weiter; kein Fehler */ }
@@ -341,13 +343,21 @@ public class CastBridge {
             final String[] a = dlnaOffen.getAndSet(null);
             final DlnaRegeln.Geraet g = dlna;
             if (a == null || g == null) return;
+            String stelle = "dlna-holen";
             try {
+                final String ip = heimnetzAdresse();
+                byte[] jpg = Relais.holen(Relais.quelle(a[0], server.get()));
+                if (dlna != g) return;                    // inzwischen beendet
+                stelle = "dlna-wlan";
+                if (ip == null) throw new java.io.IOException("kein WLAN");
+                final String foto = relais.bereitstellen(ip, jpg);
+                stelle = "dlna";
                 try {
-                    Dlna.aufrufen(g, "SetAVTransportURI", DlnaRegeln.setUriArgs(a[0], a[1]));
+                    Dlna.aufrufen(g, "SetAVTransportURI", DlnaRegeln.setUriArgs(foto, a[1]));
                 } catch (java.io.IOException e1) {
                     // Manche Fernseher wollen vor einer neuen Adresse ein Stopp (Fehler 701/716): einmal so noch einmal
                     try { Dlna.aufrufen(g, "Stop", DlnaRegeln.stopArgs()); } catch (java.io.IOException e2) { /* egal */ }
-                    Dlna.aufrufen(g, "SetAVTransportURI", DlnaRegeln.setUriArgs(a[0], a[1]));
+                    Dlna.aufrufen(g, "SetAVTransportURI", DlnaRegeln.setUriArgs(foto, a[1]));
                 }
                 try {
                     Dlna.aufrufen(g, "Play", DlnaRegeln.playArgs());
@@ -356,8 +366,9 @@ public class CastBridge {
                     AppLog.log("DLNA: Play nicht angenommen (" + CastRegeln.fehlerText(ep) + "), Foto ist gesetzt");
                 }
             } catch (Throwable t) {
-                AppLog.log("DLNA: Laden nicht möglich (" + CastRegeln.fehlerText(t) + ") " + CastRegeln.urlOhneAbfrage(a[0]));
-                melde("verbunden", geraet, "laden", "dlna");
+                AppLog.log("DLNA: Laden nicht möglich (" + stelle + " " + CastRegeln.klassenname(t) + ") " + CastRegeln.urlOhneAbfrage(a[0]));
+                String m = String.valueOf(t.getMessage());
+                melde("verbunden", geraet, "laden", m.matches("(upnp:|HTTP)[A-Za-z0-9]{1,8}") ? stelle + ":" + m.replace("upnp:", "") : stelle);
             }
         });
     }
@@ -430,6 +441,12 @@ public class CastBridge {
         if (gesperrt()) return "";
         try {
             if (!ok && dlna == null) return "nicht-verfuegbar";
+            if (dlna != null) {                          // 3.129.0: DLNA – das Gerät holt das Foto selbst; der Fernseher braucht den Server nicht zu erreichen
+                if (Relais.quelle(url, server.get()) == null) return "ungueltig";
+                if (!connected) return "nicht-verbunden";
+                dlnaLaden(url, titel == null ? "" : titel);
+                return "ok";
+            }
             String b = basis;
             if (b.isEmpty()) {
                 b = server.get();                         // ältere Seite oder keine Heimnetz-Adresse ermittelt: wie bis 3.82.0
@@ -442,8 +459,7 @@ public class CastBridge {
             if (!CastRegeln.fotoAdresse(url, b)) return "ungueltig";
             if (!connected) return "nicht-verbunden";
             final String t = titel == null ? "" : titel;
-            if (dlna != null) dlnaLaden(url, t);
-            else act.runOnUiThread(() -> laden(url, t));
+            act.runOnUiThread(() -> laden(url, t));
             return "ok";
         } catch (Throwable t) {
             return "nicht-verfuegbar";

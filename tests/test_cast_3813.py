@@ -46,13 +46,13 @@ def test_keine_neue_berechtigung_noetig():
 
 
 def test_dlna_3128():
-    """3.128.2: DLNA/UPnP als zweiter Weg zum Fernseher (nur Android-App): Auswahlliste, Verbinden, Laden, Beenden; Regeln ohne Android-Klassen."""
+    """3.129.0: DLNA/UPnP als zweiter Weg zum Fernseher (nur Android-App): Auswahlliste, Verbinden, Laden, Beenden; Regeln ohne Android-Klassen."""
     import re
     s = (J / "CastBridge.java").read_text(encoding="utf8")
     r = (J / "DlnaRegeln.java").read_text(encoding="utf8")
     n = (J / "Dlna.java").read_text(encoding="utf8")
     assert "fernseherWaehlen()" in s and "dlnaVerbinden(" in s and "dlnaLaden(" in s and "dlnaBeenden()" in s and "createMulticastLock" in s
-    assert "if (dlna != null) dlnaLaden(url, t);" in s and "dlnaBeenden();" in s
+    assert "Relais.quelle(url, server.get())" in s and "relais.bereitstellen(ip, jpg)" in s and "relais.stop();" in s and "dlnaBeenden();" in s
     assert re.search(r"^import android\.", r + n, re.M) is None
     assert "setInstanceFollowRedirects(false)" in n and "CastRegeln.istPrivat" in n and "MAX_ANTWORT" in n and "esc(" in r
     assert "urlOhneAbfrage(a[0])" in s and not re.search(r"AppLog\.log\([^;]*\burl\b(?!\w)[^;]*\);", (s + n).replace("CastRegeln.urlOhneAbfrage(url)", ""))

@@ -238,6 +238,7 @@ const ico = sbIcon;   // 3.79.1: gemeinsames Symbol-Set (js/00-sbtn.js), Knöpfe
     const castFehler = detail => {
       if (Date.now() - castMsgT < 20000) return; castMsgT = Date.now();
       const code = String(detail || "").replace(/[^A-Za-z0-9_$.:\/-]/g, "").slice(0, 60), adr = castBasis || location.origin;
+      if (code.startsWith("dlna")) { castNote(`Der Fernseher zeigt das Foto nicht. (Code: ${code})`, 12000); return; }      // 3.129.0: bei DLNA kommt das Foto vom Gerät, nicht vom Server
       castNote(castOhneBasis ? "Für den Fernseher konnte keine Heimnetz-Adresse des Servers ermittelt werden. Trage sie in der Verwaltung ein (Fotos → Fernseher (Diashow))."
         : code ? `Der Fernseher erreicht den Server unter ${adr} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse. (Code: ${code})`
         : `Der Fernseher erreicht den Server unter ${adr} nicht. Prüfe in der Verwaltung die Heimnetz-Adresse.`, 12000);

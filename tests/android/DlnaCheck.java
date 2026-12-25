@@ -92,6 +92,16 @@ public class DlnaCheck {
             catch (IOException e) { check("upnp:701".equals(e.getMessage()), "Fehlertext: " + e.getMessage()); }
             Dlna.aufrufen(tv, "Stop", DlnaRegeln.stopArgs());      // zweiter Versuch geht
             // nicht private Adresse bleibt gesperrt, wenn der Test-Schalter aus ist
+            // 3.129.0 Weitergabe: Adresse auf dem eigenen Server, Foto holen, über das Gerät ausliefern
+            check("https://mt.example.ts.net/cast/7.jpg?s=ab".equals(Relais.quelle("http://192.168.178.230:8080/cast/7.jpg?s=ab", "https://mt.example.ts.net/")), "Quelle auf dem eigenen Server");
+            check(Relais.quelle("http://192.168.178.230:8080/pic/7", "https://mt.example.ts.net") == null, "nur Foto-Adressen");
+            Relais relais = new Relais();
+            try {
+                String foto = relais.bereitstellen("127.0.0.1", new byte[]{1, 2, 3});
+                check(java.util.Arrays.equals(Relais.holen(foto), new byte[]{1, 2, 3}), "Foto wird ausgeliefert");
+                try { Relais.holen(foto.replace(".jpg", "x.jpg")); check(false, "fremder Name"); }
+                catch (IOException e) { check("HTTP404".equals(e.getMessage()), "fremder Name: " + e.getMessage()); }
+            } finally { relais.stop(); }
             Dlna.nurPrivat = true;
             try { Dlna.aufrufen(tv, "Play", DlnaRegeln.playArgs()); check(false, "127.0.0.1 darf nicht angesprochen werden"); }
             catch (IOException e) { check(e.getMessage().contains("nicht erlaubt"), "gesperrt: " + e.getMessage()); }
