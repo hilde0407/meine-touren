@@ -161,6 +161,7 @@ async def auth_mw(request: Request, call_next):
         request.state.user = u
         if path.startswith(("/api/", "/photo/", "/pic/", "/tiles/")) and path != "/api/login":
             ok = (request.method in ("GET", "HEAD") and bool(VIEWER_GET.match(path))) or path in ("/api/logout", "/api/me", "/api/dl") or path.startswith("/api/public/fernbedienung/")
+            ok = ok or (request.method == "POST" and path == "/api/cast/urls")      # 3.128.2: Foto-Adressen für den Fernseher (nur lesend, nur Fotos, die der Betrachter ohnehin sieht)
             if not ok:
                 return JSONResponse({"detail": "Dieser Zugang darf nur ansehen"}, status_code=403)
         ctx._uid.set(owner)

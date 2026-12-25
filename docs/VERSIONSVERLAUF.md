@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.128.2 – Fernseher-Streaming mit „nur ansehen“
+
+- „Auf Fernseher streamen“ funktioniert jetzt auch mit einem Zugang, der nur ansehen darf (vorher Fehler 403).
+
 ## Version 3.128.1 – DLNA: keine falsche Fehlermeldung mehr
 
 - Bei DLNA-Streaming erscheint die Meldung „Der Fernseher kann die Fotos nicht laden“ nicht mehr, wenn die Fotos am Fernseher ankommen.
