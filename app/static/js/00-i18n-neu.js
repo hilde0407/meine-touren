@@ -1209,6 +1209,13 @@ Entfernen || Remove || Retirer || Quitar
 Verbindung trennen || Disconnect || Déconnecter || Desconectar
 Verwerfen || Discard || Abandonner || Descartar
 Widerrufen || Revoke || Révoquer || Revocar
+mit Kennwort || password protected || protégé par mot de passe || con contraseña
+Kennwort setzen … || Set password … || Définir un mot de passe … || Poner contraseña …
+Kennwort ändern … || Change password … || Modifier le mot de passe … || Cambiar contraseña …
+Kennwort entfernen || Remove password || Supprimer le mot de passe || Quitar contraseña
+Kennwort für diesen Link || Password for this link || Mot de passe de ce lien || Contraseña de este enlace
+Gib das Kennwort getrennt vom Link weiter. || Share the password separately from the link. || Transmettez le mot de passe séparément du lien. || Comparte la contraseña aparte del enlace.
+Kennwort speichern nicht möglich: {} || The password could not be saved: {} || Impossible d’enregistrer le mot de passe : {} || No se pudo guardar la contraseña: {}
 Aufheben || Remove protection || Désactiver || Desactivar
 Ausschalten || Turn off || Désactiver || Desactivar
 Zurücknehmen || Undo || Annuler || Deshacer

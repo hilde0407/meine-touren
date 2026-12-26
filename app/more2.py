@@ -1,5 +1,7 @@
 """Tags/Alben, Reisen, Sammlungen, Offline-Kacheln, Wetter- und Neuland-Auswertung, Teilen, Benachrichtigung."""
+import hmac
 import hashlib
+from urllib.parse import parse_qs
 from pathlib import Path
 import json
 import math
@@ -13,7 +15,7 @@ from math import cos, floor, radians
 
 import requests
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from . import auth, config, ctx, db, diashow_link, extras, freigabe_inhalt, gebiete, jobs, memo, more, photos, routes, rueckblick, stats
 from .gpxtools import TZ
@@ -656,7 +658,7 @@ def api_share_del(token: str):
 @router.get("/api/shares")
 def api_shares_all():
     """Alle freigegebenen Links (Touren und Diashows) des angemeldeten Benutzers mit Tourname, Laufzeit und Aufrufen."""
-    return _with_blocks(db.query("SELECT s.token,s.tour_id,s.photos,s.trim,s.ts,s.exp,s.views,s.best,s.comments,s.blocks,s.names,t.name,t.sport,t.start_ts "
+    return _with_blocks(db.query("SELECT s.token,s.tour_id,s.photos,s.trim,s.ts,s.exp,s.views,s.best,s.comments,s.blocks,s.names,s.pw IS NOT NULL AS pw,t.name,t.sport,t.start_ts "
                                  "FROM shares s LEFT JOIN tours t ON t.id=s.tour_id ORDER BY s.ts DESC"))
 
 
@@ -677,9 +679,14 @@ async def api_share_patch(token: str, request: Request):
         if days < 0 or days > 3650:
             raise HTTPException(400, "Ungültige Laufzeit")
         db.execute("UPDATE shares SET exp=? WHERE token=?", (int(time.time()) + days * 86400 if days else None, token))
+    if "password" in d:                              # 3.131.0: Kennwort setzen ("" = entfernen)
+        pw = d.get("password")
+        if not isinstance(pw, str) or (pw and not 4 <= len(pw) <= 100):
+            raise HTTPException(400, "Das Kennwort braucht 4 bis 100 Zeichen")
+        db.execute("UPDATE shares SET pw=? WHERE token=?", (auth_hash(pw) if pw else None, token))
     if "comments" in d:
         db.execute("UPDATE shares SET comments=? WHERE token=? AND photos=2 AND tour_id NOT LIKE 'ds:%'", (1 if d.get("comments") else 0, token))
-    r = db.one("SELECT token,tour_id,exp,comments,photos,blocks FROM shares WHERE token=?", (token,))
+    r = db.one("SELECT token,tour_id,exp,comments,photos,blocks,pw IS NOT NULL AS pw FROM shares WHERE token=?", (token,))
     return _with_blocks([r])[0] | {"token": token}
 
 
@@ -765,7 +772,17 @@ def _og_host(*kandidaten):
     return ""
 
 
-def _share(token):
+def auth_hash(pw):
+    from . import auth
+    return auth.hash_pw(pw)
+
+
+def _pw_cookie(token, stored):
+    """Cookie-Wert nach richtigem Kennwort: aus dem gespeicherten Hash abgeleitet (nur der Server kennt ihn); ein neues Kennwort macht ihn ungültig."""
+    return hashlib.sha256(f"{stored}|{token}".encode()).hexdigest()
+
+
+def _share(token, request=None, ohne_kennwort=False):
     from . import auth
     idx = auth.q1("SELECT uid FROM share_index WHERE token=?", (token,))
     if idx:
@@ -777,16 +794,62 @@ def _share(token):
         raise ShareGone()
     if s["exp"] and s["exp"] < time.time():
         raise ShareGone(s["exp"])
+    if s["pw"] and not ohne_kennwort and not (request is not None and hmac.compare_digest(request.cookies.get("sl_" + token, ""), _pw_cookie(token, s["pw"]))):
+        raise HTTPException(401, "Kennwort erforderlich")
     return s
+
+
+_PW = {"de": ("Kennwort erforderlich", "Dieser Link ist mit einem Kennwort geschützt.", "Kennwort", "Öffnen", "Das Kennwort stimmt nicht.", "Zu viele Versuche. Bitte eine Minute warten."),
+       "en": ("Password required", "This link is protected by a password.", "Password", "Open", "Wrong password.", "Too many attempts. Please wait a minute."),
+       "fr": ("Mot de passe requis", "Ce lien est protégé par un mot de passe.", "Mot de passe", "Ouvrir", "Mot de passe incorrect.", "Trop d’essais. Attendez une minute."),
+       "es": ("Se requiere contraseña", "Este enlace está protegido con contraseña.", "Contraseña", "Abrir", "Contraseña incorrecta.", "Demasiados intentos. Espera un minuto.")}
+_PW_FEHL = {}
+
+
+def pw_page(request, fehler=0, status=401):
+    lang = _req_lang(request)
+    t = _PW[lang]
+    msg = f'<p class="f" role="alert">{t[fehler]}</p>' if fehler else ""
+    page = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>{t[0]}</title><style>:root{{--bg:#eef2ee;--ink:#10282a;--card:#fff;--acc:#f2c230}}@media(prefers-color-scheme:dark){{:root{{--bg:#0d1b1c;--ink:#e6efec;--card:#142a2b}}}}
+*{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
+form{{background:var(--card);border-radius:14px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 4px 24px #0002}}h1{{font-size:21px;margin:0 0 8px}}input,button{{width:100%;font:inherit;padding:12px;border-radius:8px;border:1px solid #8886;margin-top:12px}}button{{background:var(--acc);color:#10282a;border:0;font-weight:600}}.f{{color:#c0392b}}</style></head>
+<body><form method="post"><h1>{t[0]}</h1><p>{t[1]}</p>{msg}<input type="password" name="kennwort" aria-label="{t[2]}" placeholder="{t[2]}" required autofocus autocomplete="current-password"><button>{t[3]}</button></form></body></html>"""
+    return HTMLResponse(page, status_code=status, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
+
+@router.post("/s/{token}")
+async def share_password(token: str, request: Request):
+    try:
+        s = _share(token, request, ohne_kennwort=True)
+    except ShareGone as g:
+        return gone_page(g.exp, request)
+    if not s["pw"]:
+        return RedirectResponse(f"/s/{token}", status_code=303)
+    now = time.time()
+    fehl = [x for x in _PW_FEHL.get(token, []) if now - x < 60]
+    if len(fehl) >= 5:
+        return pw_page(request, 5, 429)
+    pw = (parse_qs((await request.body())[:2000].decode("utf-8", "replace")).get("kennwort") or [""])[0]
+    from . import auth
+    if not auth.check_pw(pw, s["pw"]):
+        _PW_FEHL[token] = fehl + [now]
+        return pw_page(request, 4)
+    r = RedirectResponse(f"/s/{token}", status_code=303)
+    https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    r.set_cookie("sl_" + token, _pw_cookie(token, s["pw"]), max_age=30 * 86400, httponly=True, samesite="lax", secure=https, path="/")
+    return r
 
 
 @router.get("/s/{token}")
 def share_page(token: str, request: Request):
     try:
-        s = _share(token)
+        s = _share(token, request, ohne_kennwort=True)
     except ShareGone as g:
         return gone_page(g.exp, request)
     hdr = {"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"}
+    if s["pw"] and not hmac.compare_digest(request.cookies.get("sl_" + token, ""), _pw_cookie(token, s["pw"])):
+        return pw_page(request)                    # 3.131.0: ohne Kennwort weder Seite noch Vorschau
     if s["photos"] == 2:                           # Diashow: Seite mit Vorschau-Angaben (WhatsApp zeigt Titel + erstes Foto)
         import html as _h
         if diashow_link.is_ds(s["tour_id"]):                  # 3.29.0: Jahres-/Gesamt-Diashow: Titel und erstes Foto der Liste
@@ -811,8 +874,8 @@ def share_page(token: str, request: Request):
 
 
 @router.get("/api/public/{token}")
-def api_public(token: str):
-    s = _share(token)
+def api_public(token: str, request: Request):
+    s = _share(token, request)
     if diashow_link.is_ds(s["tour_id"]):             # 3.29.0: Jahres-/Gesamt-Diashow – nur Fotoliste und Titel
         db.execute("UPDATE shares SET views=COALESCE(views,0)+1 WHERE token=?", (token,))
         return diashow_link.public(s)
@@ -837,8 +900,8 @@ def api_public(token: str):
 
 
 @router.get("/pub/{token}/photo/{pid}")
-def public_photo(token: str, pid: int, size: int = 1400):
-    s = _share(token)
+def public_photo(token: str, pid: int, request: Request, size: int = 1400):
+    s = _share(token, request)
     if diashow_link.is_ds(s["tour_id"]):             # 3.29.0: nur Fotos der ausgelieferten Liste
         if not diashow_link.photo_allowed(s, pid):
             raise HTTPException(404)
@@ -865,9 +928,9 @@ _CMT_RATE = {}
 
 
 @router.get("/api/public/{token}/comments")
-def api_public_comments(token: str):
+def api_public_comments(token: str, request: Request):
     """Kommentare zu den Fotos einer Diashow (nur wenn der Besitzer sie beim Teilen erlaubt hat)."""
-    s = _share(token)
+    s = _share(token, request)
     if s["photos"] != 2 or not s["comments"] or diashow_link.is_ds(s["tour_id"]):
         return {"enabled": False, "comments": {}}
     out = {}
@@ -879,7 +942,7 @@ def api_public_comments(token: str):
 @router.post("/api/public/{token}/comments")
 async def api_public_comment_add(token: str, request: Request):
     """Besucher kommentiert ein Foto der geteilten Diashow (ohne Konto; begrenzt auf wenige Kommentare pro Minute)."""
-    s = _share(token)
+    s = _share(token, request)
     if s["photos"] != 2 or not s["comments"] or diashow_link.is_ds(s["tour_id"]):
         raise HTTPException(403, "Kommentare sind für diesen Link nicht erlaubt")
     try:

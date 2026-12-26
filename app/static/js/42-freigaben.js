@@ -34,7 +34,7 @@ VIEWS.links = async () => {
                 const u = location.origin + "/s/" + x.token;
                 const type = x.photos == 2 ? "Diashow" : kind(x) === "rb" ? "Jahresrückblick" : "Tourlink";
                 const zeigt = x.kind === "diashow" ? `<b>Zeigt:</b> ${esc(dsZeigt(x))}` : x.photos == 2 ? "" : `<b>Zeigt:</b> ${esc(kind(x) === "rb" ? rbLabel(x.blocks) : shrLabel(x.blocks))}`;
-                const info = [type, x.photos == 2 && x.best && x.kind !== "diashow" ? `beste ${fmtAnzahl(x.best, "Foto", "Fotos")}` : "", x.trim ? "Anfang/Ende ausgeblendet" : "", x.photos == 2 ? `${x.views || 0} Aufrufe` : "", x.photos == 2 ? (x.comments && x.kind !== "diashow" ? "Kommentare erlaubt" : "ohne Kommentare") : ""].filter(Boolean).join(" · ");
+                const info = [type, x.photos == 2 && x.best && x.kind !== "diashow" ? `beste ${fmtAnzahl(x.best, "Foto", "Fotos")}` : "", x.trim ? "Anfang/Ende ausgeblendet" : "", x.photos == 2 ? `${x.views || 0} Aufrufe` : "", x.pw ? "mit Kennwort" : "", x.photos == 2 ? (x.comments && x.kind !== "diashow" ? "Kommentare erlaubt" : "ohne Kommentare") : ""].filter(Boolean).join(" · ");
                 return `<div class="panel mb12${dead(x) ? " mut" : ""}" data-t="${esc(x.token)}">
                   <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${kind(x) === "rb" ? `<a href="#/recap/${x.year}">${esc(x.name)}</a>` : x.kind === "diashow" ? esc(x.name) : x.tour_id && x.name ? `<a href="#/tour/${encodeURIComponent(x.tour_id)}">${esc(x.name)}</a>` : "<i>Tour gelöscht</i>"}</b><small class="mut">erstellt ${esc(fmtD(x.ts))}</small></div>
                   <small class="mut">${esc(info)}</small>${zeigt ? `<br><small class="lkzeigt" data-zeigt>${zeigt}</small>` : ""}<br><small class="${dead(x) ? "bad" : "mut"}">${esc(left(x))}</small>
@@ -47,6 +47,8 @@ VIEWS.links = async () => {
                     <select data-d title="Laufzeit ab jetzt ändern"><option value="">Laufzeit ändern …</option><option value="7">7 Tage</option><option value="30">30 Tage</option><option value="365">1 Jahr</option><option value="0">Unbegrenzt</option></select>
                     ${x.photos != 2 ? `<button class="btn alt sm" data-bl="1">Auswahl ändern</button>` : ""}
                     ${x.photos == 2 && x.kind !== "diashow" ? `<button class="btn alt sm" data-c="${x.comments ? 0 : 1}">${x.comments ? "Kommentare sperren" : "Kommentare erlauben"}</button>` : ""}
+                    <button class="btn alt sm" data-kw="1">${x.pw ? "Kennwort ändern …" : "Kennwort setzen …"}</button>
+                    ${x.pw ? `<button class="btn alt sm" data-kx="1">Kennwort entfernen</button>` : ""}
                     <button class="btn alt sm" data-rv="1">Widerrufen</button>
                   </div></div>`;
               })
@@ -72,6 +74,12 @@ VIEWS.links = async () => {
       try { await patch(b, {blocks: pick.blocks}); } catch (e) { uiAlert("Auswahl speichern nicht möglich: " + e.message); }
     }));
     el.querySelectorAll("[data-c]").forEach(b => (b.onclick = () => patch(b, {comments: +b.dataset.c})));
+    el.querySelectorAll("[data-kw]").forEach(b => (b.onclick = async () => {
+      const pw = await uiPrompt({title: "Kennwort für diesen Link", label: "Kennwort", type: "password", min: 4, hint: "Gib das Kennwort getrennt vom Link weiter."});
+      if (!pw) return;
+      try { await patch(b, {password: pw}); } catch (e) { uiAlert("Kennwort speichern nicht möglich: " + e.message); }
+    }));
+    el.querySelectorAll("[data-kx]").forEach(b => (b.onclick = () => patch(b, {password: ""})));
     el.querySelectorAll("[data-rv]").forEach(b => (b.onclick = async () => {
       if (!await uiConfirm({text: "Diesen Link widerrufen? Wer ihn hat, kann die Freigabe danach nicht mehr öffnen.", danger: true, ok: "Widerrufen"})) return;
       await api("/api/share/" + encodeURIComponent(tok(b)), {method: "DELETE"});

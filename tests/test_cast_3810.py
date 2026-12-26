@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_version_3810():
-    assert config.VERSION.startswith("3.130.0 · Meine Touren")
-    assert 'SL_APPV = "3.130.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v291"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.131.0 · Meine Touren")
+    assert 'SL_APPV = "3.131.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v292"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.81.0.md").read_text(encoding="utf-8").startswith("# 3.81.0")
     assert "3.81.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "3.81.0" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
@@ -115,7 +115,7 @@ def test_ohne_anmeldung_nicht_erzeugen_und_cors_nur_hier():
         assert "access-control-allow-origin" not in c.get("/api/photo-info").headers
         assert anon.get(f"/photo/{ids[0]}").status_code in (401, 403)
         assert anon.get(_teile(u)[0], params={**_teile(u)[1], "u": "eva"}).status_code == 403
-        # 3.130.0: Betrachter darf Adressen für den Fernseher holen (nur Fotos, die er ohnehin sieht)
+        # 3.131.0: Betrachter darf Adressen für den Fernseher holen (nur Fotos, die er ohnehin sieht)
         c.post("/api/users", json={"name": "Oma", "email": "oma@example.com", "password": "omas-pass12", "role": "viewer"})
         v = TestClient(main.app)
         assert v.post("/api/login", json={"name": "oma", "password": "omas-pass12"}).status_code == 200

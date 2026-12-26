@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.130.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.131.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -1486,6 +1486,7 @@ Im Benutzermenü **Freigegebene Links** (oder in der Verwaltung im Reiter **Sich
 * **PDF** (bei Rückblicken),
 * **Laufzeit ändern …**,
 * **Auswahl ändern** – die Änderung gilt sofort für den bestehenden Link,
+* **Kennwort setzen … / ändern … / entfernen** (freiwillig, mindestens 4 Zeichen) – Empfänger müssen es eingeben, bevor sie etwas sehen; danach merkt sich ihr Browser das für 30 Tage. Gib das Kennwort getrennt vom Link weiter. Nach fünf falschen Versuchen ist eine Minute Pause.
 * **Widerrufen** – der Link zeigt danach „nicht mehr gültig“.
 
 ![Freigegebene Links](handbuch/bilder/42-freigegebene-links.png)
