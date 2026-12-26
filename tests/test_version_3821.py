@@ -7,9 +7,9 @@ J = ROOT / "android/app/src/main/java/de/meinetouren/app"
 
 def test_version_3821():
     from app import config
-    assert config.VERSION.startswith("3.129.0 · Meine Touren")
-    assert 'SL_APPV = "3.129.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v290"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.130.0 · Meine Touren")
+    assert 'SL_APPV = "3.130.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v291"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.82.1.md").read_text(encoding="utf-8").startswith("# 3.82.1")
     assert "Version 3.82.1" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "3.82.1" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")
@@ -23,7 +23,8 @@ def test_einstellung_cast_basis():
 def test_android_bruecke_basis_statisch():
     b = (J / "CastBridge.java").read_text(encoding="utf8")
     assert "@JavascriptInterface\n    public String basis(String b, String quelle)" in b
-    assert "CastRegeln.basisGrund(" in b and "CastRegeln.fotoAdresse(url, b)" in b
+    assert "Relais.quelle(url, server.get())" in b                                               # 3.130.0: das Gerät holt selbst, nur /cast/-Fotos des eigenen Servers
+    assert "CastRegeln.fotoAdresse(q, b)" in (J / "Relais.java").read_text(encoding="utf8")
     assert 'CastRegeln.eigeneFotoAdresse(url, server.get())' not in b                          # nicht mehr nur die Server-Adresse der App
     r = (J / "CastRegeln.java").read_text(encoding="utf8")
     assert "static String basisGrund(String basis, boolean ausdruecklich)" in r and '"nicht-privat"' in r

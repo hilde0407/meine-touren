@@ -132,7 +132,7 @@ final class Relais {
             byte[] jpg = null;
             if (get || head) synchronized (fotos) { jpg = fotos.get(rq[1]); }
             String kopf = jpg == null ? "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n"
-                    : "HTTP/1.1 200 OK\r\nContent-Type: image/jpeg\r\nContent-Length: " + jpg.length
+                    : "HTTP/1.1 200 OK\r\nAccess-Control-Allow-Origin: *\r\nContent-Type: image/jpeg\r\nContent-Length: " + jpg.length
                     + "\r\ntransferMode.dlna.org: Interactive\r\ncontentFeatures.dlna.org: DLNA.ORG_PN=JPEG_LRG;DLNA.ORG_OP=01\r\n";
             out.write((kopf + "Connection: close\r\n\r\n").getBytes(StandardCharsets.ISO_8859_1));
             if (get && jpg != null) out.write(jpg);

@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.130.0](3.130.0.md) – Alle Wege zum Fernseher
 - [3.129.0](3.129.0.md) – Fernseher außerhalb des Heimnetzes (DLNA)
 - [3.128.2](3.128.2.md) – Fernseher-Streaming mit „nur ansehen“
 - [3.128.1](3.128.1.md) – DLNA: keine falsche Fehlermeldung mehr

@@ -59,3 +59,10 @@ def test_dlna_3128():
     wf = (ROOT / ".github/workflows/android.yml").read_text(encoding="utf8")
     assert "DlnaCheck" in wf
     assert "CHANGE_WIFI_MULTICAST_STATE" in (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf8")
+
+
+def test_weitergabe_und_spiegeln_3130():
+    """3.130.0: Google Cast und DLNA laufen über das Gerät; in der Liste gibt es „Bildschirm spiegeln …“."""
+    s = (J / "CastBridge.java").read_text(encoding="utf8")
+    assert "else castLaden(url, t);" in s and "public boolean weitergabe()" in s and "android.settings.CAST_SETTINGS" in s and "Bildschirm spiegeln" in s
+    assert "Access-Control-Allow-Origin: *" in (J / "Relais.java").read_text(encoding="utf8")

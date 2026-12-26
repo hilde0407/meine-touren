@@ -189,6 +189,7 @@ public class CastBridge {
     }
 
     private void ohneVerbindung(CastSession s) {
+        if (dlna == null) relais.stop();                // 3.130.0: nichts mehr ausliefern
         connected = false;
         geraet = "";
         try {
@@ -205,6 +206,9 @@ public class CastBridge {
         final String json = CastRegeln.status(z, g, fehler, detail);
         act.runOnUiThread(() -> web.evaluateJavascript("window.dispatchEvent(new CustomEvent('mtcast',{detail:" + json + "}))", null));
     }
+
+    /** 3.130.0: Die Fotos laufen über dieses Gerät (für die passende Meldung auf der Seite). */
+    @JavascriptInterface public boolean weitergabe() { if (gesperrt()) return false; return true; }
 
     @JavascriptInterface public boolean verfuegbar() { if (gesperrt()) return false; return true; }      // 3.128.0: DLNA geht auch ohne Google Play Services
 
@@ -264,6 +268,18 @@ public class CastBridge {
         }
     }
 
+    /** Bildschirm spiegeln (Miracast/Smart View bzw. Googles Übertragen): öffnet die Android-Seite dafür; der Fernseher zeigt dann alles, was auf dem Gerät zu sehen ist. */
+    private void spiegeln() {
+        String hinweis = "Fernseher wählen und zur App zurückkehren.";
+        try {
+            act.startActivity(new android.content.Intent("android.settings.CAST_SETTINGS"));
+        } catch (Throwable t) {
+            AppLog.log("Spiegeln: " + CastRegeln.klassenname(t));
+            hinweis = "Bitte oben in den Schnelleinstellungen „Smart View“ oder „Bildschirm übertragen“ antippen.";
+        }
+        android.widget.Toast.makeText(act, hinweis, android.widget.Toast.LENGTH_LONG).show();
+    }
+
     /**
      * 3.128.0 Auswahl des Fernsehers: eine Liste mit „Google Cast (Chromecast) …“ (nur mit Google Play Services) und den im WLAN gefundenen DLNA-Geräten.
      * Die Suche läuft, solange die Liste offen ist (höchstens 8 s); gefundene Geräte erscheinen sofort.
@@ -283,6 +299,12 @@ public class CastBridge {
                     if (which < castZeilen) { castAuswahl(); return; }
                     int i = which - castZeilen;
                     if (i >= 0 && i < liste.size()) dlnaVerbinden(liste.get(i));
+                })
+                .setNeutralButton("Bildschirm spiegeln …", (dlg, which) -> {
+                    gewaehlt[0] = true;
+                    abbruch.set(true);
+                    melde("aus", "", "");
+                    spiegeln();
                 })
                 .setNegativeButton("Abbrechen", null)
                 .create();
@@ -441,29 +463,38 @@ public class CastBridge {
         if (gesperrt()) return "";
         try {
             if (!ok && dlna == null) return "nicht-verfuegbar";
-            if (dlna != null) {                          // 3.129.0: DLNA – das Gerät holt das Foto selbst; der Fernseher braucht den Server nicht zu erreichen
-                if (Relais.quelle(url, server.get()) == null) return "ungueltig";
-                if (!connected) return "nicht-verbunden";
-                dlnaLaden(url, titel == null ? "" : titel);
-                return "ok";
-            }
-            String b = basis;
-            if (b.isEmpty()) {
-                b = server.get();                         // ältere Seite oder keine Heimnetz-Adresse ermittelt: wie bis 3.82.0
-                String g = CastRegeln.grund(b);
-                if (!g.isEmpty()) return "adresse:" + g;
-            } else {
-                String g = CastRegeln.basisGrund(b, basisAusdruecklich);
-                if (!g.isEmpty()) return "adresse:" + g;
-            }
-            if (!CastRegeln.fotoAdresse(url, b)) return "ungueltig";
+            // 3.130.0: Das Gerät holt das Foto selbst (DLNA wie Google Cast); der Fernseher braucht den Server nicht zu erreichen
+            if (Relais.quelle(url, server.get()) == null) return "ungueltig";
             if (!connected) return "nicht-verbunden";
             final String t = titel == null ? "" : titel;
-            act.runOnUiThread(() -> laden(url, t));
+            if (dlna != null) dlnaLaden(url, t);
+            else castLaden(url, t);
             return "ok";
         } catch (Throwable t) {
             return "nicht-verfuegbar";
         }
+    }
+
+    /** Holt das Foto vom Server und gibt dem Chromecast die Adresse auf diesem Gerät. Staut sich etwas, zählt nur das neueste. */
+    private void castLaden(String url, String titel) {
+        dlnaOffen.set(new String[]{url, titel});
+        dlnaPool.execute(() -> {
+            final String[] a = dlnaOffen.getAndSet(null);
+            if (a == null || !connected) return;
+            String stelle = "holen";
+            try {
+                final String ip = heimnetzAdresse();
+                byte[] jpg = Relais.holen(Relais.quelle(a[0], server.get()));
+                if (!connected || dlna != null) return;
+                stelle = "wlan";
+                if (ip == null) throw new java.io.IOException("kein WLAN");
+                final String foto = relais.bereitstellen(ip, jpg);
+                act.runOnUiThread(() -> laden(foto, a[1]));
+            } catch (Throwable t) {
+                AppLog.log("Cast: Foto nicht bereit (" + stelle + " " + CastRegeln.klassenname(t) + ") " + CastRegeln.urlOhneAbfrage(a[0]));
+                melde("verbunden", geraet, "laden", stelle);
+            }
+        });
     }
 
     private void laden(String url, String titel) {

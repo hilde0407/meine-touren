@@ -2,6 +2,11 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.130.0 – Alle Wege zum Fernseher
+
+- Auch Google Cast läuft in der Android-App über das Gerät und geht damit außerhalb des Heimnetzes.
+- Neu in der Fernseher-Liste: „Bildschirm spiegeln …“.
+
 ## Version 3.129.0 – Fernseher außerhalb des Heimnetzes (DLNA)
 
 - Bei DLNA holt das Gerät die Fotos vom Server und reicht sie an den Fernseher weiter. Damit geht das Streamen auch bei Verwandten, wo der Fernseher den Server nicht erreicht.
