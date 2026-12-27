@@ -718,6 +718,7 @@ VIEWS.wanderfuehrer = async (...a) => {
     const b = $("#plb");
     if (b && b.classList.contains("mut") && !$("#gfslow")) b.insertAdjacentHTML("beforeend", `<p id="gfslow" class="mut" role="status">Der Abgleich ‚schon gewandert‘ wird berechnet, das kann beim ersten Mal etwas dauern.</p>`);
   }, 2000);
+  const neu = await gfAuto();
   const [gp, gfo] = await gfLoad().finally(() => clearTimeout(slow));
   GF.plan = gfo.plan !== false;
   GF.rz = gfo.regionZurueck || 0;
@@ -728,7 +729,24 @@ VIEWS.wanderfuehrer = async (...a) => {
   box.innerHTML = '<div id="gfx"></div>';
   $("#gfsub").innerHTML = gp.length ? gfSum(gp) : "";
   gfMount($("#gfx"), gp, a[1], gfo.folders || []);
+  if (neu) await gfReload(neu === 1 ? "1 Buch einsortiert" : `${neu} Bücher einsortiert`, [{t: "Rückgängig", fn: async () => {
+    try {
+      await gfJson("/api/guides/region/undo", {});
+      await gfReload("Ordnung zurückgenommen");
+    } catch (e) {
+      gfFail("Rückgängig", e);
+    }
+  }}]);
 };
+/* 3.132.0: neue Bücher von selbst in den Ordner ihrer Region legen (nur Besitzer); Ergebnis: Zahl der einsortierten Bücher. */
+async function gfAuto() {
+  if (typeof isViewer === "function" && isViewer()) return 0;
+  try {
+    return (await gfJson("/api/guides/region/auto", {lang: window.LANG || "de"})).nBuecher || 0;
+  } catch (e) {
+    return 0;
+  }
+}
 const gfLoad = () => Promise.all([api("/api/guides/progress").catch(() => []), api("/api/guides/folders").catch(() => ({folders: []}))]);
 function gfMount(host, gp, q, folders) {
   q = q || new URLSearchParams();

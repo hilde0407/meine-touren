@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.132.0](3.132.0.md) – Wanderführer ordnen sich selbst nach Region
 - [3.131.0](3.131.0.md) – Kennwort für geteilte Links
 - [3.130.0](3.130.0.md) – Alle Wege zum Fernseher
 - [3.129.0](3.129.0.md) – Fernseher außerhalb des Heimnetzes (DLNA)

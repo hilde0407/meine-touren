@@ -4,8 +4,8 @@ Aus den Büchern wird je Buch eine Region bestimmt und daraus ein Vorschlag „O
   1. Auswahl (Eigener Wanderführer): der Regionsname der Auswahl, soweit nicht „alle Regionen“ (ein bekannter Name wird auf seinen Ordner abgebildet, z. B. Teneriffa → Kanarische Inseln).
   2. Name des Buchs: Wörter aus der Tabelle REGIONEN („Gran Canaria“, „Allgäu“, „Dolomiten“ …), ohne Umlaute und Schreibweise verglichen, am Wortanfang; das längste Wort gewinnt.
   3. Lage der Buchtouren: Median der Startpunkte; liegt er in einem Rechteck der Tabelle, gilt die Region mit dem kleinsten Rechteck.
-Regionsgröße: eine Inselgruppe, ein Gebirge oder eine Landschaft (nicht ein Land, nicht ein Ort). Ein neuer Ordner entsteht ab MIN_BUECHER (2) Büchern; kleinere Regionen sammelt der
-Ordner „Weitere“ (wieder erst ab 2 Büchern, sonst bleiben die Bücher ohne Ordner). Bücher ohne erkennbare Region bleiben ohne Ordner.
+3.132.0 (wie Tagebuch 2.73.1): Jedes erkannte Buch bekommt einen Ordner, auch als einziges. Kleinere Regionen kommen in Großräume (Alpen, Deutsche Mittelgebirge, Frankreich …);
+ein vorhandener engerer Ordner geht vor. Neue Bücher werden beim Öffnen der Seite einmal von selbst einsortiert (POST /api/guides/region/auto). Bücher ohne erkennbare Region bleiben ohne Ordner.
 
 Sicherheit: Bücher, die schon in einem Ordner liegen, werden nie angefasst; nichts wird gelöscht; ein vorhandener Ordner mit passendem Namen („Kanarische Insel“, auch englisch, französisch
 oder spanisch benannt) wird weiterbenutzt statt einen zweiten anzulegen. Der Vorschlag ist reine Berechnung (kein Netz); „Ordnen“ rechnet auf dem aktuellen Stand noch einmal (nie ein Plan vom Client).
@@ -13,6 +13,7 @@ Sprache: Die Regionsnamen gibt es auf Deutsch, Englisch, Französisch und Spanis
 eigene Daten und werden nie übersetzt. Zurücknehmen entfernt nur Zuordnungen, die die Ordnung selbst gesetzt hat und die noch gelten, und nur die dabei angelegten, nun leeren Ordner.
 Die Merkliste dazu steht in der Tabelle `guide_region_auto` (eine Zeile, Teil der Datenbank)."""
 import json
+import os
 import re
 import time
 import unicodedata
@@ -23,8 +24,7 @@ from . import db, wanderfuehrer as wf
 
 router = APIRouter()
 
-MIN_BUECHER = 2
-WEITERE = {"de": "Weitere", "en": "More", "fr": "Autres", "es": "Otras"}
+MIN_BUECHER = 1
 SPRACHEN = ("de", "en", "fr", "es")
 
 # [Namen (de, en, fr, es), Wörter im Buchnamen (ohne Umlaute, klein; auch englisch, französisch, spanisch), Rechteck [Süd, Nord, West, Ost] (grob), Stämme vorhandener Ordnernamen]
@@ -53,6 +53,12 @@ REGIONEN = [
     (("Pyrenäen", "Pyrenees", "Pyrénées", "Pirineos"), ["pyrenaeen", "pyrenees", "pirineos"], (42.2, 43.35, -2.0, 3.2), ["pyren", "pirineo"]),
     (("Toskana", "Tuscany", "Toscane", "Toscana"), ["toskana", "toscana", "tuscany", "toscane", "chianti", "elba"], (42.3, 44.1, 10.0, 11.9), ["toskana", "toscana", "tuscan", "toscane"]),
     (("Ligurien und Cinque Terre", "Liguria and Cinque Terre", "Ligurie et Cinque Terre", "Liguria y Cinque Terre"), ["ligurien", "liguria", "ligurie", "cinque terre", "riviera"], (43.75, 44.5, 7.5, 10.2), ["ligur", "cinque"]),
+    (("Rhein und Taunus", "Rhine and Taunus", "Rhin et Taunus", "Rin y Taunus"), ["rhein", "rhine", "rhin", "rheingau", "rheinsteig", "rheinhessen", "taunus", "wisper", "wispertrails", "hiwwel", "aar schleifen", "traumpfade", "odenwald", "westerwald", "lahn"], (49.65, 50.65, 7.3, 9.3), ["rhein", "rhine", "taunus"]),
+    (("Pfalz", "Palatinate", "Palatinat", "Palatinado"), ["pfalz", "pfaelzer", "pfaelzerwald", "palatinate", "palatinat", "palatinado"], (49.0, 49.65, 7.3, 8.45), ["pfalz", "pfaelz", "palatin"]),
+    (("Vogesen", "Vosges", "Vosges", "Vosgos"), ["vogesen", "vosges", "vosgos", "elsass", "alsace", "alsacia"], (47.7, 48.95, 6.5, 7.6), ["voges", "vosg", "elsass", "alsac"]),
+    (("Auvergne und Cevennen", "Auvergne and Cévennes", "Auvergne et Cévennes", "Auvernia y Cevenas"), ["auvergne", "auvernia", "cevennen", "cevennes", "cevenas", "ardeche", "zentralmassiv", "massif central"], (43.8, 46.4, 2.0, 4.8), ["auvergne", "auvernia", "cevenn", "cevena"]),
+    (("Provence", "Provence", "Provence", "Provenza"), ["provence", "provenza", "cote d azur", "verdon"], (43.0, 44.4, 4.6, 7.5), ["provence", "provenza"]),
+    (("Peloponnes", "Peloponnese", "Péloponnèse", "Peloponeso"), ["peloponnes", "peloponnese", "peloponeso", "griechenland", "greece", "grece", "grecia"], (36.35, 38.3, 21.1, 23.6), ["peloponn", "pelopone", "griechen", "greece", "grece", "grecia"]),
     (("Schwarzwald", "Black Forest", "Forêt-Noire", "Selva Negra"), ["schwarzwald", "black forest", "foret noire", "selva negra"], (47.5, 49.0, 7.5, 8.8), ["schwarzwald", "black forest", "foret noire", "selva negra"]),
     (("Harz", "Harz", "Harz", "Harz"), ["harz"], (51.5, 51.95, 10.1, 11.1), ["harz"]),
     (("Sächsische Schweiz", "Saxon Switzerland", "Suisse saxonne", "Suiza Sajona"), ["saechsische schweiz", "saxon switzerland", "suisse saxonne", "suiza sajona", "elbsandstein", "erzgebirge"], (50.4, 51.2, 12.6, 14.5), ["saechs", "sächs", "saxon", "saxonne", "sajona", "erzgeb"]),
@@ -66,6 +72,20 @@ REGIONEN = [
     (("Norwegen", "Norway", "Norvège", "Noruega"), ["norwegen", "norway", "norvege", "noruega", "lofoten", "jotunheimen"], (58.0, 71.0, 4.5, 31.0), ["norweg", "norway", "norveg", "norueg"]),
     (("Schottland und Irland", "Scotland and Ireland", "Écosse et Irlande", "Escocia e Irlanda"), ["schottland", "scotland", "ecosse", "escocia", "irland", "ireland", "irlande", "irlanda", "west highland", "kerry"], (51.4, 58.7, -10.6, -2.0), ["schott", "scotland", "ecosse", "escocia", "irland", "ireland", "irlande"]),
 ]
+
+
+# 3.132.0: Großräume – dorthin kommen die kleinteiligeren Regionen (Schlüssel = deutscher Name). Was fehlt, behält seinen Namen (Inselgruppen).
+_GROSS = [
+    (("Alpen", "Alps", "Alpes", "Alpes"), ["Allgäu", "Bayerische Alpen", "Tirol", "Vorarlberg", "Salzburger Land und Salzkammergut", "Steiermark und Kärnten", "Dolomiten und Südtirol", "Schweiz", "Französische Alpen", "Slowenien"]),
+    (("Deutsche Mittelgebirge", "German Uplands", "Moyennes montagnes allemandes", "Sierras medias alemanas"), ["Schwarzwald", "Harz", "Sächsische Schweiz", "Eifel", "Bayerischer Wald", "Fränkische Schweiz und Rhön", "Rhein und Taunus", "Pfalz"]),
+    (("Frankreich", "France", "France", "Francia"), ["Vogesen", "Auvergne und Cevennen", "Provence"]),
+    (("Italien", "Italy", "Italie", "Italia"), ["Toskana", "Ligurien und Cinque Terre", "Sardinien", "Sizilien"]),
+    (("Spanien und Pyrenäen", "Spain and Pyrenees", "Espagne et Pyrénées", "España y Pirineos"), ["Pyrenäen", "Andalusien"]),
+    (("Portugal", "Portugal", "Portugal", "Portugal"), ["Algarve", "Madeira", "Azoren"]),
+    (("Griechenland und Zypern", "Greece and Cyprus", "Grèce et Chypre", "Grecia y Chipre"), ["Kreta", "Zypern", "Peloponnes"]),
+    (("Nordeuropa", "Northern Europe", "Europe du Nord", "Norte de Europa"), ["Norwegen", "Island", "Schottland und Irland"]),
+]
+GROSS = {fein: (namen, [], None, []) for namen, feine in _GROSS for fein in feine}
 
 
 def norm(s):
@@ -184,28 +204,22 @@ def plane(buecher, ordnerliste, lang="de", mn=MIN_BUECHER):
             out["unbekannt"].append({"key": b["key"], "name": b["name"]})
             continue
         eintrag, frei, _q = r
+        if eintrag and eintrag[0][0] in GROSS and not any(ordner_passt(o, eintrag, lang) for o in vorhanden):
+            eintrag = GROSS[eintrag[0][0]]                                 # eigener engerer Ordner („Allgäu“) geht vor dem Großraum
         name = name_in(eintrag, lang) if eintrag else frei
         k = ("r", eintrag[0][0]) if eintrag else ("f", wf._key(frei))
         g = nach.setdefault(k, {"name": name, "region": eintrag, "buecher": []})
         g["buecher"].append({"key": b["key"], "name": b["name"], "region": name})
-    klein, reihe = [], []
+    reihe = []
     for g in nach.values():
         da = next((o for o in vorhanden if (ordner_passt(o, g["region"], lang) if g["region"] else wf._key(o) == wf._key(g["name"]))), None)
         if da:
-            reihe.append({"ordner": da, "neu": False, "weitere": False, "buecher": g["buecher"]})
+            reihe.append({"ordner": da, "neu": False, "buecher": g["buecher"]})
         elif len(g["buecher"]) >= mn:
-            reihe.append({"ordner": g["name"], "neu": True, "weitere": False, "buecher": g["buecher"]})
+            reihe.append({"ordner": g["name"], "neu": True, "buecher": g["buecher"]})
         else:
-            klein.extend(g["buecher"])
-    if klein:
-        da = next((o for o in vorhanden if wf._key(o) in {wf._key(w) for w in WEITERE.values()}), None)
-        if da:
-            reihe.append({"ordner": da, "neu": False, "weitere": True, "buecher": klein})
-        elif len(klein) >= mn:
-            reihe.append({"ordner": WEITERE[lang], "neu": True, "weitere": True, "buecher": klein})
-        else:
-            out["einzeln"].extend({"key": x["key"], "name": x["name"]} for x in klein)
-    reihe.sort(key=lambda g: (g["weitere"], wf._natur(g["ordner"])))
+            out["einzeln"].extend({"key": x["key"], "name": x["name"]} for x in g["buecher"])
+    reihe.sort(key=lambda g: wf._natur(g["ordner"]))
     for g in reihe:
         out["gruppen"].append(g)
         out["zahl"] += len(g["buecher"])
@@ -276,7 +290,10 @@ def api_region_plan(lang: str = "de"):
 @router.post("/api/guides/region/apply")
 def api_region_apply(body: dict):
     """Ordnen: rechnet den Vorschlag auf dem aktuellen Stand neu und legt Ordner an / sortiert Bücher OHNE Ordner ein (nie ein Buch, das schon in einem Ordner liegt, nie löschen)."""
-    p = _plan(str((body or {}).get("lang") or "de"))
+    return _anwenden(_plan(str((body or {}).get("lang") or "de")))
+
+
+def _anwenden(p):
     ids, neu = {}, []
     with db.cur() as c:
         vorher = {r["k"] for r in c.execute("SELECT k FROM guide_folders").fetchall()} | {r["fk"] for r in c.execute("SELECT DISTINCT fk FROM guide_book_folder").fetchall()}
@@ -295,6 +312,29 @@ def api_region_apply(body: dict):
         if ids:
             c.execute("INSERT OR REPLACE INTO guide_region_auto(k, v, ts) VALUES('letzte', ?, ?)", (json.dumps({"ids": ids, "ordnerNeu": neu}, ensure_ascii=False), int(time.time())))
     return {"ok": True, "nOrdner": len(neu), "nBuecher": len(ids)}
+
+
+@router.post("/api/guides/region/auto")
+def api_region_auto(body: dict):
+    """3.132.0: Bücher, die noch nie geprüft wurden, von selbst einsortieren. Jedes Buch nur einmal: wer es danach herausnimmt, behält seine Ordnung.
+    Bücher ohne erkannte Region gelten nicht als geprüft. MT_NO_AUTO_ORDNEN=1 schaltet das ab (Tests)."""
+    if os.environ.get("MT_NO_AUTO_ORDNEN"):
+        return {"ok": True, "nOrdner": 0, "nBuecher": 0}
+    r = db.one("SELECT v FROM guide_region_auto WHERE k='gesehen'")
+    try:
+        gesehen = set(json.loads(r["v"])) if r else set()
+    except Exception:  # noqa
+        gesehen = set()
+    alle = _buecher()
+    neu = [b for b in alle if b["key"] not in gesehen]
+    if not neu:
+        return {"ok": True, "nOrdner": 0, "nBuecher": 0}
+    p = plane(neu, wf.folder_list(), str((body or {}).get("lang") or "de"))
+    out = _anwenden(p)
+    offen = {b["key"] for b in p["unbekannt"]}
+    db.execute("INSERT OR REPLACE INTO guide_region_auto(k, v, ts) VALUES('gesehen', ?, ?)",
+               (json.dumps([b["key"] for b in alle if b["key"] not in offen], ensure_ascii=False), int(time.time())))
+    return out
 
 
 @router.post("/api/guides/region/undo")

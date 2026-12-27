@@ -14,6 +14,7 @@ async function gfReload(msg, extra) {
   GF.extra = extra || [];                         // 3.76.0: Knöpfe/Links an der Meldung: [{t, href}] oder [{t, fn}] („Rückgängig machen“, „Planung öffnen“)
   const host = $("#gfx");
   if (!host) return route();
+  await gfAuto();                                 // 3.132.0: eben importierte oder angelegte Bücher gleich einsortieren
   const old = $("#gfmsg");
   if (old) old.textContent = "";                  // die Meldung der vorigen Aktion verschwindet, sobald die nächste fertig ist
   const y = window.scrollY;
@@ -1024,7 +1025,6 @@ async function gfRegionBlatt() {
   const teile = [];
   if (p.gruppen.length) teile.push(`<p>Das wird angelegt:</p><ul class="gfrg">${zeilen}</ul>`);
   else teile.push(`<p id="gfrg-leer">Es gibt nichts zu ordnen.${p.geordnet ? " Alle erkannten Bücher liegen schon in Ordnern." : " Zu keinem Buch ist eine Region erkennbar."}</p>`);
-  if (p.einzeln.length) teile.push(`<p class="mut fs14">Bleibt ohne Ordner (zu wenige Bücher in dieser Region): <span translate="no">${namen(p.einzeln, 8)}</span></p>`);
   if (p.unbekannt.length) teile.push(`<p class="mut fs14">Region nicht erkennbar, bleibt ohne Ordner: <span translate="no">${namen(p.unbekannt, 8)}</span></p>`);
   teile.push(`<p class="mut fs14">Die Region kommt aus dem Namen des Buchs oder aus der Lage seiner Buchtouren; es wird nichts aus dem Netz geladen. Bücher in Ordnern werden nie verschoben, kein Buch wird gelöscht. Gleich danach lässt sich alles mit „Rückgängig“ zurücknehmen.</p>`);
   if (!p.gruppen.length) return void (await uiAlert({title: "Nach Region ordnen", html: teile.join(""), ok: "Schließen"}));

@@ -466,3 +466,7 @@ def _nbsp_wie_leerzeichen(request):
     finally:
         for cls, n, f in saved:
             setattr(cls, n, f)
+
+import os as _os
+
+_os.environ.setdefault("MT_NO_AUTO_ORDNEN", "1")   # 3.132.0: Tests erwarten Bücher ohne Ordner; die Automatik prüft test_wanderfuehrer_region_3119

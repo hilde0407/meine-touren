@@ -54,18 +54,33 @@ def test_region_aus_lage_kleinstes_rechteck():
     assert R.aus_lage([(0.0, 0.0)]) is None and R.aus_lage([]) is None
 
 
-def test_plan_ab_zwei_buechern_weitere_und_geordnete():
+def test_plan_grossraeume_auch_einzeln_und_geordnete():
     b = lambda k, o=None, a="", s=(): {"key": k, "name": k, "ordner": o, "auswahl": a, "starts": list(s)}
-    bl = [b("Allgäu 1"), b("Allgäu 2"), b("Tirol Süd"), b("Harz Nord"), b("Ohne Hinweis", s=[(0.5, 0.5)]), b("Allgäu 3", o="Mein Ordner"), b("Eigen", a="Teneriffa"), b("Eigen2", a="Gomera")]
+    bl = [b("Allgäu 1"), b("Tirol Süd"), b("Harz Nord"), b("Ohne Hinweis", s=[(0.5, 0.5)]), b("Allgäu 3", o="Mein Ordner"), b("Eigen", a="Teneriffa")]
     p = R.plane(bl, [], "de")
-    g = {x["ordner"]: x for x in p["gruppen"]}
-    assert set(g) == {"Allgäu", "Kanarische Inseln", "Weitere"}                          # Tirol + Harz = klein -> „Weitere“
-    assert [x["name"] for x in g["Weitere"]["buecher"]] == ["Tirol Süd", "Harz Nord"]
-    assert p["geordnet"] == 1 and [x["name"] for x in p["unbekannt"]] == ["Ohne Hinweis"] and p["zahl"] == 6
-    assert p["gruppen"][-1]["weitere"] is True and sorted(p["ordnerNeu"]) == ["Allgäu", "Kanarische Inseln", "Weitere"]
-    # ein einzelnes kleines Buch ohne Partner bleibt ohne Ordner
-    p2 = R.plane([b("Harz Nord")], [], "de")
-    assert p2["gruppen"] == [] and [x["name"] for x in p2["einzeln"]] == ["Harz Nord"]
+    assert [x["ordner"] for x in p["gruppen"]] == ["Alpen", "Deutsche Mittelgebirge", "Kanarische Inseln"]
+    assert p["geordnet"] == 1 and [x["name"] for x in p["unbekannt"]] == ["Ohne Hinweis"] and p["zahl"] == 4 and p["einzeln"] == []
+
+
+def test_buecher_vom_bildschirmfoto_werden_erkannt():
+    n = ["Aar-Schleifen", "Hiwweltouren-Wanderfuehrer", "Premium Rundwanderwege am Rheinsteig", "Rhein - Traumpfade", "Riesling-Schleifen-Rheingau-Wanderfuehrer", "Wispertrails",
+         "Rother - Auvergne", "Rother - Cevennen-Ardèche", "Rother - Peloponnes", "Rother - Vogesen", "Wanderportal Pfalz - Rundwanderungen"]
+    p = R.plane([{"key": x, "name": x, "ordner": None, "auswahl": "", "starts": []} for x in n], [], "de")
+    assert {g["ordner"]: len(g["buecher"]) for g in p["gruppen"]} == {"Deutsche Mittelgebirge": 7, "Frankreich": 3, "Griechenland und Zypern": 1}
+    assert p["unbekannt"] == []
+
+
+def test_automatik_einmal_je_buch(monkeypatch):
+    monkeypatch.delenv("MT_NO_AUTO_ORDNEN", raising=False)
+    _book("Mallorca Süd", n=1, lat=39.5, lon=2.8)
+    _book("Nirgendwo", n=1, lat=10.0, lon=10.0)
+    with _client() as c:
+        assert c.post("/api/guides/region/auto", json={}).json()["nBuecher"] == 1
+        assert _bf() == {"Mallorca Süd": "balearen"}
+        c.post("/api/guides/folders/move", json={"books": ["Mallorca Süd"], "folder": None})
+        assert c.post("/api/guides/region/auto", json={}).json()["nBuecher"] == 0 and _bf() == {}      # herausgenommen bleibt draußen
+        _book("Harz Neu", n=1, lat=51.7, lon=10.6)
+        assert c.post("/api/guides/region/auto", json={}).json()["nBuecher"] == 1 and _bf() == {"Harz Neu": "deutsche mittelgebirge"}
 
 
 def test_plan_vorhandener_ordner_wird_weiterbenutzt_auch_andere_sprache():
@@ -98,18 +113,18 @@ def test_vorschau_schreibt_nichts_ordnen_und_zuruecknehmen():
     db.execute("INSERT INTO guide_book_folder(book,fk) VALUES('Fester Platz','mein')")
     with _client() as c:
         p = _plan(c)
-        assert [g["ordner"] for g in p["gruppen"]] == ["Allgäu"] and p["geordnet"] == 1 and [x["name"] for x in p["einzeln"]] == ["Rother Harz"]
+        assert [g["ordner"] for g in p["gruppen"]] == ["Alpen", "Deutsche Mittelgebirge"] and p["geordnet"] == 1 and p["einzeln"] == []
         assert _bf() == {"Fester Platz": "mein"} and list(_fo()) == ["mein"]           # Vorschau schreibt nichts
         assert c.get("/api/guides/folders").json()["regionZurueck"] == 0
         r = c.post("/api/guides/region/apply", json={"lang": "de"}).json()
-        assert r == {"ok": True, "nOrdner": 1, "nBuecher": 2}
-        assert _bf() == {"Fester Platz": "mein", "Rother Allgäu Ost": "allgäu", "Rother Allgäu West": "allgäu"} and _fo()["allgäu"] == "Allgäu"
+        assert r == {"ok": True, "nOrdner": 2, "nBuecher": 3}
+        assert _bf() == {"Fester Platz": "mein", "Rother Allgäu Ost": "alpen", "Rother Allgäu West": "alpen", "Rother Harz": "deutsche mittelgebirge"} and _fo()["alpen"] == "Alpen"
         assert c.post("/api/guides/region/apply", json={}).json()["nBuecher"] == 0         # zweiter Lauf: nichts Neues
-        assert c.get("/api/guides/folders").json()["regionZurueck"] == 2
+        assert c.get("/api/guides/folders").json()["regionZurueck"] == 3
         assert db.one("SELECT COUNT(*) n FROM guide_tours")["n"] == 5                      # nichts gelöscht
         # ein Buch selbst verschoben: bleibt beim Zurücknehmen
         c.post("/api/guides/folders/move", json={"books": ["Rother Allgäu West"], "folder": "Mein"})
-        assert c.post("/api/guides/region/undo").json()["n"] == 1
+        assert c.post("/api/guides/region/undo").json()["n"] == 2
         assert _bf() == {"Fester Platz": "mein", "Rother Allgäu West": "mein"} and list(_fo()) == ["mein"]    # angelegter, nun leerer Ordner weg
         assert c.get("/api/guides/folders").json()["regionZurueck"] == 0
         assert c.post("/api/guides/region/undo").json()["n"] == 0
@@ -141,7 +156,7 @@ def test_unbekannte_sprache_und_defekte_merkliste():
     _book("Allgäu B", n=1, lat=47.5, lon=10.3)
     db.execute("INSERT INTO guide_region_auto(k,v,ts) VALUES('letzte','kaputt{',0)")
     with _client() as c:
-        assert _plan(c, "../../x")["gruppen"][0]["ordner"] == "Allgäu"
+        assert _plan(c, "../../x")["gruppen"][0]["ordner"] == "Alpen"
         assert c.get("/api/guides/folders").json()["regionZurueck"] == 0
         assert c.post("/api/guides/region/undo").json()["n"] == 0
 
@@ -152,7 +167,7 @@ def test_folderliste_export_enthaelt_ordner_nach_ordnen():
     with _client() as c:
         c.post("/api/guides/region/apply", json={})
         d = c.get("/api/guides/export").json()
-        assert d["ordnerListe"] == ["Allgäu"] and {b["ordner"] for b in d["buecher"]} == {"Allgäu"}
+        assert d["ordnerListe"] == ["Alpen"] and {b["ordner"] for b in d["buecher"]} == {"Alpen"}
 
 
 # ---------------------------------------------------------------- Titelbild bleibt

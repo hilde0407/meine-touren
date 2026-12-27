@@ -32,9 +32,11 @@ for book, la, lo in B:
 
 
 @pytest.fixture()
-def app(tmp_path):
+def app(tmp_path, request):
     data = tmp_path / "data"
     env = dict(os.environ, DATA_DIR=str(data), PHOTOS_DIR=str(tmp_path / "p"), BACKUP_DIR=str(tmp_path / "b"), MT_NO_SCHEDULER="1", MT_NO_WARM="1")
+    if getattr(request, "param", "") == "auto":
+        env.pop("MT_NO_AUTO_ORDNEN", None)
     out = subprocess.run([sys.executable, "-c", SEED % {"root": str(ROOT), "data": str(data)}], capture_output=True, text=True, cwd=ROOT, env=env)
     assert out.returncode == 0, out.stderr
     s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
@@ -74,9 +76,9 @@ def test_region_ordnen_vorschau_ordnen_rueckgaengig(pw, app, scheme, gross):
     btn.click()
     box = pg.locator(".uibox")
     expect(box).to_contain_text("Das wird angelegt:")
-    expect(box).to_contain_text("Allgäu")
+    expect(box).to_contain_text("Alpen")
     expect(box).to_contain_text("Kanarische Inseln")
-    expect(box).to_contain_text("Harz")                                                       # ein Harz-Buch allein: bleibt ohne Ordner (zu wenige)
+    expect(box).to_contain_text("Deutsche Mittelgebirge")                                     # auch ein einzelnes Buch bekommt seinen Ordner
     expect(box).to_contain_text("Region nicht erkennbar")
     foot = box.locator("button")
     texts = [t.strip() for t in foot.all_inner_texts()]
@@ -88,9 +90,9 @@ def test_region_ordnen_vorschau_ordnen_rueckgaengig(pw, app, scheme, gross):
     assert pg.locator("#gfl .gfsec").count() == 0                                           # Abbrechen ändert nichts
     pg.click("#gfreg")
     pg.locator(".uibox button", has_text="Ordnen").click()
-    expect(pg.locator("#gfmsg")).to_contain_text("2 Ordner gespeichert · 4 Bücher einsortiert", timeout=T)
-    expect(pg.locator("#gfl .gfsec")).to_have_count(3, timeout=T)                             # die Ordner stehen in der Hauptansicht (Allgäu, Kanarische Inseln, Ohne Ordner)
-    assert pg.locator("#gfl .gfsec .gfot b").all_inner_texts() == ["Allgäu", "Kanarische Inseln", "Ohne Ordner"]
+    expect(pg.locator("#gfmsg")).to_contain_text("3 Ordner gespeichert · 5 Bücher einsortiert", timeout=T)
+    expect(pg.locator("#gfl .gfsec")).to_have_count(4, timeout=T)                             # die Ordner stehen in der Hauptansicht (Alpen, Mittelgebirge, Kanarische Inseln, Ohne Ordner)
+    assert pg.locator("#gfl .gfsec .gfot b").all_inner_texts() == ["Alpen", "Deutsche Mittelgebirge", "Kanarische Inseln", "Ohne Ordner"]
     assert pg.locator("#gfmsg .gfundo").count() == 1 and pg.locator("#gfregz").count() == 1
     _shots(pg, f"region-geordnet-390-{scheme}{'-130' if gross else ''}.png", pg.locator("#gfl"))
     pg.locator("#gfmsg .gfundo").click()
@@ -108,8 +110,8 @@ def test_zuruecknehmen_ueber_knopf_und_englisch(pw, app):
     pg.click("#gfreg")
     expect(pg.locator(".uibox")).to_contain_text("Canary Islands")
     pg.locator(".uibox button", has_text="Sort").click()
-    expect(pg.locator("#gfl .gfsec")).to_have_count(3, timeout=T)
-    assert pg.locator("#gfl .gfsec .gfot b").all_inner_texts()[:2] == ["Allgäu", "Canary Islands"]
+    expect(pg.locator("#gfl .gfsec")).to_have_count(4, timeout=T)
+    assert pg.locator("#gfl .gfsec .gfot b").all_inner_texts()[:3] == ["Alps", "Canary Islands", "German Uplands"]
     pg.reload()
     pg.wait_for_selector("#gfl .gfsec", timeout=T)
     pg.click("#gfregz")
@@ -127,4 +129,22 @@ def test_titelbild_nur_aendern_kein_entfernen(pw, app):
     d.locator("summary").click()
     expect(d.locator(".gfcov")).to_have_text("Titelbild wählen")
     assert d.locator(".gfcovx").count() == 0
+    ctx.browser_.close()
+
+
+@pytest.mark.parametrize("app", ["auto"], indirect=True)
+def test_neue_buecher_ordnen_sich_von_selbst(pw, app):
+    ctx = _ctx(pw, 390)
+    pg = _page(ctx)
+    pg.goto(app["url"] + "/#/wanderfuehrer")
+    expect(pg.locator("#gfmsg")).to_contain_text("5 Bücher einsortiert", timeout=T)
+    expect(pg.locator("#gfl .gfsec")).to_have_count(4, timeout=T)
+    pg.locator("#gfmsg .gfundo").click()
+    expect(pg.locator("#gfmsg")).to_contain_text("Ordnung zurückgenommen", timeout=T)
+    expect(pg.locator("#gfl .gfsec")).to_have_count(0, timeout=T)
+    pg.reload()
+    pg.wait_for_selector("#gfl details.gfb", timeout=T)
+    quiet(pg, 3000)
+    assert pg.locator("#gfl .gfsec").count() == 0                                           # zurückgenommen bleibt zurückgenommen
+    assert not pg.errors, pg.errors
     ctx.browser_.close()
