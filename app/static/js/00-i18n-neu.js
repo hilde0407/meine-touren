@@ -5220,4 +5220,10 @@ Touren, die in der Datenpflege nicht mehr gemeldet werden. Sie bleiben sichtbar,
 ✓ Keine Tour ist auf „Nicht mehr anzeigen“ gestellt. || ✓ No tour is set to “Stop showing”. || ✓ Aucun parcours n’est réglé sur « Ne plus afficher ». || ✓ Ninguna ruta está en «No mostrar más».
 davon gehört zu einer ausgeblendeten Tour – Einblenden holt es zurück || of these belongs to a hidden tour – showing the tour brings it back || dont une appartient à un parcours masqué – le réafficher la récupère || de ellas pertenece a una ruta oculta: al mostrarla se recupera
 davon gehören zu ausgeblendeten Touren – Einblenden holt sie zurück || of these belong to hidden tours – showing the tours brings them back || dont appartiennent à des parcours masqués – les réafficher les récupère || de ellas pertenecen a rutas ocultas: al mostrarlas se recuperan
+3D-Karte || 3D map || Carte 3D || Mapa 3D
+„{}“ in der 3D-Karte zeigen || Show “{}” in the 3D map || Afficher « {} » sur la carte 3D || Mostrar «{}» en el mapa 3D
+S = Start · Z = Ziel · Das Gelände ist überhöht dargestellt. || S = start · Z = finish · The terrain is shown exaggerated. || S = départ · Z = arrivée · Le relief est exagéré. || S = salida · Z = meta · El relieve se muestra exagerado.
+Die Höhendaten sind nicht erreichbar. Es gilt die einfache Ansicht ohne Gelände. || The elevation data cannot be reached. The simple view without terrain is used. || Les données d’altitude sont inaccessibles. La vue simple sans relief est utilisée. || No se puede acceder a los datos de altitud. Se usa la vista sencilla sin relieve.
+Die Tour ist für das 3D-Gelände zu weit. Es gilt die einfache Ansicht ohne Gelände. || The tour is too large for the 3D terrain. The simple view without terrain is used. || Le parcours est trop étendu pour le relief 3D. La vue simple sans relief est utilisée. || La ruta es demasiado extensa para el relieve 3D. Se usa la vista sencilla sin relieve.
+Die Strecke dieser Buchtour ist nicht gespeichert. || The track of this book tour is not saved. || Le tracé de cette randonnée du livre n’est pas enregistré. || El recorrido de esta ruta del libro no está guardado.
 `;

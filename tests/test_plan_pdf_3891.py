@@ -147,9 +147,9 @@ def test_tabelle_schwarzweiss(netz):
 
 def test_version_und_unterlagen():
     from app import config
-    assert config.VERSION.startswith("3.132.0 · Meine Touren")
-    assert 'const V = "mt-v293"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'SL_APPV = "3.132.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.133.0 · Meine Touren")
+    assert 'const V = "mt-v294"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert 'SL_APPV = "3.133.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
     note = (ROOT / "docs" / "versionen" / "3.89.1.md").read_text(encoding="utf-8")
     assert note.startswith("# 3.89.1") and "Drucker" in note and "Quellen" in note and "Nummern können sich ändern" in note and "Abweichungen" in note
     for u in ("rega.ch", "oesterreich.gv.at", "topr.pl", "krnap.cz", "gov.si", "cnsas.it", "landespolizei.li", "chamonix.net", "alpenverein.de"):

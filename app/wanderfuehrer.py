@@ -723,6 +723,15 @@ def api_guide_book_rename(body: dict):
     return {"ok": True, "book": n}
 
 
+@router.get("/api/guides/tour/{gid}/spur")
+def api_guide_tour_spur(gid: int):
+    """3.133.0: Strecke einer Buchtour für die 3D-Karte."""
+    g = db.one("SELECT title, pts FROM guide_tours WHERE id=?", (gid,))
+    if not g:
+        raise HTTPException(404, "Buchtour nicht gefunden")
+    return {"title": g["title"], "pts": json.loads(g["pts"] or "[]")}
+
+
 @router.post("/api/guides/tour/{gid}")
 def api_guide_tour_edit(gid: int, body: dict):
     """Buchtour umbenennen (`title`) und/oder in ein anderes Buch verschieben (`book`; ein neuer Name legt das Buch an). Nichts wird zusammengeführt oder überschrieben:

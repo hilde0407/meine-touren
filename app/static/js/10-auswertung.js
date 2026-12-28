@@ -957,7 +957,7 @@ function gfRow(x, b) {
         : !GF.ro && GF.plan
           ? `<button type="button" class="btn sm ghost gfpl" data-t="${x.id}" aria-label="„${esc(x.title)}“ als Planung übernehmen">Planen</button>`
           : '<span class="mut">offen</span>'
-  }${x.mn ? `<button type="button" class="ico gfnotb" data-t="${x.id}" aria-expanded="false" aria-controls="gfnw${x.id}" aria-label="Notiz zu „${esc(x.title)}“ zeigen" title="Notiz">${symHtml("ic:notiz", 18)}</button>` : ""}${hatD ? `<button type="button" class="ico gfbs" data-t="${x.id}" aria-expanded="false" aria-controls="gfdw${x.id}" aria-label="Beschreibung von „${esc(x.title)}“ zeigen" title="Beschreibung">${symHtml("ic:text", 18)}</button>` : ""}${GF.ro ? "" : `<button type="button" class="ico gfrm" data-t="${x.id}" aria-haspopup="dialog" aria-label="Weitere Aktionen für „${esc(x.title)}“" title="Weitere Aktionen">${symHtml("⋯", 18)}</button>`}</span></div>${x.mn ? `<div class="gfnw" id="gfnw${x.id}" data-t="${x.id}" hidden></div>` : ""}${hatD ? `<div class="gfdw" id="gfdw${x.id}" data-t="${x.id}" hidden></div>` : ""}`;
+  }${x.mn ? `<button type="button" class="ico gfnotb" data-t="${x.id}" aria-expanded="false" aria-controls="gfnw${x.id}" aria-label="Notiz zu „${esc(x.title)}“ zeigen" title="Notiz">${symHtml("ic:notiz", 18)}</button>` : ""}${hatD ? `<button type="button" class="ico gfbs" data-t="${x.id}" aria-expanded="false" aria-controls="gfdw${x.id}" aria-label="Beschreibung von „${esc(x.title)}“ zeigen" title="Beschreibung">${symHtml("ic:text", 18)}</button>` : ""}<button type="button" class="ico gf3d" data-t="${x.id}" aria-haspopup="dialog" aria-label="„${esc(x.title)}“ in der 3D-Karte zeigen" title="3D-Karte">3D</button>${GF.ro ? "" : `<button type="button" class="ico gfrm" data-t="${x.id}" aria-haspopup="dialog" aria-label="Weitere Aktionen für „${esc(x.title)}“" title="Weitere Aktionen">${symHtml("⋯", 18)}</button>`}</span></div>${x.mn ? `<div class="gfnw" id="gfnw${x.id}" data-t="${x.id}" hidden></div>` : ""}${hatD ? `<div class="gfdw" id="gfdw${x.id}" data-t="${x.id}" hidden></div>` : ""}`;
 }
 function gfBody(d) {
   const b = GF.books[+d.dataset.i],
@@ -1005,6 +1005,7 @@ function gfBody(d) {
   if (bne) bne.onclick = () => gfeNeu(b);
   const mpl = body.querySelector(".gfplm");
   if (mpl) mpl.onclick = () => gfPlanOpen(b);
+  body.querySelectorAll(".gf3d").forEach(bt => (bt.onclick = () => wf3dZeigen(b.tours.find(x => String(x.id) === bt.dataset.t))));
   body.querySelectorAll(".gfrm").forEach(bt => (bt.onclick = () => gfTourMenu(b, b.tours.find(x => String(x.id) === bt.dataset.t))));
   const mb = body.querySelector(".gfmoreb");
   if (mb)

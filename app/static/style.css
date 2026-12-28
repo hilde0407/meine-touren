@@ -3307,3 +3307,13 @@ html.mob .pkakt{width:100%}html.mob .pkakt .btn{flex:1 1 auto;min-height:44px}
 @media(min-width:1100px){.top nav{flex:none}.umenu .un{max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* 3.120.3 gebündelte Zeile der Tourenliste am Handy: Platz rechts für den Pfeil, er überdeckt „5 Fotos“ nicht mehr */
 html.mob .tl button.trgb.tr{padding-right:40px}
+/* 3.133.0 Wanderführer: Buchtour in der 3D-Karte (Vollbild) und ihr Symbol in der Zeile */
+.gfr .ico.gf3d{font:700 14px var(--b);width:44px;height:44px;min-width:44px;min-height:44px;flex:none}
+.wf3d .wf3dt{position:absolute;left:8px;top:8px;max-width:calc(100% - 72px);padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.6);font-size:15px;font-weight:600;line-height:1.3;pointer-events:none}
+.wf3d.gsfull .gstools{top:8px;max-height:calc(100% - 100px)}
+.wf3d.gsfull .gstools .sbtn{width:44px;height:44px;min-width:44px;min-height:44px}
+.wf3d.gsfull{display:flex;flex-direction:column}
+.wf3d.gsfull .gsstage{position:relative;inset:auto;flex:1 1 auto;min-height:0;height:auto}
+.wf3d.gsfull .gsctl{position:static;flex:none;max-height:none}
+.wf3d.gsfull .gsmsg{top:64px}
+.wf3dleg{align-self:flex-end;flex:1 1 140px;font-size:13px;color:rgba(255,255,255,.85);padding-bottom:6px}
