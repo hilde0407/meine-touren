@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.136.0](3.136.0.md) – Eigene Wanderkarte
 - [3.135.0](3.135.0.md) – Karte mit einer Leiste, Gebiete als Ansicht der Karte
 - [3.134.0](3.134.0.md) – Erscheinungsbild wählen: Automatisch, Hell oder Dunkel
 - [3.133.2](3.133.2.md) – Umbenennen bei Komoot auch für hochgeladene Touren

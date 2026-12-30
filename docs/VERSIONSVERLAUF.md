@@ -2,6 +2,15 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.136.0 – Eigene Wanderkarte
+
+Du kannst jetzt eine eigene Wanderkarte einbinden.
+
+- Unter „Mehr“ bzw. „Konto & Freigaben“ gibt es den Knopf „Eigene Wanderkarte …“.
+- Zur Wahl stehen Thunderforest Outdoors und MapTiler Outdoor (je mit deinem eigenen Schlüssel) sowie IGN Plan für Frankreich und La Réunion (ohne Schlüssel).
+- Die Karte erscheint danach unter „Kartenart“ als „Wanderkarte“.
+- Schlüssel und Wahl gelten nur auf dem jeweiligen Gerät. Die Kacheln kommen direkt vom Anbieter und werden nicht offline gespeichert; die 3D-Karte nutzt sie nicht.
+
 ## Version 3.135.0 – Karte mit einer Leiste, Gebiete als Ansicht der Karte
 
 Die Karte ist aufgeräumt, die Gebiete gehören jetzt dazu.

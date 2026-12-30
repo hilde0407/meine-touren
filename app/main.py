@@ -56,8 +56,10 @@ async def _unbehandelt(request: Request, exc: Exception):
 
 _EXT = "https://tile.openstreetmap.org https://tile.opentopomap.org https://server.arcgisonline.com https://s3.amazonaws.com"
 # Für die Hauptoberfläche: nur eigene Skripte (kein Inline-JavaScript), Kacheln/Höhendaten nur von den bekannten Kartenservern.
+# 3.136.0: Kacheln der eigenen Wanderkarte (static/js/86-wanderkarte.js): nur Bilder, nur diese Anbieter
+_WANDER = "https://tile.thunderforest.com https://api.maptiler.com https://data.geopf.fr"
 CSP_APP = ("default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
-           f"img-src 'self' data: blob: {_EXT}; connect-src 'self' {_EXT}; font-src 'self' data:; media-src 'self' blob:; "
+           f"img-src 'self' data: blob: {_EXT} {_WANDER}; connect-src 'self' {_EXT}; font-src 'self' data:; media-src 'self' blob:; "
            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'")      # 3.113.1: kein <iframe> in der Oberfläche (weder eigener noch fremder), niemand bettet die Seiten ein
 # 3.83.0: NUR die Diashow darf das Google-Cast-Sender-Skript laden (Streamen im Browser; wird erst beim Tippen auf den Cast-Knopf eingefügt). Sonst nichts erweitert.
 CAST_SDK_QUELLE = "https://www.gstatic.com"

@@ -5236,4 +5236,14 @@ Gebietsseite || Area page || Page de la zone || Página de la zona
 Gebietsseite {} || Area page {} || Page de la zone {} || Página de la zona {}
 Alle Gebiete mit Zahlen und eigene Gebiete › || All areas with figures, and your own areas › || Toutes les zones avec chiffres et vos zones › || Todas las zonas con cifras y tus zonas ›
 In dieser Auswahl liegt keine Tour in einem bekannten Gebiet. || No tour in this selection is in a known area. || Aucun parcours de cette sélection n’est dans une zone connue. || Ninguna ruta de esta selección está en una zona conocida.
+Eigene Wanderkarte || Your own hiking map || Votre carte de randonnée || Tu mapa de senderismo
+Eigene Wanderkarte … || Your own hiking map … || Votre carte de randonnée … || Tu mapa de senderismo …
+Wanderkarte || Hiking map || Carte de randonnée || Mapa de senderismo
+Gilt nur auf diesem Gerät. Die Karte steht danach unter „Kartenart“ als „Wanderkarte“. || Applies to this device only. The map then appears under the map types as “Hiking map”. || Uniquement sur cet appareil. La carte apparaît ensuite parmi les fonds de carte sous « Carte de randonnée ». || Solo en este dispositivo. El mapa aparece después entre los tipos de mapa como «Mapa de senderismo».
+Anbieter || Provider || Fournisseur || Proveedor
+IGN Plan (Frankreich, ohne Schlüssel) || IGN Plan (France, no key) || IGN Plan (France, sans clé) || IGN Plan (Francia, sin clave)
+Dein Schlüssel || Your key || Votre clé || Tu clave
+Den Schlüssel bekommst du beim Anbieter; dort stehen auch Preise und Bedingungen. || You get the key from the provider, where you also find prices and terms. || La clé s’obtient chez le fournisseur, qui indique aussi les tarifs et conditions. || La clave se obtiene del proveedor, donde también están los precios y condiciones.
+Zur Seite des Anbieters || Go to the provider’s page || Vers la page du fournisseur || Ir a la página del proveedor
+Bitte den Schlüssel vollständig eintragen (Buchstaben und Ziffern, ohne Leerzeichen). || Please enter the complete key (letters and digits, no spaces). || Veuillez saisir la clé complète (lettres et chiffres, sans espaces). || Introduce la clave completa (letras y cifras, sin espacios).
 `;

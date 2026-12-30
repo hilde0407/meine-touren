@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.135.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.136.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -853,6 +853,8 @@ Oben links liegt **eine Leiste**:
 Ein Tipp daneben oder **Esc** klappt die Auswahl wieder zu.
 
 **Rechts** liegen die Kartenknöpfe: Zoom, Kartenart und **Standort** (zeigt deine Position; der Browser fragt nach Erlaubnis). **Unten** steht **Touren im Ausschnitt** – listet die Touren des gerade sichtbaren Kartenausschnitts in einem Fenster über allen Bedienfeldern. Es gibt immer nur ein Fenster; **Esc** oder **Schließen** schließt es und bringt den Fokus zurück auf den Knopf.
+
+**Eigene Wanderkarte:** Unter „Mehr“ bzw. „Konto & Freigaben“ → **Eigene Wanderkarte …** wählst du einen Anbieter. Thunderforest Outdoors und MapTiler Outdoor brauchen einen Schlüssel, den du dir beim Anbieter holst (Preise und Bedingungen stehen dort); IGN Plan (Frankreich, La Réunion) geht ohne. Danach steht unter „Kartenart“ zusätzlich **Wanderkarte**. Schlüssel und Wahl bleiben auf diesem Gerät. Die Kacheln kommen direkt vom Anbieter, werden nicht offline gespeichert und gelten nicht für die 3D-Karte.
 
 **Gebiete auf der Karte.** Mit **Gebiete** erscheint links (am Handy unten) die Liste der Gebiete, in denen du Touren hast, die mit den meisten Touren zuerst; Zeit und Sportarten gelten auch hier. Ein Tipp auf ein Gebiet zoomt hin und zeichnet, wenn vorhanden, seine Grenze gestrichelt; **›** öffnet die Gebietsseite. **Alle Gebiete mit Zahlen und eigene Gebiete** führt zur vollständigen Übersicht ([9.6](#k9)). Der frühere Menüpunkt „Gebiete“ entfällt.
 

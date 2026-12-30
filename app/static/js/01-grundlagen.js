@@ -1139,13 +1139,15 @@ function mkMap(el, opt = {}) {
   try {
     sv = localStorage.getItem("mapstyle");
   } catch (e) {}
-  (sv === "topo" ? topo : osm).addTo(m);
+  const eigen = typeof Wanderkarte !== "undefined" ? Wanderkarte.ebene() : null; // 3.136.0
+  (eigen && Wanderkarte.lesen().an ? eigen : sv === "topo" ? topo : osm).addTo(m);
   if (opt.layers) {
-    m._lc = L.control.layers({Straßenkarte: osm, Topografisch: topo}, null, {position: "bottomright"}).addTo(m);
+    m._lc = L.control.layers({Straßenkarte: osm, Topografisch: topo, ...(eigen ? {Wanderkarte: eigen} : {})}, null, {position: "bottomright"}).addTo(m);
     ["click", "focusin"].forEach(ev => m._lc._container.addEventListener(ev, () => closePanels(m._lc._container)));      // Ebenenwahl öffnet: andere Panels zu
     m.on("baselayerchange", e => {
       try {
-        localStorage.setItem("mapstyle", e.layer === topo ? "topo" : "osm");
+        if (typeof Wanderkarte !== "undefined") Wanderkarte.zeigen(e.layer === eigen);
+        if (e.layer !== eigen) localStorage.setItem("mapstyle", e.layer === topo ? "topo" : "osm");
       } catch (x) {}
       pushPrefs();
     });
