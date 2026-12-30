@@ -663,7 +663,7 @@ VIEWS.tour = async id => {
         t.name = nn;
         $("#tname").textContent = t.name;
         close();
-        if (kom && !r.komoot) uiAlert("Hier umbenannt, aber bei Komoot hat es nicht geklappt:\n" + r.warning);
+        if (kom && !r.komoot && r.warning) uiAlert("Hier umbenannt, aber bei Komoot hat es nicht geklappt:\n" + r.warning);
       } catch (e) {
         uiAlert("Umbenennen nicht möglich: " + e.message);
       }

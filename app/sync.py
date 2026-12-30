@@ -134,7 +134,7 @@ def rename_tour(tour_id, name, komoot=False):
         try:
             _komoot().rename(tour_id, name)
         except Exception as e:  # Komoot-Fehler: lokal trotzdem umbenennen
-            komoot, msg = False, str(e)
+            komoot, msg = False, str(e) or type(e).__name__      # nie ohne Grund melden
     with db.cur() as c:
         c.execute("UPDATE tours SET name=? WHERE id=?", (name, str(tour_id)))
         if komoot:

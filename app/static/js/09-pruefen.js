@@ -351,7 +351,7 @@ function pflNamen(l, r, ctx) {
         b.disabled = true;
         try {
           const x = await pflPost(`/api/tours/${encodeURIComponent(id)}/rename`, {name: nn, komoot: kom()});
-          row.innerHTML = `<span class="ok" data-notr>✓ ${esc(nn)}</span>${kom() && !x.komoot ? ` <span class="bad">(bei Komoot nicht geklappt: ${esc(x.warning || "")})</span>` : ""}`;
+          row.innerHTML = `<span class="ok" data-notr>✓ ${esc(nn)}</span>${kom() && !x.komoot && x.warning ? ` <span class="bad">(bei Komoot nicht geklappt: ${esc(x.warning)})</span>` : ""}`;
           if (BY[id]) BY[id].name = nn;
           ctx.zahlen();
         } catch (e) {
