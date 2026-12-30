@@ -1051,7 +1051,7 @@ TEIL_SCHWELLE = 85            # Abdeckung in Prozent der Buchtour; darunter „n
 def api_guides_rename_suggestions():
     """3.76.6: je eigene Tour, die zu einer Buchtour passt, ein Vorschlag (nicht nur die zuletzt gelaufene); passt eine Tour zu mehreren Buchtouren, gilt die mit der
     höchsten Abdeckung. „abdeckung“: Prozent der Buchtour, die die eigene Tour abdeckt; „anzahl“: wie viele eigene Touren zu dieser Buchtour passen."""
-    from . import more
+    from . import more, portals
     info = {g["id"]: g for g in db.query("SELECT id,book,title FROM guide_tours")}
     tours, anzahl = {}, {}
     for gid, (treffer, _s) in more._guide_match_alle().items():
@@ -1068,6 +1068,7 @@ def api_guides_rename_suggestions():
         for r in db.query(f"SELECT id,name,source,start_ts FROM tours WHERE id IN ({','.join('?' * len(part))})", tuple(part)):
             cur[r["id"]] = r
     out = []
+    bei_komoot = portals.komoot_ids(ids)
     for tid, gs in tours.items():
         t = cur.get(tid)
         if not t:
@@ -1078,7 +1079,7 @@ def api_guides_rename_suggestions():
         if _key(t["name"]) == _key(neu):
             continue                                       # schon gleich (ohne Rücksicht auf Groß-/Kleinschreibung), auch „… (gekürzt)“ bei Teiltouren
         out.append({"tour": tid, "name": t["name"] or "", "title": g["title"][:MAX_TITLE], "neu": neu, "book": g["book"] or "(ohne Buch)", "gid": g["gid"], "ts": t["start_ts"],
-                    "komoot": t["source"] != "local", "mehrere": len({y["title"] for y in gs}) > 1, "abdeckung": g["cov"], "anzahl": anzahl[g["gid"]]})
+                    "komoot": tid in bei_komoot, "mehrere": len({y["title"] for y in gs}) > 1, "abdeckung": g["cov"], "anzahl": anzahl[g["gid"]]})
     out.sort(key=lambda x: (-(x["ts"] or 0), x["tour"]))
     ok, why = _komoot_moeglich()
     return {"items": out, "komoot_moeglich": ok, "komoot_grund": why}
@@ -1087,7 +1088,7 @@ def api_guides_rename_suggestions():
 @router.post("/api/guides/rename-tours")
 def api_guides_rename_tours(body: dict):
     """Gewählte Touren umbenennen: {"items": [{"tour", "name"}], "komoot": bool, "bestaetigt": Anzahl Komoot-Touren}. Gibt je Tour das Ergebnis zurück."""
-    from . import sync
+    from . import sync, portals
     items = body.get("items")
     if not isinstance(items, list) or not items:
         _fehler(400, "Keine Tour gewählt")
@@ -1096,7 +1097,8 @@ def api_guides_rename_tours(body: dict):
     for r in db.query(f"SELECT id,name,source FROM tours WHERE id IN ({','.join('?' * len(items))})", tuple(str(i.get("tour")) for i in items if isinstance(i, dict))):
         rows[r["id"]] = r
     want_k = bool(body.get("komoot"))
-    n_k = sum(1 for i in items if isinstance(i, dict) and rows.get(str(i.get("tour"))) and rows[str(i["tour"])]["source"] != "local")
+    bei_komoot = portals.komoot_ids(rows)
+    n_k = sum(1 for i in items if isinstance(i, dict) and str(i.get("tour")) in bei_komoot)
     if want_k:
         ok, why = _komoot_moeglich()
         if not ok:
@@ -1119,7 +1121,7 @@ def api_guides_rename_tours(body: dict):
         if _key(r["name"]) == _key(name) and r["name"] == name:
             res.append({"tour": tid, "ok": True, "komoot": None, "unveraendert": True})
             continue
-        k_here = want_k and r["source"] != "local"
+        k_here = want_k and tid in bei_komoot
         try:
             k_ok, msg = sync.rename_tour(tid, name, k_here)
         except Exception as e:  # noqa
@@ -1170,7 +1172,7 @@ def api_guides_rename_undo(body: dict):
         if (t["name"] or "") != r["new"]:
             res.append({"id": r["id"], "tour": r["tour_id"], "ok": False, "fehler": "Die Tour heißt inzwischen anders und bleibt, wie sie ist"})
             continue
-        k_here = want_k and bool(r["komoot"]) and t["source"] != "local"
+        k_here = want_k and bool(r["komoot"])
         try:
             k_ok, msg = sync.rename_tour(r["tour_id"], r["old"] or r["new"], k_here)
         except Exception as e:  # noqa

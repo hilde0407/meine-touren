@@ -598,7 +598,7 @@ VIEWS.tour = async id => {
       <input id="rnn" type="text" class="w100" maxlength="200">
       <div class="mt12"><b>Vorschläge aus den Kartendaten</b></div>
       <div id="rsg" class="chips mt6 fxw g6" style="display:flex"><span class="mut">Suche Orte und Gipfel …</span></div>
-      ${t.source === "local" ? "" : '<label class="chk"><input type="checkbox" id="rkom"> auch bei Komoot umbenennen</label>'}
+      <div id="rkomw"${t.source === "local" ? " hidden" : ""}><label class="chk"><input type="checkbox" id="rkom"> auch bei Komoot umbenennen</label></div>
       <div class="uifoot"><button class="btn ghost" id="rcx">Abbrechen</button><button class="btn" id="rok">Umbenennen</button></div>`);
     const close = () => m.remove();      // fehlte seit 3.42.0: close() war dann window.close() und tat nichts, der Dialog blieb offen
     const inp = m.querySelector("#rnn");
@@ -606,6 +606,14 @@ VIEWS.tour = async id => {
     inp.focus();
     inp.select();
     m.querySelector("#rcx").onclick = close;
+    if (t.source === "local")
+      // lokal gespeichert, aber hochgeladen: dann gibt es auch bei Komoot etwas umzubenennen
+      api(`/api/tours/${encodeURIComponent(t.id)}/uploads`)
+        .then(u => {
+          const k = u.komoot;
+          if (k && k.remote_id && ["uploaded", "pending", "duplicate", "linked"].includes(k.status)) m.querySelector("#rkomw").hidden = false;
+        })
+        .catch(() => {});
     const box = m.querySelector("#rsg");
     let pend = 4,
       got = 0,

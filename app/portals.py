@@ -310,6 +310,21 @@ def record(tid, portal, status, remote="", msg="", vis=None):
                (str(tid), portal, remote or "", status, msg or "", int(time.time()), vis, int(time.time()) if vis else None))
 
 
+def komoot_ids(tids):
+    """{Tour-Kennung: Komoot-Kennung} – unter welcher Kennung eine Tour bei Komoot liegt. Aus Komoot geholte Touren tragen sie selbst,
+    lokal gespeicherte nur, wenn sie hochgeladen (oder verknüpft) wurden; ohne Treffer fehlt die Tour im Ergebnis."""
+    tids, out = [str(t) for t in tids], {}
+    for i in range(0, len(tids), 500):
+        part = tids[i:i + 500]
+        marks = ",".join("?" * len(part))
+        for r in db.query(f"SELECT id FROM tours WHERE COALESCE(source,'')!='local' AND id IN ({marks})", tuple(part)):
+            out[r["id"]] = r["id"]
+        for r in db.query(f"SELECT u.tour_id,u.remote_id FROM tour_uploads u JOIN tours t ON t.id=u.tour_id WHERE t.source='local' AND u.portal='komoot' "
+                          f"AND u.remote_id!='' AND u.status IN ('uploaded','pending','duplicate','linked') AND u.tour_id IN ({marks})", tuple(part)):
+            out[r["tour_id"]] = r["remote_id"]
+    return out
+
+
 def remote_url(portal, remote):
     if not remote:
         return ""

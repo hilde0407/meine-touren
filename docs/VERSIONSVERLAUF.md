@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.133.2 – Umbenennen bei Komoot auch für hochgeladene Touren
+
+- Der Schalter „auch bei Komoot umbenennen“ erscheint auch bei lokal gespeicherten, hochgeladenen Touren.
+
 ## Version 3.133.1 – GPX-Download bei Tournamen mit fremden Schriftzeichen
 
 Der Download brach mit Serverfehler 500 ab; jetzt steht der Name korrekt kodiert in der Antwort.

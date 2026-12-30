@@ -126,18 +126,21 @@ def rename_tour(tour_id, name, komoot=False):
     if not row:
         raise KeyError(tour_id)
     msg = ""
-    if row[0]["source"] == "local":
-        with db.cur() as c:
-            c.execute("UPDATE tours SET name=? WHERE id=?", (name, str(tour_id)))
-        return False, ""
+    local = row[0]["source"] == "local"
     if komoot:
-        try:
-            _komoot().rename(tour_id, name)
-        except Exception as e:  # Komoot-Fehler: lokal trotzdem umbenennen
-            komoot, msg = False, str(e) or type(e).__name__      # nie ohne Grund melden
+        from . import portals
+        rid = portals.komoot_ids([tour_id]).get(str(tour_id))
+        komoot = bool(rid)                       # nie hochgeladen: dort gibt es nichts umzubenennen
+        if rid:
+            try:
+                _komoot().rename(rid, name)
+            except Exception as e:  # Komoot-Fehler: lokal trotzdem umbenennen
+                komoot, msg = False, str(e) or type(e).__name__      # nie ohne Grund melden
     with db.cur() as c:
         c.execute("UPDATE tours SET name=? WHERE id=?", (name, str(tour_id)))
-        if komoot:
+        if local:
+            pass                                 # lokale Touren überschreibt der Abgleich nicht, sie brauchen keinen Vermerk
+        elif komoot:
             c.execute("DELETE FROM tour_names WHERE id=?", (str(tour_id),))
         else:
             prev = c.execute("SELECT orig FROM tour_names WHERE id=?", (str(tour_id),)).fetchone()
