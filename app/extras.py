@@ -9,6 +9,7 @@ import tempfile
 import threading
 import uuid
 import zipfile
+from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -288,6 +289,11 @@ def tour_gpx(t, pts):
     return "\n".join(out)
 
 
+def _anhang(name):
+    """Content-Disposition für beliebige Namen (3.133.1): Kopfzeilen erlauben nur Latin-1 – ASCII-Ersatz plus echter Name in filename*."""
+    return "attachment; filename=\"%s\"; filename*=UTF-8''%s" % (re.sub(r'[^\x20-\x7e]|["\\]', "_", name), quote(name))
+
+
 @router.get("/api/tours/{tour_id}/gpx")
 def api_gpx(tour_id: str):
     t = db.one("SELECT * FROM tours WHERE id=?", (tour_id,))
@@ -303,7 +309,7 @@ def api_gpx(tour_id: str):
     hr = tracks.hr_series(tour_id)
     if hr:
         text = tracks.merge_hr(text, hr)[0]
-    return Response(text, media_type="application/gpx+xml", headers={"Content-Disposition": f'attachment; filename="{fn}.gpx"'})
+    return Response(text, media_type="application/gpx+xml", headers={"Content-Disposition": _anhang(fn + ".gpx")})
 
 
 # ---------- Bestwerte: höchste Punkte aus den gespeicherten Strecken ----------

@@ -82,6 +82,7 @@
     {"muster": "app/xmlsafe.py", "tests": ["tests/test_xmlsicher_3125.py", "tests/test_wanderfuehrer_*.py"]},
     {"muster": "app/wps.py", "tests": ["tests/test_xmlsicher_3125.py"]},
     {"muster": "app/wanderfuehrer.py", "tests": ["tests/test_xmlsicher_3125.py", "tests/test_wanderfuehrer_region_3119.py", "tests/test_wanderfuehrer_region_3119_ui.py"]},
+    {"muster": "app/extras.py", "tests": ["tests/test_gpx_dateiname_31331.py"]},
     {"muster": "app/static/js/84-wanderfuehrer-3d.js", "tests": ["tests/test_wanderfuehrer_3d_31330.py", "tests/test_wanderfuehrer_3d_31330_ui.py"]},
     {"muster": "app/wf_*.py", "tests": ["tests/test_wanderfuehrer_*.py"]},
     {"muster": "app/static/js/10-fuehrer*.js", "tests": ["tests/test_wanderfuehrer_region_3119.py", "tests/test_wanderfuehrer_region_3119_ui.py", "tests/test_wanderfuehrer_353_ui.py", "tests/test_fuehrer_ordner_klappen_3101_ui.py"]},

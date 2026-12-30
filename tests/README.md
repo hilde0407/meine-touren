@@ -152,4 +152,5 @@ Die volle Suite in der CI blieb gelegentlich bis zum Abbruch nach 60 min hängen
 * `tests/android/DlnaCheck.java` – 3.129.0 Weitergabe der Fotos über das Gerät (Relais).
 * `test_cast_3813.py::test_weitergabe_und_spiegeln_3130` – 3.130.0 Cast über das Gerät, „Bildschirm spiegeln“.
 * `test_wanderfuehrer_3d_31330.py` und `…_ui.py` – 3.133.0 Buchtour in der 3D-Karte.
+* `test_gpx_dateiname_31331.py` – 3.133.1 GPX-Download bei Namen mit fremden Schriftzeichen.
 * `test_link_kennwort_31310.py` – 3.131.0 Kennwort für geteilte Links.
