@@ -3347,6 +3347,8 @@ html.mob:where(:not(.dunkel)) #gs:focus{color:var(--ink);background-color:var(--
 html.mob:where(:not(.dunkel)) #tabbar{background:var(--card);border-top-color:var(--rule)}
 html.mob:where(:not(.dunkel)) #tabbar a,html.mob:where(:not(.dunkel)) #tabbar button{color:var(--mut)}
 html.mob:where(:not(.dunkel)) #tabbar a.on{color:var(--ink)}
+html.mob:where(:not(.dunkel)) #tabbar a.trec[data-s=recording] .trl{color:#b3261e}
+html.mob:where(:not(.dunkel)) #tabbar a.trec[data-s=paused] .trl,html.mob:where(:not(.dunkel)) #tabbar a.trec[data-s=finished] .trl{color:#7a5a00}
 :where(html:not(.dunkel)) .slpgb{color:var(--mut)}
 :where(html:not(.dunkel)) .slpgb:hover,:where(html:not(.dunkel)) .slpgb[aria-expanded=true]{color:var(--ink);background:var(--soft)}
 :where(html:not(.dunkel)) .slpgb:focus-visible{outline-color:var(--ink)}

@@ -67,11 +67,17 @@ def app_ids(tmp_path_factory):
     pr = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", str(port)], cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     url = f"http://127.0.0.1:{port}"
     _wait(url)
-    _api(url, "/api/datenpflege/pruefen", {})
-    for _ in range(200):
+    for versuch in range(3):                          # im Build ist die Prüfung einmal gescheitert: wiederholen und das Protokoll zeigen statt mit leerer Liste weiterzutesten
+        _api(url, "/api/datenpflege/pruefen", {})
+        for _ in range(600):
+            j = _api(url, "/api/jobs")
+            if not j.get("running"):
+                break
+            time.sleep(0.2)
         if _api(url, "/api/datenpflege")["zuletzt"]:
             break
-        time.sleep(0.2)
+        print("Datenpflege-Prüfung gescheitert:", json.dumps(j)[-3000:])
+    assert _api(url, "/api/datenpflege")["zuletzt"], j
     yield url, ids
     pr.terminate()
     try:
