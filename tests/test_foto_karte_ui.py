@@ -8,6 +8,7 @@ import time
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
+from tests.helpers_ui import karte_menue  # noqa: E402
 from tests.test_seitenlayout_ui import T, _api, _browser, _edit, _saved, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app, _done, _saved_doc  # noqa: F401
 from tests.test_bausteine_ui import TEXTCONTRAST  # noqa: E402
@@ -145,7 +146,7 @@ def test_photos_blocks_via_catalog_and_template(pw, app):
 def test_map_default_is_unchanged(pw, app):
     pg = _karte(pw, app)
     try:
-        assert pg.evaluate("() => [...document.querySelectorAll('.mapui > .kapw')].map(e => e.dataset.kp)") == ["jahr", "sport", "stil", "ebenen", "standort", "ausschnitt"]      # 3.43.0: Filter | Ebenen | Aktionen
+        assert pg.evaluate("() => [...document.querySelectorAll('.mapui .kapw')].map(e => e.dataset.kp)") == ["jahr", "sport", "stil", "ebenen", "standort", "ausschnitt"]      # 3.43.0: Filter | Ebenen | Aktionen
         for sel in ("#bigmap", "#my", "#ms", "#mloc", ".mapui .box"):
             assert pg.locator(sel).count() >= 1, sel
         assert pg.locator(".slit").count() == 0 and pg.locator(".kapedit").count() == 0 and pg.locator("#kax .kapt:visible").count() == 0
@@ -166,11 +167,11 @@ def test_map_panels_hide_collapse_and_edit_blocks(pw, app):
         pg.locator('.slit[data-sl="ebenen"] input[data-a="open"]').uncheck()
         _saved(pg)
         _done(pg)
-        pg.wait_for_function("() => document.querySelectorAll('.slit').length === 0 && !!document.getElementById('kap-jahr') && document.getElementById('kap-jahr').parentElement.classList.contains('mapui')", timeout=T)
+        pg.wait_for_function("() => document.querySelectorAll('.slit').length === 0 && !!document.getElementById('kap-jahr') && !!document.getElementById('kap-jahr').closest('.mapui')", timeout=T)
         assert pg.locator("#kap-stil").evaluate("e => e.classList.contains('sl-off')") or pg.locator("#kap-stil .box").is_hidden()
         assert pg.locator("#my").is_visible() and pg.locator("#mtc").count() == 1                                      # Kennungen bleiben, nur unsichtbar
-        assert pg.locator("#kap-ebenen .kapt").is_visible() and pg.locator("#mht").is_hidden()                         # eingeklappt: nur der Namensknopf
-        pg.locator("#kap-ebenen .kapt").click()
+        assert pg.locator("#mht").is_hidden()                                                                         # 3.135.0: unter „Anzeige“, auch ein eingeklapptes Feld ist dort sofort da
+        karte_menue(pg, "klan")
         pg.wait_for_function("() => document.getElementById('mht').offsetParent !== null", timeout=T)
         doc = _saved_doc(pg, "karte", want=lambda d: d and d.get("hidden") == ["stil"])
         assert doc["closed"] == ["ebenen"]
@@ -214,6 +215,7 @@ def test_map_new_blocks_follow_the_map(pw, app):
         n_all = pg.evaluate("() => +document.querySelector('#tlw-wk1 .utile b').textContent.replace(/\\D/g, '')")
         assert n_all >= 10
         # Aktivität abwählen: die Zahl sinkt, die Legende zeigt sie blass
+        karte_menue(pg, "klsp")
         pg.locator("#ms .chip").first.click()
         pg.wait_for_function("(n) => +document.querySelector('#tlw-wk1 .utile b').textContent.replace(/\\D/g, '') < n", arg=n_all, timeout=T)
         pg.wait_for_function("() => !!document.querySelector('#tlw-wk3 .kaoff')", timeout=T)
@@ -230,6 +232,7 @@ def test_viewer_gets_the_default_on_photos_and_map(pw, app):
         pg.evaluate("ME.user = {role: 'viewer', uid: 9, name: 'Oma'}; document.documentElement.classList.add('viewer')")
         pg.evaluate("route()")
         pg.wait_for_function("() => !!document.querySelector('#bigmap') && !document.getElementById('slopen')", timeout=TL)
+        karte_menue(pg, "klan")
         pg.wait_for_function("() => !!document.querySelector('#kap-stil .box') && document.querySelector('#kap-stil .box').offsetParent !== null", timeout=T)
         assert pg.locator("#kap-stil").evaluate("e => !e.classList.contains('sl-off')")             # Betrachter sehen den Standard
         pg.goto(f"{app}/#/photos")

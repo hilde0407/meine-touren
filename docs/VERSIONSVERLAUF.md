@@ -2,6 +2,15 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.135.0 – Karte mit einer Leiste, Gebiete als Ansicht der Karte
+
+Die Karte ist aufgeräumt, die Gebiete gehören jetzt dazu.
+
+- Statt vieler einzelner Kästen gibt es oben eine Leiste: Touren oder Gebiete, Zeit, Sportarten, Anzeige (Strecken, Heatmap, Fotos).
+- Zoom, Kartenart und Standort stehen rechts, „Touren im Ausschnitt“ unten.
+- Unter „Gebiete“ zeigt die Karte deine Gebiete als Liste: ein Tipp zoomt hin, der Pfeil öffnet die Gebietsseite.
+- Der Menüpunkt „Gebiete“ entfällt. Die vollständige Übersicht mit Zahlen und eigenen Gebieten erreichst du unten in der Liste.
+
 ## Version 3.134.0 – Erscheinungsbild wählen: Automatisch, Hell oder Dunkel
 
 - Neue Auswahl „Erscheinungsbild“ (je Gerät). Der helle Modus war schon da, ließ sich aber nicht fest wählen.

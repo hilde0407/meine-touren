@@ -961,7 +961,7 @@ async function route() {
   const [path, qs] = (location.hash || "#/dash").replace(/^#\/?/, "").split("?");
   const [k0 = "dash", name, sub] = path.split("/");
   const k = k0 === "tour" && sub === "auswertung" ? "tourauswertung" : k0 === "tour" && sub === "flug" ? "tourflug" : k0 === "tour" && sub === "ski" ? "tourski" : k0 === "tour" && sub === "uebersicht" ? "tourwander" : k0;      // #/tour/<id>/auswertung = Unterseite der Tour (3.16.0); #/tour/<id>/flug = Flug-Ansicht der Gleitschirmflüge (3.105.0); #/tour/<id>/ski = Ski-Ansicht der Skitage (3.108.0); #/tour/<id>/uebersicht = Tagesübersicht der übrigen Touren (3.112.0)
-  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.k === (k === "tour" || k === "tourauswertung" || k === "tourflug" || k === "tourski" || k === "tourwander" || k === "story" || k === "flight" || k === "plan" ? "tours" : k === "tripsheet" || k === "trip" ? "trips" : k === "area" ? "areas" : k)));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.k === (k === "tour" || k === "tourauswertung" || k === "tourflug" || k === "tourski" || k === "tourwander" || k === "story" || k === "flight" || k === "plan" ? "tours" : k === "tripsheet" || k === "trip" ? "trips" : k === "area" || k === "areas" ? "map" : k)));
   document.querySelectorAll(".uimod").forEach(m => m.remove());
   closeFloaters();
   clearInterval(pollTimer);

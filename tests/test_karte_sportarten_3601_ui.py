@@ -9,6 +9,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+from tests.helpers_ui import karte_menue  # noqa: E402
 from tests.helpers_ui import free_port, quiet, ms
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +88,8 @@ def test_karte_kategorien_gruppen_und_farben(pw, app):
     b, pg, errs = _page(pw, app)
     try:
         pg.goto(app + "/#/map")
+        pg.wait_for_selector("#klsp", timeout=TL)
+        karte_menue(pg, "klsp")
         pg.wait_for_selector("#ms .chip[data-s]", timeout=TL)
         quiet(pg, 3000)
         assert pg.eval_on_selector_all("#ms .mscl", "l => l.map(x => x.textContent)") == ["Statistik-Gruppen", "Zu Fuß", "Rad", "Winter", "Wasser", "Outdoor und Sonstige"]   # 3.61.0: Gruppen zuerst (Leitfaden 2.6)
@@ -106,6 +109,7 @@ def test_karte_kategorien_gruppen_und_farben(pw, app):
         assert sorted(pg.evaluate("() => [...mapOff()]")) == ["e_touringbicycle", "mtb", "touringbicycle"]
         for s in RAD["sports"]:
             expect(pg.locator(f'#ms .chip[data-s="{s}"]')).to_have_attribute("aria-pressed", "false")
+        karte_menue(pg, "klsp")
         pg.locator('#ms .chip[data-s="mtb"]').click()
         expect(pg.locator('#ms .chip[data-s="mtb"]')).to_have_attribute("aria-pressed", "true")
         expect(g).to_have_attribute("aria-pressed", "false")
@@ -136,6 +140,8 @@ def test_karte_englisch(pw, app):
     b, pg, errs = _page(pw, app, "en")
     try:
         pg.goto(app + "/#/map")
+        pg.wait_for_selector("#klsp", timeout=TL)
+        karte_menue(pg, "klsp")
         pg.wait_for_selector("#ms .chip[data-s]", timeout=TL)
         quiet(pg, 3000)
         assert pg.eval_on_selector_all("#ms .mscl", "l => l.map(x => x.textContent)")[:3] == ["Statistics groups", "On foot", "Bike"]

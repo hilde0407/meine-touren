@@ -76,7 +76,7 @@ def test_regionszeile_reise_link(pw, app):
 def test_uebersicht_liste_suche_gliederung_und_menue(pw, app):
     pg = _browser(pw, app, devs=None)
     _open(pg, app, "#/areas", "#gbl .gbrow")
-    assert pg.locator("nav a[data-k=areas].on").count() == 1
+    assert pg.locator("nav a[data-k=map].on").count() == 1
     assert pg.locator("h2").first.inner_text() == "Gebiete" and pg.locator("#gbsub").inner_text().endswith("Gebiete")
     rows = pg.evaluate("() => [...document.querySelectorAll('#gbl .gbrow')].map(a => [a.getAttribute('href'), a.querySelector('b').textContent])")
     d = dict(rows)
@@ -115,7 +115,7 @@ def test_uebersicht_liste_suche_gliederung_und_menue(pw, app):
 def test_gebietsseite_kennzahlen_karte_touren(pw, app):
     pg = _browser(pw, app, devs=None)
     _open(pg, app, "#/area/lungau", "#gdx .gbh1")
-    assert pg.locator(".gbh1").inner_text() == "Lungau" and pg.locator("nav a[data-k=areas].on").count() == 1
+    assert pg.locator(".gbh1").inner_text() == "Lungau" and pg.locator("nav a[data-k=map].on").count() == 1
     pg.wait_for_selector("#cm .leaflet-container, #cm.leaflet-container", timeout=T)
     figs = pg.evaluate("() => [...document.querySelectorAll('#gdx .figs .fig')].map(f => f.textContent.replace(/\\s+/g, ' ').trim())")
     assert figs[0].startswith("2") and "Tour" in figs[0] and any("Strecke" in f for f in figs) and any("Erstes Mal" in f for f in figs)

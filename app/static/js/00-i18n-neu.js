@@ -5229,4 +5229,11 @@ Die Strecke dieser Buchtour ist nicht gespeichert. || The track of this book tou
 Erscheinungsbild || Appearance || Apparence || Apariencia
 Hell || Light || Clair || Claro
 Dunkel || Dark || Sombre || Oscuro
+Sportarten: alle || Sports: all || Sports : tous || Deportes: todos
+Sportarten: {} von {} || Sports: {} of {} || Sports : {} sur {} || Deportes: {} de {}
+Ansicht der Karte || Map view || Vue de la carte || Vista del mapa
+Gebietsseite || Area page || Page de la zone || Página de la zona
+Gebietsseite {} || Area page {} || Page de la zone {} || Página de la zona {}
+Alle Gebiete mit Zahlen und eigene Gebiete › || All areas with figures, and your own areas › || Toutes les zones avec chiffres et vos zones › || Todas las zonas con cifras y tus zonas ›
+In dieser Auswahl liegt keine Tour in einem bekannten Gebiet. || No tour in this selection is in a known area. || Aucun parcours de cette sélection n’est dans une zone connue. || Ninguna ruta de esta selección está en una zona conocida.
 `;

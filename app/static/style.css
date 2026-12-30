@@ -3352,3 +3352,48 @@ html.mob:where(:not(.dunkel)) #tabbar a.on{color:var(--ink)}
 :where(html:not(.dunkel)) .slpgb:focus-visible{outline-color:var(--ink)}
 :where(html:not(.dunkel)) .slzq{border-color:var(--rule)}
 :where(html:not(.dunkel)) .brand svg path+path{opacity:.8}
+/* 3.135.0 Karte: eine Leiste (85-kartenleiste.js) */
+.klbar{flex-wrap:wrap;gap:8px!important;padding:6px 8px!important}
+.klbar .kapw>.box{background:transparent!important;box-shadow:none!important;padding:0!important;border:0}
+.klseg{display:flex;background:#ffffff1f;border-radius:8px;padding:3px}
+.klseg button{border:0;background:transparent;color:inherit;font:600 15px var(--b);padding:0 14px;min-height:38px;border-radius:6px;cursor:pointer}
+.klseg button[aria-pressed=true]{background:var(--yellow);color:var(--yellow-ink)}
+.klgeb{display:none!important}
+html:not(.mob) .mapui.kl{bottom:12px;align-content:flex-start;align-items:flex-start}
+html:not(.mob) .mapui.kl{left:12px}
+html:not(.mob) .mapui.kl .klbar{order:-2;flex-basis:auto;margin-right:60px}
+html:not(.mob) .mapui.kl>.kapw[data-kp=sport]>.box,html:not(.mob) .mapui.kl>.kapw[data-kp=stil]>.box,html:not(.mob) .mapui.kl>.kapw[data-kp=ebenen]>.box,html:not(.mob) .mapui.kl>.kapw[data-kp=sport]>.kapt,html:not(.mob) .mapui.kl>.kapw[data-kp=stil]>.kapt,html:not(.mob) .mapui.kl>.kapw[data-kp=ebenen]>.kapt{display:none}
+html:not(.mob) .mapui.kl.kl-sport>.kapw[data-kp=sport]>.box,html:not(.mob) .mapui.kl.kl-anzeige>.kapw[data-kp=stil]>.box,html:not(.mob) .mapui.kl.kl-anzeige>.kapw[data-kp=ebenen]>.box{display:flex;position:absolute;left:0;top:62px;z-index:5;width:max-content;max-width:min(760px,100%);flex-wrap:wrap;max-height:calc(100% - 70px);overflow-y:auto}
+html:not(.mob) .mapui.kl.kl-anzeige>.kapw[data-kp=stil]>.box{overflow:visible}
+html:not(.mob) .mapui.kl.kl-anzeige>.kapw[data-kp=ebenen]>.box{top:122px}
+html:not(.mob) .mapui.kl>.kapw[data-kp=standort]>.box{position:absolute;right:0;top:80px;padding:6px}
+html:not(.mob) .mapui.kl>.kapw[data-kp=standort]>.box .lbl{display:none}
+html:not(.mob) .mapui.kl>.kapw[data-kp=standort] .chip{min-width:40px;min-height:40px}
+html:not(.mob) .mapui.kl>.kapw[data-kp=ausschnitt]>.box{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap}
+html:not(.mob) .mapui.kl.kl-gebiete>.klgeb{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;position:absolute;left:0;top:62px;bottom:0;width:300px}
+html.mob .mapui.kl>.klbar{display:flex!important;order:0;padding:4px!important;gap:6px!important}
+html.mob .mapui.kl.mfo>.klbar{flex:1 0 100%;justify-content:center}
+html.mob .klseg button{padding:0 9px}
+html.mob .mapui.kl>.klbar>#klsp,html.mob .mapui.kl>.klbar>#klan{display:none}
+html.mob .mapui.kl:not(.mfo)>.klbar>.kapw{display:none}
+html.mob .mapui.kl.kl-gebiete>.klgeb{display:flex!important;flex-direction:column;align-items:stretch;gap:8px;position:fixed;left:6px;right:6px;bottom:calc(92px + env(safe-area-inset-bottom));height:36vh;order:9}
+.klgeb input{width:100%;box-sizing:border-box;min-height:40px;border-radius:8px;border:1px solid var(--rule);padding:0 12px;background:var(--bg);color:var(--ink);font:500 15px var(--b);flex:none}
+#klgl{overflow-y:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.klgr{display:flex;align-items:stretch;border-bottom:1px solid #ffffff22}
+.klgz{flex:1;text-align:left;background:transparent;border:0;color:inherit;padding:6px 6px;min-height:44px;cursor:pointer;font:600 15px var(--b);display:flex;flex-direction:column;border-radius:6px}
+.klgz small{font-weight:400;opacity:.75}
+.klgz[aria-pressed=true]{background:var(--yellow);color:var(--yellow-ink)}
+.klga{display:grid;place-items:center;min-width:44px;text-decoration:none;font:600 24px var(--d);color:inherit}
+.klalle{font:600 14px var(--d);color:inherit;flex:none}
+.klleer{opacity:.75;font-size:14px}
+#klsp.klaktiv{border-color:var(--yellow)!important;border-width:2px}
+html:where(:not(.dunkel)) .mapui .box,html:where(:not(.dunkel)) .mapui>.kaopen,html:where(:not(.dunkel)) .mapui .kapt{background:var(--card);color:var(--ink)}
+html:where(:not(.dunkel)) .mapui .chip:not(.on){background:var(--card);color:var(--ink);border-color:var(--rule)}
+html:where(:not(.dunkel)) .mapui .chip:not(.on):hover{background:var(--soft);border-color:var(--ink)}
+html:where(:not(.dunkel)) .mapui select{background:var(--card);color:var(--ink);border-color:var(--rule)}
+html:where(:not(.dunkel)) .mapui .mlocn,html:where(:not(.dunkel)) .mapui .kaopen .slok{color:var(--ink)}
+html:where(:not(.dunkel)) .klseg{background:var(--soft)}
+html:where(:not(.dunkel)) .klgr{border-bottom-color:var(--rule)}
+html:not(.mob) .mapui.kl>.kapw[data-kp=sport],html:not(.mob) .mapui.kl>.kapw[data-kp=stil],html:not(.mob) .mapui.kl>.kapw[data-kp=ebenen]{position:static}
+html:not(.mob) .mapui.kl>.kapw[data-kp=standort]>.box{top:154px}
+html:not(.mob) .mapui.kl.kl-anzeige>.kapw[data-kp=stil]>.box{position:absolute!important}

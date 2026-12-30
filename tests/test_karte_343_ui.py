@@ -5,6 +5,7 @@ Wettlauf-Regel: auf Zustände warten (expect/wait_for_function mit 15 s), keine 
 import pytest
 expect = pytest.importorskip("playwright.sync_api").expect
 
+from tests.helpers_ui import karte_menue  # noqa: E402
 from tests.test_seitenlayout_ui import T, _api, _browser, pw  # noqa: F401
 from tests.test_reise_seiten_ui import app  # noqa: F401
 from tests.test_foto_karte_ui import clean, _mapok  # noqa: F401
@@ -13,7 +14,7 @@ from tests.helpers_ui import press_until_gone, quiet, seite_menue, ms
 
 TL = ms(30000)
 ORDER = ["jahr", "sport", "stil", "ebenen", "standort", "ausschnitt"]
-BOXES = "() => [...document.querySelectorAll('.mapui > .kapw')].map(w => w.dataset.kp)"
+BOXES = "() => [...document.querySelectorAll('.mapui .kapw')].map(w => w.dataset.kp)"   # 3.135.0: „Zeit“ sitzt in der Leiste
 RECT = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height}; }"""
 TOP = """(sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!t && (e === t || e.contains(t)); }"""
 OVER = "() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)"
@@ -48,26 +49,36 @@ def test_reihenfolge_desktop(pw, app, clean):
     pg = _karte(pw, app)
     try:
         assert pg.evaluate(BOXES) == ORDER
-        # Lesereihenfolge (Zeile, dann links): Filter, Ebenen, Aktionen; nichts überlappt, nichts ragt aus dem Bild
-        pos = {k: pg.evaluate(RECT, f"#kap-{k} > .box") for k in ORDER}
-        reading = sorted(ORDER, key=lambda k: (round(pos[k]["t"] / 20), pos[k]["l"]))
-        assert reading == ORDER, pos
+        # 3.135.0: eine Leiste (Ansicht, Zeit, Sportarten, Anzeige); Menüs zu; Standort rechts, Ausschnitt unten; nichts überlappt, nichts ragt aus dem Bild
+        for s in ("#ms", "#mtc", "#mht", "#mph"):
+            assert pg.locator(s).first.is_hidden(), s
+        teile = ["#klbar", "#kap-standort > .box", "#kap-ausschnitt > .box"]
+        pos = {k: pg.evaluate(RECT, k) for k in teile}
         for k, r in pos.items():
             assert r["l"] >= 0 and r["r"] <= 1280 and r["h"] > 20, (k, r)
-        for i, a in enumerate(ORDER):
-            for b in ORDER[i + 1:]:
+        for i, a in enumerate(teile):
+            for b in teile[i + 1:]:
                 assert not _schnitt(pos[a], pos[b]), (a, b, pos)
+        assert pos["#kap-standort > .box"]["l"] > 1100 and pos["#kap-ausschnitt > .box"]["t"] > pos["#klbar"]["b"]
+        for knopf, felder in (("klsp", ("#kap-sport > .box",)), ("klan", ("#kap-stil > .box", "#kap-ebenen > .box"))):
+            karte_menue(pg, knopf)
+            r = [pg.evaluate(RECT, f) for f in felder]
+            assert all(x["h"] > 20 and x["l"] >= 0 and x["r"] <= 1280 and x["t"] >= pos["#klbar"]["b"] - 1 for x in r), (knopf, r)
+            assert len(r) < 2 or not _schnitt(r[0], r[1]), r
         # Schalter melden ihren Zustand, Öffner tun es als Öffner
         assert pg.evaluate("() => [...document.querySelectorAll('#ms .chip')].every(c => c.getAttribute('aria-pressed') === 'true')")
+        karte_menue(pg, "klan")
         pg.locator("#mht").click()
         expect(pg.locator("#mht")).to_have_attribute("aria-pressed", "true", timeout=T)
+        karte_menue(pg, "klan")
         pg.locator("#mht").click()
         expect(pg.locator("#mht")).to_have_attribute("aria-pressed", "false", timeout=T)
+        karte_menue(pg, "klsp")
         pg.locator("#ms .chip").first.click()
         expect(pg.locator("#ms .chip").first).to_have_attribute("aria-pressed", "false", timeout=T)
         assert pg.locator("#mtc").get_attribute("aria-haspopup") and pg.locator("#mbx").get_attribute("aria-haspopup") == "dialog"
         # der Standort-Knopf nennt die Funktion, nicht den Benutzernamen
-        assert "Mein Standort" in pg.locator("#mloc").inner_text()
+        assert pg.locator("#mloc").get_attribute("aria-label") == "Mein Standort"               # 3.135.0: am Computer nur das Zeichen (Name für Vorleser und Hinweis)
         # die mobile Leiste ist am Desktop unsichtbar
         assert pg.locator("#mfb").is_hidden()
         assert pg.evaluate(OVER) == 0
@@ -82,7 +93,7 @@ def test_gespeicherte_reihenfolge_gilt_weiter(pw, app, clean):
     _api(app, "karte", "PUT", {"order": ["karte", "standort", "jahr", "sport", "stil", "ebenen", "ausschnitt"]})
     pg = _karte(pw, app)
     try:
-        assert pg.evaluate(BOXES) == ["standort", "jahr", "sport", "stil", "ebenen", "ausschnitt"]
+        assert pg.evaluate(BOXES) == ["jahr", "standort", "sport", "stil", "ebenen", "ausschnitt"]     # „Zeit“ steht immer in der Leiste
     finally:
         pg.browser_.close()
 
@@ -93,6 +104,7 @@ def test_streckenfarbe_schliesst_wie_alles_andere(pw, app, clean):
     pg = _karte(pw, app)
     try:
         # Esc, Fokus kehrt zum Auslöser zurück
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         assert pg.locator("#mtc").get_attribute("aria-expanded") == "true"
@@ -101,20 +113,25 @@ def test_streckenfarbe_schliesst_wie_alles_andere(pw, app, clean):
         assert pg.locator("#mtc").get_attribute("aria-expanded") == "false"
         assert pg.evaluate("() => document.activeElement.id") == "mtc"
         # erneuter Klick auf den Auslöser
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(0, timeout=T)
         # Klick auf die Karte daneben
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         pg.mouse.click(1000, 600)
         expect(pg.locator(".tpanel")).to_have_count(0, timeout=T)
         # eigener Knopf „Schließen“
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         pg.locator("#tsx").click()
         expect(pg.locator(".tpanel")).to_have_count(0, timeout=T)
         # Bedienen im Panel schließt nicht
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         pg.locator(".tpanel [name=tsm][value=one]").check()
         pg.locator(".tpanel #tsb").focus()
@@ -129,6 +146,7 @@ def test_streckenfarbe_schliesst_wie_alles_andere(pw, app, clean):
 def test_panel_liegt_im_bild_und_vorne(pw, app, clean):
     pg = _karte(pw, app)
     try:
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         r = pg.evaluate(RECT, ".tpanel")
@@ -141,6 +159,7 @@ def test_panel_liegt_im_bild_und_vorne(pw, app, clean):
         expect(pg.locator(".tpanel")).to_have_count(0, timeout=T)
         pg.evaluate("() => map._lc.expand()")
         assert _auf(pg) == 1
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         assert _auf(pg) == 1, "Ebenenwahl muss zugeklappt sein, solange das Panel offen ist"
@@ -152,18 +171,21 @@ def test_panel_liegt_im_bild_und_vorne(pw, app, clean):
 def test_fenster_und_bearbeiten_schliessen_das_panel(pw, app, clean):
     pg = _karte(pw, app)
     try:
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         pg.locator("#mbx").click()                                                     # Fenster „Touren im Ausschnitt“ öffnet: Panel zu
         expect(pg.locator(".uimod")).to_have_count(1, timeout=T)
         assert _zu(pg)
         press_until_gone(pg, "Escape", ".uimod")
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         pg.evaluate("() => { uiAlert('x'); }")                                         # jeder andere Dialog ebenso
         expect(pg.locator(".uidlg")).to_have_count(1, timeout=T)
         assert _zu(pg)
         press_until_gone(pg, "Escape", ".uidlg")
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         seite_menue(pg)                                                  # Bearbeitungsmodus: Panel zu
@@ -177,6 +199,7 @@ def test_fenster_und_bearbeiten_schliessen_das_panel(pw, app, clean):
 def test_seitenwechsel_schliesst_panel(pw, app, clean):
     pg = _karte(pw, app)
     try:
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         pg.evaluate("() => { location.hash = '#/tours'; }")
@@ -195,7 +218,8 @@ def test_mobil_leiste_und_blatt(pw, app, clean, scheme):
         # zugeklappt: höchstens drei Elemente in einer Zeile, kein Wischstreifen, Ziele ≥ 40 px
         vis = pg.evaluate("""() => [...document.querySelectorAll('.mapui > .box, .mapui > .kapw > .box, .mapui > .kaopen')].filter(e => e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return [e.parentElement.dataset.kp || e.className.split(' ')[1] || e.id, r.left, r.top, r.right, r.height]; })""")
         vis.sort(key=lambda v: v[1])                                                     # sichtbare Reihenfolge: Standort | Filter & Ebenen (3.97.0: „Seite anpassen“/„Ansichten“ stehen unter „Mehr“ → „Diese Seite“)
-        assert [v[0] for v in vis] == ["standort", "mfbw"], vis
+        assert {v[0] for v in vis} == {"standort", "mfbw", "klbar"}, vis
+        vis = [v for v in vis if v[0] != "klbar"]                                          # der Umschalter Touren | Gebiete hat seine eigene Zeile
         assert all(abs(v[2] - vis[0][2]) < 4 for v in vis), vis                         # eine Zeile
         assert all(v[3] <= 390 for v in vis), vis
         assert pg.evaluate("() => { const u = document.querySelector('.mapui'); return u.scrollWidth <= u.clientWidth + 1; }")
@@ -240,6 +264,7 @@ def test_mobil_panel_aus_dem_blatt_und_ebenenwahl(pw, app, clean):
     pg = _karte(pw, app, width=390, height=844)
     try:
         pg.locator("#mfb").click()
+        karte_menue(pg, "klan")
         pg.locator("#mtc").click()                                                       # Streckenfarbe aus dem Blatt: Blatt zu, Panel unten
         expect(pg.locator(".tpanel")).to_have_count(1, timeout=T)
         assert _auf(pg) == 1
@@ -335,7 +360,9 @@ def test_zaehler_filter_ebenen_3100(pw, app, clean, lang, label, aktiv, scheme):
         assert pg.locator("#mfb").inner_text().strip() == label
         pg.locator("#mfb").click()
         expect(pg.locator(".mapui.mfo")).to_have_count(1, timeout=T)
+        karte_menue(pg, "klan")
         pg.locator("#mht").click()                                                                        # Heatmap an: 1 Einschränkung
+        karte_menue(pg, "klsp")
         pg.locator("#ms .chip[data-s]").first.click()                                                     # eine Sportart abgewählt: 2
         pg.wait_for_function("() => document.getElementById('mfcnt').textContent === '2'", timeout=T)
         assert pg.get_attribute("#mfb", "aria-label") == aktiv
@@ -346,7 +373,9 @@ def test_zaehler_filter_ebenen_3100(pw, app, clean, lang, label, aktiv, scheme):
         assert pg.locator("#mfcnt").inner_text().strip() == "2"
         _shot(pg, f"karte-3100-390-{scheme}-{lang}-zu.png")
         pg.locator("#mfb").click()
+        karte_menue(pg, "klan")
         pg.locator("#mht").click()
+        karte_menue(pg, "klsp")
         pg.locator("#ms .chip[data-s]").first.click()
         pg.wait_for_function("() => document.getElementById('mfcnt').hidden", timeout=T)
         assert pg.get_attribute("#mfb", "aria-label") == label

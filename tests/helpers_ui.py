@@ -428,3 +428,10 @@ def browser_zu(ziel=None, ruhe=True):
         pass
     if ruhe:
         gpu_ruhe()
+
+
+def karte_menue(pg, knopf="klan"):
+    """3.135.0 Karte: „Sportarten“ (klsp) oder „Anzeige“ (klan) aufklappen, wenn nötig (am Handy gibt es die Knöpfe nicht: Blatt „Filter & Ebenen“)."""
+    b = pg.locator(f"#{knopf}")
+    if b.count() and b.is_visible() and b.get_attribute("aria-expanded") != "true":
+        b.click()

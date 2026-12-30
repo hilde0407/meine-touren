@@ -471,6 +471,6 @@ function gbDialog(g) {
   q("#gbsq").focus();
 }
 /* ---------- Anbindung: Adresse #/area/… gehört zum Menüpunkt „Gebiete“ ---------- */
-if (typeof NAV_OF !== "undefined") NAV_OF.area = "areas";
+if (typeof NAV_OF !== "undefined") NAV_OF.area = NAV_OF.areas = "map"; // 3.135.0: die Gebiete gehören zur Karte
 slLate(/^#\/areas(\?.*)?$/, "GE_WRAPPED", "#gbl");
 slLate(/^#\/area\/[^/]*$/, "GD_WRAPPED", "#cm, .gbleer");

@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.134.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.135.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -843,17 +843,24 @@ Auch das Tourdetail besteht aus Bausteinen. **Seite anpassen** und **Ansichten**
 
 **Zweck:** Alle Touren auf einer Karte – zum Beispiel, um zu sehen, wo du überall warst.
 
-Oben schwebt eine Leiste mit Bedienelementen:
+Oben links liegt **eine Leiste**:
 
-* **Standort** – zeigt deine Position (Browser fragt nach Erlaubnis),
+* **Touren | Gebiete** – schaltet zwischen den Strecken und den Gebieten um (siehe unten),
 * **Gesamte Zeit** – oder ein Jahr wählen, daneben die Zahl der Touren,
-* **Sportarten** – ein- und ausschalten, nach Kategorien (Zu Fuß, Rad, Winter, Wasser, Outdoor und Sonstige) in der Reihenfolge des Katalogs, nur Sportarten mit Touren. Jede Sportart hat ihre eigene Farbe (Punkt am Knopf, Legende und Strecke gleich). Dazu deine **Statistik-Gruppen** als Knöpfe „Name = A + B + …“: ein Klick schaltet alle Sportarten der Gruppe an oder aus. Statistik, Bestwerte und die Sportartfilter der Bausteine bieten dieselbe Auswahl,
-* **Strecken**, **Heatmap**, **Fotos** – Darstellungsarten: Strecken einzeln, Heatmap (Häufigkeit), Fotos als Marker (bei Fotos ohne eigenen Aufnahmeort wird die Position aus der Aufnahmezeit berechnet und blasser gezeigt),
-* **Touren im Ausschnitt** – listet die Touren des gerade sichtbaren Kartenausschnitts in einem Fenster über allen Bedienfeldern. Es gibt immer nur ein Fenster; **Esc** oder **Schließen** schließt es und bringt den Fokus zurück auf den Knopf.
+* **Sportarten** – klappt die Auswahl auf, nach Kategorien (Zu Fuß, Rad, Winter, Wasser, Outdoor und Sonstige) in der Reihenfolge des Katalogs, nur Sportarten mit Touren. Jede Sportart hat ihre eigene Farbe (Punkt am Knopf, Legende und Strecke gleich). Dazu deine **Statistik-Gruppen** als Knöpfe „Name = A + B + …“: ein Klick schaltet alle Sportarten der Gruppe an oder aus. Ist etwas abgewählt, nennt der Knopf die Zahl („Sportarten: 3 von 5“),
+* **Anzeige** – klappt **Strecken**, **Heatmap** und **Fotos** auf: Strecken einzeln, Heatmap (Häufigkeit), Fotos als Marker (bei Fotos ohne eigenen Aufnahmeort wird die Position aus der Aufnahmezeit berechnet und blasser gezeigt).
+
+Ein Tipp daneben oder **Esc** klappt die Auswahl wieder zu.
+
+**Rechts** liegen die Kartenknöpfe: Zoom, Kartenart und **Standort** (zeigt deine Position; der Browser fragt nach Erlaubnis). **Unten** steht **Touren im Ausschnitt** – listet die Touren des gerade sichtbaren Kartenausschnitts in einem Fenster über allen Bedienfeldern. Es gibt immer nur ein Fenster; **Esc** oder **Schließen** schließt es und bringt den Fokus zurück auf den Knopf.
+
+**Gebiete auf der Karte.** Mit **Gebiete** erscheint links (am Handy unten) die Liste der Gebiete, in denen du Touren hast, die mit den meisten Touren zuerst; Zeit und Sportarten gelten auch hier. Ein Tipp auf ein Gebiet zoomt hin und zeichnet, wenn vorhanden, seine Grenze gestrichelt; **›** öffnet die Gebietsseite. **Alle Gebiete mit Zahlen und eigene Gebiete** führt zur vollständigen Übersicht ([9.6](#k9)). Der frühere Menüpunkt „Gebiete“ entfällt.
+
+*Die Abbildungen in diesem Kapitel zeigen noch die frühere Anordnung der Bedienelemente.*
 
 Der Hinweistext am Knopf **Heatmap** erklärt den Unterschied: Die Heatmap zeichnet alle Touren in einer Farbe übereinander (häufig begangene Wege leuchten stärker) und ersetzt die farbigen Tracklinien; der Knopf **Strecken** ändert deren Farbe und Breite.
 
-**Am Handy (mit Zähler):** Die Karte bleibt groß; oben stehen nur **Mein Standort** und **Filter & Ebenen**. **Mein Standort** zeigt deine Position, solange die Karte sichtbar ist, höchstens 10 Minuten nach dem Antippen; beim Wechsel der Seite, im Hintergrund und nach Ablauf der Zeit schaltet es sich zum Akkusparen aus (Hinweis auf der Karte, erneut antippen). Der Knopf trägt eine Zahl, sobald etwas eingeschränkt oder zugeschaltet ist (ein Jahr, abgewählte Sportarten, Heatmap, Fotos; „Filter & Ebenen (2 aktiv)“), damit bei geschlossenem Blatt nichts unsichtbar wirkt. Die Fotos-Seite hat nur einen Filter (Gebiet) und bleibt wie sie ist.
+**Am Handy (mit Zähler):** Die Karte bleibt groß; oben stehen der Umschalter **Touren | Gebiete**, **Mein Standort** und **Filter & Ebenen** (darin Zeit, Sportarten, Anzeige und Touren im Ausschnitt). **Mein Standort** zeigt deine Position, solange die Karte sichtbar ist, höchstens 10 Minuten nach dem Antippen; beim Wechsel der Seite, im Hintergrund und nach Ablauf der Zeit schaltet es sich zum Akkusparen aus (Hinweis auf der Karte, erneut antippen). Der Knopf trägt eine Zahl, sobald etwas eingeschränkt oder zugeschaltet ist (ein Jahr, abgewählte Sportarten, Heatmap, Fotos; „Filter & Ebenen (2 aktiv)“), damit bei geschlossenem Blatt nichts unsichtbar wirkt. Die Fotos-Seite hat nur einen Filter (Gebiet) und bleibt wie sie ist.
 
 ![Karte mit allen Touren](handbuch/bilder/18-karte.png)
 
@@ -949,7 +956,7 @@ Reise-Seite und Reisen-Übersicht sind wie alle Seiten anpassbar ([Kapitel 13](#
 
 **Gebiet in der Regionszeile.** Unter dem Tournamen (Tourseite und Tourblatt) steht in der Regionszeile das genaueste Gebiet („Vallehermoso, **La Gomera**, Kanarische Inseln, Spanien“), im Kopf der Reise-Seite hinter dem Land „Gebiet: **La Gomera**“. Das Gebiet ist ein **Link**: ein Klick öffnet die Tourenliste mit dem Filter **Alle Gebiete** auf genau dieses Gebiet (`#/tours?g=<Kennung>`). Die Karten der Reisen und Touren in Listen bleiben ganz anklickbar und tragen keinen zweiten Link.
 
-**Gebiete (Menüpunkt „Gebiete“, Adresse `#/areas`).** Die Übersicht listet alle Gebiete, in denen du Touren hast, mit **Touren, Tagen, Strecke, Aufstieg** und dem **ersten und letzten Mal**. Oben stehen die Zahl der Gebiete und – wenn du welche angelegt hast – der eigenen. Das Suchfeld findet Namen, Alias und Land (ohne Groß/Klein und Akzente), **Enter** öffnet den ersten Treffer. **Nach Typ** gliedert in Gebirge, Täler, Inseln, Küsten und Landschaften, **Nach Land** nach dem Land, in dem die meisten Touren liegen; sortiert wird nach Name, **Meiste Touren**, **Längste Strecke** oder **Zuletzt besucht**. Gliederung und Sortierung merkt sich der Browser. Die Seite ist wie alle Seiten anpassbar ([Kapitel 13](#k13)): Kopf, Liste und der Baustein **Gebiete-Kennzahlen** (Gebiete, Länder, Touren in Gebieten, Strecke, Touren ohne Gebiet) lassen sich verschieben, entfernen und einklappen; dazu gibt es zwei Vorlagen („Mit Kennzahlen“, „Nur die Liste“).
+**Gebiete-Übersicht (auf der Karte unter Gebiete, dann „Alle Gebiete mit Zahlen“; Adresse `#/areas`).** Die Übersicht listet alle Gebiete, in denen du Touren hast, mit **Touren, Tagen, Strecke, Aufstieg** und dem **ersten und letzten Mal**. Oben stehen die Zahl der Gebiete und – wenn du welche angelegt hast – der eigenen. Das Suchfeld findet Namen, Alias und Land (ohne Groß/Klein und Akzente), **Enter** öffnet den ersten Treffer. **Nach Typ** gliedert in Gebirge, Täler, Inseln, Küsten und Landschaften, **Nach Land** nach dem Land, in dem die meisten Touren liegen; sortiert wird nach Name, **Meiste Touren**, **Längste Strecke** oder **Zuletzt besucht**. Gliederung und Sortierung merkt sich der Browser. Die Seite ist wie alle Seiten anpassbar ([Kapitel 13](#k13)): Kopf, Liste und der Baustein **Gebiete-Kennzahlen** (Gebiete, Länder, Touren in Gebieten, Strecke, Touren ohne Gebiet) lassen sich verschieben, entfernen und einklappen; dazu gibt es zwei Vorlagen („Mit Kennzahlen“, „Nur die Liste“).
 
 **Großarl** liegt im **Großarltal** (nicht im Gasteinertal; Grenze bei etwa 13,15° Ost). Neue Gebiete: **Rheingau** (Weinbaulandschaft zwischen Rüdesheim und Wiesbaden, zusätzlich zu Taunus und Oberem Mittelrheintal), **Nahetal** (Bad Kreuznach, Bad Sobernheim, Idar-Oberstein), **Soonwald** und **Hochwald** (beide Teil des Hunsrücks, der Hochwald mit Losheim am See) und **Mullerthal** (Kleine Luxemburger Schweiz). Die Nordvogesen reichen bis etwa 49,10° Nord. Auch diese Grenzen sind Näherungen.
 
