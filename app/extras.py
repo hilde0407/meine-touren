@@ -290,7 +290,7 @@ def tour_gpx(t, pts):
 
 
 def _anhang(name):
-    """Content-Disposition für beliebige Namen (3.133.2): Kopfzeilen erlauben nur Latin-1 – ASCII-Ersatz plus echter Name in filename*."""
+    """Content-Disposition für beliebige Namen (3.134.0): Kopfzeilen erlauben nur Latin-1 – ASCII-Ersatz plus echter Name in filename*."""
     return "attachment; filename=\"%s\"; filename*=UTF-8''%s" % (re.sub(r'[^\x20-\x7e]|["\\]', "_", name), quote(name))
 
 

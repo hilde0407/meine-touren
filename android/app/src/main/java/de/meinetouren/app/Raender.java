@@ -58,6 +58,12 @@ final class Raender {
             int c = Color.rgb(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)), Integer.parseInt(m.group(3)));
             oben.setBackgroundColor(c);
             wurzel.setBackgroundColor(c);
+            android.view.WindowInsetsController wic = Build.VERSION.SDK_INT >= 35 ? wurzel.getWindowInsetsController() : null;
+            if (wic != null) {      // helle Kopfzeile: dunkle Zeichen in Status- und Navigationsleiste, sonst sind sie unsichtbar
+                int maske = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                boolean hell = 299 * Color.red(c) + 587 * Color.green(c) + 114 * Color.blue(c) > 150000;
+                wic.setSystemBarsAppearance(hell ? maske : 0, maske);
+            }
         });
     }
 

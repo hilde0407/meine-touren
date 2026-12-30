@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.133.2**
+**Für Anwenderinnen und Anwender · Stand: Version 3.134.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -166,7 +166,7 @@ Oben rechts wählst du die Sprache: **DE**, **EN**, **FR** oder **ES**. Die Wahl
 
 ### 3.5 Hell und Dunkel
 
-Die App folgt der **Einstellung deines Geräts** (hell oder dunkel). Einen eigenen Schalter dafür gibt es nicht – stelle am Rechner oder Handy die Darstellung um, und die App zieht nach.
+Die App folgt zunächst der **Einstellung deines Geräts** (hell oder dunkel). Unter **Erscheinungsbild** (bei „Konto & Freigaben“ oder am Handy im Blatt **Mehr**) kannst du stattdessen **Hell** oder **Dunkel** fest wählen; **Automatisch** folgt wieder dem Gerät. Die Wahl gilt nur auf diesem Gerät. Geteilte Seiten für andere folgen weiter deren Gerät.
 
 ![Dunkle Darstellung der Übersicht](handbuch/bilder/51-dunkelmodus-uebersicht.png)
 

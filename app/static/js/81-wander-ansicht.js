@@ -105,7 +105,7 @@ VIEWS.tourwander = async id => {
 };
 
 /* ---------- Bausteine der Seite ---------- */
-const waDunkel = () => !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+const waDunkel = () => Thema.dunkel();
 const waLeise = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const waZahl = v => fmtZahl(v, Number.isInteger(v) ? 0 : 1);
 /* Sommer oder Winter nach Datum und Halbkugel der Tour (November bis März im Norden Winter) */
@@ -826,14 +826,13 @@ function waStage() {
     }).observe(st);
   }
   // Wechsel zwischen hellem und dunklem Modus: Marken in der passenden Farbe
-  if (window.matchMedia) {
-    const mq = matchMedia("(prefers-color-scheme: dark)"),
-      wechsel = () => {
-        if (WA !== S) return mq.removeEventListener("change", wechsel);
+  {
+    const wechsel = () => {
+        if (WA !== S) return removeEventListener("mtthema", wechsel);
         S.dunkel = waDunkel();
         waFarbe(S.modus);
       };
-    mq.addEventListener("change", wechsel);
+    addEventListener("mtthema", wechsel);
   }
 }
 

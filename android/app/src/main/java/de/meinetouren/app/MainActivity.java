@@ -223,6 +223,7 @@ public class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(android.content.res.Configuration nc) {
         super.onConfigurationChanged(nc);
+        web.evaluateJavascript("window.dispatchEvent(new Event('mtsystem'))", null);      // 3.134.0: die Seite liest den Modus neu (systemDunkel)
         web.postDelayed(() -> raender.farbeAusSeite(web), 400);      // Hell/Dunkel gewechselt: Leistenfarbe der Kopfzeile nachführen
     }
 
@@ -481,6 +482,10 @@ public class MainActivity extends Activity {
 
     /* ---------- Brücke zur Weboberfläche ---------- */
     public class Bridge {
+        /** Ab 3.134.0: Ist das Handy dunkel eingestellt? (Die Activity läuft beim Wechsel weiter, die Webansicht merkt ihn dann nicht.) */
+        @JavascriptInterface public boolean systemDunkel() { if (waechter.fremd()) return false; return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES; }
+        /** Ab 3.134.0: Die Seite hat zwischen hell und dunkel gewechselt: Leistenfarbe nachführen. */
+        @JavascriptInterface public void themaGeaendert() { if (waechter.fremd()) return; runOnUiThread(() -> web.postDelayed(() -> raender.farbeAusSeite(web), 100)); }
         @JavascriptInterface public String version() { if (waechter.fremd()) return ""; return appVersion(); }
         /** Ab 3.49.0: Geräteangaben für „Meine Geräte“ (zufällige Installationskennung, Hersteller, Modell, Android- und App-Version) als JSON. */
         @JavascriptInterface public String deviceInfo() { if (waechter.fremd()) return ""; return DeviceInfo.json(installId(), Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, appVersion()); }

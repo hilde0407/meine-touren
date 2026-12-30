@@ -11,11 +11,11 @@
 --sp-hike:#2f8f5f;--sp-walk:#4f8a14;--sp-mountaineering:#14553a;--sp-climbing:#5d4a2a;--sp-nordicwalking:#55704a;--sp-jogging:#c62828;--sp-trailrun:#7b1f3a;--sp-touringbicycle:#d26a1a;--sp-racebike:#d0207a;--sp-mtb:#7a3b0c;--sp-mtb_easy:#857500;--sp-e_touringbicycle:#b06f00;--sp-e_mtb:#8e5a9e;--sp-bikepacking:#a33a1a;--sp-skialpin:#2f6fc0;--sp-skitour:#1d3f8f;--sp-nordic:#3c8fd6;--sp-snowboard:#4b3fb0;--sp-snowshoe:#9a5cc8;--sp-kayak:#0e8f9c;--sp-rowing:#1a4f7a;--sp-dragonboat:#c2185b;--sp-rafting:#2b7fa8;--sp-boat:#5a6f86;--sp-skateboard:#3f3f3f;--sp-skaten:#a23c8c;--sp-horse:#a0522d;--sp-paraglide:#6d4c9f;--sp-other:#78857f;
 
 --gs-up:#2c7d54;--gs-down:#b2443f;--gs-th:rgba(242,194,48,.3);--d:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;--b:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;--r:6px}
-@media (prefers-color-scheme:dark){:root{--skiblk:#aab3c2;--gs-up:#6fd1a0;--gs-down:#f08a84;--gs-th:rgba(242,194,48,.26);--bg:#0b1718;--surface:#10272a;--ink:#e3ece8;--mut:#8aa5a1;--rule:#25403f;--soft:#183234;--forest:#071314;--bars:#6fb5a5;--yellow-ink:#241d00}}
+:root:where(.dunkel){--skiblk:#aab3c2;--gs-up:#6fd1a0;--gs-down:#f08a84;--gs-th:rgba(242,194,48,.26);--bg:#0b1718;--surface:#10272a;--ink:#e3ece8;--mut:#8aa5a1;--rule:#25403f;--soft:#183234;--forest:#071314;--bars:#6fb5a5;--yellow-ink:#241d00}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--b);-webkit-font-smoothing:antialiased;min-height:100vh;
 background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900' fill='none' stroke='%230e2a2b' stroke-opacity='.055' stroke-width='1.2'%3E%3Cpath d='M-20 220C120 120 260 300 420 210S700 90 920 200'/%3E%3Cpath d='M-20 262C130 170 270 340 425 252S690 140 920 242'/%3E%3Cpath d='M-20 304C140 220 280 380 430 294S680 190 920 284'/%3E%3Cpath d='M-20 640C150 560 250 700 430 620S720 560 920 650'/%3E%3Cpath d='M-20 684C160 610 260 740 436 664S716 606 920 694'/%3E%3Cpath d='M-20 728C170 660 270 780 442 708S712 652 920 738'/%3E%3Cpath d='M300 -20C380 120 300 220 360 330S520 420 480 560S560 760 520 920'/%3E%3Cpath d='M340 -20C420 120 340 230 400 340S560 430 520 570S600 770 560 920'/%3E%3C/svg%3E");background-attachment:fixed}
-@media (prefers-color-scheme:dark){body{background-image:none}}
+:where(html.dunkel) body{background-image:none}
 a{color:inherit}h1,h2,h3{font-family:var(--d);margin:0;font-weight:700;letter-spacing:.2px;line-height:1.1}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .top{display:flex;align-items:center;gap:28px;padding:0 24px;height:58px;background:var(--forest);color:#e8f0ec;position:sticky;top:0;z-index:50}
@@ -61,7 +61,7 @@ clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%
 .fig{padding:4px 22px 4px 0;margin-right:22px;border-right:1px solid var(--rule)}.fig:last-child{border:0}
 .fig .v{font:600 clamp(34px,4vw,50px)/1 var(--d);font-variant-numeric:tabular-nums;letter-spacing:-.3px}.fig .u{font:500 20px var(--d);color:var(--mut);margin-left:5px}
 .fig .l{color:var(--mut);font-size:15px;margin-top:4px}.fig .d{font-size:14px;margin-top:2px;font-weight:500}.up{color:#2c7d54}.down{color:#b2443f}
-@media (prefers-color-scheme:dark){.up{color:#6fd1a0}.down{color:#f08a84}}
+:where(html.dunkel) .up{color:#6fd1a0}:where(html.dunkel) .down{color:#f08a84}
 @media(max-width:700px){.fig{border:0;margin:0 0 14px}}
 /* Diagramme */
 svg text{font:13px var(--b);fill:var(--mut)}.chart{width:100%;height:auto;display:block}
@@ -115,7 +115,7 @@ input:focus,select:focus{border-color:var(--ink);outline:0}
 #lbk textarea:focus{border-color:var(--ink);outline:2px solid var(--ink);outline-offset:1px}
 #lbk textarea:disabled{color:var(--lk-dis-fg);-webkit-text-fill-color:var(--lk-dis-fg);opacity:1}
 #lbk .sbtn:disabled{opacity:1;--sb-bg:var(--lk-dis-bg);--sb-bg-h:var(--lk-dis-bg);--sb-bg-a:var(--lk-dis-bg);--sb-fg:var(--lk-dis-fg)}
-@media (prefers-color-scheme:dark){#lbk .sbtn.sb-pill:not(.sb-ui):not(:disabled){--sb-bg:var(--yellow);--sb-bg-h:#f7cf52;--sb-bg-a:#d9a91c;--sb-fg:var(--yellow-ink)}}
+:where(html.dunkel) #lbk .sbtn.sb-pill:not(.sb-ui):not(:disabled){--sb-bg:var(--yellow);--sb-bg-h:#f7cf52;--sb-bg-a:#d9a91c;--sb-fg:var(--yellow-ink)}
 #lbbar{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));max-width:calc(100vw - 20px);justify-content:flex-end}#lbc{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#fffd;text-shadow:0 1px 3px #000;font-size:16px;pointer-events:none}
 .pgroup{margin:0 0 38px}.pgroup .ph{display:flex;align-items:baseline;gap:16px;margin-bottom:10px;flex-wrap:wrap}.pgroup h3{font-size:24px}.pgroup h3 a{text-decoration:none}.pgroup .ph span{color:var(--mut)}
 /* Verwaltung */
@@ -203,7 +203,7 @@ table.cmp{width:100%;border-collapse:collapse}table.cmp td,table.cmp th{padding:
 .warnbar{background:#fff3cd;color:#5c4500;border-left:5px solid #f2c230;border-radius:6px;padding:10px 14px;margin:0 0 18px;font-size:15px}.warnbar a{font-weight:600;color:inherit}
 .tleg{position:absolute;left:10px;bottom:10px;z-index:900;background:#fffe;border-radius:6px;padding:6px 10px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#123}
 .tleg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-@media(prefers-color-scheme:dark){.warnbar{background:#3a2f0a;color:#ffe9a8}}
+:where(html.dunkel) .warnbar{background:#3a2f0a;color:#ffe9a8}
 
 /* ---- Anmeldung, Benutzermenü ---- */
 .authwrap{position:fixed;inset:0;z-index:5000;background:linear-gradient(160deg,#071314,#0e2a2b);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
@@ -462,7 +462,7 @@ html.mob .hdots{right:88px;top:22px}
 
 /* ===================== Erscheinungsbild 4: ruhige Flächen statt Linien, klare Hierarchie, Gelb nur für Aktionen und Wegweiser ===================== */
 :root{--bg:#f3f5f0;--card:#fff;--surface:#fff;--ink:#12292a;--mut:#5a6b68;--rule:#dde3dc;--soft:#e9eee8;--forest:#10292a;--r:6px;--r-l:10px}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1617;--card:#11262a;--surface:#0e2023;--ink:#e4ece9;--mut:#8fa7a3;--rule:#22393a;--soft:#17302f;--forest:#081415}}
+:root:where(.dunkel){--bg:#0b1617;--card:#11262a;--surface:#0e2023;--ink:#e4ece9;--mut:#8fa7a3;--rule:#22393a;--soft:#17302f;--forest:#081415}
 body{background-image:none}
 /* Kopfzeile */
 .top{height:56px;gap:22px;box-shadow:0 1px 0 #ffffff14 inset}
@@ -493,7 +493,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):
 input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:2px solid color-mix(in srgb,var(--yellow) 70%,transparent);outline-offset:1px}
 /* Hinweisleiste */
 .warnbar{border:1px solid #e8cf7a;border-left:4px solid var(--yellow);border-radius:var(--r);background:#fff8dc;color:#3a3000}
-@media (prefers-color-scheme:dark){.warnbar{background:#2a2508;border-color:#5d5113;color:#f1e6ad}}
+:where(html.dunkel) .warnbar{background:#2a2508;border-color:#5d5113;color:#f1e6ad}
 /* Reiter: Jahre, Verwaltung, Statistik */
 .years button{font-size:22px;padding:6px 0 8px;border-bottom-width:3px}.years{gap:6px 22px}
 .segtabs{display:inline-flex;background:var(--soft);border-radius:8px;padding:3px;margin:0 0 18px;gap:2px}
@@ -535,9 +535,17 @@ main.home h2{font:700 26px/1.1 var(--d);margin:0}
 .hli .btn.alt{background:transparent;border-color:#ffffff8c;color:#fff}.hli .btn.alt:hover{border-color:#fff;background:#ffffff1a}
 .hlnav{display:flex;align-items:center;gap:12px;color:#a9c0bb;font:500 14px var(--b);margin-top:6px}
 .hlnav button{width:34px;height:34px;border-radius:50%;border:1px solid #ffffff4d;background:transparent;color:#fff;font-size:20px;line-height:0;cursor:pointer;display:grid;place-items:center;padding:0}.hlnav button svg{width:20px;height:20px;display:block;pointer-events:none}.hlnav button:hover{background:#ffffff1f}
+/* 3.134.0 Im hellen Erscheinungsbild ist die Textseite des Aufmachers hell wie die übrigen Kacheln (vorher ein dunkler Kasten); Foto und kleine Streckenkarte bleiben. */
+:where(html:not(.dunkel)) .hlast{background:var(--card);color:var(--ink);border:1px solid var(--rule)}
+:where(html:not(.dunkel)) .hli h1{color:var(--ink)}
+:where(html:not(.dunkel)) .hlk,:where(html:not(.dunkel)) .hlw,:where(html:not(.dunkel)) .hlx,:where(html:not(.dunkel)) .hlnav{color:var(--mut)}
+:where(html:not(.dunkel)) .hli .btn.alt{border-color:var(--rule);color:var(--ink)}
+:where(html:not(.dunkel)) .hli .btn.alt:hover{border-color:var(--ink);background:var(--soft)}
+:where(html:not(.dunkel)) .hlnav button{border-color:var(--rule);color:var(--ink)}
+:where(html:not(.dunkel)) .hlnav button:hover{background:var(--soft)}
 /* Das Jahr */
 .hcmp{font:500 15px var(--b);color:var(--mut)}.hcmp.up{color:#1f7a4d}.hcmp.down{color:#b4532a}
-@media (prefers-color-scheme:dark){.hcmp.up{color:#6fcf97}.hcmp.down{color:#f0a070}}
+:where(html.dunkel) .hcmp.up{color:#6fcf97}:where(html.dunkel) .hcmp.down{color:#f0a070}
 .hyg{display:grid;grid-template-columns:repeat(4,auto) minmax(220px,1fr);gap:10px 44px;align-items:end;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-l);padding:22px 26px}
 .hyn b{display:block;font:700 44px/1 var(--d);font-variant-numeric:tabular-nums}.hyn span{color:var(--mut);font-size:14px}
 .hym{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;height:84px;align-items:end}
@@ -597,7 +605,7 @@ svg.ic{display:inline-block;vertical-align:-3px;margin-right:6px;flex:none}
 
 /* Löschen-Knöpfe: auch im Dunkelmodus lesbar */
 .btn[data-danger]{color:#b3261e;border-color:#b3261e}
-@media (prefers-color-scheme:dark){.btn[data-danger]{color:#ff9d94;border-color:#ff9d94}}
+:where(html.dunkel) .btn[data-danger]{color:#ff9d94;border-color:#ff9d94}
 
 /* Puls-Ansicht: Kennzahlen, Zonenband und Legende */
 .hrkpi b{font-size:24px}
@@ -609,7 +617,7 @@ svg.ic{display:inline-block;vertical-align:-3px;margin-right:6px;flex:none}
 
 /* =====================  Meine Geräte (3.9.1): Kartenliste, Dialoge, Gerätezeile der Tourseite  ===================== */
 :root{--dv-tint:color-mix(in srgb,var(--bars) 13%,var(--card));--dv-ok:#1d6b46;--dv-ok-bg:color-mix(in srgb,#2f8f5f 14%,var(--card));--dv-warn:#6b4f00;--dv-warn-bg:color-mix(in srgb,var(--yellow) 26%,var(--card));--dv-bad:#9c322d;--dv-bad-bg:color-mix(in srgb,#b2443f 14%,var(--card))}
-@media (prefers-color-scheme:dark){:root{--dv-ok:#86dbb0;--dv-ok-bg:color-mix(in srgb,#2f8f5f 24%,var(--card));--dv-warn:#f2d27a;--dv-warn-bg:color-mix(in srgb,var(--yellow) 22%,var(--card));--dv-bad:#f4a8a3;--dv-bad-bg:color-mix(in srgb,#b2443f 30%,var(--card))}}
+:root:where(.dunkel){--dv-ok:#86dbb0;--dv-ok-bg:color-mix(in srgb,#2f8f5f 24%,var(--card));--dv-warn:#f2d27a;--dv-warn-bg:color-mix(in srgb,var(--yellow) 22%,var(--card));--dv-bad:#f4a8a3;--dv-bad-bg:color-mix(in srgb,#b2443f 30%,var(--card))}
 .dvav{display:inline-flex;align-items:center;justify-content:center;flex:none;width:64px;height:64px;border-radius:18px;background:var(--dv-tint);color:var(--bars);overflow:hidden}
 .dvav svg{width:70%;height:70%}.dvav img{width:100%;height:100%;object-fit:cover;display:block}
 .dvav.lg{width:96px;height:96px;border-radius:24px}.dvav.xs{width:26px;height:26px;border-radius:8px}
@@ -631,7 +639,7 @@ svg.ic{display:inline-block;vertical-align:-3px;margin-right:6px;flex:none}
 .dvmenu{position:fixed;z-index:1200;min-width:230px;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:var(--r-l);box-shadow:0 10px 30px #0006;padding:6px}
 .dvmenu button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 12px;border-radius:var(--r);font:500 16px var(--b);cursor:pointer}
 .dvmenu button:hover,.dvmenu button:focus-visible{background:var(--soft)}.dvmenu button.bad{color:#b2443f}.dvmenu hr{border:0;border-top:1px solid var(--rule);margin:5px 4px}
-@media (prefers-color-scheme:dark){.dvmenu button.bad{color:#f08a84}}
+:where(html.dunkel) .dvmenu button.bad{color:#f08a84}
 .dvmenu svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .dvempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:30px 18px;border:1.5px dashed var(--rule);border-radius:var(--r-l)}
 .dvempty .dvav{width:84px;height:84px;border-radius:24px;margin-bottom:6px}.dvempty h3{font-size:22px}.dvempty p{margin:0;color:var(--mut);max-width:46ch}
@@ -739,7 +747,7 @@ html.mob .dvq>summary{min-height:48px}
 
 /* „Training laut Uhr“ (3.11.0) */
 :root{--utbar:#2f8f5f}
-@media (prefers-color-scheme:dark){:root{--utbar:#5cc28f}}
+:root:where(.dunkel){--utbar:#5cc28f}
 #uhrcard .uth{font:600 16px var(--d);margin:18px 0 6px}
 #uhrcard .utsrc{margin:-2px 0 12px}
 .utiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin:4px 0 6px}
@@ -1165,7 +1173,7 @@ svg .slbn{fill:none;stroke:var(--mut);stroke-width:1.5}
 
 /* ===== 3.18.0 Mehr Bausteine: Katalog mit Kategorien und Suche, Grafiken (Inline-SVG, Farben aus Variablen, hell und dunkel) ===== */
 :root{--sl-c0:#25587f;--sl-c1:#3b7fb0;--sl-c2:#6498bd;--sl-c3:#7d8c88;--sl-c4:#c98a12;--sl-c5:#cf5d1f;--sl-c6:#b03a38}
-@media (prefers-color-scheme:dark){:root{--sl-c0:#5aa0d6;--sl-c1:#7bb5e0;--sl-c2:#a3cbe8;--sl-c3:#9fb3ae;--sl-c4:#e0b04a;--sl-c5:#e8884a;--sl-c6:#f07a73}}
+:root:where(.dunkel){--sl-c0:#5aa0d6;--sl-c1:#7bb5e0;--sl-c2:#a3cbe8;--sl-c3:#9fb3ae;--sl-c4:#e0b04a;--sl-c5:#e8884a;--sl-c6:#f07a73}
 .slcard[hidden],.slsec[hidden]{display:none}
 .slfilt{position:sticky;top:-20px;z-index:2;display:flex;flex-direction:column;gap:10px;margin:0 -22px 8px;padding:10px 22px 8px;background:var(--card,var(--bg))}
 .slchips{display:flex;flex-wrap:wrap;gap:8px}
@@ -1469,7 +1477,7 @@ ol.stt-l{margin:0;padding:0}
 .slgh{margin:4px 0 0;font-size:14px}
 .sl-gdis{opacity:.6}
 html.mob .stx{gap:12px 16px}
-@media (prefers-color-scheme:dark){.stfe{color:#f08a84}}
+:where(html.dunkel) .stfe{color:#f08a84}
 html.mob .stz,html.mob #sch{flex-wrap:wrap;overflow:visible}
 /* 3.22.0: Anordnung und Filter sichern (Bearbeitungsleiste, „Ansicht speichern“) */
 .slchg{display:inline-block;font:600 14px var(--b);color:var(--ink);border:1px solid var(--bars);border-radius:999px;padding:2px 10px;background:var(--card)}
@@ -1486,7 +1494,7 @@ html.mob .stz,html.mob #sch{flex-wrap:wrap;overflow:visible}
    Zustand der Karte: data-hn = lade | aus | an. Unsichtbar (lade, aus) = display:none im normalen Modus, also kein Platz im Raster; im Bearbeitungsmodus ein gestrichelter Platzhalter.
    Schweregrad: Symbol (Form), Wort und Farbe – nie nur Farbe. Farben als Variablen für hell und dunkel (Text mindestens 4,5:1). */
 :root{--hn-info:#17494a;--hn-info-bg:color-mix(in srgb,#17494a 9%,var(--card));--hn-hint:#6b4f00;--hn-hint-bg:color-mix(in srgb,var(--yellow) 26%,var(--card));--hn-warn:#9c322d;--hn-warn-bg:color-mix(in srgb,#b2443f 13%,var(--card))}
-@media (prefers-color-scheme:dark){:root{--hn-info:#9fd8cc;--hn-info-bg:color-mix(in srgb,#6fb5a5 15%,var(--card));--hn-hint:#f2d27a;--hn-hint-bg:color-mix(in srgb,var(--yellow) 20%,var(--card));--hn-warn:#f4a8a3;--hn-warn-bg:color-mix(in srgb,#b2443f 30%,var(--card))}}
+:root:where(.dunkel){--hn-info:#9fd8cc;--hn-info-bg:color-mix(in srgb,#6fb5a5 15%,var(--card));--hn-hint:#f2d27a;--hn-hint-bg:color-mix(in srgb,var(--yellow) 20%,var(--card));--hn-warn:#f4a8a3;--hn-warn-bg:color-mix(in srgb,#b2443f 30%,var(--card))}
 .tlw[data-hn=lade],.tlw[data-hn=aus]{display:none}
 body.sl-editing .tlw[data-hn=lade],body.sl-editing .tlw[data-hn=aus]{display:flex}
 .tlw[data-hn=aus]>details.tls,.tlw[data-hn=lade]>details.tls{border-style:dashed;border-width:2px;background:transparent}
@@ -1536,7 +1544,7 @@ body.sl-editing .tlw[data-hn=lade],body.sl-editing .tlw[data-hn=aus]{display:fle
 .shrsum{margin:16px 0 4px;padding:10px 12px;background:var(--soft);border-left:4px solid var(--yellow);border-radius:6px;overflow-wrap:anywhere}
 .shrnote{margin:4px 0 0}
 .shrwarn{margin:8px 0 0;padding:8px 12px;background:#fbefc4;color:#5c4300;border-radius:6px;overflow-wrap:anywhere}
-@media (prefers-color-scheme:dark){.shrwarn{background:#3b3210;color:#f2d27a}}
+:where(html.dunkel) .shrwarn{background:#3b3210;color:#f2d27a}
 .shrwarn[hidden]{display:none}
 .shrck{display:flex;align-items:center;gap:10px;margin-top:16px;font:500 16px var(--b);min-height:44px}
 .shrck input{width:20px;height:20px;flex:none}
@@ -1915,7 +1923,7 @@ body.sl-dev-mob #main .slgb{display:flex;flex-direction:column}
 .slwi{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:50%;font:700 13px/1 var(--d);vertical-align:-2px;color:var(--card,#fff)}
 .slwi.warn{box-sizing:border-box;border:2px solid var(--sl-c5);color:var(--ink)}
 .slwi.bad{background:var(--sl-c6);color:#fff}
-@media (prefers-color-scheme:dark){.slwi.bad{color:#0b1617}}
+:where(html.dunkel) .slwi.bad{color:#0b1617}
 .slgw.gw-warn .slr2,.slgw.gw-bad .slr2{color:var(--ink);font-weight:600}
 .slbest .slr1 span{font-weight:600}
 .sltmp{margin-top:2px}
@@ -2058,7 +2066,7 @@ html.mob .flight{height:calc(100vh - 102px - var(--wbh,0px) - env(safe-area-inse
 
 /* 3.41.0 Kontrast: --bad (Löschen) im Dunkelmodus heller, mit dunkler Schrift; Rotton auch für Hell definiert */
 :root{--bad:#b3261e}
-@media (prefers-color-scheme:dark){:root{--bad:#f08a84}.btn.c-white[style*="--bad"]{color:#2a0a08!important}}
+:root:where(.dunkel){--bad:#f08a84}:where(html.dunkel) .btn.c-white[style*="--bad"]{color:#2a0a08!important}
 /* 3.41.0 Fotoauswahl: Schalter „Fotos zuordnen“ im aktiven Zustand lesbar (ghost überschrieb das Gelb); Leiste über der Tableiste des Handys */
 .btn.ghost.on{background:var(--yellow);color:var(--yellow-ink);border-color:var(--yellow)}
 html.mob .seltb{bottom:calc(66px + env(safe-area-inset-bottom));z-index:901;border-radius:18px;padding:10px 14px}
@@ -2219,7 +2227,7 @@ nav a[data-k=record][data-s=recording].on,nav a[data-k=record][data-s=recording]
 [data-q=ok]>.rgi{background:var(--rec-ok)}[data-q=warn]>.rgi{background:var(--yellow);box-shadow:0 0 0 1.5px var(--dv-warn)}[data-q=bad]>.rgi{background:var(--dv-bad)}[data-q=search]>.rgi{animation:recblink 1.2s ease-in-out infinite}
 [data-q=bad]>#rgpst{color:var(--dv-bad)}[data-q=""]>.rgi{display:none}
 .rechint{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border:1px solid #e8cf7a;border-left:4px solid var(--yellow);border-radius:var(--r);background:#fff8dc;color:#2a2300}
-@media (prefers-color-scheme:dark){.rechint{background:#2a2508;border-color:#5d5113;color:#f4ecc4}}
+:where(html.dunkel) .rechint{background:#2a2508;border-color:#5d5113;color:#f4ecc4}
 .rechint>span:first-child{flex:1 1 220px;min-width:0}.rechint b{font-weight:600}.rechint[data-p=saved]{border-color:var(--rule);border-left-color:var(--dv-ok);background:var(--card);color:var(--ink)}
 .rechb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rec .rechint .btn{min-height:48px}
 .recsports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 20px}
@@ -2297,7 +2305,7 @@ html.mob .recdock{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom)
 .reclog{max-height:320px;padding:8px;overflow:auto;border-radius:8px;background:var(--soft);font-size:12px;white-space:pre-wrap}
 /* Meine Geräte: die App als Aufzeichnungsgerät */
 .dvc.app{background:#f7e3a1;color:#241d00}
-@media (prefers-color-scheme:dark){.dvc.app{background:#4a3f12;color:#f6dc8c}}.dvappnote{margin:0 0 14px}
+:where(html.dunkel) .dvc.app{background:#4a3f12;color:#f6dc8c}.dvappnote{margin:0 0 14px}
 @media (prefers-reduced-motion:reduce){#tabbar a.trec[data-s=recording] .trc::after{animation:none;opacity:.7;transform:none}nav a[data-k=record][data-s=recording]::before,.recstate .rsdot,[data-q=search]>.rgi,.recup[data-p=uploading] .rupi{animation:none}.recset>summary::after{transition:none}}
 /* 3.51.0: Foto-Streifen der Tourseite – feste Höhe und feste Kästchen (nichts springt beim Laden), waagerecht wischen; volles Raster erst auf Wunsch */
 #phbox .phstrip{display:flex;gap:6px;height:118px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:thin;margin:6px 0 0;padding:0}
@@ -2321,7 +2329,7 @@ html.mob .tr.trf .trp.trr svg.mini{width:70px;height:46px;margin:0}
 .tlfchk{display:flex!important;gap:8px;align-items:center;min-height:44px;margin:10px 0 0!important;font-size:15px;cursor:pointer}.tlfchk input{width:18px;height:18px;margin:0}
 /* 3.53.0 Wanderführer übersichtlich: eingeklappte Buchkarten mit Titelbild und Ring, Filter/Suche/Reihenfolge, Tourenliste in Blöcken */
 :root{--gf-done:#2f8f5f;--gf-open:color-mix(in srgb,var(--mut) 30%,transparent)}
-@media (prefers-color-scheme:dark){:root{--gf-done:#5cc28f;--gf-open:color-mix(in srgb,var(--mut) 40%,transparent)}}
+:root:where(.dunkel){--gf-done:#5cc28f;--gf-open:color-mix(in srgb,var(--mut) 40%,transparent)}
 .gfbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin:4px 0 14px}
 .gfbar .chips{flex:none}.gfbar .chip{min-height:36px}
 .gfq{flex:1 1 220px;min-width:0;max-width:360px}.gfo{flex:none;width:auto}
@@ -2663,7 +2671,7 @@ html.mob .starrow{flex-wrap:wrap;gap:0 2px}html.mob .starrow>.mut{flex-basis:100
 /* =====================  3.71.0 M-08 Kontrast (WCAG AA) – Farben-Token für Text, überall gleich  ===================== */
 /* Erfolg/Fehler als Text: eigene Token (die Sportartfarben --hike/--run bleiben für Strecken und Punkte, wie sie sind) */
 :root{--ok-text:#1d6b46;--bad-text:#b3261e;--star:#a35f00}
-@media (prefers-color-scheme:dark){:root{--ok-text:#6fd1a0;--bad-text:#f08a84;--star:#d98a1f}}
+:root:where(.dunkel){--ok-text:#6fd1a0;--bad-text:#f08a84;--star:#d98a1f}
 .ok{color:var(--ok-text)}.bad{color:var(--bad-text)}
 .stars,.starrow button.st.on{color:var(--star)}
 /* Sport-Etikett: weiße Schrift auf der Sportartfarbe – die Farbe wird um 30 % abgedunkelt (Kontrast ≥ 4,5 : 1 für alle Katalogfarben, auch das Grau „andere“) */
@@ -2831,7 +2839,7 @@ html.mob .dpf .filters #rn_a{flex-basis:100%}
 #dpfwmsg:empty,#dpfhmsg:empty,#dpfmsg:empty{display:none}
 
 /* =====================  3.97.0 Oberfläche: Seitenmenü in der Kopfzeile, Tourseite (Kennzahlen, Notiz, Bewertung), Knöpfe  =====================
-   Farben nur aus den globalen Variablen (--bg, --surface, --ink, --mut, --soft, --rule): hell/dunkel folgt allein prefers-color-scheme. */
+   Farben nur aus den globalen Variablen (--bg, --surface, --ink, --mut, --soft, --rule): hell/dunkel folgt allein der Klasse „dunkel“ (00-thema.js). */
 /* --- (5) „Seite anpassen“ / „Ansichten“: ein Symbol in der Kopfzeile neben dem Zahnrad (Computer), am Handy im Blatt „Mehr“ unter „Diese Seite“ --- */
 .slpg,.slzw{position:relative;display:flex;align-items:center;flex:none;margin-left:8px}
 .slzw+.slpg,.slpg+#hadm,.slzw+#hadm{margin-left:-16px}
@@ -3317,3 +3325,30 @@ html.mob .tl button.trgb.tr{padding-right:40px}
 .wf3d.gsfull .gsctl{position:static;flex:none;max-height:none}
 .wf3d.gsfull .gsmsg{top:64px}
 .wf3dleg{align-self:flex-end;flex:1 1 140px;font-size:13px;color:rgba(255,255,255,.85);padding-bottom:6px}
+/* 3.134.0 Die Menüzeile folgt dem Erscheinungsbild: hell wie die Kacheln, dunkel unverändert. Steht am Ende, :where() ändert die Rangfolge nicht. */
+nav a:focus-visible,.brand:focus-visible{outline-offset:-3px}                        /* der Rahmen wurde von der Leiste abgeschnitten */
+:where(html:not(.dunkel)) .top{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--rule)}
+:where(html:not(.dunkel)) .brand{color:var(--ink)}
+:where(html:not(.dunkel)) nav a{color:var(--mut)}
+:where(html:not(.dunkel)) nav a:hover,:where(html:not(.dunkel)) nav a.on{color:var(--ink)}
+:where(html:not(.dunkel)) nav a[data-k=record],:where(html:not(.dunkel)) nav a[data-k=record]:hover,:where(html:not(.dunkel)) nav a[data-k=record].on{color:var(--yellow-ink)}
+:where(html:not(.dunkel)) nav a[data-k=record].on{box-shadow:0 0 0 2px var(--ink)}
+:where(html:not(.dunkel)) nav a[data-k=record][data-s=recording]{color:#fff}
+:where(html:not(.dunkel)) #gs{background-color:var(--soft);border-color:var(--rule);color:var(--ink)}
+:where(html:not(.dunkel)) #gs::placeholder{color:var(--mut)}
+:where(html:not(.dunkel)) #gs:focus{background-color:var(--card)}
+:where(html:not(.dunkel)) #hadm{color:var(--mut)}
+:where(html:not(.dunkel)) #hadm:hover,:where(html:not(.dunkel)) #hadm.on{color:var(--ink);background:var(--soft)}
+:where(html:not(.dunkel)) .umenu{background:var(--soft);color:var(--ink)}
+:where(html:not(.dunkel)) #busy{color:#7a5c00}
+:where(html:not(.dunkel)) .top select{color:var(--ink)!important;border-color:var(--rule)!important}
+html.mob:where(:not(.dunkel)) #gs{background-color:var(--soft);color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230e2a2b' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")}
+html.mob:where(:not(.dunkel)) #gs:focus{color:var(--ink);background-color:var(--card)}
+html.mob:where(:not(.dunkel)) #tabbar{background:var(--card);border-top-color:var(--rule)}
+html.mob:where(:not(.dunkel)) #tabbar a,html.mob:where(:not(.dunkel)) #tabbar button{color:var(--mut)}
+html.mob:where(:not(.dunkel)) #tabbar a.on{color:var(--ink)}
+:where(html:not(.dunkel)) .slpgb{color:var(--mut)}
+:where(html:not(.dunkel)) .slpgb:hover,:where(html:not(.dunkel)) .slpgb[aria-expanded=true]{color:var(--ink);background:var(--soft)}
+:where(html:not(.dunkel)) .slpgb:focus-visible{outline-color:var(--ink)}
+:where(html:not(.dunkel)) .slzq{border-color:var(--rule)}
+:where(html:not(.dunkel)) .brand svg path+path{opacity:.8}

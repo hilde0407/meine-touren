@@ -126,7 +126,7 @@ VIEWS.tourski = async id => {
 const skiSym = (stufe, farbe) => `<i class="skisym sk${stufe}" style="background:${farbe}" aria-hidden="true"></i>`;
 const skiStufeHtml = s => `<span class="skistufe">${skiSym(s, SkiRechnung.FARBEN_GEF[s])}<span>${SKI_STUFEN[s].n}</span></span>`;
 const skiGrad = g => `${fmtZahl(g, 0)}°`;
-const skiDunkel = () => !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+const skiDunkel = () => Thema.dunkel();
 const skiLeise = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const skiTr = x => (typeof window.TL === "function" ? window.TL(x) : x);
 
@@ -1095,15 +1095,14 @@ function skiStage() {
     }).observe(st);
   }
   // Wechsel zwischen hellem und dunklem Modus: Lifte und Marken in der passenden Farbe
-  if (window.matchMedia) {
-    const mq = matchMedia("(prefers-color-scheme: dark)"),
-      wechsel = () => {
-        if (SKI !== S) return mq.removeEventListener("change", wechsel);
+  {
+    const wechsel = () => {
+        if (SKI !== S) return removeEventListener("mtthema", wechsel);
         S.dunkel = skiDunkel();
         S.spur = SkiRechnung.spur(A, S.modus, S.dunkel);
         skiFarbe(S.modus);
       };
-    mq.addEventListener("change", wechsel);
+    addEventListener("mtthema", wechsel);
   }
 }
 
