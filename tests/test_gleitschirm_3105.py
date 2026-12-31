@@ -285,3 +285,19 @@ def test_tempo_naechste_stufe_logarithmisch():
     stufen = r["regler"]
     assert set(stufen) == {15, 60, 240} and stufen == sorted(stufen)             # jeder Reglerstand hat genau eine Stufe, von unten nach oben 15 → 60 → 240
     assert stufen[44] == 15 and stufen[66] == 60 and stufen[89] == 240            # die Stufen selbst
+
+
+@node
+def test_hoehenabgleich_und_ausreisser():
+    r = _node("""
+const f = [], add = (t, alt, dist) => f.push({t: t * 1000, lat: 47, lon: 11 + dist / 76000, alt});
+let t = 0;
+for (let i = 0; i < 10; i++) add(t++, 1550, 0);
+for (let i = 1; i <= 60; i++) add(t++, 1550 - 10 * i, 10 * i);
+for (let i = 0; i < 10; i++) add(t++, 950, 600);
+const s = {detectedTakeoff: true, takeoffIdx: 9, landingIdx: 69};
+const off = G.altOffset(f, s, i => (i === 9 ? 1500 : 900));
+const g = f.slice(); g[30] = Object.assign({}, g[30], {alt: 3000});
+process.stdout.write(JSON.stringify({a: off(9), b: off(69), ohne: G.altOffset(f, s, () => NaN), weg: Math.round(G.despike(g)[30].alt), echt: G.despike(f) === f}));
+""")
+    assert r == {"a": 50, "b": 50, "ohne": None, "weg": 1340, "echt": True}

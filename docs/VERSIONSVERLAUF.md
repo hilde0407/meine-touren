@@ -2,6 +2,14 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.137.0 – Flughöhe passt zum Gelände
+
+Der 3D-Flug eines Gleitschirmflugs beginnt und endet jetzt am Boden.
+
+- Die aufgezeichnete Höhe wird an Start- und Landeplatz auf das Gelände abgeglichen (wie in der App „Flugbuch“). Höhe über Meer, Höhe über Grund und das Höhenprofil stimmen dadurch.
+- Einzelne GPS-Ausreißer werden geglättet.
+- Unten auf der Flug-Seite steht, um wie viele Meter abgeglichen wurde. Die gespeicherte Strecke bleibt unverändert.
+
 ## Version 3.136.0 – Eigene Wanderkarte
 
 Du kannst jetzt eine eigene Wanderkarte einbinden.

@@ -137,6 +137,71 @@ function gsWebgl() {
   }
 }
 
+/* 3.137.0: Geländehöhe an einzelnen Punkten aus den Höhenkacheln des eigenen Servers (Terrarium, Zoom 12) */
+async function gsGelaende(punkte) {
+  const Z = 12,
+    n = 2 ** Z,
+    kacheln = new Map();
+  const lage = f => {
+    const x = ((f.lon + 180) / 360) * n,
+      r = (f.lat * Math.PI) / 180,
+      y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
+    return [Math.floor(x), Math.floor(y), Math.min(255, Math.floor((x % 1) * 256)), Math.min(255, Math.floor((y % 1) * 256))];
+  };
+  const lade = (x, y) => {
+    const k = x + "/" + y;
+    if (!kacheln.has(k))
+      kacheln.set(
+        k,
+        new Promise(ok => {
+          const img = new Image(),
+            aus = setTimeout(() => ok(null), 8000);
+          img.onload = () => {
+            clearTimeout(aus);
+            try {
+              const c = document.createElement("canvas");
+              c.width = c.height = 256;
+              const g = c.getContext("2d", {willReadFrequently: true});
+              g.drawImage(img, 0, 0, 256, 256);
+              ok(g);
+            } catch (e) {
+              ok(null);
+            }
+          };
+          img.onerror = () => {
+            clearTimeout(aus);
+            ok(null);
+          };
+          img.src = `/tiles/dem/${Z}/${x}/${y}`;
+        })
+      );
+    return kacheln.get(k);
+  };
+  return Promise.all(
+    punkte.map(async f => {
+      const [x, y, px, py] = lage(f),
+        g = await lade(x, y);
+      if (!g) return NaN;
+      const d = g.getImageData(px, py, 1, 1).data;
+      return d[0] * 256 + d[1] + d[2] / 256 - 32768;
+    })
+  );
+}
+/* Höhen an Start und Landung auf das Gelände abgleichen; ohne Gelände oder Bodenkontakt bleibt alles wie aufgezeichnet */
+async function gsAbgleich(fixes) {
+  try {
+    const s = GsRechnung.analyze(fixes).summary,
+      [g0, g1] = await gsGelaende([fixes[s.takeoffIdx], fixes[s.landingIdx]]),
+      off = GsRechnung.altOffset(fixes, s, i => (i === s.takeoffIdx ? g0 : g1));
+    if (!off) return {fixes, meter: 0};
+    const meter = Math.round((off(s.takeoffIdx) + off(s.landingIdx)) / 2);
+    if (Math.abs(meter) < 3) return {fixes, meter: 0};
+    return {fixes: fixes.map((f, i) => Object.assign({}, f, {alt: f.alt - off(i)})), meter};
+  } catch (e) {
+    return {fixes, meter: 0};
+  }
+}
+
 VIEWS.tourflug = async id => {
   gsAufraeumen();
   const t = BY[id];
@@ -164,7 +229,10 @@ VIEWS.tourflug = async id => {
     pr = GsRechnung.pruefe(p);
   }
   if (!pr.ok) return stopp("Keine Flugdaten", GS_KEINE[pr.grund] || GS_KEINE.keine);
-  const fixes = p.fixes,
+  const roh = GsRechnung.despike(p.fixes),
+    abgleich = gsWebgl() ? await gsAbgleich(roh) : {fixes: roh, meter: 0};
+  if (tok !== window._rt) return;
+  const fixes = abgleich.fixes,
     a = GsRechnung.analyze(fixes),
     s = a.summary,
     takt = GsRechnung.takt(fixes),
@@ -177,6 +245,13 @@ VIEWS.tourflug = async id => {
   }
   if (tok !== window._rt) return;
   gsBauen(t, fixes, a, s, takt, wind, wertung, geladen.quelle);
+  if (abgleich.meter) {
+    const h = document.createElement("p");
+    h.className = "mut gsabgl";
+    h.id = "gsabgl";
+    h.textContent = `Die aufgezeichnete Höhe wurde an Start- und Landeplatz auf das Gelände abgeglichen (${abgleich.meter > 0 ? "−" : "+"}${fmtZahl(Math.abs(abgleich.meter), 0)} m). Die gespeicherte Strecke bleibt unverändert.`;
+    $("#gsbody").appendChild(h);
+  }
 };
 
 function gsBauen(t, fixes, a, s, takt, wind, wertung, quelle) {

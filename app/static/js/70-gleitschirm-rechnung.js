@@ -669,6 +669,88 @@
     return {max, n};
   }
 
-  root.GsRechnung = {distanceM, bearing, angleDiff, parseGpx, pruefe, takt, analyze, freeDistance, triangle, score, wind, dirTxt, idxAt, profil, varioKlasse, C, pilotKamera, pilotFenster, kursPruefung, winkelFolgen, bogenDiff, PILOT, FOLGEN, TEMPO, tempoZahl, tempoVon, tempoStand, tempoStufe};
+  /* ---------- 3.137.0: Ausreißer und Höhenabgleich (aus Flugbuch core.js) ---------- */
+  const mitte = a => {
+    if (!a.length) return 0;
+    const b = a.slice().sort((x, y) => x - y),
+      m = b.length >> 1;
+    return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
+  };
+  const JUMP_MS = 70,
+    JUMP_V = 30,
+    JUMP_PTS = 5; // m/s waagrecht und senkrecht; höchstens so viele Ausreißer hintereinander
+  const erreichbar = (a, b) => {
+    const dt = Math.max(1, (b.t - a.t) / 1000);
+    return Math.abs(b.alt - a.alt) <= JUMP_V * dt && distanceM(a.lat, a.lon, b.lat, b.lon) <= JUMP_MS * dt;
+  };
+  /* Gleiche Anzahl und Zeiten; Ausreißer werden zwischen ihren Nachbarn eingepasst. Ohne Ausreißer kommt das Original zurück. */
+  function despike(fixes) {
+    const n = fixes.length;
+    if (n < 3) return fixes;
+    let out = null,
+      last = -1;
+    const fill = (from, to, a, b) => {
+      if (!out) out = fixes.slice();
+      for (let i = from; i < to; i++) {
+        const p = a || b,
+          q = b || a,
+          k = q.t > p.t ? (fixes[i].t - p.t) / (q.t - p.t) : 0;
+        out[i] = Object.assign({}, fixes[i], {lat: p.lat + (q.lat - p.lat) * k, lon: p.lon + (q.lon - p.lon) * k, alt: p.alt + (q.alt - p.alt) * k});
+      }
+    };
+    for (let i = 0; i < Math.min(JUMP_PTS, n - 2); i++) {
+      if (!erreichbar(fixes[i], fixes[i + 1]) && erreichbar(fixes[i + 1], fixes[i + 2])) {
+        fill(0, i + 1, null, fixes[i + 1]);
+        last = i + 1;
+        break;
+      }
+    }
+    if (last < 0) last = 0;
+    for (let i = last + 1; i < n; i++) {
+      if (erreichbar(fixes[last], fixes[i])) {
+        last = i;
+        continue;
+      }
+      let j = i + 1;
+      while (j < n && j <= i + JUMP_PTS && !erreichbar(fixes[last], fixes[j])) j++;
+      if (j < n && j <= i + JUMP_PTS) {
+        fill(i, j, fixes[last], fixes[j]);
+        last = j;
+        i = j;
+      } else if (i === n - 1) fill(i, n, fixes[last], null);
+      else last = i; // bleibt es dabei, war es echt
+    }
+    return out || fixes;
+  }
+  /* Höhenabgleich mit dem Gelände: am Start- und Landeplatz steht man am Boden, GPS-Höhen liegen oft daneben.
+     ground(i) = Geländehöhe unter Punkt i. Ergebnis: i → abzuziehende Meter, oder null (kein verlässlicher Bodenkontakt). */
+  function altOffset(fixes, sum, ground) {
+    const n = fixes.length,
+      MAX = 90,
+      BOTH_MAX = 600,
+      AGREE = 60; // ein Ende: nur kleine Abweichung; beide einig: auch große (nicht geeichter Höhenmesser)
+    if (!sum.detectedTakeoff) return null;
+    const still = (a, b) => b - a >= 3 && distanceM(fixes[Math.max(a, b - 5)].lat, fixes[Math.max(a, b - 5)].lon, fixes[b].lat, fixes[b].lon) < 25;
+    const at = (idx, from, to) => mitte(fixes.slice(from, to + 1).map(f => f.alt)) - ground(idx);
+    const i0 = sum.takeoffIdx,
+      i1 = sum.landingIdx;
+    let a = still(0, i0) ? at(i0, Math.max(0, i0 - 8), i0) : null,
+      b = still(i1, n - 1) ? at(i1, i1, Math.min(n - 1, i1 + 8)) : null;
+    if (a !== null && !isFinite(a)) a = null;
+    if (b !== null && !isFinite(b)) b = null;
+    const einig = a !== null && b !== null && Math.abs(a - b) <= AGREE && Math.max(Math.abs(a), Math.abs(b)) <= BOTH_MAX;
+    if (!einig) {
+      if (a !== null && Math.abs(a) > MAX) a = null;
+      if (b !== null && Math.abs(b) > MAX) b = null;
+    }
+    if (a === null && b === null) return null;
+    const x = a === null ? b : a,
+      y = b === null ? a : b,
+      t0 = fixes[i0].t,
+      T = Math.max(1, fixes[i1].t - t0);
+    return i => x + (y - x) * Math.max(0, Math.min(1, (fixes[i].t - t0) / T));
+  }
+
+  root.GsRechnung = {despike, altOffset, distanceM, bearing, angleDiff, parseGpx, pruefe, takt, analyze, freeDistance, triangle, score, wind, dirTxt, idxAt, profil, varioKlasse, C, pilotKamera, pilotFenster, kursPruefung, winkelFolgen, bogenDiff, PILOT, FOLGEN, TEMPO, tempoZahl, tempoVon, tempoStand, tempoStufe};
   if (typeof module !== "undefined" && module.exports) module.exports = root.GsRechnung;
 })(typeof window !== "undefined" ? window : globalThis);

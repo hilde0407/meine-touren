@@ -446,3 +446,20 @@ def test_uebersetzung(pw, app, lang, erwartet, verboten):
         assert pg.errors == []
     finally:
         browser_zu(pg)
+
+
+@pytest.mark.parametrize("meereshoehe", [1750, 100])
+def test_hoehenabgleich_mit_dem_gelaende(pw, app, webgl, monkeypatch, meereshoehe):
+    """3.137.0: liegt das Gelände am Start 50 m unter der GPS-Höhe (1800 m), wird abgeglichen; bei unglaubwürdig großem Abstand nicht."""
+    wert = meereshoehe + 32768
+    monkeypatch.setitem(globals(), "DEM", _farbe_png((wert // 256, wert % 256, 0)))
+    pg = _page(pw, app, "f1")
+    try:
+        _bereit(pg, "gelaende")
+        if meereshoehe == 1750:
+            expect(pg.locator("#gsabgl")).to_contain_text("(−")
+        else:
+            assert pg.locator("#gsabgl").count() == 0
+        assert pg.errors == []
+    finally:
+        pg.close()
