@@ -129,5 +129,5 @@ def test_entscheidungen_im_quelltext():
 
 def test_version_3150():
     from app import config
-    assert config.VERSION.startswith("3.136.0 · Meine Touren")
-    assert 'SL_APPV = "3.136.0"' in (JS / "54-ansichten.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.137.0 · Meine Touren")
+    assert 'SL_APPV = "3.137.0"' in (JS / "54-ansichten.js").read_text(encoding="utf-8")
