@@ -154,6 +154,7 @@ Die volle Suite in der CI blieb gelegentlich bis zum Abbruch nach 60 min hängen
 * `test_wanderfuehrer_3d_31330.py` und `…_ui.py` – 3.133.0 Buchtour in der 3D-Karte.
 * `test_gpx_dateiname_31331.py` – 3.133.1 GPX-Download bei Namen mit fremden Schriftzeichen.
 * `test_komoot_name_hochgeladen_31332.py` / `_ui.py` – 3.133.2 Bei Komoot umbenennen auch für hochgeladene lokale Touren.
+* `test_komoot_test_31371.py` – 3.137.1 „Komoot-Test“ prüft nur Komoot-Touren.
 * `test_wanderkarte_31360_ui.py` – 3.136.0 eigene Wanderkarte (Schlüssel je Gerät, dritte Kartenart).
 * `test_kartenleiste_31350_ui.py` – 3.135.0 Karte: eine Leiste, Menüs, Ansicht Gebiete.
 * `test_erscheinungsbild_31340.py` / `_ui.py` – 3.134.0 Erscheinungsbild Automatisch / Hell / Dunkel.

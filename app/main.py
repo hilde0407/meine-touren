@@ -474,15 +474,20 @@ def api_routes(request: Request):
 @app.get("/api/diag/coords")
 def api_diag_coords():
     """Prüft, ob Komoot Streckenpunkte liefert (für die Fehlersuche)."""
-    t = db.one("SELECT id FROM tours ORDER BY start_ts DESC LIMIT 1")
-    if not t:
+    # 3.137.1: nur Touren, die von Komoot stammen – nur lokale kennt Komoot nicht (404). Ist die neueste dort inzwischen gelöscht, zählt die nächste.
+    ts = db.query("SELECT id FROM tours WHERE COALESCE(source,'komoot')!='local' ORDER BY start_ts DESC LIMIT 3")
+    if not ts:
         raise HTTPException(400, "Noch keine Touren geladen")
     k = sync._komoot()
-    try:
-        items = k.coordinates(t["id"])
-    except Exception as e:  # noqa
-        raise HTTPException(502, str(e))
-    return {"tour": t["id"], "punkte": len(items)}
+    fehler = None
+    for t in ts:
+        try:
+            return {"tour": t["id"], "punkte": len(k.coordinates(t["id"]))}
+        except Exception as e:  # noqa
+            fehler = e
+            if "HTTP 404" not in str(e):
+                break
+    raise HTTPException(502, str(fehler))
 
 
 # ---------- Workouts / Jobs ----------

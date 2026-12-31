@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.137.1 – Komoot-Test
+
+- Behoben: „Komoot-Test“ meldete „HTTP 404“, wenn die neueste Tour nur lokal vorhanden war. Er prüft jetzt nur Touren von Komoot.
+
 ## Version 3.137.0 – Flughöhe passt zum Gelände
 
 Der 3D-Flug eines Gleitschirmflugs beginnt und endet jetzt am Boden.
