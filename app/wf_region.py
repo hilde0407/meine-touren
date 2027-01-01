@@ -39,6 +39,7 @@ REGIONEN = [
     (("Malta", "Malta", "Malte", "Malta"), ["malta", "malte", "gozo"], (35.75, 36.1, 14.1, 14.6), ["malta", "malte"]),
     (("Kreta", "Crete", "Crète", "Creta"), ["kreta", "crete", "creta"], (34.75, 35.75, 23.4, 26.4), ["kreta", "crete", "creta"]),
     (("Zypern", "Cyprus", "Chypre", "Chipre"), ["zypern", "cyprus", "chypre", "chipre"], (34.5, 35.75, 32.2, 34.7), ["zypern", "cyprus", "chypre", "chipre"]),
+    (("Ostsee", "Baltic Sea", "Mer Baltique", "Mar Báltico"), ["ostsee", "ostseekueste", "baltic", "baltique", "baltico", "ruegen", "usedom", "hiddensee", "fehmarn", "darss", "fischland", "ostholstein", "luebecker bucht", "flensburger foerde", "bornholm"], (53.75, 54.95, 9.4, 19.0), ["ostsee", "baltic", "baltique", "baltico"]),
     (("La Réunion", "La Réunion", "La Réunion", "La Reunión"), ["reunion", "mauritius"], (-21.5, -19.9, 55.2, 57.85), ["reunion"]),
     (("Island", "Iceland", "Islande", "Islandia"), ["island", "iceland", "islande", "islandia"], (63.2, 66.7, -24.7, -13.3), ["island", "iceland", "islande"]),
     (("Allgäu", "Allgäu", "Allgäu", "Allgäu"), ["allgaeu", "allgaeuer", "oberstdorf", "kleinwalsertal", "oberallgaeu", "allgau"], (47.25, 47.85, 9.9, 10.8), ["allg"]),

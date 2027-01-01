@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.139.1](3.139.1.md) – Wanderführer: Region Ostsee
 - [3.139.0](3.139.0.md) – Bedienung geordnet und vereinheitlicht
 - [3.138.0](3.138.0.md) – Zufalls-Diashow in der Reise
 - [3.137.1](3.137.1.md) – Komoot-Test

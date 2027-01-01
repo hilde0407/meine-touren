@@ -231,3 +231,13 @@ def test_uebersetzungen_vorhanden():
     z = (Path(__file__).resolve().parent.parent / "app/static/js/00-i18n-neu.js").read_text(encoding="utf-8")
     for k in ("Nach Region ordnen … || ", "Ordnen || ", "{} Ordner gespeichert · {} Bücher einsortiert || ", "Titelbild ändern … || ", "Ordnung zurückgenommen || "):
         assert k in z, k
+
+
+def test_ostsee_aus_name_und_lage():
+    """3.139.1: Bücher von der Ostseeküste hatten keine Region (Meldung Volker)."""
+    for n in ("Ostseeküste", "Rother Rügen", "Usedom zu Fuß", "Fischland-Darß-Zingst", "Lübecker Bucht"):
+        assert R.region_von({"name": n})[0][0][0] == "Ostsee", n
+    assert R.region_von({"name": "Wanderbuch", "starts": [(54.3, 13.1)]})[0][0][0] == "Ostsee"
+    assert R.region_von({"name": "Wanderbuch", "starts": [(53.4, 10.0)]}) is None
+    p = R.plane([{"key": "a", "name": "Rügen"}], ["Ostsee"])
+    assert p["gruppen"] == [{"ordner": "Ostsee", "neu": False, "buecher": [{"key": "a", "name": "Rügen", "region": "Ostsee"}]}]

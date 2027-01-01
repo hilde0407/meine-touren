@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.139.1 – Wanderführer: Region Ostsee
+
+- Wanderführer „Nach Region ordnen“ kennt jetzt die **Ostsee** (aus dem Buchnamen, z. B. Rügen oder Usedom, oder aus der Lage der Touren).
+
 ## Version 3.139.0 – Bedienung geordnet und vereinheitlicht
 
 - **„Mehr“ am Handy** ist eine geordnete Liste mit Erklärzeile (Unterwegs, Rückblick, Daten, Konto & Verwaltung). Neu darin: **Tour planen**, **Wanderführer**, **Ausrüstung** und die **Sprache** (vorher oben in der Kopfzeile).
