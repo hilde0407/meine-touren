@@ -39,7 +39,7 @@ jobs:
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.pw-browsers
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0          # Vergleich mit dem letzten Release-Tag / voll-ok-Tags
           fetch-tags: true
@@ -57,14 +57,14 @@ jobs:
           A=(--basis "$B" --github)
           [ "$VOLL" = "true" ] && A+=(--voll)
           python3 tools/testauswahl.py "${A[@]}"
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .pw-browsers
           key: pw-${{ runner.os }}-${{ hashFiles('requirements-dev.txt') }}
@@ -106,7 +106,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Protokoll hochladen
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: testlauf-voll
           path: testlauf.log
