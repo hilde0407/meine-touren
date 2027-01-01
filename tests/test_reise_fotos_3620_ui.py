@@ -117,6 +117,9 @@ def test_standard_zeigt_alle_fotos_der_reise_mit_lightbox(pw, app):
         href = pg.locator("#tls-fotos a.erdia").get_attribute("href")
         assert "from=" in href and "to=" in href and "best" not in href and "random" not in href and "recent" not in href and "day=" not in href, href
         assert pg.locator("#tls-fotos a.erdia").inner_text() == "Diashow starten"
+        # 3.138.0: Zufalls-Diashow nur mit den Fotos der Reise
+        z = pg.locator("#tls-fotos a.erzufall").get_attribute("href")
+        assert "random=1" in z and "from=" in z and "to=" in z
         assert pg.locator("#tls-fotos .erdsh").inner_text() == "Diashow teilen"
         assert "300" in pg.locator("#tls-fotos .erdsh").get_attribute("title")
         assert not pg.errors, pg.errors

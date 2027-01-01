@@ -2,6 +2,7 @@
 
 Eine Datei je Version, **neueste zuerst** (numerisch nach Versionsnummer sortiert). Kurzfassung aller Versionen: [Versionsverlauf](../VERSIONSVERLAUF.md).
 
+- [3.138.0](3.138.0.md) – Zufalls-Diashow in der Reise
 - [3.137.1](3.137.1.md) – Komoot-Test
 - [3.137.0](3.137.0.md) – Flughöhe passt zum Gelände
 - [3.136.0](3.136.0.md) – Eigene Wanderkarte

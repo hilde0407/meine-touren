@@ -325,9 +325,10 @@ def test_endpoint_validation_defaults_and_cache(monkeypatch):
         assert len(n) == 4                                                                          # abgelaufen: neu
 
 
-def test_endpoint_viewer_reads_users_are_separate_and_anonymous_is_refused():
+def test_endpoint_viewer_reads_users_are_separate_and_anonymous_is_refused(monkeypatch):
     from fastapi.testclient import TestClient
     from app import main
+    monkeypatch.setattr(hw, "MIN_TAGE_ZIEL", 0)                                                      # sonst gäbe es in den ersten Wochen eines Jahres keinen Ziel-Hinweis
     mk("a", 30, base=datetime.now(TZ).date())                                                        # Altdaten, erbt der erste Benutzer (Max): letzte Tour vor 30 Tagen
     goal(datetime.now(TZ).year, "", "km", 100000)
     with client() as c:
@@ -421,11 +422,11 @@ def test_layout_hint_viewer_cannot_write_and_users_are_separate():
 
 def test_version_notes_and_script_order():
     from app import config as cfg
-    assert cfg.VERSION.startswith("3.137.1 · Meine Touren")
+    assert cfg.VERSION.startswith("3.138.0 · Meine Touren")
     html = (ROOT / "app" / "static" / "index.html").read_text(encoding="utf-8")
     assert html.index("js/57-bausteine-statistik.js") < html.index("js/58-bausteine-hinweise.js") < html.index("js/39-sw.js")
     notes = (ROOT / "docs" / "versionen" / "3.23.0.md").read_text(encoding="utf-8")
     assert "Hinweis-Bausteine" in notes and "/api/bausteine/hinweise" in notes
     for name in ("Jahresziel in Gefahr", "Meilenstein erreicht", "Neue Auffälligkeiten", "Lange Pause", "Rekord-Tour", "Wochenziel", "Erholung", "Sicherung", "Mit Hinweisen"):
         assert name in notes, name
-    assert "mt-v301" in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert "mt-v302" in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")

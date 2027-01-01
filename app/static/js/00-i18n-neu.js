@@ -5247,4 +5247,5 @@ Dein Schlüssel || Your key || Votre clé || Tu clave
 Den Schlüssel bekommst du beim Anbieter; dort stehen auch Preise und Bedingungen. || You get the key from the provider, where you also find prices and terms. || La clé s’obtient chez le fournisseur, qui indique aussi les tarifs et conditions. || La clave se obtiene del proveedor, donde también están los precios y condiciones.
 Zur Seite des Anbieters || Go to the provider’s page || Vers la page du fournisseur || Ir a la página del proveedor
 Bitte den Schlüssel vollständig eintragen (Buchstaben und Ziffern, ohne Leerzeichen). || Please enter the complete key (letters and digits, no spaces). || Veuillez saisir la clé complète (lettres et chiffres, sans espaces). || Introduce la clave completa (letras y cifras, sin espacios).
+Die Fotos in zufälliger Reihenfolge, endlos und ohne Wiederholung || The photos in random order, endlessly and without repeats || Les photos dans un ordre aléatoire, en continu et sans répétition || Las fotos en orden aleatorio, sin fin y sin repetir
 `;
