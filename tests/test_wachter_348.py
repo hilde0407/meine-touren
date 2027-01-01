@@ -60,6 +60,7 @@ def test_waechter_fehlerfall_nicht_ausblendbar(tmp_path, monkeypatch):
         assert r["zeige"] and r["art"] == "fehler" and r["grund"] == "angelegt" and r["ausblendbar"] is False
         db.put("backup_err", "")
         f.write_bytes(f.read_bytes()[:300])                                            # (b) nicht lesbar: die Prüfung merkt es
+        os.utime(f, (time.time(), time.time()))                                         # Dateizeit nach der Testuhr (tools/testuhr.sh), sonst nach der echten
         assert c.post("/api/backup/check").json()["ok"] is False
         r = c.get("/api/backup/waechter").json()
         assert r["zeige"] and r["art"] == "fehler" and r["grund"] == "pruefung" and r["ausblendbar"] is False and r["alter_tage"] == 0

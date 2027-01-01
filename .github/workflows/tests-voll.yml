@@ -77,7 +77,7 @@ jobs:
         shell: bash
         timeout-minutes: 55
         run: |
-          if [ "$MODUS" = "voll" ]; then python scripts/test.py --voll 2>&1 | tee testlauf.log; else python scripts/test.py $TESTS 2>&1 | tee testlauf.log; fi; exit "${PIPESTATUS[0]}"
+          if [ "$MODUS" = "voll" ]; then tools/testuhr.sh python scripts/test.py --voll 2>&1 | tee testlauf.log; else tools/testuhr.sh python scripts/test.py $TESTS 2>&1 | tee testlauf.log; fi; exit "${PIPESTATUS[0]}"
         env:
           MODUS: ${{ steps.auswahl.outputs.modus }}
           TESTS: ${{ steps.auswahl.outputs.tests }}

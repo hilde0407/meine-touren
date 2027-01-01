@@ -11,7 +11,7 @@
   "kern": [
     "app/db.py", "app/main.py", "app/config.py", "app/auth.py", "app/ctx.py", "app/security.py", "app/static/sw.js", "app/static/index.html", "app/static/style.css", "app/static/sbtn.css",
     "app/static/js/00-i18n*.js", "app/static/js/00-dialog.js", "app/static/js/00-sbtn.js", "app/static/js/01-*.js", "app/static/js/39-sw.js",
-    ".github/*", ".github/*/*", "requirements*.txt", "pytest.ini", "tests/conftest.py", "tests/helpers_ui.py", "tests/test_core.py", "scripts/*", "tools/testauswahl.py", "tests/testkarte.json",
+    ".github/*", ".github/*/*", "requirements*.txt", "pytest.ini", "tests/conftest.py", "tests/helpers_ui.py", "tests/test_core.py", "scripts/*", "tools/testauswahl.py", "tools/testuhr.*", "tests/testkarte.json",
     "Dockerfile", "docker-compose*.yml", "android/*", "android/*/*", "android/*/*/*", "android/*/*/*/*", "android/*/*/*/*/*", "android/*/*/*/*/*/*"
   ],
   "version_zeilen": ["VERSION\\s*=", "const V\\s*=", "versionName", "versionCode", "mt-v\\d+"],

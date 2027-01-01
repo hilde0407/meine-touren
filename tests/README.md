@@ -113,6 +113,12 @@ Eine Stichprobe soll schnell sein (eine vorhandene Datei mit ohnehin gestartetem
 * **Lokal ansehen:** `python tools/testauswahl.py --basis v3.110.0 --zeige` (Trockenlauf), `--dateien a b …` ohne Git, `--voll`. Die ausgewählten Dateien laufen mit `python scripts/test.py <Dateien>`.
 * **Pflege (Regel für neue Tests):** neue Tests so benennen, dass der Namensstamm zur Datei passt (`test_<stamm>*.py`), oder in `tests/testkarte.json` eine Regel (Glob → Testdateien) eintragen; neue globale Dateien (gemeinsam genutzter Code) unter `kern` aufnehmen. Fehlt eine Zuordnung, läuft sicherheitshalber alles. Tests der Auswahl: `tests/test_testauswahl.py`.
 
+## Fester Testtag (Januar/Februar)
+
+Anfang des Jahres gibt es „dieses Jahr“ noch kaum Daten: Jahresziele, Rückblick und Hinweise erscheinen dann zu Recht nicht, und die Tests dafür scheitern. Deshalb läuft die CI über
+`tools/testuhr.sh python scripts/test.py …`: im Januar und Februar steht die Kalenderuhr der Testprozesse (Server, Seeds, SQLite, Browser) auf dem 15.12. des Vorjahres, sonst bleibt alles unverändert.
+Lokal genauso aufrufen (Linux, braucht `gcc`); mit `MT_TESTTAG="JJJJ-MM-TT 12:00"` lässt sich ein anderer Tag erzwingen. Wartezeiten bleiben echt.
+
 ## Flakes untersuchen
 
 * `MT_CPU_THROTTLE=6` verlangsamt die Seiten im Browser (Wettläufe zeigen sich auch auf schnellen Rechnern); dazu den Test mehrfach laufen lassen, z. B. `for i in $(seq 10); do MT_CPU_THROTTLE=6 python -m pytest -q tests/test_x_ui.py -k name || break; done`.

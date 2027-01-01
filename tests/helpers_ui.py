@@ -56,7 +56,7 @@ def browser_uhr(ctx):
     """Liegt die echte Zeit auf einem anderen Tag als `heute()` (Lauf über Mitternacht), geht die Uhr des Browser-Kontexts auf denselben Tageszeitpunkt von `heute()` (sie läuft normal weiter).
     Im Normalfall (gleicher Tag) bleibt der Kontext unverändert."""
     n = jetzt()
-    if n.date() != heute():
+    if n.date() != heute() or os.environ.get("MT_UHR_VERSATZ"):          # fester Testtag (tools/testuhr.sh): auch die Browser-Uhr dorthin
         ctx.clock.set_system_time(datetime.datetime.combine(heute(), n.timetz()))
 
 
