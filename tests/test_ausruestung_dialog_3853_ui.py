@@ -24,7 +24,7 @@ MESS = """() => {
 
 def _oeffne(pw, url, w, scheme, locale="de-DE"):
     pg = _browser(pw, url, width=w, height=900 if w > 600 else 844, scheme=scheme, devs=None, locale=locale)
-    pg.goto(f"{url}/#/places", timeout=TL)
+    pg.goto(f"{url}/#/gear", timeout=TL)                               # 3.139.0: eigene Seite
     pg.wait_for_selector("#gnew", timeout=TL)
     quiet(pg, 3000, 500)
     pg.click("#gnew")

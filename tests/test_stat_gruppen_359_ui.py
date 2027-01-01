@@ -224,7 +224,7 @@ def test_statistik_filter_aufteilung_und_rekorde_mit_gruppe(pw, clean):
         # Rekorde: Gruppe als Auswahl und als eine Zeile „Je Sportart“
         pg.goto(url + "/#/records?s=")
         quiet(pg, 4000)
-        expect(pg.locator(f'a.chip[href="#/records?s=sgrp%3A{gid}"]')).to_contain_text("Bergwandern")
+        expect(pg.locator(f'#rsp option[value="sgrp:{gid}"]')).to_have_text("Bergwandern")
         expect(pg.locator(".panel", has_text="Je Sportart")).to_contain_text("Bergwandern")
         # gelöschte Gruppe in der Adresse: alle Sportarten, kein Fehler
         _put(url, {"gruppen": []})

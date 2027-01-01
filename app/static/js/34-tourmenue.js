@@ -25,8 +25,7 @@ const TACT = [
       ["efix", "Höhe korrigieren …", "aus dem Geländemodell"],
       ["ezepp", "Höhe korrigieren …", "aus der Uhr (barometrische Höhe, Zepp)"],
       ["etfix", "Track korrigieren", "Fehlpunkte und Pausen bereinigen"],
-      ["-", "Hochladen und Abgleich"],
-      ["eup", "Hochladen …", "Zu Strava, Komoot … senden"],
+      ["-", "Abgleich"],
       ["ksync", "Mit Komoot abgleichen", "Daten und Strecke neu von Komoot holen"],
       ["-", "Löschen"],
       ["edel", "Löschen …", "Tour aus Meine Touren löschen", "danger"],
@@ -35,6 +34,8 @@ const TACT = [
   {
     key: "share", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7h14v-7"/></svg>`, label: "Teilen & Export", title: "Teilen & Exportieren",
     items: [
+      ["-", "Hochladen"],
+      ["eup", "Hochladen …", "Zu Strava, Komoot … senden"],
       ["-", "Senden und Links"],
       ["esnd", "Link senden …", "Du wählst, was der Link zeigt – und sendest ihn an WhatsApp, Signal, E-Mail …"],
       ["eshow", "Diashow senden …", "Fotos als Diashow – ohne Benutzerkonto ansehbar"],
@@ -72,6 +73,12 @@ const setup34 = () => {
           return false;
         });
       if (!its.some(x => x[0] !== "-")) return;
+      /* 3.139.0: Höhe korrigieren steht nur einmal im Menü. Gibt es beide Quellen, fragt ein zweiter Schritt; ist schon korrigiert, heißt der Eintrag „Höhenkorrektur zurücknehmen“. */
+      const zurueck = /zurücknehmen/.test((($("#efix") || {}).textContent) || ""),
+        iF = its.findIndex(x => x[0] === "efix"), iZ = its.findIndex(x => x[0] === "ezepp"),
+        beide = !zurueck && iF >= 0 && iZ >= 0;
+      if (zurueck && iF >= 0) its[iF] = ["efix", "Höhenkorrektur zurücknehmen", "Die ursprünglichen Höhen wiederherstellen"];
+      if (beide) { its[iF] = ["efix", "Höhe korrigieren …", "aus dem Geländemodell oder aus der Uhr"]; its.splice(iZ, 1); }
       const m = uiModal(`<h3>${g.title}</h3><div class="tactl">${its
         .map(([eid, l, h, cls]) => eid === "-" ? `<h4 class="tactg">${l}</h4>` : `<button class="btn alt tl ${cls || ""}" data-e="${eid}"><b>${l}</b>${h ? `<small>${h}</small>` : ""}</button>`)
         .join("")}</div><div class="uifoot"><button class="btn ghost" id="tactx">Schließen</button></div>`);
@@ -80,6 +87,7 @@ const setup34 = () => {
         x =>
           (x.onclick = () => {
             m.remove();
+            if (beide && x.dataset.e === "efix") return hoeheQuelle34();
             const el = $("#" + x.dataset.e);
             if (el) el.click();
           })
@@ -87,6 +95,12 @@ const setup34 = () => {
     };
   });
 };
+function hoeheQuelle34() {
+  const m = uiModal(`<h3>Höhe korrigieren</h3><div class="tactl"><button class="btn alt tl" data-q="efix"><b>Aus dem Geländemodell</b><small>Höhen entlang der Strecke neu berechnen</small></button>
+    <button class="btn alt tl" data-q="ezepp"><b>Aus der Uhr</b><small>barometrische Höhe, Zepp</small></button></div><div class="uifoot"><button class="btn ghost" id="hqx">Abbrechen</button></div>`);
+  m.querySelector("#hqx").onclick = () => m.remove();
+  m.querySelectorAll("[data-q]").forEach(b => (b.onclick = () => { m.remove(); const el = $("#" + b.dataset.q); if (el) el.click(); }));
+}
 /* Die Menüleiste wird gebaut, sobald die Knöpfe im Dokument erscheinen (noch vor dem nächsten Zeichnen) – so blitzen die Einzelknöpfe nicht kurz auf. */
 VIEWS.tour = async id => {
   const mo = new MutationObserver(() => { if ($("#eup") || $("#egpx")) setup34(); });

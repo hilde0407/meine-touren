@@ -183,7 +183,8 @@ VIEWS.records = async (_, q) => {
     allSp = sportOrder(present);                                                 // 3.60.1: dieselbe Auswahl wie Karte und Statistik
   if (fs && !allSp.includes(fs)) fs = "";
   const T = fs ? TOURS.filter(t => (isSg(fs) ? sgMatch(t.sport, [fs]) : t.sport === fs)) : TOURS;
-  const chips = `<div class="row g6 mn4-0-18 fxw">${sportFilterHtml(present, fs ? [fs] : [], (k, l, x) => `<a class="chip${x.on ? " on" : ""}" href="#/records?s=${encodeURIComponent(k)}"${x.title ? ` title="${esc(x.title)}" aria-label="${esc(x.title)}"` : ""}>${x.all ? "" : `<i class="sw" style="background:${x.color}"></i>`}${esc(l)}</a>`)}</div>`;      // 3.61.0: eine Darstellung für alle Sportart-Filter
+  /* 3.139.0: dasselbe Auswahlfeld wie Tourenliste und „Zahlen“ (am Handy öffnet es das Sportart-Blatt mit Chips) statt einer eigenen Chip-Wand */
+  const chips = `<div class="filters mn4-0-18"><select data-spsheet id="rsp" aria-label="Sportart">${sportFilterOptions(present, fs)}</select></div>`;
   const sum = (a, f) => a.reduce((c, t) => c + f(t), 0),
     km = sum(T, t => t.km),
     up = sum(T, t => t.up_m || 0),
@@ -260,6 +261,7 @@ VIEWS.records = async (_, q) => {
        <small>Längste: <a href="#/tour/${l.id}">${fmtKm(l.km)}</a> · Größter Aufstieg: <a href="#/tour/${u.id}">${fmtHm(u.up_m)}</a>${f ? ` · Schnellste: <a href="#/tour/${f.id}">${fmtTempo(tempoKmh(f))}</a>` : ""}</small></div>`;
       })
       .join("")}</div></div></div>`;
+  $("#rsp").onchange = e => (location.hash = "#/records?s=" + encodeURIComponent(e.target.value));
 };
 
 /* ---- Jahresrückblick ---- */
@@ -503,6 +505,8 @@ function updAsk(force) {
     e => (clearTimeout(t), {ok: false, error: String((e && e.message) || e || "unbekannter Fehler").slice(0, 120)})
   );
 }
+/* 3.139.0: Verbindungsfehler in Worten statt als Python-Meldung */
+const updGrund = e => (/SSLError|ConnectionError|HTTPSConnectionPool|Max retries|Timeout|NewConnectionError|Failed to fetch|NetworkError/i.test(e) ? "keine Verbindung zu GitHub" : e);
 function updDraw(b, u, admin) {
   const notes = ((u && u.notes) || "").trim(),
     fail = !!u && !u.ok;
@@ -510,7 +514,7 @@ function updDraw(b, u, admin) {
     ? `<span class="mut">Prüfe …</span>`
     : (u.current ? `Installiert: <b>${esc(u.current)}</b>` : "") +
       (u.latest ? ` · neueste Version auf GitHub: <b>${esc(u.latest)}</b>${u.published ? ` (${esc(u.published)})` : ""}` : "") +
-      (fail ? `${u.current ? " · " : ""}<span class="bad">Die Prüfung ist gerade nicht möglich${u.error ? " (" + esc(u.error) + ")" : ""}</span>` : "") +
+      (fail ? `${u.current ? " · " : ""}<span class="bad">Die Prüfung ist gerade nicht möglich${u.error ? " (" + esc(updGrund(u.error)) + ")" : ""}</span>` : "") +
       (u.newer ? `<span class="bad"> – es gibt eine neuere Version</span>` : u.ok ? `<span class="ok"> ✓ aktuell</span>` : "");
   b.innerHTML = `<div class="panel" id="updcard" style="margin-bottom:16px${u && u.newer ? ";border-color:var(--yellow)" : ""}"><h2>Updates</h2>
    <p id="updinfo" aria-live="polite">${info}</p>
@@ -537,23 +541,13 @@ async function updRun(force) {
     focus = document.activeElement && document.activeElement.id;
   updDraw(b, null, admin);
   updWire(b, null);
-  const hm = $("#updkmsg");
-  if (hm) hm.textContent = "Prüfe …";
   const u = await updAsk(force);
   if (me !== _updSeq || !b.isConnected) return;       // eine neuere Prüfung läuft oder die Seite wurde gewechselt
   updDraw(b, u, admin);
   updWire(b, u);
-  if (focus === "ucheck" || focus === "updk") {
-    const f = b.querySelector("#ucheck");
-    if (f) f.focus();
-  }
-  const hm2 = $("#updkmsg");
-  if (hm2)
-    hm2.innerHTML = !u.ok
-      ? `<span class="bad">Die Prüfung ist gerade nicht möglich${u.error ? " (" + esc(u.error) + ")" : ""}</span>`
-      : u.newer
-        ? `<span class="bad">Version ${esc(u.latest)} ist verfügbar</span> · <a href="#" id="updgo">zur Karte „Updates“</a>`
-        : `<span class="ok">✓ aktuell</span>`;
+  /* 3.139.0: im Kopf der Verwaltung nur noch der Hinweis auf eine neuere Version (kein zweiter Prüfknopf) */
+  const hm = $("#updkmsg");
+  if (hm) hm.innerHTML = u.ok && u.newer ? `<span class="bad">Version ${esc(u.latest)} ist verfügbar</span> · <a href="#" id="updgo">zur Karte „Updates“</a>` : "";
   const go = $("#updgo");
   if (go)
     go.onclick = e => {
@@ -563,6 +557,10 @@ async function updRun(force) {
       const c = $("#updcard");
       if (c) c.scrollIntoView({block: "start"});
     };
+  if (focus === "ucheck") {
+    const f = b.querySelector("#ucheck");
+    if (f) f.focus();
+  }
 }
 function updWire(b, u) {
   const uc = b.querySelector("#ucheck");
@@ -573,8 +571,6 @@ function updWire(b, u) {
 async function updatePanel() {
   const b = $("#upd");
   if (!b) return;
-  const k = $("#updk");
-  if (k) k.onclick = () => updRun(true);
   return updRun(false);
 }
 

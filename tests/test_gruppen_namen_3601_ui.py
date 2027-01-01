@@ -130,8 +130,8 @@ def test_beschriftung_name_gleich_aktivitaeten(pw, app):
         assert pg.evaluate("() => goalSportName('sgrp:berg')") == "Bergwandern"
         # Rekorde
         pg.goto(app + "/#/records?s=")
-        a = pg.locator('a.chip[href="#/records?s=sgrp%3Arad"]')
-        expect(a).to_contain_text("Rad fahren", timeout=TL)
+        a = pg.locator('#rsp option[value="sgrp:rad"]')                      # 3.139.0: Auswahlfeld statt Chip-Link
+        expect(a).to_have_text("Rad fahren", timeout=TL)
         assert a.get_attribute("title") == "Rad fahren = Radtour + Rennrad + Mountainbike + Gravelbike"
         assert not errs, errs
     finally:

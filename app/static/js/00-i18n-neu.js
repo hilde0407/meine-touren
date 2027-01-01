@@ -5248,4 +5248,26 @@ Den Schlüssel bekommst du beim Anbieter; dort stehen auch Preise und Bedingunge
 Zur Seite des Anbieters || Go to the provider’s page || Vers la page du fournisseur || Ir a la página del proveedor
 Bitte den Schlüssel vollständig eintragen (Buchstaben und Ziffern, ohne Leerzeichen). || Please enter the complete key (letters and digits, no spaces). || Veuillez saisir la clé complète (lettres et chiffres, sans espaces). || Introduce la clave completa (letras y cifras, sin espacios).
 Die Fotos in zufälliger Reihenfolge, endlos und ohne Wiederholung || The photos in random order, endlessly and without repeats || Les photos dans un ordre aléatoire, en continu et sans répétition || Las fotos en orden aleatorio, sin fin y sin repetir
+Alle Fotos, importieren, Diashow || All photos, import, slideshow || Toutes les photos, importer, diaporama || Todas las fotos, importar, pase de diapositivas
+Strecke zeichnen und speichern || Draw and save a route || Tracer et enregistrer un itinéraire || Dibujar y guardar un recorrido
+Bücher und Touren daraus || Books and their tours || Livres et leurs randonnées || Libros y sus rutas
+Reisen, Mehrtagestouren, Alben || Trips, multi-day tours, albums || Voyages, randonnées de plusieurs jours, albums || Viajes, rutas de varios días, álbumes
+Zahlen, Leistung, Orte || Figures, performance, places || Chiffres, performance, lieux || Cifras, rendimiento, lugares
+Fotos anderer Benutzer || Other users' photos || Photos des autres utilisateurs || Fotos de otros usuarios
+Räder, Schuhe, Ski mit Kilometerstand || Bikes, shoes, skis with mileage || Vélos, chaussures, skis avec kilométrage || Bicis, calzado, esquís con kilometraje
+Oberfläche für || Interface for || Interface pour || Interfaz para
+Dieses Gerät || This device || Cet appareil || Este dispositivo
+‹ Orte || ‹ Places || ‹ Lieux || ‹ Lugares
+Daten || Data || Données || Datos
+Sprache || Language || Langue || Idioma
+Abgleich || Sync || Synchronisation || Sincronización
+Höhenkorrektur zurücknehmen || Undo elevation correction || Annuler la correction d’altitude || Deshacer la corrección de altitud
+Die ursprünglichen Höhen wiederherstellen || Restore the original elevations || Rétablir les altitudes d’origine || Restaurar las altitudes originales
+aus dem Geländemodell oder aus der Uhr || from the terrain model or from the watch || d’après le modèle de terrain ou la montre || del modelo del terreno o del reloj
+Höhe korrigieren || Correct elevation || Corriger l’altitude || Corregir la altitud
+Aus dem Geländemodell || From the terrain model || D’après le modèle de terrain || Del modelo del terreno
+Höhen entlang der Strecke neu berechnen || Recalculate elevations along the route || Recalculer les altitudes le long de l’itinéraire || Recalcular las altitudes a lo largo del recorrido
+Aus der Uhr || From the watch || D’après la montre || Del reloj
+barometrische Höhe, Zepp || barometric altitude, Zepp || altitude barométrique, Zepp || altitud barométrica, Zepp
+keine Verbindung zu GitHub || no connection to GitHub || pas de connexion à GitHub || sin conexión con GitHub
 `;

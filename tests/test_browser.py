@@ -143,7 +143,7 @@ def test_interactions(page):
     page.evaluate("location.hash = '#/tour/' + TOURS.find(t => t.source === 'local').id"); quiet(page, 1200)
     page.evaluate("document.querySelector(\"#eup\").click()"); page.wait_for_selector(".uimod .pp"); page.click("#ucx")
     page.evaluate("location.hash = '#/records'"); quiet(page, 800)
-    page.click("a.chip:has-text('Radtour')"); quiet(page, 800)
+    page.select_option("#rsp", label="Radtour"); quiet(page, 800)       # 3.139.0: Auswahlfeld statt Chip
     assert "Radtour" in page.inner_text("#main .sec")
     page.evaluate("location.hash = '#/check'")                         # 3.96.0: leitet auf Verwaltung → Daten & Pflege; die Einzelaktionen stehen in der Zeile „Unplausible Touren“
     page.wait_for_selector('[data-dpf-ans="unplausibel"]'); assert page.evaluate("location.hash") == "#/admin?tab=pflege"
@@ -482,7 +482,7 @@ def test_gear_row_and_season_filter(page):
     tid = page.evaluate("""async () => { await api('/api/gear', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({name: 'Testschuhe', kind: 'Schuhe', sports: ['hike'], limit_km: 5})}); return TOURS.find(t => t.sport === 'hike' && t.source === 'local').id; }""")
     page.goto(base + "#/tour/" + tid); quiet(page, 2000)
     assert "Testschuhe" in page.inner_text("#gearrow")
-    page.goto(base + "#/places"); quiet(page, 2500)
+    page.goto(base + "#/gear"); quiet(page, 2500)                       # 3.139.0: Ausrüstung ist eine eigene Seite
     assert "Testschuhe" in page.inner_text("#gearsec") and "Wechsel fällig" in page.inner_text("#gearsec")
     page.goto(base + "#/tours"); quiet(page, 1200)
     n_all = page.evaluate("TOURS.length")
@@ -924,10 +924,11 @@ def test_mobile_map_and_more_menu(page):
     assert page.query_selector("#mloc")
     page.click("#tmore"); page.wait_for_timeout(300)
     heads = page.evaluate("[...document.querySelectorAll('.uimod h4')].map(h=>h.textContent)")
-    assert heads[0] == "Diese Seite" and heads[1].startswith("Konto")        # 3.97.0: die Karte lässt sich anpassen – „Seite anpassen“ und „Ansichten“ stehen hier; 3.96.0: „Konto & Verwaltung“
+    i = heads.index("Diese Seite")                                           # 3.139.0: davor die Gruppen Unterwegs, Rückblick, Daten
+    assert heads[:i] == ["Unterwegs", "Rückblick", "Daten"] and heads[i + 1].startswith("Konto")
     assert page.evaluate("[...document.querySelectorAll('#morepg [data-slpg]')].map(b => b.textContent.trim())") == ["Seite anpassen", "Ansichten"]
     main = page.evaluate("[...document.querySelectorAll('.uimod .moregrid:not(.sm) a')].map(a=>a.getAttribute('href'))")
-    assert "#/trips" in main and "#/admin" not in main and "#/wanderfuehrer" not in main          # 3.99.0: Wanderführer erreicht man über die Tourenliste
+    assert "#/trips" in main and "#/admin" not in main and "#/wanderfuehrer" in main          # 3.139.0: Wanderführer steht auch unter „Mehr“
     sett = page.evaluate("[...document.querySelectorAll('.uimod .moregrid.sm a')].map(a=>a.getAttribute('href'))")
     assert "#/admin" in sett and "#/check" not in sett and "#/check" not in main
     page.set_viewport_size({"width": 1280, "height": 900})

@@ -134,17 +134,27 @@ const viewPref = () => {
     return "auto";
   }
 };
+/* 3.139.0 „Mehr“ am Handy: gruppierte Liste mit Erklärzeile (wie im Tourentagebuch). MORE_INFO: Gruppe und Erklärung je Eintrag; „Konto & Verwaltung“ steht in MORE_SET. */
+const MORE_INFO = {
+  photos: ["weg", "Alle Fotos, importieren, Diashow"], plan: ["weg", "Strecke zeichnen und speichern"], wanderfuehrer: ["weg", "Bücher und Touren daraus"],
+  trips: ["rueck", "Reisen, Mehrtagestouren, Alben"], places: ["rueck", "Zahlen, Leistung, Orte"], stats: ["rueck", "Zahlen, Leistung, Orte"], shared: ["rueck", "Fotos anderer Benutzer"],
+  gear: ["daten", "Räder, Schuhe, Ski mit Kilometerstand"],
+};
+const MORE_GRUPPEN = [["weg", "Unterwegs"], ["rueck", "Rückblick"], ["daten", "Daten"]];
 const MORE = [
+  ["plan", "Tour planen"],
+  ["wanderfuehrer", "Wanderführer"],
   ["trips", "Reisen"],
   ["places", "Orte"],
   ["shared", "Geteilte Fotos"],
+  ["gear", "Ausrüstung"],
   ["account", "Konto & Freigaben"],
   ["admin", "Verwaltung"],
 ];
 // Einträge, die unter „Konto & Verwaltung“ stehen (alles andere ist ein Hauptpunkt oben im Menü). 3.96.0: „Prüfen“ entfällt – die Prüfungen stehen in Verwaltung → Daten & Pflege.
 /* 3.118.0 „Darstellung“ (Automatisch / Handy / Computer) steht an zwei Orten und kommt aus einer Quelle: im Blatt „Mehr“ (Betrachter und Konten ohne Anmeldung erreichen die Seite „Konto & Freigaben“ nicht, ein Gerät in der falschen Darstellung bliebe sonst gefangen) und auf der Seite „Konto & Freigaben“ (am Computer der einzige Weg zurück). */
 const viewModeRow = () =>
-  `<div class="chips chwrap" role="group" aria-label="Darstellung">${[
+  `<div class="chips chwrap" role="group" aria-label="Oberfläche für">${[
     ["auto", "Automatisch"],
     ["mobile", "Handy"],
     ["desktop", "Computer"],
@@ -160,6 +170,14 @@ const themaRow = () =>
   ]
     .map(([k, l]) => choiceChip("th", k, l, Thema.wahl() === k))
     .join("")}</div>`;
+/* 3.139.0: Sprachwahl am Handy im Blatt „Mehr“ (am Computer weiter in der Kopfzeile, 00-i18n.js) */
+const spracheRow = () => {
+  let cur = "de";
+  cur = document.documentElement.lang || cur;
+  return `<div class="chips chwrap" role="group" aria-label="Sprache" data-notr>${[["de", "Deutsch"], ["en", "English"], ["fr", "Français"], ["es", "Español"]]
+    .map(([k, l]) => choiceChip("lang", k, l, cur === k))
+    .join("")}</div>`;
+};
 const MORE_SET = ["account", "admin", "apptest"];
 const isViewer = () => !!(ME.user && ME.user.role === "viewer");
 function applyView() {
@@ -188,15 +206,20 @@ function applyView() {
     (inApp ? tab(T[0]) + tab(T[2]) + rec + tab(T[1]) : T.map(tab).join("")) +
     `<button id="tmore"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span>Mehr</span></button>`;
   $("#tmore").onclick = () => {
-    const items = isViewer() ? MORE.filter(x => ["trips", "places", "photos"].includes(x[0])) : MORE,       // „photos“ steht nur in der Android-App unter „Mehr“ (dort ist „Aufzeichnen“ der mittlere Reiter)
-      lnk = ([k, l]) => `<a class="btn alt" href="#/${k}">${l}</a>`,
+    const items = isViewer() ? MORE.filter(x => ["trips", "places", "stats", "gear", "photos"].includes(x[0])) : MORE,       // „photos“ steht nur in der Android-App unter „Mehr“ (dort ist „Aufzeichnen“ der mittlere Reiter)
+      lnk = ([k, l]) => `<a class="btn alt" href="#/${k}"><b>${l}</b>${MORE_INFO[k] ? `<small>${MORE_INFO[k][1]}</small>` : ""}</a>`,
       main = items.filter(x => !MORE_SET.includes(x[0])),
       sett = items.filter(x => MORE_SET.includes(x[0]));
-    const m2 = uiModal(`<h3>Mehr</h3><div class="moregrid">${main.map(lnk).join("")}</div>
+    const gruppen = MORE_GRUPPEN.map(([g, titel]) => [titel, main.filter(x => ((MORE_INFO[x[0]] || ["daten"])[0]) === g)])
+      .filter(x => x[1].length)
+      .map(([titel, l]) => `<h4 class="m16-0-6">${titel}</h4><div class="moregrid morel">${l.map(lnk).join("")}</div>`)
+      .join("");
+    const m2 = uiModal(`<h3>Mehr</h3>${gruppen}
       ${typeof slPgSheet === "function" ? slPgSheet() : ""}
-      ${sett.length ? `<h4 class="m16-0-6">Konto &amp; Verwaltung</h4><div class="moregrid sm">${sett.map(lnk).join("")}</div>` : ""}
-      <h4 class="m16-0-6">Darstellung</h4>${viewModeRow()}${tlFotosChk()}
-      <h4 class="m16-0-6">Erscheinungsbild</h4>${themaRow()}${wkZeile()}
+      ${sett.length ? `<h4 class="m16-0-6">Konto &amp; Verwaltung</h4><div class="moregrid sm morel">${sett.map(lnk).join("")}</div>` : ""}
+      <h4 class="m16-0-6">Oberfläche für</h4>${viewModeRow()}${tlFotosChk()}
+      <h4 class="m16-0-6">Erscheinungsbild</h4>${themaRow()}
+      <h4 class="m16-0-6">Sprache</h4>${spracheRow()}${wkZeile()}
       <div class="row mt16"><button class="btn alt sm" id="mab">ℹ️ Info: Version &amp; Ersteller</button></div>
       ${ME.user ? `<div class="row mt16"><button class="btn alt" id="mlo">Abmelden (${esc(ME.user.name)})</button></div>` : ""}
       <div class="uifoot"><button class="btn ghost" id="mx">Schließen</button></div>`);                            // 3.113.2: wie bei den Menüs der Tourseite
@@ -220,6 +243,7 @@ function applyView() {
           Thema.setzen(b.dataset.th);
         })
     );
+    m2.querySelectorAll("[data-lang]").forEach(b => (b.onclick = () => window.setLang(b.dataset.lang)));
     if ($("#mlo")) $("#mlo").onclick = doLogout;
     m2.querySelector("#mab").onclick = () => (m2.remove(), aboutBox());
   };
@@ -304,7 +328,7 @@ VIEWS.account = async () => {
     `<div class="sec mt0"><h2>Konto &amp; Freigaben</h2><span class="sub">${esc(me.name)} · ${adm ? "Administrator" : "Benutzer"}</span></div>
    <div class="grid g2"><div class="panel"><h2>Passwort ändern</h2><div class="field"><label>Altes Passwort</label><input id="pw0" type="password" autocomplete="current-password"></div><div class="field"><label>Neues Passwort (mind. 8 Zeichen)</label><input id="pw1" type="password" autocomplete="new-password"></div>
      <div class="row"><button class="btn" id="pwb">Ändern</button><span id="pwm" class="mut"></span></div></div>
-    <div class="panel"><h2>Darstellung</h2><p class="mut">Gilt nur auf diesem Gerät.</p>${viewModeRow()}${tlFotosChk()}<h4 class="m16-0-6">Erscheinungsbild</h4>${themaRow()}${wkZeile()}</div></div>
+    <div class="panel"><h2>Dieses Gerät</h2><p class="mut">Gilt nur auf diesem Gerät.</p><h4 class="m16-0-6">Oberfläche für</h4>${viewModeRow()}${tlFotosChk()}<h4 class="m16-0-6">Erscheinungsbild</h4>${themaRow()}${wkZeile()}</div></div>
    <div class="sec"><h2>Fotos freigeben</h2><span class="sub">Andere Benutzer können freigegebene Fotos ansehen und in ihre Bibliothek übernehmen. Deine Originale bleiben bei dir.</span></div>
    <div class="grid g2"><div class="panel"><h2>Neue Freigabe</h2>
      <div class="field"><label>Für</label><select id="gg"><option value="*">Alle Benutzer</option>${others.map(u => `<option value="${esc(u.uid)}">${esc(u.name)}</option>`).join("")}</select></div>

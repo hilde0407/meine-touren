@@ -1,6 +1,6 @@
 # Meine Touren – Handbuch
 
-**Für Anwenderinnen und Anwender · Stand: Version 3.138.0**
+**Für Anwenderinnen und Anwender · Stand: Version 3.139.0**
 
 Dieses Handbuch erklärt Schritt für Schritt, wie du mit **Meine Touren** arbeitest: Touren holen und importieren, ansehen, auswerten, mit Fotos verbinden, die Seiten nach deinem Geschmack gestalten und Links sicher teilen. Es richtet sich an Menschen, die die App benutzen – nicht an Entwickler.
 
@@ -155,14 +155,14 @@ Im Benutzermenü findest du **Konto & Freigaben**. Dort:
 
 * **Passwort ändern.**
 * **Zwei-Faktor-Anmeldung** ein- oder ausschalten (QR-Code mit einer Authenticator-App scannen, danach werden einmalig acht Wiederherstellungscodes angezeigt – gut aufbewahren).
-* **Darstellung:** **Automatisch**, **Handy** oder **Computer** als Auswahlreihe (der gewählte Eintrag ist gelb und trägt einen Haken; gilt nur auf diesem Gerät). Dieselbe Reihe steht am Handy im Blatt **Mehr**.
+* **Oberfläche für:** **Automatisch**, **Handy** oder **Computer** als Auswahlreihe (der gewählte Eintrag ist gelb und trägt einen Haken; gilt nur auf diesem Gerät). Dieselbe Reihe steht am Handy im Blatt **Mehr**.
 * **Fotos freigeben:** Andere Benutzer dürfen deine ganze Fotobibliothek oder nur die Fotos einer Tour sehen und in ihre Bibliothek übernehmen. Deine Originale bleiben bei dir.
 
 Auf der Anmeldeseite gibt es **Passwort vergessen?**. Das funktioniert, wenn der Administrator unter *Verwaltung → Allgemein → E-Mail-Versand* den E-Mail-Versand eingerichtet hat.
 
 ### 3.4 Sprache
 
-Oben rechts wählst du die Sprache: **DE**, **EN**, **FR** oder **ES**. Die Wahl gilt sofort.
+Die Sprache wählst du am Computer oben rechts (**DE**, **EN**, **FR**, **ES**), am Handy unter **Mehr → Sprache**. Die Wahl gilt sofort.
 
 ### 3.5 Hell und Dunkel
 
@@ -182,7 +182,7 @@ Die App folgt zunächst der **Einstellung deines Geräts** (hell oder dunkel). U
 
 ### 3.6 Smartphone- oder Computer-Ansicht
 
-Bis zu einer Breite von etwa 760 Pixeln schaltet die App automatisch in die Handy-Ansicht (Menü unten am Rand). Du kannst das unter „Konto & Freigaben → Darstellung“ oder im Blatt **Mehr** (Handy) festlegen; beide Stellen zeigen dieselbe Reihe **Automatisch / Handy / Computer**, damit auch Betrachter und Geräte ohne Benutzerverwaltung zurückfinden. Mehr dazu in [Kapitel 18](#k18).
+Bis zu einer Breite von etwa 760 Pixeln schaltet die App automatisch in die Handy-Ansicht (Menü unten am Rand). Du kannst das unter „Konto & Freigaben → Dieses Gerät → Oberfläche für“ oder im Blatt **Mehr** (Handy) festlegen; beide Stellen zeigen dieselbe Reihe **Automatisch / Handy / Computer**, damit auch Betrachter und Geräte ohne Benutzerverwaltung zurückfinden. Mehr dazu in [Kapitel 18](#k18).
 
 [↑ Inhaltsverzeichnis](#inhalt)
 
@@ -788,7 +788,7 @@ Ob eine Maus oder ein Touchpad benutzt wird, erkennt die App an der Art der Bewe
 
 * **Umbenennen**, **Schlagwörter & Alben …**, **Sportart ändern** (alle Sportarten, Favoriten-Sportarten zuerst, dann „Mehr …“ nach Kategorien; gilt auch nach dem Komoot-Abgleich, auf Wunsch auch bei Komoot geändert), **Namen passend zur Sportart:** Trägt eine lokale Tour noch ihren automatischen Standardnamen („Wanderung 19.05.2024 08:57“) und du änderst die Sportart (z. B. auf Gleitschirm), heißt sie danach „Gleitschirmflug 19.05.2024 08:57“ (gleiches Datum und gleiche Uhrzeit; im Ergebnis steht „Name angepasst: …“). Das Wort kommt aus dem Katalog der Sportarten (Vorgabename), derselbe für die Vorschläge im Umbenennen-Dialog. Eigene Namen und Komoot-Touren werden nie umbenannt; ändern der Sportart zurück stellt den Standardnamen wieder her.
 * **Streckenfarbe** (Farbe und Breite auf der Karte),
-* **Höhe korrigieren …** (aus dem Geländemodell; nicht bei Gleitschirmflügen, dort gilt die gemessene Flughöhe), **Höhe korrigieren (aus der Uhr) …** (Zepp),
+* **Höhe korrigieren …** – aus dem Geländemodell (nicht bei Gleitschirmflügen, dort gilt die gemessene Flughöhe) oder aus der Uhr (Zepp); gibt es beide Quellen, fragt die App nach,
 * **Track korrigieren** (Ausreißer angleichen, Fahrten herausrechnen; das Original bleibt erhalten, siehe „Ausreißer erkennen und angleichen“),
 * **Hochladen** (zu Strava, Komoot … – nur auf deinen Wunsch),
 * **Tour löschen** (rot, abgesetzt; entfernt die Tour nur aus Meine Touren und legt sie 30 Tage unter „Zuletzt gelöscht“ ab, siehe 15.6).
@@ -1122,7 +1122,7 @@ Der Baustein lässt sich mehrfach einfügen (z. B. oben „Beste“ als Show, we
 | --- | --- |
 | **Zahlen** (`#/stats`) | alle Bausteine der Statistik |
 | **Leistung** (`#/records`) | Bestwerte, „Leistung über die Jahre“ (Tempo, Aufstieg pro Stunde) und Puls (`#/records?sec=puls`; nur mit Pulsdaten) |
-| **Orte** (`#/places`) | Häufigste Startorte, Gipfel & Pässe, Neuland (Je Jahr, Größte Entdeckungen), Wetter (Temperatur, Extreme & Regen), Ausrüstung, in dieser Reihenfolge |
+| **Orte** (`#/places`) | Häufigste Startorte, Gipfel & Pässe, Neuland (Je Jahr, Größte Entdeckungen), in dieser Reihenfolge; oben rechts der Knopf **Ausrüstung** (eigene Seite) |
 
 Die Wanderführer stehen bei den **Touren** ([Abschnitt 4.7](#k4)).
 
@@ -1151,7 +1151,7 @@ Daneben **Jahresrückblick 2026** ([Kapitel 12](#k12)). Die Bausteine:
 
 ### 11.2 Orte
 
-Der Reiter **Orte** zeigt, wo du unterwegs warst, vom Wichtigsten zum Speziellen: **Häufigste Startorte** (braucht „Regionen bestimmen“ in der Verwaltung), **Gipfel & Pässe** („Gipfel bestimmen“), **Neuland** (Anteil der Strecke, der auf keiner früheren Tour lag; „Je Jahr“ und „Größte Entdeckungen“), **Wetter** (Temperatur, „Extreme & Regen“; „Wetter für alle Touren holen“) und **Ausrüstung** (Rad, Schuhe, Ski … mit Kilometerstand und Wechsel-Hinweis). Einige Abschnitte sind leer, bis du die genannten Auswertungen gestartet hast – sie brauchen Internet (Ortsnamen, Gipfel, Wetter).
+Der Reiter **Orte** zeigt, wo du unterwegs warst, vom Wichtigsten zum Speziellen: **Häufigste Startorte** (braucht „Regionen bestimmen“ in der Verwaltung), **Gipfel & Pässe** („Gipfel bestimmen“), **Neuland** (Anteil der Strecke, der auf keiner früheren Tour lag; „Je Jahr“ und „Größte Entdeckungen“), Oben rechts führt **Ausrüstung** zur eigenen Seite (Rad, Schuhe, Ski … mit Kilometerstand und Wechsel-Hinweis; am Handy auch unter **Mehr**). Das **Wetter** (Temperatur, „Extreme & Regen“; „Wetter für alle Touren holen“) steht unter dem Reiter **Leistung**. Einige Abschnitte sind leer, bis du die genannten Auswertungen gestartet hast – sie brauchen Internet (Ortsnamen, Gipfel, Wetter).
 
 ![Statistik, Orte](handbuch/bilder/24-statistik-auswertung.png)
 
@@ -1535,7 +1535,7 @@ Die Verwaltung sehen alle Benutzer außer Betrachtern, jeder für seine eigenen 
 
 * **Zustand:** Haken oder Warnzeichen für Komoot-Zugang, letzte Sicherung, Datenbank, freien Speicher sowie den **Arbeitsspeicher der App** („640 MB (16 % von 4,0 GB)“; Warnzeichen ab 75 % des Container- bzw. Rechnerlimits). Darunter der Schalter **Statistiken vorrechnen** (Standard an, speichert sofort): Die App rechnet Tempo, Puls, Neuland, Wiederholungen und den Wanderführer-Abgleich nach dem Start im Hintergrund vor, aber nie bei knappem Arbeitsspeicher (unter 300 MB oder 15 % frei). Aus: die Seiten rechnen erst beim Öffnen. Für Tests und Diagnose: Umgebungsvariable `MT_NO_WARM=1` schaltet das Vorrechnen ganz ab.
 * **Datenpflege (Zeile):** Im Zustand, unter den Haken, steht **Datenpflege: n Vorschläge** mit dem Link **Zur Datenpflege**. Es ist dieselbe Zahl wie im Kopf des Reiters „Daten & Pflege“ (die Summe aller Zeilen dort, ohne den Hinweis „Fotos ohne Ort“). Gibt es nichts zu tun, steht dort „nichts zu tun“; wurde noch nie geprüft, „noch nicht geprüft“. Der Link öffnet den Reiter **Daten & Pflege**.
-* **Updates:** zeigt die installierte und die neueste Version auf GitHub. **Neue Version prüfen** fragt sofort nach (derselbe Knopf steht auch ganz oben in der Verwaltung und zeigt das Ergebnis dort an, ohne die Nummer zu wiederholen; die Versionsnummer steht nur hier, bei „Installiert:“, auch wenn ein anderer Reiter offen ist). Die Karte „Updates“ ist immer da: Ist die Prüfung nicht möglich (kein Internet, GitHub nicht erreichbar, Server antwortet nicht), steht dort „Die Prüfung ist gerade nicht möglich (Grund)“, und der Knopf bleibt für einen neuen Versuch bedienbar; „Regelmäßig (alle 6 Stunden) auf neue Versionen prüfen“ kannst du einschalten. Administratoren installieren neue Versionen auf den meisten Installationen per Knopfdruck; bei Docker nennt die App nur den Befehl. Vor jedem Update gibt es automatisch eine Sicherung.
+* **Updates:** zeigt die installierte und die neueste Version auf GitHub. **Neue Version prüfen** fragt sofort nach (die Versionsnummer steht bei „Installiert:“). Die Karte „Updates“ ist immer da: Ist die Prüfung nicht möglich (kein Internet, GitHub nicht erreichbar, Server antwortet nicht), steht dort „Die Prüfung ist gerade nicht möglich (Grund)“, und der Knopf bleibt für einen neuen Versuch bedienbar; „Regelmäßig (alle 6 Stunden) auf neue Versionen prüfen“ kannst du einschalten. Administratoren installieren neue Versionen auf den meisten Installationen per Knopfdruck; bei Docker nennt die App nur den Befehl. Vor jedem Update gibt es automatisch eine Sicherung.
 * **Protokoll:** Meldungen der Hintergrundarbeiten.
 * **Heimatort und Puls:** Heimatort suchen und wählen (wird sofort gespeichert); **Maximalpuls (bpm)** für die Pulszonen (leer = 185 bzw. der höchste gemessene Wert).
 * **Seitenanordnung:** **Alle Seiten auf Werkseinstellung zurücksetzen …** (mit Rückfrage und dem Kontrollkästchen „Auch meine eigenen Ansichten löschen“, siehe 13.7). Touren, Ziele und Einstellungen bleiben unberührt.
@@ -1728,13 +1728,15 @@ Auch im Handy-Browser passt sich die Oberfläche an: unten die Leiste mit **Übe
 <img src="handbuch/bilder/55-handy-mehr.png" width="230" alt="Handy: Menü Mehr">
 </p>
 
-*Abbildung 70: Höhenprofil und Herzfrequenz am Handy; rechts das Menü „Mehr“ mit Reisen, Statistik, Verwaltung und der Reihe „Darstellung: Automatisch / Handy / Computer“.*
+*Abbildung 70: Höhenprofil und Herzfrequenz am Handy; rechts das Menü „Mehr“.*
 
 <p align="center">
 <img src="handbuch/bilder/62-handy-kennzahl-ausruestung.png" width="230" alt="Handy: Eigene Kennzahl und Ausrüstung">
 </p>
 
 *Abbildung 71: Eigene Kennzahl und Ausrüstung am Handy.*
+
+**„Mehr“ am Handy:** eine Liste in den Gruppen **Unterwegs** (Tour planen, Wanderführer), **Rückblick** (Reisen, Statistik, Geteilte Fotos), **Daten** (Ausrüstung) und **Konto & Verwaltung**, darunter **Oberfläche für**, **Erscheinungsbild** und **Sprache**.
 
 **Tour am Handy:** Statt vieler einzelner Knöpfe gibt es drei große: **Ansehen**, **Teilen & Export**, **Bearbeiten**. Ihre Menüs und das Blatt **Mehr** enden mit **Schließen**. **Bedienflächen** (Knöpfe, Sterne, Kontrollkästchen, Lawinenwarnstufe, Punkte im Diagramm „Durchschnittspuls je Tour“, die Knöpfe der 3D-Bedienleiste) sind am Handy mindestens 44 Pixel groß, Hilfetexte mindestens 13 Pixel hoch. **Kennzahlen** stehen am Handy in **drei Spalten** (Tourseite, Ski-Seite, Flug-Seite, Tagesübersicht, Baustein „Letzter Skitag").
 

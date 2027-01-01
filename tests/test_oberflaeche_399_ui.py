@@ -93,13 +93,13 @@ def test_wanderfuehrer_knopf_in_der_tourenliste(pw, app, breite, schema):
         b.close()
 
 
-def test_wanderfuehrer_nicht_mehr_unter_mehr_und_statistik(pw, app):
+def test_wanderfuehrer_unter_mehr_nicht_in_der_statistik(pw, app):
     b, pg = seite(pw, app, 390, "light", "dash")
     try:
         pg.locator("#tmore").click()
         pg.wait_for_selector(".uimod .moregrid a", timeout=T)
         links = pg.evaluate("() => [...document.querySelectorAll('.uimod .moregrid a')].map(a => a.getAttribute('href'))")
-        assert "#/wanderfuehrer" not in links and "#/trips" in links, links
+        assert "#/wanderfuehrer" in links and "#/trips" in links, links      # 3.139.0: auch unter „Mehr“
         pg.keyboard.press("Escape")
         for weg in ("stats", "records", "places"):
             gehe(pg, weg)
@@ -129,7 +129,7 @@ REITER = """() => { const n = document.querySelector('#main .segtabs'), a = [...
   return {texte: a.map(x => x.textContent.trim()), on: a.filter(x => x.classList.contains('on')).map(x => x.textContent.trim()), hrefs: a.map(x => x.getAttribute('href')),
           zeilen: new Set(a.map(x => Math.round(x.getBoundingClientRect().top))).size, innen: a.every(x => { const q = x.getBoundingClientRect(); return q.left >= -0.5 && q.right <= innerWidth + 0.5; }),
           sw: n.scrollWidth, cw: n.clientWidth, minh: Math.min(...a.map(x => x.getBoundingClientRect().height)), links: Math.round(r.left), rechts: Math.round(r.right)}; }"""
-ERWARTET = {"records": ["Bestwerte", "Leistung über die Jahre", "Puls", "Zeit in den Pulszonen", "Die anstrengendsten Touren"], "places": ["Häufigste Startorte", "Gipfel & Pässe", "Wetter", "Ausrüstung"]}
+ERWARTET = {"records": ["Bestwerte", "Leistung über die Jahre", "Puls", "Zeit in den Pulszonen", "Die anstrengendsten Touren", "Wetter"], "places": ["Häufigste Startorte", "Gipfel & Pässe"]}      # 3.139.0: Wetter unter „Leistung“, Ausrüstung eigene Seite
 UEBERSCHRIFTEN = "() => [...document.querySelectorAll('#main h2')].map(h => (h.dataset.de || h.textContent).trim())"
 
 
@@ -141,8 +141,6 @@ def test_statistik_drei_reiter(pw, app, breite, schema):
         for weg, aktiv in (("stats", "Zahlen"), ("records", "Leistung"), ("places", "Orte")):
             gehe(pg, weg)
             pg.wait_for_selector("#main .segtabs", timeout=T)
-            if weg == "places":
-                pg.wait_for_selector("#gearsec h2, #gearsec .panel, #gearsec .sec", timeout=T)
             settled(pg)
             r = pg.evaluate(REITER)
             assert r["texte"] == ["Zahlen", "Leistung", "Orte"] and r["on"] == [aktiv], (weg, r)
@@ -167,8 +165,6 @@ def test_statistik_jeder_alte_abschnitt_in_genau_einem_reiter(pw, app):
         for weg in ("stats", "records", "places"):
             gehe(pg, weg)
             pg.wait_for_selector("#main .segtabs", timeout=T)
-            if weg == "places":
-                pg.wait_for_selector("#gearsec h2, #gearsec .panel, #gearsec .sec", timeout=T)
             if weg == "records":
                 pg.wait_for_selector("#lstp h2", timeout=T)
             settled(pg)
@@ -176,15 +172,16 @@ def test_statistik_jeder_alte_abschnitt_in_genau_einem_reiter(pw, app):
                 pg.wait_for_function("(erw) => { const w = (" + UEBERSCHRIFTEN + ")(); return erw.every(h => w.includes(h)); }", arg=ERWARTET[weg], timeout=T)
             wo[weg] = pg.evaluate(UEBERSCHRIFTEN)
         for h in ("Bestwerte", "Bestwerte gesamt", "Höchste Punkte", "Nach Wochentag", "Je Sportart", "Leistung über die Jahre", "Tempo", "Aufstieg pro Stunde", "Puls", "Zeit in den Pulszonen",
-                  "Durchschnittspuls je Tour", "Die anstrengendsten Touren"):
+                  "Durchschnittspuls je Tour", "Die anstrengendsten Touren", "Wetter", "Bei welcher Temperatur bist du unterwegs?", "Extreme & Regen"):
             assert h in wo["records"] and h not in wo["stats"] + wo["places"], (h, wo)
-        for h in ("Häufigste Startorte", "Gipfel & Pässe", "Wetter", "Bei welcher Temperatur bist du unterwegs?", "Extreme & Regen", "Ausrüstung"):
+        for h in ("Häufigste Startorte", "Gipfel & Pässe"):
             assert h in wo["places"] and h not in wo["stats"] + wo["records"], (h, wo)
         # Reihenfolge in „Orte“: Wichtiges zuerst
-        pos = [wo["places"].index(h) for h in ("Häufigste Startorte", "Gipfel & Pässe", "Wetter", "Ausrüstung")]
+        pos = [wo["places"].index(h) for h in ("Häufigste Startorte", "Gipfel & Pässe")]
+        assert "Ausrüstung" not in wo["places"]
         assert pos == sorted(pos), wo["places"]
         if "Neuland" in wo["places"]:
-            assert wo["places"].index("Gipfel & Pässe") < wo["places"].index("Neuland") < wo["places"].index("Wetter"), wo["places"]
+            assert wo["places"].index("Gipfel & Pässe") < wo["places"].index("Neuland"), wo["places"]
         # Reihenfolge in „Leistung“
         pos = [wo["records"].index(h) for h in ("Bestwerte", "Leistung über die Jahre", "Puls")]
         assert pos == sorted(pos), wo["records"]
@@ -213,9 +210,9 @@ def test_statistik_alte_adressen(pw, app):
             pg.wait_for_function("(n) => location.hash === n", arg=neu, timeout=T)
             quiet(pg)
         # Sprung zum Abschnitt
-        gehe(pg, "places?sec=ausruestung")
+        pg.evaluate("() => { location.hash = '#/places?sec=ausruestung'; }")      # 3.139.0: alte Adresse führt auf die eigene Seite
+        pg.wait_for_function("() => location.hash === '#/gear'", timeout=T)
         pg.wait_for_selector("#gearsec", timeout=T)
-        pg.wait_for_function("() => { const r = document.querySelector('#gearsec').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }", timeout=T)
         assert not pg.errors, pg.errors
     finally:
         b.close()
@@ -337,9 +334,9 @@ def test_wegangaben_nennen_die_neuen_reiter():
 
 def test_version_und_dokumente_399():
     from app import config
-    assert config.VERSION.startswith("3.138.0 · Meine Touren")
-    assert 'SL_APPV = "3.138.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v302"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
+    assert config.VERSION.startswith("3.139.0 · Meine Touren")
+    assert 'SL_APPV = "3.139.0"' in (ROOT / "app" / "static" / "js" / "54-ansichten.js").read_text(encoding="utf-8")
+    assert 'const V = "mt-v303"' in (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
     assert (ROOT / "docs" / "versionen" / "3.99.0.md").read_text(encoding="utf-8").startswith("# 3.99.0")
     assert "Version 3.99.0" in (ROOT / "docs" / "VERSIONSVERLAUF.md").read_text(encoding="utf-8")
     assert "[3.99.0](3.99.0.md)" in (ROOT / "docs" / "versionen" / "README.md").read_text(encoding="utf-8")

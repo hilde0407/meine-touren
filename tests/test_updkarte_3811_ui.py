@@ -167,24 +167,14 @@ def test_echter_server_ohne_internet(pw, app):
 
 
 @pytest.mark.parametrize("breite", [390, 1280])
-def test_knopf_im_kopf(pw, app, breite):
+def test_hinweis_im_kopf(pw, app, breite):
+    """3.139.0: im Kopf der Verwaltung kein zweiter Prüfknopf mehr, nur der Hinweis auf eine neuere Version mit Sprung zur Karte."""
     pg = _admin(pw, app, breite, "neu")
     try:
-        k = pg.locator("#updk")
-        expect(k).to_be_visible(timeout=TL); expect(k).to_have_text("Neue Version prüfen")
-        # liegt unter der Überschrift „Verwaltung“, oberhalb der Reiter (die Versionsnummer steht nur noch in der Karte „Updates“, 3.118.0)
-        y = pg.evaluate("() => [document.querySelector('.sec.admin').getBoundingClientRect().bottom, document.querySelector('#updk').getBoundingClientRect().top, document.querySelector('#atabs').getBoundingClientRect().top]")
-        assert y[0] <= y[1] + 2 and y[1] < y[2], y
         expect(pg.locator("#updkmsg")).to_contain_text("9.9.9", timeout=TL)
-        # anderer Reiter: Ergebnis steht trotzdem im Kopf; „zur Karte“ führt in den Reiter Allgemein
+        expect(pg.locator("#updk")).to_have_count(0)
         pg.locator('#atabs [data-t="sicher"]').click()
         expect(pg.locator('.atab[data-t="allgemein"]')).to_be_hidden()
-        pg.zustand["modus"] = "gut"
-        k.click()
-        expect(pg.locator("#updkmsg")).to_contain_text("aktuell", timeout=TL)
-        assert sum("force=1" in c for c in pg.calls) == 1, pg.calls
-        pg.zustand["modus"] = "neu"
-        k.click()
         pg.locator("#updgo").click()
         expect(pg.locator('.atab[data-t="allgemein"]')).to_be_visible(timeout=TL)
         expect(pg.locator("#updcard")).to_be_in_viewport(timeout=TL)
@@ -197,13 +187,10 @@ def test_knopf_im_kopf(pw, app, breite):
         pg.browser_.close()
 
 
-def test_kopfknopf_bei_fehler(pw, app):
+def test_kopf_still_bei_fehler(pw, app):
     pg = _admin(pw, app, 390, "fehler")
     try:
-        expect(pg.locator("#updkmsg")).to_contain_text("nicht möglich", timeout=TL)
-        pg.zustand["modus"] = "gut"
-        pg.locator("#updk").click()
-        expect(pg.locator("#updkmsg")).to_contain_text("aktuell", timeout=TL)
-        expect(pg.locator("#updinfo")).to_contain_text("aktuell")
+        expect(pg.locator("#updinfo")).to_contain_text("nicht möglich", timeout=TL)
+        expect(pg.locator("#updkmsg")).to_have_text("")
     finally:
         pg.browser_.close()

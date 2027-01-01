@@ -2,6 +2,17 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.139.0 – Bedienung geordnet und vereinheitlicht
+
+- **„Mehr“ am Handy** ist eine geordnete Liste mit Erklärzeile (Unterwegs, Rückblick, Daten, Konto & Verwaltung). Neu darin: **Tour planen**, **Wanderführer**, **Ausrüstung** und die **Sprache** (vorher oben in der Kopfzeile).
+- „Darstellung“ (Automatisch / Handy / Computer) heißt jetzt **Oberfläche für**, damit es nicht mit dem **Erscheinungsbild** (hell/dunkel) verwechselt wird.
+- **Ausrüstung** hat eine eigene Seite; **Wetter** steht unter Statistik › Leistung. „Orte“ zeigt nur noch Orte.
+- Tour bearbeiten: **Höhe korrigieren …** steht nur noch einmal im Menü (bei Bedarf fragt die App nach der Quelle). **Hochladen …** liegt bei „Teilen & Export“.
+- Verwaltung: **Neue Version prüfen** nur noch einmal; Verbindungsfehler in Worten. „Standard wiederherstellen“ bei den Geräten steht unten.
+- Statistik › Leistung: dasselbe Sportart-Feld wie in Tourenliste und „Zahlen“.
+- Karte am Handy: „Filter & Ebenen“ öffnet ein Blatt statt mehrerer Kästen.
+- Behoben: Am Handy waren „Diashow“ (Tour ohne Fotos) und „Gebiet ansehen“ sichtbar, obwohl sie ausgeblendet sein sollten. „Reise erstellen“ steht wieder unter einer Überschrift.
+
 ## Version 3.138.0 – Zufalls-Diashow in der Reise
 
 - In der Ansicht einer Reise (oder Mehrtagestour) gibt es bei den Fotos neben „Diashow starten“ den Knopf **Zufalls-Diashow**: nur die Fotos dieser Reise, in zufälliger Reihenfolge.

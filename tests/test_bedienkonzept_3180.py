@@ -18,7 +18,7 @@ def test_version_nur_in_der_karte_updates():
     assert 'id="ver"' not in v and '$("#ver")' not in e                      # Kopf der Verwaltung zeigt keine Versionsnummer mehr
     assert "✓ aktuell</span> (" not in e                                     # Meldung im Kopf wiederholt sie nicht
     assert "Installiert: <b>${esc(u.current)}</b>" in e                     # die eine Stelle: Karte „Updates“
-    assert 'id="updk"' in v and 'id="ucheck"' in e                           # Prüfknopf bleibt an beiden Stellen (Regel „Nach einer neuen App-Version fragen“)
+    assert 'id="updk"' not in v and 'id="updkmsg"' in v and 'id="ucheck"' in e                       # 3.139.0: der Prüfknopf steht nur noch in der Karte „Updates“
 
 
 def test_auswahl_ist_chip_reihe_nicht_gelbe_knopfreihe():

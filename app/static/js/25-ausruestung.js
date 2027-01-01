@@ -60,13 +60,15 @@ async function gearPanel() {
   $("#gnew").onclick = () => gearForm(null, gearPanel);
   root.querySelectorAll("[data-g]").forEach(r => (r.style.cursor = "pointer") && (r.onclick = () => gearForm(list.find(g => g.id === +r.dataset.g), gearPanel)));
 }
+/* 3.139.0: Ausrüstung ist eine eigene Seite („Mehr“ → Ausrüstung), nicht mehr unten auf „Statistik → Orte“; alte Adressen (#/places?sec=ausruestung) leiten um. */
+VIEWS.gear = async () => {
+  $("#main").innerHTML = `<div class="row"><a class="back" href="#/places">‹ Orte</a></div><div id="gearsec" data-sec="ausruestung"></div>`;
+  await gearPanel();
+};
 const _places25 = VIEWS.places;
 VIEWS.places = async (...a) => {
+  if (/[?&]sec=ausruestung/.test(location.hash)) { location.replace("#/gear"); return; }
   await _places25(...a);
-  const host = $("#plb") || $("#main");
-  if (!host || $("#gearsec")) return;
-  host.insertAdjacentHTML("beforeend", `<div id="gearsec" data-sec="ausruestung"></div>`);
-  gearPanel().catch(() => {});
 };
 
 /* ---------- Tourdetail: zugeordnete Ausrüstung ---------- */

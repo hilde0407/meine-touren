@@ -127,9 +127,9 @@ def test_karte_kategorien_gruppen_und_farben(pw, app):
         quiet(pg, 2000)
         assert [s for s in pg.eval_on_selector_all("#sts option", "l => l.map(x => x.value)") if s and s != "__pick"] == auswahl
         pg.goto(app + "/#/records?s=")
-        pg.wait_for_selector('a.chip[href^="#/records?s="]', timeout=TL)
+        pg.wait_for_selector("#rsp", state="attached", timeout=TL)        # 3.139.0: Auswahlfeld statt Chip-Links
         quiet(pg, 2000)
-        hrefs = pg.eval_on_selector_all('a.chip[href^="#/records?s="]', "l => l.map(x => decodeURIComponent(x.getAttribute('href').split('s=')[1]))")
+        hrefs = pg.eval_on_selector_all("#rsp option", "l => l.map(x => x.value)")
         assert [h for h in hrefs if h] == auswahl
         assert not errs, errs
     finally:

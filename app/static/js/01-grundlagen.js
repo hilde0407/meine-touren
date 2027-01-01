@@ -952,7 +952,7 @@ async function route() {
     if (m && m[1] === "pulse") history.replaceState(null, "", "#/records?" + (new URLSearchParams(m[2].replace(/^\?/, "")).get("y") ? "py=" + new URLSearchParams(m[2].replace(/^\?/, "")).get("y") + "&" : "") + "sec=puls");       // 3.99.0: „Puls“ ist ein Abschnitt der Seite „Leistung“
     if (m && m[1] === "stats" && /[?&]tab=/.test(m[2])) {                                                                      // 3.99.0: Statistik hat drei Reiter (Zahlen, Leistung, Orte); Kennungen der Reiter führen auf die jeweilige Seite
       const u = new URLSearchParams(m[2].replace(/^\?/, "")),
-        z = {zahlen: "stats", uebersicht: "stats", leistung: "records", bestwerte: "records", puls: "records?sec=puls", orte: "places", ausruestung: "places?sec=ausruestung", wanderfuehrer: "wanderfuehrer"}[u.get("tab")] || "stats";
+        z = {zahlen: "stats", uebersicht: "stats", leistung: "records", bestwerte: "records", puls: "records?sec=puls", orte: "places", ausruestung: "gear", wanderfuehrer: "wanderfuehrer"}[u.get("tab")] || "stats";
       u.delete("tab");
       history.replaceState(null, "", "#/" + z + (u.toString() ? (z.includes("?") ? "&" : "?") + u : ""));
     }
