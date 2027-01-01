@@ -19,7 +19,7 @@ db.init()
 now = int(time.time())
 def line(lat, lon, n=60):
     return [[round(lat + j * 0.0005, 5), round(lon + j * 0.0004, 5)] for j in range(n)]
-db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", ("Rother Allgäu", "Rhein-Wisper-Glück über den Hügeln", json.dumps(line(47.5, 11.0)), 3.0, 200))
+db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", ("Rosner Allgäu", "Rhein-Wisper-Glück über den Hügeln", json.dumps(line(47.5, 11.0)), 3.0, 200))
 for tid, name, n, k in (("voll", "Mittwochsrunde", 60, 1), ("teil", "Kurzer Lauf mit einem ziemlich langen Namen für das Handy", 45, 2)):
     ts = now - 86400 * k
     db.execute("INSERT INTO tours(id,name,sport,start_ts,end_ts,dist_m,dur_s,status) VALUES(?,?,?,?,?,?,?,?)", (tid, name, "hike", ts, ts + 3600, 3000, 3600, "x"))

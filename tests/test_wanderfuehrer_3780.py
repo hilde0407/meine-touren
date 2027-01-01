@@ -9,7 +9,7 @@ from app import db
 
 
 def _aufbau():
-    db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", ("Rother Test", "Buchtour A", json.dumps(_line(47.5, 11.0)), 3.0, 100))
+    db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", ("Rosner Test", "Buchtour A", json.dumps(_line(47.5, 11.0)), 3.0, 100))
     now = int(time.time())
     _tour("voll", "Irgendein Lauf", now - 86400, 47.5, 11.0)
     _tour("teil", "Nur ein Stück", now - 86400 * 2, 47.5, 11.0, n=45)         # deckt 75 % ab: unter der Schwelle 85 %

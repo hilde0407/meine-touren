@@ -26,7 +26,7 @@ def tour(tid, name, **kw):
     routes.store(tid, loop(**kw))
 tour("z1", "Meine Runde am See")
 tour("z2", "Ganz woanders", lat0=49.5, lng0=9.0)
-for b, t in (("Rother Beispielland", "Seenrunde mit Gipfelblick"), ("Zweites Beispielbuch", "Gipfelrunde")):
+for b, t in (("Rosner Beispielland", "Seenrunde mit Gipfelblick"), ("Zweites Beispielbuch", "Gipfelrunde")):
     db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (b, t, json.dumps([[a, c, d] for a, c, d, _ in loop()]), 6.0, 200))
 db.execute("INSERT INTO plans(name,sport,pts,km,ts) VALUES('Geplante Runde','hike',?,6.0,1750000000)", (json.dumps([[a, c, d] for a, c, d, _ in loop()]),))
 """
@@ -99,7 +99,7 @@ def test_treffer_sichtbar(app, pw, width, scheme):
         pg.wait_for_selector("#imbuch", timeout=ms(15000))
         txt = pg.inner_text("#imbuch")
         assert txt.startswith("Aus dem Wanderführer: ") and " · " in txt
-        assert "Seenrunde mit Gipfelblick (Rother Beispielland)" in txt and "Gipfelrunde (Zweites Beispielbuch)" in txt
+        assert "Seenrunde mit Gipfelblick (Rosner Beispielland)" in txt and "Gipfelrunde (Zweites Beispielbuch)" in txt
         assert pg.locator("#imbuch").count() == 1
         assert pg.evaluate("() => document.querySelector('#tmeta').nextElementSibling.id") == "imbuch"      # direkt unter Sportart/Datum
         assert pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")          # kein Seitenüberlauf (390 px)
@@ -126,7 +126,7 @@ def test_englisch(app, pw):
         pg.reload(); quiet(pg, 1500)
         pg.wait_for_selector("#imbuch", timeout=ms(15000))
         txt = pg.inner_text("#imbuch")
-        assert txt.startswith("From the guidebook: ") and "Seenrunde mit Gipfelblick (Rother Beispielland)" in txt
+        assert txt.startswith("From the guidebook: ") and "Seenrunde mit Gipfelblick (Rosner Beispielland)" in txt
     finally:
         pg.browser_.close()
 

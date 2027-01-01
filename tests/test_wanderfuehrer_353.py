@@ -32,7 +32,7 @@ def _png(w=900, h=1300, color=(30, 90, 140)):
     return b.getvalue()
 
 
-def _book(book="Rother Testgebirge", n=3, lat=47.5, lon=11.0, ele=True):
+def _book(book="Rosner Testgebirge", n=3, lat=47.5, lon=11.0, ele=True):
     for i in range(n):
         pts = [[round(lat + i * 0.02 + j * 0.0005, 5), round(lon + j * 0.0004, 5)] for j in range(60)]
         db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, f"{i + 1} Tour {i + 1}", json.dumps(pts), 3.0 + i, 200 + 10 * i if ele else None))
@@ -170,7 +170,7 @@ def test_schema_idempotent():
 
 def test_antwortgroesse_5_buecher_80_touren():
     for k in range(5):
-        _book(f"Rother Band {k + 1}", n=80, lat=45.0 + k)
+        _book(f"Rosner Band {k + 1}", n=80, lat=45.0 + k)
     now = int(time.time())
     for i in range(40):                                       # 40 eigene Touren, je eine auf einer Buchtour von Band 1
         tid = f"m{i}"
@@ -198,7 +198,7 @@ def test_oberflaeche_service_worker_und_rechte_liste():
     assert main.VIEWER_GET.match("/api/guides/progress") and main.VIEWER_GET.match("/api/guides/cover")
     assert not main.VIEWER_GET.match("/api/guides") and not main.VIEWER_GET.match("/api/guides/book:x")
     sw = (ROOT / "app" / "static" / "sw.js").read_text(encoding="utf-8")
-    assert 'const V = "mt-v303"' in sw and 'p === "/api/guides/cover" && u.searchParams.get("v")' in sw
+    assert 'const V = "mt-v304"' in sw and 'p === "/api/guides/cover" && u.searchParams.get("v")' in sw
     js = (ROOT / "app" / "static" / "js" / "10-auswertung.js").read_text(encoding="utf-8")
     assert "const GF_BLOCK = 60" in js and "createImageBitmap" in js and "400 / Math.max" in js
     assert "https://" not in js.split("3.53.0 Wanderführer übersichtlich")[1]                # nichts aus dem Netz (Titelbilder wählt der Benutzer selbst)

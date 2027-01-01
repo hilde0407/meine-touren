@@ -34,7 +34,7 @@ def _line(lat, lon, n=60):
     return [[round(lat + j * 0.0005, 5), round(lon + j * 0.0004, 5)] for j in range(n)]
 
 
-def _book(book="Rother Testgebirge", n=3, lat=47.5, lon=11.0):
+def _book(book="Rosner Testgebirge", n=3, lat=47.5, lon=11.0):
     for i in range(n):
         db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, f"{i + 1} Tour {i + 1}", json.dumps(_line(lat + i * 0.02, lon)), 3.0 + i, 200 + 10 * i))
     return book
@@ -78,7 +78,7 @@ def _tours(book=None):
 
 # ------------------------------------------------------------------ Ordner
 def test_ordner_anlegen_namen_und_loeschen_behaelt_buecher():
-    a, b = _book("Rother Allgäu"), _book("Rother Harz", lat=51.7)
+    a, b = _book("Rosner Allgäu"), _book("Rosner Harz", lat=51.7)
     with _client() as c:
         assert c.get("/api/guides/folders").json()["folders"] == []
         assert c.post("/api/guides/folders", json={"name": "  Süddeutschland   Wanderungen "}).json()["name"] == "Süddeutschland Wanderungen"
@@ -113,7 +113,7 @@ def test_ordner_anlegen_namen_und_loeschen_behaelt_buecher():
 
 
 def test_buch_loeschen_raeumt_ordnerzuordnung_auf_und_leere_ordner_bleiben():
-    a = _book("Rother Allgäu")
+    a = _book("Rosner Allgäu")
     with _client() as c:
         c.post("/api/guides/folders", json={"name": "Leer"})
         c.post("/api/guides/folders/move", json={"books": [a], "folder": "Süd"})
@@ -149,20 +149,20 @@ def test_ordner_rechte_betrachter_liest_schreibt_nicht():
 
 # ------------------------------------------------------------------ Buch und Buchtour
 def test_buch_umbenennen_titelbild_und_ordner_folgen():
-    a = _book("Rother Allgäu")
-    _book("Rother Harz", lat=51.7)
+    a = _book("Rosner Allgäu")
+    _book("Rosner Harz", lat=51.7)
     with _client() as c:
         c.post("/api/guides/cover", params={"book": a}, files={"file": ("x.png", _png(), "image/png")})
         c.post("/api/guides/folders/move", json={"books": [a], "folder": "Süd"})
-        assert c.post("/api/guides/book/rename", json={"book": a, "name": "  Rother   Allgäuer Alpen "}).json()["book"] == "Rother Allgäuer Alpen"
+        assert c.post("/api/guides/book/rename", json={"book": a, "name": "  Rosner   Allgäuer Alpen "}).json()["book"] == "Rosner Allgäuer Alpen"
         g = {x["key"]: x for x in c.get("/api/guides/progress").json()}
-        assert "Rother Allgäu" not in g and g["Rother Allgäuer Alpen"]["cover"] and g["Rother Allgäuer Alpen"]["folder"] == "Süd" and g["Rother Allgäuer Alpen"]["total"] == 3
-        assert c.get("/api/guides/cover", params={"book": "Rother Allgäuer Alpen"}).status_code == 200
-        assert c.post("/api/guides/book/rename", json={"book": "Rother Allgäuer Alpen", "name": "rother harz"}).status_code == 409   # nie zusammenführen
-        assert c.post("/api/guides/book/rename", json={"book": "Rother Allgäuer Alpen", "name": "rother allgäuer alpen"}).status_code == 200   # nur Schreibweise
+        assert "Rosner Allgäu" not in g and g["Rosner Allgäuer Alpen"]["cover"] and g["Rosner Allgäuer Alpen"]["folder"] == "Süd" and g["Rosner Allgäuer Alpen"]["total"] == 3
+        assert c.get("/api/guides/cover", params={"book": "Rosner Allgäuer Alpen"}).status_code == 200
+        assert c.post("/api/guides/book/rename", json={"book": "Rosner Allgäuer Alpen", "name": "rosner harz"}).status_code == 409   # nie zusammenführen
+        assert c.post("/api/guides/book/rename", json={"book": "Rosner Allgäuer Alpen", "name": "rosner allgäuer alpen"}).status_code == 200   # nur Schreibweise
         assert c.post("/api/guides/book/rename", json={"book": "Nope", "name": "X"}).status_code == 404
-        assert c.post("/api/guides/book/rename", json={"book": "Rother Harz", "name": " "}).status_code == 400
-        assert c.post("/api/guides/book/rename", json={"book": "Rother Harz", "name": "x" * 81}).status_code == 400
+        assert c.post("/api/guides/book/rename", json={"book": "Rosner Harz", "name": " "}).status_code == 400
+        assert c.post("/api/guides/book/rename", json={"book": "Rosner Harz", "name": "x" * 81}).status_code == 400
 
 
 def test_buchtour_umbenennen_verschieben_und_nichts_zusammenfuehren():
@@ -206,18 +206,18 @@ def test_hochladen_gleiche_buchtour_nicht_doppelt():
     pts = "".join(f'<trkpt lat="{47 + i * 0.001}" lon="11.0"><ele>{500 + i}</ele></trkpt>' for i in range(30))
     with _client() as c:
         items = [{"name": "a.gpx", "gpx": gpx % ("Gipfelrunde", pts)}]
-        r = c.post("/api/guides", json={"book": "Rother Test", "items": items}).json()
+        r = c.post("/api/guides", json={"book": "Rosner Test", "items": items}).json()
         assert r["added"] == 1 and r["schon"] == 0
-        r = c.post("/api/guides", json={"book": "rother  test", "items": items + [{"name": "b.gpx", "gpx": gpx % ("Andere Runde", pts)}]}).json()      # vorhandenes Buch, andere Schreibweise
+        r = c.post("/api/guides", json={"book": "rosner  test", "items": items + [{"name": "b.gpx", "gpx": gpx % ("Andere Runde", pts)}]}).json()      # vorhandenes Buch, andere Schreibweise
         assert r["added"] == 1 and r["schon"] == 1
-        assert [t["book"] for t in _tours()] == ["Rother Test", "Rother Test"]
+        assert [t["book"] for t in _tours()] == ["Rosner Test", "Rosner Test"]
 
 
 # ------------------------------------------------------------------ Import
 def test_import_vorschau_schreibt_nichts_und_importieren_fuegt_nur_neues_hinzu():
-    _book("Rother Allgäu", n=2)                                    # Titel „1 Tour 1“ (3,0 km), „2 Tour 2“ (4,0 km)
+    _book("Rosner Allgäu", n=2)                                    # Titel „1 Tour 1“ (3,0 km), „2 Tour 2“ (4,0 km)
     d = _datei([
-        _fb("rother  allgäu", [("1 Tour 1", 3.02, 47.5), ("2 Tour 2", 9.0, 47.52), ("Ganz neue Tour", 7.5, 46.0)], cover="data:image/jpeg;base64," + base64.b64encode(_png()).decode()),
+        _fb("rosner  allgäu", [("1 Tour 1", 3.02, 47.5), ("2 Tour 2", 9.0, 47.52), ("Ganz neue Tour", 7.5, 46.0)], cover="data:image/jpeg;base64," + base64.b64encode(_png()).decode()),
         _fb("Neues Buch", [("A", 5.0, 45.0), ("A", 5.01, 45.0), ("B", 6.0, 45.1)], ordner="Frankreich", cover="data:image/jpeg;base64," + base64.b64encode(_png()).decode()),
         {"name": "Kaputt", "touren": "x"},
         _fb("Mit kaputter Tour", [("Gut", 4.0, 44.0)]),
@@ -231,12 +231,12 @@ def test_import_vorschau_schreibt_nichts_und_importieren_fuegt_nur_neues_hinzu()
         assert before == (_tours(), db.query("SELECT * FROM guide_folders"), db.query("SELECT book FROM guide_cover"))        # Vorschau ändert nichts
         r = _post(c, "/api/guides/import", d).json()
         assert (r["neueBuecher"], r["neueTourenInVorhandenen"], r["schon"]) == (2, 1, 2)
-        assert [t["title"] for t in _tours("Rother Allgäu")] == ["1 Tour 1", "2 Tour 2", "Ganz neue Tour"]                  # Vorhandenes blieb, nichts überschrieben
+        assert [t["title"] for t in _tours("Rosner Allgäu")] == ["1 Tour 1", "2 Tour 2", "Ganz neue Tour"]                  # Vorhandenes blieb, nichts überschrieben
         assert db.one("SELECT km FROM guide_tours WHERE title='2 Tour 2'")["km"] == 4.0
         assert [t["title"] for t in _tours("Neues Buch")] == ["A", "B"] and [t["title"] for t in _tours("Mit kaputter Tour")] == ["Gut"]
-        assert {r["book"] for r in db.query("SELECT book FROM guide_cover")} == {"Rother Allgäu", "Neues Buch"}
+        assert {r["book"] for r in db.query("SELECT book FROM guide_cover")} == {"Rosner Allgäu", "Neues Buch"}
         g = {x["key"]: x for x in c.get("/api/guides/progress").json()}
-        assert g["Neues Buch"]["folder"] == "Frankreich" and g["Rother Allgäu"]["folder"] is None and g["Neues Buch"]["cover"] and g["Rother Allgäu"]["total"] == 3
+        assert g["Neues Buch"]["folder"] == "Frankreich" and g["Rosner Allgäu"]["folder"] is None and g["Neues Buch"]["cover"] and g["Rosner Allgäu"]["total"] == 3
         pts = json.loads(db.one("SELECT pts FROM guide_tours WHERE title='Ganz neue Tour'")["pts"])
         assert len(pts) == 60 and pts[0] == [46.0, 9.0] and abs(pts[-1][0] - (46.0 + 59 * 0.0005)) < 1e-6
         # zweiter Import derselben Datei: nichts Neues, Titelbild „deines bleibt“
@@ -263,7 +263,7 @@ def test_import_fremde_datei_version_und_ohne_buch():
 
 
 def test_kreislauf_export_import_mit_ordner_und_titelbild():
-    a = _book("Rother Allgäu")
+    a = _book("Rosner Allgäu")
     with _client() as c:
         c.post("/api/guides/cover", params={"book": a}, files={"file": ("x.png", _png(), "image/png")})
         c.post("/api/guides/folders/move", json={"books": [a], "folder": "Süd"})
@@ -283,7 +283,7 @@ def test_kreislauf_export_import_mit_ordner_und_titelbild():
 def test_echte_datei_des_tagebuchs_wird_gelesen(tmp_path):
     code = ("const Fu = require(%r), D = require(%r);"
             "const pts = n => Array.from({length: n}, (_, i) => ({lat: 47.1 + i * 0.0005, lon: 11.2 + i * 0.0004, ele: 800 + i}));"
-            "const buecher = [{id: 'k3j2h1g0a', name: 'Rother Karwendel', created: 1, next: 2, cover: 0, touren: [{id: 't0', ord: 0, title: '1 Karwendelrunde', km: 12.3, up: 640, f: ''}, {id: 't1', ord: 1, title: '2 Seetour', km: 5.5, up: null, f: ''}]}];"
+            "const buecher = [{id: 'k3j2h1g0a', name: 'Rosner Karwendel', created: 1, next: 2, cover: 0, touren: [{id: 't0', ord: 0, title: '1 Karwendelrunde', km: 12.3, up: 640, f: ''}, {id: 't1', ord: 1, title: '2 Seetour', km: 5.5, up: null, f: ''}]}];"
             "const p = {k3j2h1g0a: {t0: Fu.packe(pts(80)), t1: Fu.packe(pts(40))}};"
             "console.log(JSON.stringify(D.exportiere(buecher, p, {}, {k3j2h1g0a: {t0: [{start: 1700000000000, name: 'Meine Runde'}]}}, {})));"
             ) % (str(TAGEBUCH_JS / "calc-fuehrer.js"), str(TAGEBUCH_JS / "calc-fuehrer-datei.js"))
@@ -292,7 +292,7 @@ def test_echte_datei_des_tagebuchs_wird_gelesen(tmp_path):
         p = c.post("/api/guides/import/preview", content=text, headers={"content-type": "application/json"}).json()
         assert (p["neueBuecher"], p["defekt"], p["neueTourenInNeuenBuechern"]) == (1, 0, 2)
         assert c.post("/api/guides/import", content=text, headers={"content-type": "application/json"}).json()["neueBuecher"] == 1
-        assert [(t["title"], t["km"]) for t in _tours("Rother Karwendel")] == [("1 Karwendelrunde", 12.3), ("2 Seetour", 5.5)]
+        assert [(t["title"], t["km"]) for t in _tours("Rosner Karwendel")] == [("1 Karwendelrunde", 12.3), ("2 Seetour", 5.5)]
         assert db.one("SELECT up FROM guide_tours WHERE title LIKE '1 %'")["up"] == 640
         back = c.get("/api/guides/export").json()["buecher"][0]                              # und zurück: das Tagebuch liest die Meine-Touren-Datei
     f = tmp_path / "e.json"
@@ -343,7 +343,7 @@ class FakeK:
 
 def _aufbau():
     """Zwei Bücher, drei gewanderte Touren (zwei bei Komoot, eine lokal), die Namen weichen ab; eine Tour heißt schon wie die Buchtour."""
-    _book("Rother Testgebirge", n=3)
+    _book("Rosner Testgebirge", n=3)
     now = int(time.time())
     _walk("k1", "Mittwochsrunde", 47.5, 11.0, now - 86400 * 3)                          # Buchtour 1
     _walk("k2", "Seeumrundung", 47.52, 11.0, now - 86400 * 2)                           # Buchtour 2
@@ -458,8 +458,8 @@ def test_zip_upload_doppel_pruefung_und_buchname_ohne_gross_klein():
         z.writestr("a.gpx", f'<?xml version="1.0"?><gpx version="1.1"><trk><name>Runde Eins</name><trkseg>{pts}</trkseg></trk></gpx>')
     c = TestClient(main.app)
     up = lambda book: c.post("/api/guides/zip", params={"book": book}, files={"file": ("x.zip", b.getvalue(), "application/zip")}).json()
-    r1 = up("Rother Süd")
+    r1 = up("Rosner Süd")
     assert r1["added"] == 1 and r1["schon"] == 0
-    r2 = up("rother  süd")
-    assert r2["added"] == 0 and r2["schon"] == 1 and r2["existing"] == 1 and r2["book"] == "Rother Süd"
+    r2 = up("rosner  süd")
+    assert r2["added"] == 0 and r2["schon"] == 1 and r2["existing"] == 1 and r2["book"] == "Rosner Süd"
     assert db.one("SELECT COUNT(DISTINCT book) n FROM guide_tours")["n"] == 1

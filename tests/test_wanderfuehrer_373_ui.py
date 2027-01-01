@@ -25,7 +25,7 @@ db.init()
 now = int(time.time())
 def line(lat, lon, n=60):
     return [[round(lat + j * 0.0005, 5), round(lon + j * 0.0004, 5)] for j in range(n)]
-for book, n, lat, lon in (("Rother Allgäu", 6, 47.5, 11.0), ("Rother Harz", 3, 51.7, 10.6), ("Rother Eifel", 3, 50.3, 6.7)):
+for book, n, lat, lon in (("Rosner Allgäu", 6, 47.5, 11.0), ("Rosner Harz", 3, 51.7, 10.6), ("Rosner Eifel", 3, 50.3, 6.7)):
     for i in range(n):
         db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, "%%d %%s Tour %%d" %% (i + 1, book.split()[-1], i + 1), json.dumps(line(lat + i * 0.02, lon)), 3.0 + i, 200 + 10 * i))
 for tid, name, lat, lon, k in (("k1", "Mittwochsrunde", 47.5, 11.0, 3), ("k2", "Seeumrundung", 47.52, 11.0, 2)):
@@ -133,25 +133,25 @@ def test_ordner_anlegen_umbenennen_verschieben_loeschen(pw, app):
     expect(_dlg(pg)).to_contain_text("Einen Ordner „süddeutschland“ gibt es schon")
     _btn(pg, "Schließen").click()
     # Buch in den Ordner verschieben
-    c = _open_card(pg, "Rother Harz")
+    c = _open_card(pg, "Rosner Harz")
     c.locator(".gfact").click()
-    expect(_dlg(pg).locator("h2")).to_have_text("Rother Harz")
+    expect(_dlg(pg).locator("h2")).to_have_text("Rosner Harz")
     _dlg(pg).locator("[data-m=mv]").click()
     expect(_dlg(pg).locator("h2")).to_have_text("In Ordner verschieben")
     expect(_dlg(pg).locator("#gfsel")).to_have_value("Süddeutschland")
     _btn(pg, "Verschieben").click()
-    _msg(pg, "„Rother Harz“ in „Süddeutschland“ verschoben")
+    _msg(pg, "„Rosner Harz“ in „Süddeutschland“ verschoben")
     expect(pg.locator('.gfsec[data-fi="0"] details.gfb')).to_have_count(1, timeout=T)
     expect(pg.locator('.gfsec[data-fi="-1"] details.gfb')).to_have_count(2, timeout=T)
     # neuer Ordner beim Verschieben
-    c = _open_card(pg, "Rother Eifel")
+    c = _open_card(pg, "Rosner Eifel")
     c.locator(".gfact").click()
     _dlg(pg).locator("[data-m=mv]").click()
     _dlg(pg).locator("#gfsel").select_option("\u0001")
     expect(_btn(pg, "Verschieben")).to_be_disabled()
     _dlg(pg).locator("#gfnn").fill("Mittelgebirge")
     _btn(pg, "Verschieben").click()
-    _msg(pg, "„Rother Eifel“ in „Mittelgebirge“ verschoben")
+    _msg(pg, "„Rosner Eifel“ in „Mittelgebirge“ verschoben")
     expect(pg.locator(".gfsec")).to_have_count(3)
     # Ordner umbenennen (Bücher folgen)
     pg.locator('.gfsec[data-fi="0"] .gfoi[data-a=ren]').click()
@@ -160,12 +160,12 @@ def test_ordner_anlegen_umbenennen_verschieben_loeschen(pw, app):
     _btn(pg, "Speichern").click()
     _msg(pg, "Ordner „Mittelgebirge Ost“ gespeichert")
     assert pg.locator(".gfsec .gfot b").all_inner_texts() == ["Mittelgebirge Ost", "Süddeutschland", "Ohne Ordner"]
-    assert pg.locator('.gfsec[data-fi="0"] .gfname').inner_text() == "Rother Eifel"
+    assert pg.locator('.gfsec[data-fi="0"] .gfname').inner_text() == "Rosner Eifel"
     # Bücher aus dem Ordner nehmen
-    c = _open_card(pg, "Rother Harz")
+    c = _open_card(pg, "Rosner Harz")
     c.locator(".gfact").click()
     _dlg(pg).locator("[data-m=un]").click()
-    _msg(pg, "„Rother Harz“ aus dem Ordner entfernt")
+    _msg(pg, "„Rosner Harz“ aus dem Ordner entfernt")
     # Ordner löschen: nur der Ordner, nie Bücher
     pg.locator('.gfsec[data-fi="0"] .gfoi[data-a=del]').click()
     expect(_dlg(pg).locator("h2")).to_have_text("Ordner „Mittelgebirge Ost“ löschen?")
@@ -188,22 +188,22 @@ def test_ordner_anlegen_umbenennen_verschieben_loeschen(pw, app):
 
 def test_buch_und_buchtour_umbenennen_verschieben_loeschen(pw, app):
     pg = _page(pw, app)
-    c = _open_card(pg, "Rother Eifel")
+    c = _open_card(pg, "Rosner Eifel")
     c.locator(".gfact").click()
     _dlg(pg).locator("[data-m=ren]").click()
     expect(_dlg(pg).locator("h2")).to_have_text("Buch umbenennen")
-    _dlg(pg).locator(".uipin").fill("Rother Harz")                                           # gibt es schon
+    _dlg(pg).locator(".uipin").fill("Rosner Harz")                                           # gibt es schon
     _btn(pg, "Speichern").click()
     expect(_dlg(pg).locator("h2")).to_have_text("Umbenennen nicht möglich")
-    expect(_dlg(pg)).to_contain_text("Ein Buch „Rother Harz“ gibt es schon")
+    expect(_dlg(pg)).to_contain_text("Ein Buch „Rosner Harz“ gibt es schon")
     _btn(pg, "Schließen").click()
-    c = _open_card(pg, "Rother Eifel")
+    c = _open_card(pg, "Rosner Eifel")
     c.locator(".gfact").click()
     _dlg(pg).locator("[data-m=ren]").click()
-    _dlg(pg).locator(".uipin").fill("Rother Eifel Nord")
+    _dlg(pg).locator(".uipin").fill("Rosner Eifel Nord")
     _btn(pg, "Speichern").click()
     _msg(pg, "Name gespeichert")
-    c = _open_card(pg, "Rother Eifel Nord")
+    c = _open_card(pg, "Rosner Eifel Nord")
     # Buchtour umbenennen
     c.locator(".gfrm").first.click()
     expect(_dlg(pg).locator("h2")).to_have_text("1 Eifel Tour 1")
@@ -211,19 +211,19 @@ def test_buch_und_buchtour_umbenennen_verschieben_loeschen(pw, app):
     _dlg(pg).locator(".uipin").fill("1 Eifel Maarrunde")
     _btn(pg, "Speichern").click()
     _msg(pg, "Name gespeichert")
-    c = _open_card(pg, "Rother Eifel Nord")
+    c = _open_card(pg, "Rosner Eifel Nord")
     expect(c.locator(".gfrows .r").first).to_contain_text("1 Eifel Maarrunde", timeout=T)
     # Buchtour in ein anderes Buch verschieben (Zielbuch aus der Liste), dann ins neue Buch
     c.locator(".gfrm").first.click()
     _dlg(pg).locator("[data-m=mv]").click()
     expect(_dlg(pg).locator("h2")).to_have_text("Buchtour verschieben")
-    assert "Rother Eifel Nord" not in _dlg(pg).locator("#gfsel").inner_text()                # nicht das eigene Buch
-    _dlg(pg).locator("#gfsel").select_option("Rother Harz")
+    assert "Rosner Eifel Nord" not in _dlg(pg).locator("#gfsel").inner_text()                # nicht das eigene Buch
+    _dlg(pg).locator("#gfsel").select_option("Rosner Harz")
     _btn(pg, "Verschieben").click()
-    _msg(pg, "„1 Eifel Maarrunde“ in „Rother Harz“ verschoben")
-    expect(_card(pg, "Rother Eifel Nord").locator(".gfn")).to_have_text("0 von 2 gewandert")
-    expect(_card(pg, "Rother Harz").locator(".gfn")).to_have_text("0 von 4 gewandert")
-    c = _open_card(pg, "Rother Eifel Nord")
+    _msg(pg, "„1 Eifel Maarrunde“ in „Rosner Harz“ verschoben")
+    expect(_card(pg, "Rosner Eifel Nord").locator(".gfn")).to_have_text("0 von 2 gewandert")
+    expect(_card(pg, "Rosner Harz").locator(".gfn")).to_have_text("0 von 4 gewandert")
+    c = _open_card(pg, "Rosner Eifel Nord")
     c.locator(".gfrm").first.click()
     _dlg(pg).locator("[data-m=mv]").click()
     _dlg(pg).locator("#gfsel").select_option("\u0001")
@@ -232,13 +232,13 @@ def test_buch_und_buchtour_umbenennen_verschieben_loeschen(pw, app):
     _msg(pg, "„2 Eifel Tour 2“ in „Sammelbuch“ verschoben")
     expect(_card(pg, "Sammelbuch")).to_have_count(1)
     # Buchtour löschen (Rückfrage mit Namen, Knopf „Löschen“), Buch löschen
-    c = _open_card(pg, "Rother Eifel Nord")
+    c = _open_card(pg, "Rosner Eifel Nord")
     c.locator(".gfrm").first.click()
     _dlg(pg).locator("[data-m=del]").click()
     expect(_dlg(pg).locator("h2")).to_have_text("Buchtour „3 Eifel Tour 3“ löschen?")
     _btn(pg, "Löschen").click()
     _msg(pg, "Buchtour gelöscht")
-    expect(_card(pg, "Rother Eifel Nord")).to_have_count(0)                                  # letzte Buchtour weg = Buch weg
+    expect(_card(pg, "Rosner Eifel Nord")).to_have_count(0)                                  # letzte Buchtour weg = Buch weg
     c = _open_card(pg, "Sammelbuch")
     c.locator(".gfact").click()
     _dlg(pg).locator("[data-m=del]").click()
@@ -258,12 +258,12 @@ def test_buch_anlegen_mit_gpx_dateien_und_doppelte_nicht_doppelt(pw, app):
     pg.click("#gfadd")
     expect(_dlg(pg).locator("h2")).to_have_text("Buch anlegen")
     expect(_btn(pg, "Anlegen")).to_be_disabled()
-    _dlg(pg).locator("#gfbn").fill("Rother Neubuch")
+    _dlg(pg).locator("#gfbn").fill("Rosner Neubuch")
     _dlg(pg).locator("#gfbf").set_input_files([{"name": "a.gpx", "mimeType": "application/gpx+xml", "buffer": (gpx % ("Gipfelrunde", pts)).encode()},
                                                 {"name": "b.gpx", "mimeType": "application/gpx+xml", "buffer": (gpx % ("Gipfelrunde", pts)).encode()}])
     _btn(pg, "Anlegen").click()
     _msg(pg, "1 Buchtour angelegt · 1 schon vorhanden")
-    assert _card(pg, "Rother Neubuch").locator(".gfn").inner_text() == "0 von 1 gewandert"
+    assert _card(pg, "Rosner Neubuch").locator(".gfn").inner_text() == "0 von 1 gewandert"
     pg.b_.close()
 
 
@@ -307,7 +307,7 @@ def test_export_und_import_mit_vorschau(pw, app, tmp_path):
         _btn(pg, "Exportieren").click()
     d = json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
     assert dl.value.suggested_filename.startswith("Meine-Touren-Wanderfuehrer-") and dl.value.suggested_filename.endswith(".json")
-    assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and "Rother Allgäu" in [b["name"] for b in d["buecher"]]
+    assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and "Rosner Allgäu" in [b["name"] for b in d["buecher"]]
     # 3.75.2: Dateiname statt Anzahl (Download über echte Adresse, nicht über blob:); das Datum im Namen kommt vom Browser, die Datei vom Server – um Mitternacht (Zeitzonen) können sie sich unterscheiden, deshalb nur das Muster prüfen
     expect(pg.locator("#gfmsg")).to_have_text(re.compile(r"Wanderführer exportiert: Meine-Touren-Wanderfuehrer-\d{4}-\d{2}-\d{2}\.json"), timeout=T)
     assert dl.value.url.startswith("http") and "/api/guides/export?download=1" in dl.value.url and not dl.value.url.startswith("blob:")
@@ -318,8 +318,8 @@ def test_export_und_import_mit_vorschau(pw, app, tmp_path):
         f = lambda a: [v - a[i - 1] if i else v for i, v in enumerate(a)]
         return {"la": f(la), "lo": f(lo)}
     datei = {"format": "tourentagebuch-wanderfuehrer", "version": 1, "buecher": [
-        {"id": "x1", "name": "Rother Importbuch", "touren": [{"id": "t0", "ord": 0, "title": "Importrunde", "km": 6.0, "up": 100, "pts": pk(44.0)}, {"id": "t1", "ord": 1, "title": "Zweite Runde", "km": 7.0, "up": None, "pts": pk(44.1)}]},
-        {"id": "x2", "name": "rother allgäu", "touren": [{"id": "t0", "ord": 0, "title": "1 Allgäu Tour 1", "km": 3.0, "up": 200, "pts": pk(47.5)}, {"id": "t1", "ord": 1, "title": "2 Allgäu Tour 2", "km": 9.5, "up": 1, "pts": pk(47.6)}]},
+        {"id": "x1", "name": "Rosner Importbuch", "touren": [{"id": "t0", "ord": 0, "title": "Importrunde", "km": 6.0, "up": 100, "pts": pk(44.0)}, {"id": "t1", "ord": 1, "title": "Zweite Runde", "km": 7.0, "up": None, "pts": pk(44.1)}]},
+        {"id": "x2", "name": "rosner allgäu", "touren": [{"id": "t0", "ord": 0, "title": "1 Allgäu Tour 1", "km": 3.0, "up": 200, "pts": pk(47.5)}, {"id": "t1", "ord": 1, "title": "2 Allgäu Tour 2", "km": 9.5, "up": 1, "pts": pk(47.6)}]},
         {"name": "", "touren": []}]}
     pg.click("#gfimp")
     expect(_dlg(pg).locator("h2")).to_have_text("Wanderführer importieren")
@@ -328,13 +328,13 @@ def test_export_und_import_mit_vorschau(pw, app, tmp_path):
     _dlg(pg).locator("#gfif").set_input_files(str(tmp_path / "w.json"))
     expect(_dlg(pg).locator("#gfisum")).to_have_text("1 neues Buch · 1 Buchtour ist schon da.", timeout=T)
     expect(_dlg(pg).locator("#gfidef")).to_have_text("1 Eintrag ist nicht lesbar und bleibt draußen.")
-    expect(_dlg(pg).locator(".gfkonf li")).to_have_text("„2 Allgäu Tour 2“ in „Rother Allgäu“: in der Datei 9,5 km, bei dir 4,0 km – nicht übernommen.")
+    expect(_dlg(pg).locator(".gfkonf li")).to_have_text("„2 Allgäu Tour 2“ in „Rosner Allgäu“: in der Datei 9,5 km, bei dir 4,0 km – nicht übernommen.")
     expect(_btn(pg, "Importieren")).to_be_enabled()
-    assert _card(pg, "Rother Importbuch").count() == 0                                       # Vorschau ändert nichts
+    assert _card(pg, "Rosner Importbuch").count() == 0                                       # Vorschau ändert nichts
     _btn(pg, "Importieren").click()
     _msg(pg, "Importiert: 1 neues Buch · 1 Buchtour ist schon da")
-    expect(_card(pg, "Rother Importbuch").locator(".gfn")).to_have_text("0 von 2 gewandert")
-    expect(_card(pg, "Rother Allgäu").locator(".gfn")).to_have_text("2 von 6 gewandert")
+    expect(_card(pg, "Rosner Importbuch").locator(".gfn")).to_have_text("0 von 2 gewandert")
+    expect(_card(pg, "Rosner Allgäu").locator(".gfn")).to_have_text("2 von 6 gewandert")
     # fremde Datei: klare Meldung, Knopf bleibt aus
     pg.click("#gfimp")
     (tmp_path / "x.json").write_text('{"a": 1}', encoding="utf-8")
@@ -420,7 +420,7 @@ def test_handy_touchziele_kein_seitwaerts_scrollen_klebende_fusszeile(pw, app):
     assert pg.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1")
     for sel in ("#gfadd", "#gffold", "#gfnames", "#gfexp", "#gfimp"):
         assert pg.locator(sel).bounding_box()["height"] >= 43.5, sel
-    c = _open_card(pg, "Rother Allgäu")
+    c = _open_card(pg, "Rosner Allgäu")
     for sel in (".gfact", ".gfrm"):
         assert c.locator(sel).first.bounding_box()["height"] >= 43.5, sel
     assert c.locator(".gfrm").first.bounding_box()["width"] >= 43.5
@@ -464,7 +464,7 @@ LANG_NEU = "33_El Aserrador mit einem sehr langen Buchtitel, der garantiert umbr
 
 
 def _lange_liste(pg, n=14):
-    items = [{"tour": f"t{i}", "name": f"{LANG_ALT} {i}", "title": f"{LANG_NEU} {i}", "book": "Rother Gran Canaria", "ts": 1700000000 + i * 86400, "komoot": i % 2 == 0, "mehrere": i == 3} for i in range(n)]
+    items = [{"tour": f"t{i}", "name": f"{LANG_ALT} {i}", "title": f"{LANG_NEU} {i}", "book": "Rosner Gran Canaria", "ts": 1700000000 + i * 86400, "komoot": i % 2 == 0, "mehrere": i == 3} for i in range(n)]
     pg.route("**/api/guides/rename-suggestions", lambda r: r.fulfill(json={"items": items, "komoot_moeglich": True, "komoot_grund": ""}))
     return items
 

@@ -8,7 +8,7 @@ from tests.test_wanderfuehrer_373_ui import app, pw, _page, T  # noqa: F401
 
 BOOK = "Hochschwarzwälder Genießerpfade"
 LANGE = [(f"{BOOK} – Genießerpfad – {n}", n) for n in ("Rötenbachschlucht", "Wutachschlucht", "Hirschsprung", "Feldberg-Steig", "Schluchsee-Runde", "Titisee-Panorama", "Windgfällweiher", "Raimartihof", "Hinterzarten Höhenweg")]
-KURZ = [("Rother Harz – 1 Harz Tour 1 (12,2 km, ↑ 292 m)", 1), ("Rother Harz – 2 Harz Tour 2 (8,0 km, ↑ 100 m)", 2), ("Rother Eifel – 1 Eifel Tour 1 (5,0 km, ↑ 50 m)", 3)]
+KURZ = [("Rosner Harz – 1 Harz Tour 1 (12,2 km, ↑ 292 m)", 1), ("Rosner Harz – 2 Harz Tour 2 (8,0 km, ↑ 100 m)", 2), ("Rosner Eifel – 1 Eifel Tour 1 (5,0 km, ↑ 50 m)", 3)]
 
 INJECT = """([lange, kurz]) => {
   document.querySelectorAll('#t1, #t2, #t3').forEach(e => e.remove());
@@ -71,9 +71,9 @@ def test_buch_gruppen_laenge_rechts_und_escape(pw, app):
     b = _blatt(pg)
     expect(b).to_be_visible(timeout=T)
     labels = [g.get_attribute("aria-label") for g in b.locator(".gbg").all()]
-    assert labels == ["Rother Harz", "Rother Eifel"]
+    assert labels == ["Rosner Harz", "Rosner Eifel"]
     r = b.locator(".gbi", has_text="1 Harz Tour 1").first
-    assert "12,2 km" in r.locator(".selx").inner_text() and "Rother" not in r.locator(".gbn").inner_text()
+    assert "12,2 km" in r.locator(".selx").inner_text() and "Rosner" not in r.locator(".gbn").inner_text()
     pg.keyboard.press("Escape")
     expect(_blatt(pg)).to_have_count(0)
     assert pg.evaluate("document.querySelector('#t2').value") == ""
@@ -125,11 +125,11 @@ def test_echte_seite_tour_planen_hat_blatt_mit_buchgruppen(pw, app):
     pg.wait_for_selector("#pgd", timeout=T)
     quiet(pg, 2000)
     opts = pg.evaluate("[...document.querySelectorAll('#pgd optgroup')].map(g => g.label)")
-    assert "Rother Harz" in opts
+    assert "Rosner Harz" in opts
     pg.locator("#pgd").click()
     b = _blatt(pg)
     expect(b).to_be_visible(timeout=T)
-    assert not any(" – " in x.inner_text() and "Rother" in x.inner_text() for x in b.locator(".gbi").all())
+    assert not any(" – " in x.inner_text() and "Rosner" in x.inner_text() for x in b.locator(".gbi").all())
     assert pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
     pg.b_.close()
 
@@ -148,8 +148,8 @@ def test_3764_klammer_bleibt_im_namen_laenge_aufstieg_rechts(pw, app):
     pg = _sel_page(pw, app)
     pg.evaluate("""() => {
       const s = document.createElement('select'); s.id = 'tg'; s.setAttribute('aria-label', 'Aus Wanderführer');
-      const L = [{b: 'Rother Test', i: 1, t: '01_La Goleta (1)', km: 12.3, up: 450}, {b: 'Rother Test', i: 2, t: '02_Nur Länge', km: 5, up: null}, {b: 'Rother Test', i: 3, t: '03_Ohne Werte', km: null, up: null}];
-      for (let k = 4; k < 12; k++) L.push({b: 'Rother Test', i: k, t: 'Tour ' + k, km: k, up: k * 10});
+      const L = [{b: 'Rosner Test', i: 1, t: '01_La Goleta (1)', km: 12.3, up: 450}, {b: 'Rosner Test', i: 2, t: '02_Nur Länge', km: 5, up: null}, {b: 'Rosner Test', i: 3, t: '03_Ohne Werte', km: null, up: null}];
+      for (let k = 4; k < 12; k++) L.push({b: 'Rosner Test', i: k, t: 'Tour ' + k, km: k, up: k * 10});
       s.innerHTML = '<option value="">Wählen …</option>' + optGrouped(L, x => x.b, x => x.i, x => x.t, x => [x.km ? fmtKm(x.km) : '', x.up ? fmtHm(x.up) : ''].filter(Boolean).join(' · '));
       document.querySelector('#tw').appendChild(s);
     }""")

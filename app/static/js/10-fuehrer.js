@@ -153,6 +153,7 @@ async function gfBookMenu(b) {
     ["mv", "ic:folder", "In Ordner verschieben …"],
     b.folder ? ["un", "✕", "Aus Ordner entfernen"] : null,
     ["add", "ic:plus", "GPX-Dateien hinzufügen …"],
+    b.locked ? null : ["lock", "🔒", "Nicht weitergeben …"],
     ["del", "🗑", "Buch löschen …", true],
   ]);
   if (k === "ren") return gfBookRename(b);
@@ -161,6 +162,18 @@ async function gfBookMenu(b) {
   if (k === "un") return gfBookUnfolder(b);
   if (k === "add") return gfBookAdd(b);
   if (k === "del") return gfBookDelete(b);
+  if (k === "lock") return gfBookLock(b);
+}
+/* 3.140.0: einmalige Sperre gegen Weitergabe (wf_sperre.py) – bewusst ohne Zurücknehmen */
+async function gfBookLock(b) {
+  const text = "Das Buch kommt nie in die Wanderführer-Datei, und sein Buchtext nie in ein PDF. Ansehen, Planen und Sicherungen bleiben. Das lässt sich nicht zurücknehmen.";
+  if (!(await uiConfirm({title: `„${b.key}“ nicht weitergeben?`, text, ok: "Dauerhaft sperren", danger: true}))) return;
+  try {
+    await gfJson("/api/guides/book/lock", {book: b.key});
+    await gfReload("Buch gesperrt");
+  } catch (e) {
+    gfFail("Sperren", e);
+  }
 }
 async function gfBookRename(b) {
   const n = await uiPrompt({title: "Buch umbenennen", label: "Name des Buchs", value: b.key, ok: "Speichern", min: 1});
@@ -401,10 +414,13 @@ async function gfTourMenu(b, x) {
 async function gfExport() {
   let cover = false,
     bilder = false;
+  const zu = (GF.books || []).filter(b => b.locked).map(b => b.key);
+  if (zu.length && zu.length === GF.books.length) return gfMsg("Alle Bücher sind gesperrt und werden nicht weitergegeben.");
   const ok = await uiConfirm({
     title: "Wanderführer exportieren",
     html: `<p>Speichert deine Bücher mit allen Buchtouren (Titel, Strecke, Aufstieg, Ordner, Beschreibungen) als Datei – zum Übertragen auf ein anderes Gerät oder zum Aufheben.</p>
       <p class="mut fs14">Keine Spuren deiner Touren, keine Fotos, keine Zugangsdaten. Texte und Bilder aus Wanderführern sind nur für deinen privaten Gebrauch.</p>
+      ${zu.length ? `<p class="fs14">Nicht enthalten (gesperrt):</p><p class="mut fs14" translate="no">${zu.map(esc).join(", ")}</p>` : ""}
       <label class="chk"><input type="checkbox" id="gfexc"> Titelbilder mitnehmen (deine eigenen Bilder, größere Datei)</label>
       <label class="chk"><input type="checkbox" id="gfexb"> Bilder der Buchtouren mitnehmen (klein, deutlich größere Datei)</label>`,
     ok: "Exportieren",

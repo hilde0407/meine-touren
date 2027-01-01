@@ -234,7 +234,7 @@ def test_uebersetzungen_vorhanden():
 
 
 def test_ostsee_aus_name_und_lage():
-    """3.139.1: Bücher von der Ostseeküste hatten keine Region (Meldung Volker)."""
+    """3.140.0: Bücher von der Ostseeküste hatten keine Region (Meldung Volker)."""
     for n in ("Ostseeküste", "Rother Rügen", "Usedom zu Fuß", "Fischland-Darß-Zingst", "Lübecker Bucht"):
         assert R.region_von({"name": n})[0][0][0] == "Ostsee", n
     assert R.region_von({"name": "Wanderbuch", "starts": [(54.3, 13.1)]})[0][0][0] == "Ostsee"

@@ -64,7 +64,7 @@ def test_viele_buchtouren_bleiben_schnell():
     assert time.perf_counter() - t0 < 1.5 and sum(r.values()) == 20000 and len(r) == 12
 
 
-def _buch(book="Rother Test", n=2):
+def _buch(book="Rosner Test", n=2):
     for i in range(n):
         db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, f"Buchtour {'ABC'[i]}", json.dumps(_line(47.5 + i * 0.05, 11.0)), 3.0, 100))
 

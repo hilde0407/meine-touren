@@ -21,7 +21,7 @@ def _tour(tid, name, ts, lat, lon, n=60):
 
 def _aufbau():
     for i in range(2):
-        db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", ("Rother Test", f"Buchtour {'AB'[i]}", json.dumps(_line(47.5 + i * 0.05, 11.0)), 3.0, 100))
+        db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", ("Rosner Test", f"Buchtour {'AB'[i]}", json.dumps(_line(47.5 + i * 0.05, 11.0)), 3.0, 100))
     now = int(time.time())
     for k in range(3):                                          # drei volle Läufe der Buchtour A
         _tour(f"a{k}", f"Lauf {k}", now - 86400 * (10 - k), 47.5, 11.0)

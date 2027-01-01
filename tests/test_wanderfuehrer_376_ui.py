@@ -28,7 +28,7 @@ def _plans(pg):
 def test_einzeln_planen_chip_filter_menue_und_rueckgaengig(pw, app, width):
     pg = _page(pw, app, width=width)
     _reset(pg)
-    c = _open_card(pg, "Rother Harz")
+    c = _open_card(pg, "Rosner Harz")
     rows = c.locator(".gfrows .r")
     first = rows.first
     assert first.locator(".gfpl").count() == 1
@@ -39,23 +39,23 @@ def test_einzeln_planen_chip_filter_menue_und_rueckgaengig(pw, app, width):
     _msg(pg, "als Planung übernommen")
     expect(pg.locator("#gfmsg .gfmlnk")).to_have_text("Planung öffnen")
     assert len(_plans(pg)) == n0 + 1
-    c = _open_card(pg, "Rother Harz")
+    c = _open_card(pg, "Rosner Harz")
     chip = c.locator(".gfrows .r").first.locator(".gfplc")
     expect(chip).to_have_text("geplant", timeout=T)
     assert c.locator(".gfrows .r").first.locator(".gfpl").count() == 0
     # Filter „Geplant“
     pg.locator('[data-gff="geplant"]').click()
-    expect(_card(pg, "Rother Harz").locator(".gfz")).to_have_text("geplant: 1", timeout=T)
-    expect(_card(pg, "Rother Eifel").locator(".gfz")).to_have_text("geplant: 0", timeout=T)
+    expect(_card(pg, "Rosner Harz").locator(".gfz")).to_have_text("geplant: 1", timeout=T)
+    expect(_card(pg, "Rosner Eifel").locator(".gfz")).to_have_text("geplant: 0", timeout=T)
     assert pg.evaluate("() => location.hash").endswith("wf=geplant")
     pg.locator('[data-gff=""]').click()
     # Entfernen über das Menü (Rückfrage), danach wieder „Planen“ sichtbar
-    c = _open_card(pg, "Rother Harz")
+    c = _open_card(pg, "Rosner Harz")
     c.locator(".gfrows .r").first.locator(".gfrm").click()
     _dlg(pg).locator("[data-m=prm]").click()
     _btn(pg, "Entfernen").click()
     _msg(pg, "Planung entfernt")
-    c = _open_card(pg, "Rother Harz")
+    c = _open_card(pg, "Rosner Harz")
     expect(c.locator(".gfrows .r").first.locator(".gfpl")).to_have_count(1, timeout=T)
     assert all(p["status"] == "verworfen" for p in _plans(pg) if p["name"].startswith("1 Harz"))
     # Rückgängig machen an der Meldung bringt die Planung zurück (dieselbe Planung, nicht doppelt)
@@ -63,25 +63,25 @@ def test_einzeln_planen_chip_filter_menue_und_rueckgaengig(pw, app, width):
     pg.locator("#gfmsg .gfundo").click()
     _msg(pg, "als Planung übernommen")
     assert len(_plans(pg)) == n1
-    expect(_open_card(pg, "Rother Harz").locator(".gfrows .r").first.locator(".gfplc")).to_have_text("geplant", timeout=T)
+    expect(_open_card(pg, "Rosner Harz").locator(".gfrows .r").first.locator(".gfplc")).to_have_text("geplant", timeout=T)
     pg.b_.close()
 
 
 def test_schon_geplant_meldung_mit_link_und_menue(pw, app):
     pg = _page(pw, app)
     _reset(pg)
-    c = _open_card(pg, "Rother Eifel")
+    c = _open_card(pg, "Rosner Eifel")
     c.locator(".gfrows .r").first.locator(".gfpl").click()
     _msg(pg, "als Planung übernommen")
     n = len(_plans(pg))
     # zweiter Versuch über die API-Antwort (Menü zeigt dann „Planung öffnen“, kein „Als Planung übernehmen“)
-    c = _open_card(pg, "Rother Eifel")
+    c = _open_card(pg, "Rosner Eifel")
     c.locator(".gfrows .r").first.locator(".gfrm").click()
     expect(_dlg(pg).locator("[data-m=pop]")).to_be_visible(timeout=T)
     assert _dlg(pg).locator("[data-m=plan]").count() == 0
     _dlg(pg).locator("[data-m=pop]").click()
     pg.wait_for_function("() => location.hash.startsWith('#/plan/')", timeout=T)
-    gid = next(b for b in fetch_json(pg, "/api/guides/progress") if b["key"] == "Rother Eifel")["tours"][0]["id"]
+    gid = next(b for b in fetch_json(pg, "/api/guides/progress") if b["key"] == "Rosner Eifel")["tours"][0]["id"]
     r = fetch_json(pg, "/api/guides/plan", "POST", {"ids": [gid]})
     assert r["schon"] and not r["angelegt"] and len(_plans(pg)) == n                       # nie doppelt
     pg.b_.close()
@@ -91,7 +91,7 @@ def test_schon_geplant_meldung_mit_link_und_menue(pw, app):
 def test_mehrfachauswahl_mit_bestaetigung_und_gewanderte_nur_trotzdem(pw, app, width):
     pg = _page(pw, app, width=width)
     _reset(pg)
-    c = _open_card(pg, "Rother Allgäu")
+    c = _open_card(pg, "Rosner Allgäu")
     # gewanderte Buchtour: im Menü nur „Trotzdem planen …“ (mit Rückfrage)
     done = c.locator(".gfrows .r.done").first
     assert done.locator(".gfpl").count() == 0

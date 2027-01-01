@@ -81,7 +81,7 @@
     {"muster": "app/dl.py", "tests": ["tests/test_grenzen_3125.py", "tests/test_dateien_3753.py"]},
     {"muster": "app/xmlsafe.py", "tests": ["tests/test_xmlsicher_3125.py", "tests/test_wanderfuehrer_*.py"]},
     {"muster": "app/wps.py", "tests": ["tests/test_xmlsicher_3125.py"]},
-    {"muster": "app/wanderfuehrer.py", "tests": ["tests/test_xmlsicher_3125.py", "tests/test_wanderfuehrer_region_3119.py", "tests/test_wanderfuehrer_region_3119_ui.py"]},
+    {"muster": "app/wanderfuehrer.py", "tests": ["tests/test_xmlsicher_3125.py", "tests/test_wanderfuehrer_region_3119.py", "tests/test_wanderfuehrer_region_3119_ui.py", "tests/test_wanderfuehrer_sperre_3140.py"]},
     {"muster": "app/static/js/00-thema.js", "tests": ["tests/test_erscheinungsbild_31340.py", "tests/test_erscheinungsbild_31340_ui.py"]},
     {"muster": "app/static/js/86-wanderkarte.js", "tests": ["tests/test_wanderkarte_31360_ui.py"]},
     {"muster": "app/static/js/85-kartenleiste.js", "tests": ["tests/test_kartenleiste_31350_ui.py", "tests/test_karte_*.py", "tests/test_foto_karte_ui.py", "tests/test_gebiete_*.py"]},

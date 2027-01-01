@@ -13,7 +13,7 @@ def _client():
     return TestClient(main.app)
 
 
-def _buch(book="Rother Taunus", n=3, lat=50.0):
+def _buch(book="Rosner Taunus", n=3, lat=50.0):
     ids = []
     for i in range(n):
         pts = [[round(lat + i * 0.02 + j * 0.0005, 5), round(8.0 + j * 0.0004, 5)] for j in range(60)]
@@ -36,7 +36,7 @@ def test_buchtour_wird_geplante_tour_mit_strecke_und_herkunft():
         p = c.get(f"/api/plans/{pid}").json()
         assert p["name"] == "14 – Runde 0" and p["status"] == "geplant" and p["sport"] == "hike"
         assert len(p["pts"]) == 60 and abs(p["km"] - 5.5) < 1e-6 and p["up"] == 300
-        assert p["quelle"] == "fuehrer" and p["quelle_text"] == "Rother Taunus Nr. 14" and "Rother Taunus" in p["note"] and p["guide_id"] == a
+        assert p["quelle"] == "fuehrer" and p["quelle_text"] == "Rosner Taunus Nr. 14" and "Rosner Taunus" in p["note"] and p["guide_id"] == a
         assert any(x["id"] == pid for x in c.get("/api/plans").json())              # erscheint in der Liste der geplanten Touren
         g = {t["id"]: t for bk in c.get("/api/guides/progress").json() for t in bk["tours"]}
         assert g[a]["plan"] == pid and g[b]["plan"] is None

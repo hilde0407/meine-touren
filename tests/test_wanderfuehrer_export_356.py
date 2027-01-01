@@ -43,7 +43,7 @@ def _line(lat, lon, n=60):
     return [[round(lat + j * 0.0005, 5), round(lon + j * 0.0004, 5)] for j in range(n)]
 
 
-def _book(book="Rother Testgebirge", n=3, lat=47.5, lon=11.0, npts=60, titel="Tour", km0=3.0):
+def _book(book="Rosner Testgebirge", n=3, lat=47.5, lon=11.0, npts=60, titel="Tour", km0=3.0):
     for i in range(n):
         db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)",
                    (book, f"{i + 1} {titel} {i + 1}", json.dumps(_line(lat + i * 0.02, lon, npts)), km0 + i, 200 + 10 * i))
@@ -102,7 +102,7 @@ def test_format_wie_tagebuch_und_gewandert():
         r = c.get("/api/guides/export")
     assert r.status_code == 200 and r.headers["content-type"].startswith("application/json")
     d = r.json()
-    assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and d["app"].startswith("Meine Touren 3.139.1")
+    assert d["format"] == "tourentagebuch-wanderfuehrer" and d["version"] == 1 and d["app"].startswith("Meine Touren 3.140.0")
     assert re.match(r"\d{4}-\d\d-\d\dT", d["erstellt"])
     (bk,) = d["buecher"]
     assert bk["name"] == b and bk["key"] == b and re.fullmatch(r"mt-[0-9a-f]{12}", bk["id"]) and bk["cover_v"] is None and "cover" not in bk
@@ -210,7 +210,7 @@ def test_hoechstens_400_punkte_und_groesse():
     for k in range(5):
         for i in range(80):
             db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)",
-                       (f"Rother Band {k + 1}", f"{i + 1} Tour", json.dumps(_line(45.0 + k + i * 0.02, 11.0, 401)), 12.0, 800))
+                       (f"Rosner Band {k + 1}", f"{i + 1} Tour", json.dumps(_line(45.0 + k + i * 0.02, 11.0, 401)), 12.0, 800))
     db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", ("Lang", "Riesig", json.dumps(_line(44.0, 9.0, 2000)), 50.0, 3000))
     with _client() as c:
         t0 = time.time()

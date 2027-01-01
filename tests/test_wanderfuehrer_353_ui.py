@@ -25,8 +25,8 @@ from app import db, routes, wanderfuehrer
 db.init()
 now = int(time.time())
 ORTE = ["Moosbach", "Felsheim", "Eulenkopf", "Birkental", "Hirschgrund", "Wolkenstein", "Kieselberg", "Lindenau", "Tannhorn", "Sonnhalde"]
-BOOKS = [("Rother Fantasiegebirge Nord", 30, (34, 92, 140)), ("Rother Zauberwald", 12, (40, 110, 70)), ("Rother Insel Nirgendwo", 0, None),
-         ("Rother Hochland Süd", 5, (150, 70, 40)), ("Rother Seenplatte Ost", 2, None)]
+BOOKS = [("Rosner Fantasiegebirge Nord", 30, (34, 92, 140)), ("Rosner Zauberwald", 12, (40, 110, 70)), ("Rosner Insel Nirgendwo", 0, None),
+         ("Rosner Hochland Süd", 5, (150, 70, 40)), ("Rosner Seenplatte Ost", 2, None)]
 k = 0
 for b, (book, done, col) in enumerate(BOOKS):
     lat0 = 45.0; lon0 = 8.0 + 1.5 * b
@@ -58,7 +58,7 @@ from app.main import app
 uvicorn.run(app, host="127.0.0.1", port=%(port)d, log_level="info", access_log=True)
 """
 
-B1, B2, B3, B4, B5 = "Rother Fantasiegebirge Nord", "Rother Zauberwald", "Rother Insel Nirgendwo", "Rother Hochland Süd", "Rother Seenplatte Ost"
+B1, B2, B3, B4, B5 = "Rosner Fantasiegebirge Nord", "Rosner Zauberwald", "Rosner Insel Nirgendwo", "Rosner Hochland Süd", "Rosner Seenplatte Ost"
 
 
 @pytest.fixture(scope="module")
@@ -257,7 +257,7 @@ def test_suche_ueber_buecher_und_touren(pw, app):
     pg.wait_for_function("() => location.hash === '#/wanderfuehrer?wq=zwergensee'")
     assert pg.evaluate("(k) => localStorage.getItem('mt_gf_o_' + k)", B3) is None                               # aufgeklappt von der Suche: nicht gemerkt
     pg.fill("#gfq", "Zauberwald")
-    pg.wait_for_function("() => document.querySelectorAll('#gfl details.gfb').length === 1 && document.querySelector('#gfl .gfname').textContent === 'Rother Zauberwald'", timeout=T)
+    pg.wait_for_function("() => document.querySelectorAll('#gfl details.gfb').length === 1 && document.querySelector('#gfl .gfname').textContent === 'Rosner Zauberwald'", timeout=T)
     assert not _card(pg, B2).evaluate("d => d.open")                                                           # Buchname passt: bleibt wie gemerkt
     expect(_card(pg, B2).locator(".gfz")).to_have_text("offen: 68")
     pg.fill("#gfq", "Moosbach")

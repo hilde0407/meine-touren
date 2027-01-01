@@ -11,6 +11,7 @@ Texte eines eigenen Wanderführers (Buchtour mit `tour_id`, Eckdaten und Notiz d
 import io
 
 from . import db, pdfgen as pg, wf_beschreibung as wb
+from . import wf_sperre
 
 BILD_SEITE = 400                        # längste Seite des Titelbilds im PDF (Pixel)
 BILD_QUALITAET = 68
@@ -22,7 +23,7 @@ HINWEIS = "Nur für den privaten Gebrauch. Text und Bild stammen aus dem Wanderf
 def buchtour(gid):
     """Buchtour mit Beschreibungstext aus einem Buch (nicht aus einem eigenen Wanderführer) als dict, sonst None."""
     r = db.one("SELECT id,COALESCE(book,'') book,title,km,up,beschr,tour_id FROM guide_tours WHERE id=?", (gid,)) if gid else None
-    if not r or r["tour_id"] or not (r["beschr"] or "").strip():
+    if not r or r["tour_id"] or not (r["beschr"] or "").strip() or wf_sperre.gesperrt(r["book"]):     # 3.140.0: gesperrte Bücher: kein Buchtext im PDF
         return None
     return r
 

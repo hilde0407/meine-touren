@@ -15,7 +15,7 @@ import zipfile
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 
-from . import config, db, gpxtools, wf_beschreibung, wf_meine, xmlsafe      # 3.112.5 (MT-16): XML nur über xmlsafe (defusedxml)
+from . import config, db, gpxtools, wf_beschreibung, wf_meine, wf_sperre, xmlsafe      # 3.112.5 (MT-16): XML nur über xmlsafe (defusedxml)
 
 router = APIRouter()
 
@@ -523,6 +523,12 @@ def api_guides_export(cover: int = 0, download: int = 0, bilder: int = 0):
     liste = folder_list()
     if liste:
         out["ordnerListe"] = liste                         # 3.100.2: alle Ordner, auch leere (das Tagebuch kennt Ordner ohne Buch); Version bleibt 1, ältere Leser ignorieren das Feld
+    hand = wf_sperre.liste()
+    weg = sorted((k for k in books if wf_sperre.gesperrt(k, hand)), key=_natur)       # 3.140.0: gesperrte Bücher verlassen die App nie als Datei
+    for k in weg:
+        del books[k]
+    if not download:
+        out["gesperrt"] = weg
     for key, gs in books.items():
         e = {"id": _book_id(key), "key": key, "name": key or "(ohne Buch)", "cover_v": cv.get(key), "touren": []}
         if ordner.get(key):
@@ -703,6 +709,16 @@ def api_guide_folder_del(name: str = ""):
     return {"ok": True, "books": n}
 
 
+@router.post("/api/guides/book/lock")
+def api_guide_book_lock(body: dict):
+    """3.140.0: Buch dauerhaft von der Weitergabe ausnehmen. Bewusst ohne Gegenstück."""
+    name = str(body.get("book") if body.get("book") is not None else "")
+    if not db.one("SELECT 1 FROM guide_tours WHERE COALESCE(book,'')=? LIMIT 1", (name,)):
+        _fehler(404, "Buch nicht gefunden")
+    wf_sperre.sperre(name)
+    return {"ok": True}
+
+
 @router.post("/api/guides/book/rename")
 def api_guide_book_rename(body: dict):
     """Buch umbenennen. Ein Name, den ein anderes Buch schon trägt, wird nie zusammengeführt (dafür gibt es „Buchtour in ein anderes Buch verschieben“)."""
@@ -714,6 +730,8 @@ def api_guide_book_rename(body: dict):
     if other is not None and other != alt:
         _fehler(409, f"Ein Buch „{n}“ gibt es schon")
     if n != alt:
+        if wf_sperre.gesperrt(alt):
+            wf_sperre.sperre(n)                    # 3.140.0: Umbenennen hebt die Sperre nicht auf
         with db.cur() as c:
             c.execute("UPDATE guide_tours SET book=? WHERE COALESCE(book,'')=?", (n, alt))
             c.execute("UPDATE guide_cover SET book=? WHERE book=?", (n, alt))
@@ -751,6 +769,8 @@ def api_guide_tour_edit(gid: int, body: dict):
             if _key(r["title"]) == _key(title) and (r["km"] is None or g["km"] is None or abs(r["km"] - g["km"]) < 0.05):
                 _fehler(409, f"„{title}“ gibt es in „{book or '(ohne Buch)'}“ schon")
     alt = g["book"] or ""
+    if book != alt and wf_sperre.gesperrt(alt) and not wf_sperre.gesperrt(book):
+        _fehler(409, "Das Buch ist gesperrt: Seine Buchtouren können nur in ein gesperrtes Buch verschoben werden")
     db.execute("UPDATE guide_tours SET title=?, book=? WHERE id=?", (title, book, gid))
     if book != alt and not db.one("SELECT 1 FROM guide_tours WHERE COALESCE(book,'')=? LIMIT 1", (alt,)):
         db.execute("UPDATE OR IGNORE guide_cover SET book=? WHERE book=? AND NOT EXISTS (SELECT 1 FROM guide_cover WHERE book=?)", (book, alt, book))     # 3.119.0: die letzte Buchtour wandert in ein Buch ohne Titelbild: das Titelbild des leeren Buchs geht mit (kein Verlust; ein vorhandenes Titelbild bleibt)

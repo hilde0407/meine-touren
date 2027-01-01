@@ -192,7 +192,7 @@ def test_betrachter_darf_vorschlaege_lesen(cl):
 
 # ---------- PDF ----------
 TEXT = ("KURZBESCHREIBUNG\nSchöne Runde über die Höhen von Äpfelkirchen.\n\nTIPPS\n- Früh starten, Parkplatz füllt sich\n- Einkehr in der Größenhütte\n\n"
-        "WEITERE ANGABEN\nLänge: 8,0 km | Aufstieg: 250 m\n\nQUELLEN\nRother Wanderführer, abgerufen am 04.12.2026")
+        "WEITERE ANGABEN\nLänge: 8,0 km | Aufstieg: 250 m\n\nQUELLEN\nRosner Wanderführer, abgerufen am 04.12.2026")
 
 
 def _jpg(w=900, h=600):
@@ -232,7 +232,7 @@ def test_plan_pdf_mit_beschreibung(cl, netz):
     assert r.status_code == 200 and r.content[:5] == b"%PDF-"
     n, t = _pdf_text(r.content)
     assert n >= 2 and "Beschreibung aus dem Wanderführer" in t and "Äpfelkirchen" in t and "Höhen" in t and "Größenhütte" in t and "Früh starten, Parkplatz füllt sich" in t
-    assert "Quellen" in t and "Rother Wanderführer, abgerufen am 04.12.2026" in t and "Nur für den privaten Gebrauch" in t and "Buch: Testbuch" in t
+    assert "Quellen" in t and "Rosner Wanderführer, abgerufen am 04.12.2026" in t and "Nur für den privaten Gebrauch" in t and "Buch: Testbuch" in t
     ohne = cl.get(f"/api/plans/{_plan(None)}/pdf")
     n2, t2 = _pdf_text(ohne.content)
     assert "Beschreibung aus dem Wanderführer" not in t2 and n2 < n
@@ -269,7 +269,7 @@ def test_tourblatt_mit_beschreibung(cl, netz):
     r = cl.get("/api/tours/t1/pdf?photos_on=0")
     assert r.status_code == 200 and r.content[:5] == b"%PDF-"
     n, t = _pdf_text(r.content)
-    assert "Beschreibung aus dem Wanderführer" in t and "Äpfelkirchen" in t and "Größenhütte" in t and "Rother Wanderführer, abgerufen" in t and "Nur für den privaten Gebrauch" in t
+    assert "Beschreibung aus dem Wanderführer" in t and "Äpfelkirchen" in t and "Größenhütte" in t and "Rosner Wanderführer, abgerufen" in t and "Nur für den privaten Gebrauch" in t
     # ohne passende Buchtour: wie bisher
     _tour("t2", 49.0)
     n2, t2 = _pdf_text(cl.get("/api/tours/t2/pdf?photos_on=0").content)

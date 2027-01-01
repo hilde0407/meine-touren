@@ -2,6 +2,10 @@
 
 Alle Versionen von **neu nach alt**, nach Versionsnummer sortiert (nicht alphabetisch). Ausführliche Beschreibungen der Versionen ab 3.7.2 stehen in [docs/versionen/](versionen/README.md); die Einträge hier fassen kurz zusammen. Ältere Versionen sind hier ausführlicher beschrieben. Aktuelle Übersicht in der [README](../README.md).
 
+## Version 3.140.0 – Wanderführer sperren
+
+- Rother-Bücher sind von selbst, andere einmalig von Hand gesperrt: nicht in der Wanderführer-Datei, kein Buchtext im PDF.
+
 ## Version 3.139.1 – Wanderführer: Region Ostsee
 
 - Wanderführer „Nach Region ordnen“ kennt jetzt die **Ostsee** (aus dem Buchnamen, z. B. Rügen oder Usedom, oder aus der Lage der Touren).

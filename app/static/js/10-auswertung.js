@@ -861,7 +861,7 @@ function gfCard(b, i) {
     cv = GF.covers[b.key];
   return `<details class="gfb" data-i="${i}" data-sy="${open ? 1 : 0}"${forced ? ' data-forced="1"' : ""}${open ? " open" : ""}>
        <summary class="gfh"><span class="gfc">${cv ? `<img src="${cv}" alt="" loading="lazy" decoding="async">` : GF_BOOK_ICON}</span>
-        <span class="gft"><span class="gfname" translate="no">${esc(b.book)}</span><span class="gfn">${b.done} von ${b.total} gewandert</span><span class="gfz">${gfCount(b, m)}</span>${gfJetzt(b)}</span>${gfRing(b.done, b.total)}</summary>
+        <span class="gft"><span class="gfname" translate="no">${esc(b.book)}</span><span class="gfn">${b.done} von ${b.total} gewandert</span>${b.locked ? '<span class="gflk">🔒 nur privat</span>' : ""}<span class="gfz">${gfCount(b, m)}</span>${gfJetzt(b)}</span>${gfRing(b.done, b.total)}</summary>
        <div class="gfbody"></div></details>`;
 }
 /* 3.100.1 Ordner ein-/ausklappen: gemerkt je Browser (localStorage mt_gf_f_<Name>, „z“ = zu; neue Ordner sind offen). Bei Suche/Filter sind Ordner mit Treffern offen

@@ -23,12 +23,12 @@ from app import db
 db.init()
 def line(lat, lon, n=40):
     return [[round(lat + j * 0.0005, 5), round(lon + j * 0.0004, 5)] for j in range(n)]
-for book, n, lat in (("Rother Allgäu", 3, 47.5), ("Rother Harz", 2, 51.7), ("Rother Eifel", 2, 50.3), ("Wispertrails", 1, 50.1)):
+for book, n, lat in (("Rosner Allgäu", 3, 47.5), ("Rosner Harz", 2, 51.7), ("Rosner Eifel", 2, 50.3), ("Wispertrails", 1, 50.1)):
     for i in range(n):
         db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, "%%s Tour %%d" %% (book.split()[-1], i + 1), json.dumps(line(lat + i * 0.02, 8.0)), 3.0 + i, 200))
 for k, name in (("heimat", "Heimat"), ("urlaub", "Urlaub")):
     db.execute("INSERT INTO guide_folders(k,name) VALUES(?,?)", (k, name))
-for book, fk in (("Rother Allgäu", "heimat"), ("Rother Harz", "heimat"), ("Rother Eifel", "urlaub")):
+for book, fk in (("Rosner Allgäu", "heimat"), ("Rosner Harz", "heimat"), ("Rosner Eifel", "urlaub")):
     db.execute("INSERT INTO guide_book_folder(book,fk) VALUES(?,?)", (book, fk))
 """
 

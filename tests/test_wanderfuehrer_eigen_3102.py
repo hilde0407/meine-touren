@@ -251,10 +251,10 @@ def test_aktualisieren_erkennt_vorhandene_buchtour_auch_ohne_verknuepfung(cl):
 
 
 def test_aktualisieren_ohne_kriterien_404(cl):
-    db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES('Rother','1 A',?,3,100)", (json.dumps([[48, 11], [48.001, 11.001], [48.002, 11.002]]),))
-    assert cl.get("/api/guides/eigen/neu?book=Rother").status_code == 404
-    assert cl.get("/api/guides/eigen/auswahl?book=Rother").status_code == 404
-    assert cl.post("/api/guides/eigen/hinzu", json={"book": "Rother", "tours": ["x"]}).status_code == 404
+    db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES('Rosner','1 A',?,3,100)", (json.dumps([[48, 11], [48.001, 11.001], [48.002, 11.002]]),))
+    assert cl.get("/api/guides/eigen/neu?book=Rosner").status_code == 404
+    assert cl.get("/api/guides/eigen/auswahl?book=Rosner").status_code == 404
+    assert cl.post("/api/guides/eigen/hinzu", json={"book": "Rosner", "tours": ["x"]}).status_code == 404
 
 
 # ---------- Fotos der Tour ----------
@@ -280,8 +280,8 @@ def test_foto_auswahl_dialog_api(cl):
     assert cl.post(f"/api/guides/tour/{gid}/bilder/fotos", json={"ids": [fremd]}).status_code == 400
     assert cl.post(f"/api/guides/tour/{gid}/bilder/fotos", json={"ids": []}).status_code == 400
     # eine Buchtour ohne Verknüpfung hat keinen Foto-Dialog
-    db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES('Rother','1 A',?,3,100)", (json.dumps([[48, 11], [48.001, 11.001], [48.002, 11.002]]),))
-    g2 = db.one("SELECT id FROM guide_tours WHERE book='Rother'")["id"]
+    db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES('Rosner','1 A',?,3,100)", (json.dumps([[48, 11], [48.001, 11.001], [48.002, 11.002]]),))
+    g2 = db.one("SELECT id FROM guide_tours WHERE book='Rosner'")["id"]
     assert cl.get(f"/api/guides/tour/{g2}/fotos").json() == {"fotos": [], "verknuepft": False, "max": 6}
     assert cl.post(f"/api/guides/tour/{g2}/bilder/fotos", json={"ids": [1]}).status_code == 400
     assert cl.get("/api/guides/tour/99999/fotos").status_code == 404

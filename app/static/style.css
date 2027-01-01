@@ -2349,7 +2349,7 @@ html.mob .tr.trf .trp.trr svg.mini{width:70px;height:46px;margin:0}
 .gfc img{width:100%;height:100%;object-fit:cover;display:block}.gfico{width:30px;height:30px}
 .gft{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .gfname{font:600 18px var(--b);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gfn{font:500 15px var(--b);color:var(--ink)}.gfz{font-weight:400}.gfz{font-size:14px;color:var(--mut)}
+.gfn,.gflk{font:500 15px var(--b);color:var(--ink)}.gfz{font-weight:400}.gfz{font-size:14px;color:var(--mut)}
 .gfring{flex:none;width:56px;height:56px}
 .gfr0{fill:none;stroke:var(--gf-open);stroke-width:4.2}.gfr1{fill:none;stroke:var(--gf-done);stroke-width:4.2;stroke-linecap:butt}
 .gfrt{font-family:var(--b);font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central}

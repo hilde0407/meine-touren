@@ -287,7 +287,9 @@ def api_guides_progress_get():
     bi = {r["book"] for r in db.query("SELECT book FROM guide_bookinfo WHERE TRIM(COALESCE(text,''))<>''")}
     ei = {r["book"]: {"region": r["region"] or "", "regionName": r["region_name"] or "", "sports": json.loads(r["sports"] or "[]"), "min": r["min_stars"] or 4}
           for r in db.query("SELECT book,region,region_name,sports,min_stars FROM guide_auswahl")}      # 3.102.0: Bücher mit Auswahlkriterien (eigener Wanderführer): „Neue Touren hinzufügen …“
-    return [{**b, "info": b["key"] in bi, "eigen": ei.get(b["key"]), "cover": cv.get(b["key"]), "folder": fo.get(b["key"]), "jahre": wanderfuehrer.jahre_zaehlen(b["tours"]), "tours": [{**x, "plan": gp.get(x["id"])} for x in b["tours"]]} for b in api_guides_progress()]
+    from . import wf_sperre
+    hand = wf_sperre.liste()
+    return [{**b, "locked": wf_sperre.gesperrt(b["key"], hand), "info": b["key"] in bi, "eigen": ei.get(b["key"]), "cover": cv.get(b["key"]), "folder": fo.get(b["key"]), "jahre": wanderfuehrer.jahre_zaehlen(b["tours"]), "tours": [{**x, "plan": gp.get(x["id"])} for x in b["tours"]]} for b in api_guides_progress()]
 
 
 def _match_sig():

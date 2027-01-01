@@ -54,10 +54,10 @@ def buch(book, title, text, n_img, **kw):
     gid = db.execute("INSERT INTO guide_tours(book,title,pts,km,up) VALUES(?,?,?,?,?)", (book, title, json.dumps([[a, c, d] for a, c, d, _ in loop(**kw)]), 6.0, 200))
     wb.fuelle(gid, text, [jpg((40 + 60 * k, 100, 160)) for k in range(n_img)])
     return gid
-buch("Rother Beispielland", "Seenrunde mit Gipfelblick", %(text)r, 3)
-buch("Rother Beispielland", "Waldrunde ohne Text", None, 0, lat0=49.0)
-buch("Rother Beispielland", "Wiesenpfad", "Nur ein kurzer Fließtext mit Kirschblüten.", 0, lat0=50.0)
-wb.buchtext_fuellen("Rother Beispielland", "Beispielland – Wanderführer\n\nQUELLEN\nDas Buch.")
+buch("Rosner Beispielland", "Seenrunde mit Gipfelblick", %(text)r, 3)
+buch("Rosner Beispielland", "Waldrunde ohne Text", None, 0, lat0=49.0)
+buch("Rosner Beispielland", "Wiesenpfad", "Nur ein kurzer Fließtext mit Kirschblüten.", 0, lat0=50.0)
+wb.buchtext_fuellen("Rosner Beispielland", "Beispielland – Wanderführer\n\nQUELLEN\nDas Buch.")
 """
 LAUNCH = r"""
 import sys, os; sys.path.insert(0, %(root)r)

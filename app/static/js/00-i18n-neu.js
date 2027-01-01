@@ -5270,4 +5270,14 @@ Höhen entlang der Strecke neu berechnen || Recalculate elevations along the rou
 Aus der Uhr || From the watch || D’après la montre || Del reloj
 barometrische Höhe, Zepp || barometric altitude, Zepp || altitude barométrique, Zepp || altitud barométrica, Zepp
 keine Verbindung zu GitHub || no connection to GitHub || pas de connexion à GitHub || sin conexión con GitHub
+Nicht weitergeben … || Do not share … || Ne pas partager … || No compartir …
+„{}“ nicht weitergeben? || Do not share “{}”? || Ne pas partager « {} » ? || ¿No compartir «{}»?
+Das Buch kommt nie in die Wanderführer-Datei, und sein Buchtext nie in ein PDF. Ansehen, Planen und Sicherungen bleiben. Das lässt sich nicht zurücknehmen. || The guide is never included in the guide file, and its text never appears in a PDF. Viewing, planning and backups still work. This cannot be undone. || Le guide n’est jamais inclus dans le fichier des guides et son texte n’apparaît jamais dans un PDF. La consultation, la planification et les sauvegardes restent possibles. C’est irréversible. || La guía nunca se incluye en el archivo de guías y su texto nunca aparece en un PDF. Se puede seguir viendo, planificando y haciendo copias de seguridad. No se puede deshacer.
+Dauerhaft sperren || Lock permanently || Bloquer définitivement || Bloquear para siempre
+Buch gesperrt || Guide locked || Guide bloqué || Guía bloqueada
+Sperren || Lock || Bloquer || Bloquear
+🔒 nur privat || 🔒 private only || 🔒 usage privé || 🔒 solo privado
+Nicht enthalten (gesperrt): || Not included (locked): || Non inclus (bloqués) : || No incluidas (bloqueadas):
+Alle Bücher sind gesperrt und werden nicht weitergegeben. || All guides are locked and will not be shared. || Tous les guides sont bloqués et ne seront pas partagés. || Todas las guías están bloqueadas y no se compartirán.
+Das Buch ist gesperrt: Seine Buchtouren können nur in ein gesperrtes Buch verschoben werden || The guide is locked: its tours can only be moved into a locked guide || Le guide est bloqué : ses parcours ne peuvent être déplacés que dans un guide bloqué || La guía está bloqueada: sus rutas solo pueden moverse a una guía bloqueada
 `;
